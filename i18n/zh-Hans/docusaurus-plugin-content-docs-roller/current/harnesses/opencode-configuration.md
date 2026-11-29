@@ -24,7 +24,7 @@ OpenCode Harness 适合以下场景：
 
 ## 准备条件
 
-- 已安装 Roller，Docker daemon 可用。
+- 已安装 Roller，Docker daemon 可用，或使用[远程沙箱](#remote-sandbox)。
 - 支持流式响应和工具调用的 OpenAI Chat Completions 服务，以及它的 API 地址、API Key 和模型 ID。
 
 <Steps>
@@ -114,6 +114,29 @@ roller collect \
 
 OpenCode 作为 Task Agent 或 User Simulator 时均使用这些参数。修改镜像、API 地址、上下文窗口、步骤上限或工具选择后，建议使用新的 `--run-name`，以免与原有运行配置冲突。
 
+## 远程沙箱 {#remote-sandbox}
+
+单智能体 OpenCode task 清单可以在远程沙箱而不是 Docker 容器中运行。`--sandbox-provider NAME --sandbox-template NAME` 选择 provider 及其预构建模板；`e2b` 随 Roller 提供（`e2b` extra），其他 provider 在 `roller.sandbox_providers` entry point 下注册。
+
+<Steps>
+
+1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。
+2. 按 [OpenCode 运行时说明](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/README.md) 准备模板：固定版本的 OpenCode CLI 1.19.6 及其插件依赖，以及与采集端相同版本的 `roller-agent`。
+3. 带有显式输入的 task 需将 `files.input_mode` 设为 `copy`。
+4. 运行 task 清单：
+
+   ```bash
+   roller collect --tasks tasks.jsonl --harness opencode --model "$MODEL" \
+     --opencode-api-base "$MODEL_API_BASE" \
+     --sandbox-provider e2b --sandbox-template "$TEMPLATE"
+   ```
+
+</Steps>
+
+Roller 把 task 输出复制到 `results/`，原生会话写入 `trace.jsonl`，其 ACTF 转换写入 `trace_ACTF.json`，并在 sample 的 `info.json` 的 `provenance` 中记录模板版本。沙箱需能直接或经 provider 可选的 `route_http` 访问模型端点。加上 `--wire-trace full --capture-calls` 还会记录模型请求和响应。使用 `--token-ids` 时，需要能返回 token ID 且采集端也能访问的 Chat Completions 端点。
+
+远程沙箱不支持带 `user_simulator` 或自带 Docker 镜像的 task，也不支持 `--bench` 和 `--keep-container-on-error`。[远程沙箱快速上手](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/remote-sandbox-codex-opencode) 用 Codex 和 OpenCode 运行同一条 task，从无需沙箱凭据的 dry run 开始。
+
 ## 多模态输入
 
 OpenCode 可使用 `bash`、`read`、`write`、`edit`、`apply_patch`、`glob` 和 `grep`。具备视觉能力的模型和服务可通过 `read` 打开本地图片。使用纯文本模型时，可通过 `--no-opencode-vision` 关闭图片输入声明。
@@ -131,6 +154,8 @@ OpenCode 可使用 `bash`、`read`、`write`、`edit`、`apply_patch`、`glob` �
 采集时不会自动分享 session、更新 OpenCode，也不启用 MCP、子 Agent 和联网工具。Context 和 skill 文件仍可按路径读取。
 
 `--opencode-native-tools` 允许原生注册表中的其余工具，包括联网工具。子 Agent 仍只随 `--capture-calls` 开启，Explore 子 Agent 保持 `bash/read/glob/grep` 工具配置。详见 [Harness 工具开放情况](/roller/harnesses/tool-availability/)。
+
+本机已有的 OpenCode 会话（采集之外产生的）可用 `roller import --harness opencode` 导入成 run，见 [会话导入](/roller/traces/import/) 和 [OpenCode 本地会话导入示例](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/opencode-local-import)。
 
 ### 轨迹文件
 

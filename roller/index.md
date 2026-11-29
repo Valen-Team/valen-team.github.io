@@ -8,9 +8,9 @@ mdx:
 
 # Roller documentation
 
-Roller records the full process of every agent run: prompts, reasoning, tool calls, tool results, generated files, and run metadata. It is designed for repeatable data collection and evaluation across different models and agent runtimes. Every Harness writes the same trace files, which feed the Viewer, SFT training data and dataset exports:
+Roller records the full process of every agent run: prompts, reasoning, tool calls, tool results, generated files, and run metadata. It is designed for repeatable data collection and evaluation across different models and agent runtimes. It runs eight Harnesses on your Tasks or on seven benchmarks, imports the sessions of four Harnesses already on your machine, and writes every run in the same format for the Viewer, SFT training data and dataset exports:
 
-<ThemedImage alt="Trace data pipeline: the Harness session, collected or imported, is copied to trace.jsonl and converted to trace_ACTF.json, which yields trace_SFT.json and sft.jsonl; roller export redacts the sessions into a Hugging Face dataset and converts the trace to ATIF; --capture-calls enables compaction segments and --wire-trace full keeps request bodies in wire_trace.jsonl" sources={{light: '/img/roller/pipeline-en.svg', dark: '/img/roller/pipeline-en-dark.svg'}}/>
+<ThemedImage alt="Four uses of Roller. Training data: roller export --format sft writes SFT records that keep reasoning, images and compacted-context segments. Benchmarks: roller collect --bench runs eight Harnesses on seven benchmarks and grades each sample. Local sessions: roller import turns the Claude Code, Codex, OpenCode and Pi sessions on this machine into a run. Datasets: roller export --format hf writes a redacted Hugging Face dataset folder. Every path writes the same run directory, which roller view opens." sources={{light: '/img/roller/hero-en.svg', dark: '/img/roller/hero-en-dark.svg'}}/>
 
 New users should read the [Introduction](/roller/start/introduction/) first. It explains Task, Harness, rollout, run, and trace, and requires no setup.
 
@@ -57,10 +57,10 @@ The first-run guide uses OpenClaw. That path is sufficient until one successful 
 | Harness | Model API | Typical use |
 | --- | --- | --- |
 | OpenClaw (default) | OpenAI Responses or Chat Completions | Custom/open models, multimodal input, and dynamic User Simulator |
-| Codex | Responses | Codex CLI tool trajectories |
+| Codex | Responses | Codex CLI tool trajectories and remote sandboxes |
 | Claude Code | Anthropic <code>/v1/messages</code> | Claude Code tools, native thinking, and remote sandboxes |
 | Hermes | OpenAI Chat Completions | Native request and tool-message traces |
-| OpenCode | OpenAI Chat Completions | Native CLI sessions and file tools |
+| OpenCode | OpenAI Chat Completions | Native CLI sessions, file tools and remote sandboxes |
 | DeepSeek Harness | DeepSeek Chat Completions | Native SDK sessions, persistent Bash, and E2B sandboxes |
 | Pi Agent | OpenAI Chat Completions | Native AgentSession and coding tools |
 | Stirrup | OpenAI Chat Completions | Host-side agent loop (`code_exec`, `view_image`, `finish`) with offline containers or remote sandboxes |
@@ -72,10 +72,10 @@ All eight use the same Task, Sample, trace, and SFT formats, as well as the same
 | Harness | Docker | Remote sandbox | User Simulator | `--capture-calls` & `--token-ids` | `roller import` | Prebuilt image |
 | --- | --- | --- | --- | --- | --- | --- |
 | OpenClaw | Yes | — | Yes | Yes | — | Upstream (`ghcr.io/openclaw/openclaw:2026.11.10`) |
-| Codex | Yes | — | Yes | Yes (`--codex-chat-completions` for `--token-ids`) | Yes (`~/.codex`) | `ghcr.io/valen-team/roller-codex:0.172.0` |
+| Codex | Yes | Single-agent tasks (`--sandbox-provider`) | Yes | Yes (`--codex-chat-completions` for `--token-ids`) | Yes (`~/.codex`) | `ghcr.io/valen-team/roller-codex:0.172.0` |
 | Claude Code | Yes | Yes (`--sandbox-provider`) | Yes | Yes (`--claude-chat-completions` for `--token-ids`) | Yes (`~/.claude`) | Build locally (`docker/claude-code`) |
 | Hermes | Yes | — | Yes | Yes | — | `ghcr.io/valen-team/roller-hermes:8fc037444731` |
-| OpenCode | Yes | — | Yes | Yes | — | `ghcr.io/valen-team/roller-opencode:1.19.6` |
+| OpenCode | Yes | Single-agent tasks (`--sandbox-provider`) | Yes | Yes | Yes (`~/.local/share/opencode`) | `ghcr.io/valen-team/roller-opencode:1.19.6` |
 | DeepSeek Harness | Yes | WildClawBench only (`e2b` / `roller.sandbox_providers`) | Yes | Yes | — | `ghcr.io/valen-team/roller-deepseek:0.2.2rc2` |
-| Pi Agent | Yes | — | Yes | Yes | — | `ghcr.io/valen-team/roller-pi:1.6.1` |
+| Pi Agent | Yes | — | Yes | Yes | Yes (`~/.pi/agent/sessions`) | `ghcr.io/valen-team/roller-pi:1.6.1` |
 | Stirrup | Yes | Yes (`roller.sandbox_providers`) | — | Yes | — | Base image (`python:3.13-slim`) |

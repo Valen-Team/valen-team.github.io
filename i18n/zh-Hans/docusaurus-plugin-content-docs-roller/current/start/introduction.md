@@ -31,7 +31,7 @@ Roller 是一个命令行工具，用于在隔离环境中运行能够调用工�
 1. **描述任务。** 使用 JSON 或 JSONL 编写一个或多个 Task。Task 可包含 prompt、输入文件、Context、setup 命令和输出目录。
 2. **选择运行方式。** 选择 Harness 和模型。Harness 负责启动 Agent 运行时，并连接工具和模型 API。
 3. **检查执行计划。** Dry-run 校验 Task，并显示 Roller 将创建的 rollout。
-4. **隔离运行。** 每个 Task 与模型的组合都在独立的 Docker 容器中执行。
+4. **隔离运行。** 每个 Task 与模型的组合都在独立的 Docker 容器中执行；支持远程沙箱的 Harness 也可以在远程沙箱中执行。
 5. **检查或复用结果。** 在 Viewer 中查看 run、比较轨迹，或汇总生成的 SFT 记录。
 
 </Steps>
@@ -83,6 +83,19 @@ Task + 模型 + Harness
 | <code>info.json</code> | 记录状态、耗时、usage、版本和运行来源。 |
 
 run 目录仅将符合条件的线性 sample 汇总到 <code>sft.jsonl</code>；压缩分段保存在各 sample 目录中。准确的保留规则和失败行为见[轨迹产出文件](/roller/traces/trajectory-outputs/)。
+
+## 导入已有的会话
+
+`roller import` 把本机已有的 agent 会话导入成 run，不需要容器、模型服务和任务列表。它支持四种 Harness，每个会话像采集出的 sample 一样包含原生会话和 ACTF 轨迹。能否同时导出 SFT 取决于 Harness 记录了什么：
+
+| Harness | 读取的会话 | SFT 导出 |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects` | 一条线性记录，上下文被压缩过时没有 |
+| Codex | `~/.codex/sessions`、`~/.codex/archived_sessions` | 一条线性记录，上下文被压缩过时没有 |
+| OpenCode | `~/.local/share/opencode` 中的 `opencode.db` | 一条线性记录，上下文被压缩过时没有 |
+| Pi | `~/.pi/agent/sessions` | 每次模型调用一条记录，仅当捕获的 Calls 保存在会话旁边且每次调用都校验通过 |
+
+读取哪些文件、哪些情况没有 SFT 以及上传前的准备见 [会话导入](/roller/traces/import/)。
 
 ## 如何选择 Harness
 

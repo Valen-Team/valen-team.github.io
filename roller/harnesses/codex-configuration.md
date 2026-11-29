@@ -24,7 +24,7 @@ An endpoint that only supports Chat Completions cannot be used directly. Task me
 
 ## Prerequisites
 
-- Roller installed, and a working Docker daemon.
+- Roller installed, and a working Docker daemon or a [remote sandbox](#remote-sandbox).
 - A model service that implements the Responses API, with its API address, an API key, and a model ID. A working `/v1/chat/completions` route alone does not mean that Codex can run.
 
 <Steps>
@@ -195,6 +195,29 @@ roller collect ... \
 - Codex silently ignores keys it does not recognize. Verify the spelling: a misspelled key has no effect, and only a value of the wrong type is reported as an error.
 - With `--api-base` or `--codex-api-base`, the model provider that Roller defines is named `roller_api`. Its `stream_idle_timeout_ms` (300000 ms by default), `stream_max_retries` (5 by default), `request_max_retries` (4 by default), and similar keys can be changed. Without either flag, `model_providers.roller_api.*` keys are rejected. Keys that Roller manages, such as `base_url`, `wire_api`, and `env_key`, are rejected with a reference to the Roller flag to use instead, and settings must not overlap each other.
 - Settings are recorded in `lock.json` and `info.json`. A value is redacted only when its own key name resembles a credential (`token`, `api_key`, `password`, `secret`, ...); inline TOML table values are recorded verbatim. Use a new `--run-name` after changing them, and do not pass secrets this way.
+
+## Remote sandbox {#remote-sandbox}
+
+A single-agent Codex task list can run in a remote sandbox instead of a Docker container. `--sandbox-provider NAME --sandbox-template NAME` select the provider and its prebuilt template; `e2b` ships with Roller behind the `e2b` extra, and other providers register under the `roller.sandbox_providers` entry point.
+
+<Steps>
+
+1. Install the provider. For E2B, run `python -m pip install 'roller-agent[e2b]'` in Python 3.11 or later and set `E2B_API_KEY`.
+2. Prepare the template: `codex` 0.172.0 on the `PATH` and the collector's `roller-agent` version on its Python path, because Roller starts its request recorder inside the sandbox.
+3. Set `files.input_mode` to `copy` for tasks with explicit inputs.
+4. Run the task list:
+
+   ```bash
+   roller collect --tasks tasks.jsonl --harness codex --model "$MODEL" \
+     --codex-api-base "$MODEL_API_BASE" \
+     --sandbox-provider e2b --sandbox-template "$TEMPLATE"
+   ```
+
+</Steps>
+
+Roller copies the task outputs to `results/`, the native session to `trace.jsonl` and its ACTF conversion to `trace_ACTF.json`, and records the template version under `provenance` in the sample's `info.json`. The sandbox must reach the model endpoint, directly or through the provider's optional `route_http`. `--wire-trace full --capture-calls` also records the model requests and responses. For token IDs, add `--capture-calls --codex-chat-completions --token-ids` with a Chat Completions endpoint that returns them and that the collector can also reach.
+
+Tasks with a `user_simulator` or their own Docker image, `--bench` and `--keep-container-on-error` are not available in a remote sandbox. The [remote sandbox quickstart](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/remote-sandbox-codex-opencode) runs one task with Codex and with OpenCode, starting from dry runs that need no sandbox credentials.
 
 ## Multimodal input
 

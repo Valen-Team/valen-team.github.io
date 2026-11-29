@@ -31,9 +31,10 @@ roller view --help
 | `roller collect [OPTIONS]` | 读取 task，运行 Harness 并采集轨迹 |
 | `roller init [DIRECTORY]` | 将示例 task、配置模板和 benchmark 运行配置写入 `DIRECTORY/examples`（默认当前目录），已存在的文件保持不变 |
 | `roller view RUN_DIR` | 在 Viewer 中浏览已有 run |
-| `roller import [PATH ...]` | 把本机 Claude Code 和 Codex 会话导入成 run，参数见 [Import 参数](#import-参数) |
+| `roller import [PATH ...]` | 把本机 Claude Code、Codex、OpenCode 和 Pi 会话导入成 run，参数见 [Import 参数](#import-参数) |
 | `roller export RUN_DIR` | 把已有 run 导出为 Harbor 读取的轨迹格式 ATIF，或导出为 Hugging Face 数据集目录，参数见 [Export 参数](#export-参数) |
 | `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见 [Bench 参数](#bench-参数) |
+| `roller doctor` | 报告 Python 与 `roller-agent` 版本、Docker 是否可用、已安装的可选 extra 和发现的沙箱 provider；`--docker-binary` 指定要检查的 Docker CLI |
 | `roller clean [PATH]` | 清理已停止的采集进程留下的容器和 bundle 目录；`--dry-run` 先列出要清理的内容 |
 | `roller --version` | 查看当前安装的 Roller 版本 |
 
@@ -153,7 +154,7 @@ roller collect ... --retries 3 --retry-backoff 30
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
 | `--docker-image IMAGE` | 对应 Harness 固定镜像 | 覆盖本次运行使用的 Harness 镜像 |
-| `--sandbox-provider NAME` | `docker` | 为单代理 DeepSeek WildClawBench 选择 Docker、E2B 或已安装的 provider |
+| `--sandbox-provider NAME` | `docker` | 选择 Docker、E2B 或已安装的 provider；远程沙箱可运行 Claude Code 和 Stirrup、单智能体 Codex 与 OpenCode task 清单，以及 DeepSeek 的 WildClawBench |
 | `--sandbox-template TEMPLATE` | — | 选择远程 provider 时使用的模板 |
 | `--container-user USER` | `0` | 设置一次性容器用户，`image` 表示沿用镜像默认用户 |
 | `--docker-binary PATH` | `docker` | 指定 Docker CLI 的名称或路径 |
@@ -285,7 +286,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 | `roller collect --bench ...` | 转换、运行、评分并汇总 benchmark，推荐大多数用户使用 |
 | `roller bench run --config FILE` | 根据分层的 YAML 或 JSON 文件启动同一个 `collect --bench` 运行 |
 | `roller bench export ...` | 仅将 benchmark 转换为 task JSONL，不运行 task |
-| `roller bench report RUN_DIR` | 为已有 run 重新生成评分汇总 |
+| `roller bench report RUN_DIR` | 为已有 run 重新生成评分汇总；`--json` 或 `--format json` 把报告 JSON 直接输出到 stdout，不打印摘要 |
 
 常用命令形式如下：
 
@@ -293,7 +294,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
 ```
 
 推荐使用 `collect --bench`。它会在一条命令中完成任务转换、容器执行、评分和聚合，并在 run 目录保存 `tasks.jsonl` 与 `bench-report.json`。
@@ -349,13 +350,13 @@ roller export RUN_DIR [--format atif|hf|sft|tokens] [--output DIR] [--min-score 
 Import 参数用于选择要导入成 run 的本机会话和写入位置。
 
 ```bash
-roller import [PATH ...] [--harness claude-code|codex] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
+roller import [PATH ...] [--harness claude-code|codex|opencode|pi] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
 ```
 
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
-| `PATH ...` | `~/.claude/projects`、`~/.codex/sessions`、`~/.codex/archived_sessions` | 指定会话文件或目录；`CLAUDE_CONFIG_DIR`、`CODEX_HOME` 可改变默认目录 |
-| `--harness` | 两种都导 | 只导入 `claude-code` 或 `codex` 的会话 |
+| `PATH ...` | `~/.claude/projects`、`~/.codex/sessions`、`~/.codex/archived_sessions`、`~/.local/share/opencode`、`~/.pi/agent/sessions` | 指定会话文件或目录；`CLAUDE_CONFIG_DIR`、`CODEX_HOME`、`XDG_DATA_HOME`、`OPENCODE_DATA_DIR` 可改变默认目录 |
+| `--harness` | 四种都导 | 只导入 `claude-code`、`codex`、`opencode` 或 `pi` 的会话 |
 | `--output` | `runs` | 设置输出根目录 |
 | `--run-name` | `imported` | 设置 run 目录名 |
 | `--since` | 全部 | 只导入此日期及之后开始的会话 |

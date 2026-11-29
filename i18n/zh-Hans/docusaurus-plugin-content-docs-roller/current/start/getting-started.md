@@ -35,7 +35,7 @@ $ uv venv --python 3.11
 $ source .venv/bin/activate
 $ uv pip install roller-agent
 $ roller --version
-Roller 0.7.0
+Roller 0.8.0
 ```
 
 </TabItem>
@@ -46,7 +46,7 @@ $ python3 -m venv .venv
 $ source .venv/bin/activate
 $ python -m pip install roller-agent
 $ roller --version
-Roller 0.7.0
+Roller 0.8.0
 ```
 
 </TabItem>

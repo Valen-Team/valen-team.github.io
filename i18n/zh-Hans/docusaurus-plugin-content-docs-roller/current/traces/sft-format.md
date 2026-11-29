@@ -71,8 +71,22 @@ SFT record 不包含 schema version、task/model、usage、时间戳、step ID�
 原生事件和请求行仅用于发现可能的上下文变化；分段内容及其校验依据来自捕获的
 主 Agent Calls。两种来源可能不一致，因此不能直接用原生事件填充 SFT 内容。
 `info.json` 中每段记录路径、顺序
-`window_index`、`boundary_source`（`initial`、`native_boundary` 或
-`observed_context_change`）、可选的原生 `boundary_event_id` 及首尾 Call ID。
+`window_index`、`boundary_source`（`initial`、`native_boundary`、
+`observed_context_change` 或 `summary_request`）、可选的原生 `boundary_event_id`
+及首尾 Call ID。
+
+因捕获的 prompt 不再延续上一窗口而开启的窗口（`observed_context_change`）还记录
+`window_break`，说明哪个延续条件不成立：
+
+| `window_break.reason` | 含义 |
+| --- | --- |
+| `tools_changed` | 工具定义与上一窗口不同 |
+| `message_differs` | 上一窗口中的某条消息重放后不一致。`message_index` 和 `role` 指出第一条这样的消息，`difference` 说明不一致之处：`image`（图片部分）、`text`、`tool_calls`、`reasoning`、`missing`（新 prompt 在它之前就结束）或 `other` |
+| `assistant_beyond_prefix` | 新 prompt 在上一窗口之后还有 assistant 消息，`message_index` 指出它 |
+| `after_summary_request` | 上一窗口是摘要请求，摘要请求总是单独成为一个窗口 |
+
+Harness 以不同方式重放先前的图片（丢弃、换成占位符、重新编码，或在 tool 消息和其后的
+user 消息之间移动）时，显示为 `message_differs` 且 `difference: image`。
 root Calls 按顺序绑定 ACTF 主干步骤。Codex 和 OpenClaw 以主 Agent 身份发送压缩摘要
 请求；这类 Call 仅在与下一个主干步骤不匹配、且其文本原样记录在随后的原生压缩行中时
 才会被跳过。其他多余的 root Call，或没有对应 Call 的合成 assistant step，均会使 SFT

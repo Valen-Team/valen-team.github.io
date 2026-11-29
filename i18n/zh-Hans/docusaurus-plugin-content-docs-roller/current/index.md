@@ -8,9 +8,9 @@ mdx:
 
 # Roller 文档
 
-Roller 记录每次 Agent 运行的完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息，适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。所有 Harness 写出相同的轨迹文件，供 Viewer、SFT 训练数据和数据集导出使用：
+Roller 记录每次 Agent 运行的完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息，适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。它在你的 Task 或 7 个 Benchmark 上运行 8 种 Harness，导入本机已有的 4 种 Harness 会话，并以同一种格式写出每次 run，供 Viewer、SFT 训练数据和数据集导出使用：
 
-<ThemedImage alt="轨迹数据流：采集或导入的 Harness session 复制为 trace.jsonl 并转换为 trace_ACTF.json，再生成 trace_SFT.json 和 sft.jsonl；roller export 把 session 脱敏后导出为 Hugging Face 数据集，并把统一轨迹转换为 ATIF；--capture-calls 开启压缩分段导出，--wire-trace full 将请求体保存到 wire_trace.jsonl" sources={{light: '/img/roller/pipeline-zh-Hans.svg', dark: '/img/roller/pipeline-zh-Hans-dark.svg'}}/>
+<ThemedImage alt="Roller 的四种用法。训练数据：roller export --format sft 导出保留 reasoning、图片和上下文压缩分段的 SFT 记录。Benchmark 评测：roller collect --bench 用 8 种 Harness 运行 7 个 Benchmark 并完成各 sample 评分。本机会话：roller import 把本机的 Claude Code、Codex、OpenCode 和 Pi 会话导入成一次 run。数据集：roller export --format hf 导出脱敏后的 Hugging Face 数据集目录。四种用法写的是同一个运行目录，用 roller view 打开。" sources={{light: '/img/roller/hero-zh-Hans.svg', dark: '/img/roller/hero-zh-Hans-dark.svg'}}/>
 
 初次使用 Roller 时，建议先阅读 [Roller 简介](/zh-Hans/roller/start/introduction/)。该页解释 Task、Harness、rollout、run 和 trace，无需配置环境。
 
@@ -57,10 +57,10 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 | Harness | 模型服务协议 | 常见用途 |
 | --- | --- | --- |
 | OpenClaw（默认） | OpenAI Responses 或 Chat Completions | 自定义/开源模型、多模态输入和动态 User Simulator |
-| Codex | Responses | Codex CLI 工具轨迹 |
+| Codex | Responses | Codex CLI 工具轨迹和远程沙箱 |
 | Claude Code | Anthropic <code>/v1/messages</code> | Claude Code 工具、native thinking 和远程沙箱 |
 | Hermes | OpenAI Chat Completions | 原生请求与工具消息轨迹 |
-| OpenCode | OpenAI Chat Completions | 原生 CLI session 和文件工具 |
+| OpenCode | OpenAI Chat Completions | 原生 CLI session、文件工具和远程沙箱 |
 | DeepSeek Harness | DeepSeek Chat Completions | 原生 SDK session、持久 Bash 和 E2B 沙箱 |
 | Pi Agent | OpenAI Chat Completions | 原生 AgentSession 和编程工具 |
 | Stirrup | OpenAI Chat Completions | 宿主机 Agent 循环（`code_exec`、`view_image`、`finish`），配合离线容器或远程沙箱 |
@@ -72,10 +72,10 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 | Harness | Docker | 远程沙箱 | User Simulator | `--capture-calls` 与 `--token-ids` | `roller import` | 预构建镜像 |
 | --- | --- | --- | --- | --- | --- | --- |
 | OpenClaw | 支持 | — | 支持 | 支持 | — | 上游（`ghcr.io/openclaw/openclaw:2026.11.10`） |
-| Codex | 支持 | — | 支持 | 支持（`--token-ids` 需 `--codex-chat-completions`） | 支持（`~/.codex`） | `ghcr.io/valen-team/roller-codex:0.172.0` |
+| Codex | 支持 | 单智能体任务（`--sandbox-provider`） | 支持 | 支持（`--token-ids` 需 `--codex-chat-completions`） | 支持（`~/.codex`） | `ghcr.io/valen-team/roller-codex:0.172.0` |
 | Claude Code | 支持 | 支持（`--sandbox-provider`） | 支持 | 支持（`--token-ids` 需 `--claude-chat-completions`） | 支持（`~/.claude`） | 本地构建（`docker/claude-code`） |
 | Hermes | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-hermes:8fc037444731` |
-| OpenCode | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-opencode:1.19.6` |
+| OpenCode | 支持 | 单智能体任务（`--sandbox-provider`） | 支持 | 支持 | 支持（`~/.local/share/opencode`） | `ghcr.io/valen-team/roller-opencode:1.19.6` |
 | DeepSeek Harness | 支持 | 仅 WildClawBench（`e2b` / `roller.sandbox_providers`） | 支持 | 支持 | — | `ghcr.io/valen-team/roller-deepseek:0.2.2rc2` |
-| Pi Agent | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-pi:1.6.1` |
+| Pi Agent | 支持 | — | 支持 | 支持 | 支持（`~/.pi/agent/sessions`） | `ghcr.io/valen-team/roller-pi:1.6.1` |
 | Stirrup | 支持 | 支持（`roller.sandbox_providers`） | — | 支持 | — | 基础镜像（`python:3.13-slim`） |

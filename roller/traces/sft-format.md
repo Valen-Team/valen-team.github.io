@@ -80,9 +80,24 @@ captured root Calls supply the prompt and response used to build and verify each
 record. The two sources can differ; therefore a native hint alone never supplies
 SFT content.
 `info.json` records each segment path, sequential `window_index`,
-`boundary_source` (`initial`,
-`native_boundary`, or `observed_context_change`), optional native
-`boundary_event_id`, and first/last Call IDs.
+`boundary_source` (`initial`, `native_boundary`, `observed_context_change`,
+or `summary_request`), optional native `boundary_event_id`, and first/last
+Call IDs.
+
+A window that starts because the captured prompt stopped continuing the
+previous window, `observed_context_change`, also records `window_break`, the
+continuation condition that failed:
+
+| `window_break.reason` | Meaning |
+| --- | --- |
+| `tools_changed` | The tool definitions differ from those of the previous window |
+| `message_differs` | A message the previous window held is replayed differently. `message_index` and `role` name the first such message, and `difference` says where: `image` (its image parts), `text`, `tool_calls`, `reasoning`, `missing` (the new prompt ends before it) or `other` |
+| `assistant_beyond_prefix` | The new prompt holds an assistant message after the previous window; `message_index` names it |
+| `after_summary_request` | The previous window was a summary request, which is always a window of its own |
+
+A Harness that replays an earlier image differently, dropped, replaced by a
+placeholder, re-encoded, or moved between the tool message and the user message
+after it, shows up as `message_differs` with `difference: image`.
 Root Calls are bound to ACTF main steps in order. Codex and OpenClaw send
 compaction summary requests under the main identity; such a Call is skipped only
 when it does not match the next main step and the following native compaction

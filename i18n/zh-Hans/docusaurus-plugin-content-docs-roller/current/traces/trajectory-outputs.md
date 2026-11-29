@@ -273,7 +273,7 @@ SFT 表达的是从 session 事件重建的逻辑对话，不是每次 provider 
 
 压缩分段则从真实捕获的请求上下文开始。额外字段 `target_start_index` 标记首个
 受监督的 assistant 消息；其后的 assistant 消息也参与训练，夹在中间的 user/tool
-消息仅提供上下文。`info.json` 的分段元数据记录路径、顺序、边界来源和 Call ID。
+消息仅提供上下文。`info.json` 的分段元数据记录路径、顺序、边界来源和 Call ID；因观察到上下文变化而开启的窗口还在 `window_break` 中记录原因，见 [SFT 格式](/roller/traces/sft-format/)。
 无法无损表示捕获的输入时，Roller 标记 SFT 不可用并保留 raw/ACTF 证据。
 使用 `--no-keep-thinking` 时，分段 prompt 和目标中的 reasoning 都会清空，与线性 SFT 一致。
 压缩分段须由理解目标范围的读取器显式使用；原有 run 级 `sft.jsonl` 只含线性记录。

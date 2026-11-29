@@ -31,7 +31,7 @@ Saving only the final response loses most of that context. Roller keeps the task
 1. **Describe the work.** Write one or more Tasks in JSON or JSONL. A Task can contain a prompt, input files, Context files, setup commands, and an output directory.
 2. **Choose how the agent runs.** Select a Harness and a model. The Harness starts the agent runtime and connects it to its tools and model API.
 3. **Check the plan.** A dry-run validates the tasks and shows which rollouts Roller will create.
-4. **Run in isolation.** Every Task and model combination runs in its own Docker container.
+4. **Run in isolation.** Every Task and model combination runs in its own Docker container, or in a remote sandbox for the Harnesses that support one.
 5. **Inspect or reuse the result.** Open the run in the Viewer, compare traces, or collect the generated SFT records.
 
 </Steps>
@@ -83,6 +83,19 @@ A successful rollout normally contains:
 | <code>info.json</code> | Records status, timing, usage, versions, and provenance. |
 
 The run also contains a combined <code>sft.jsonl</code> for eligible linear samples. Compacted segments remain in each sample directory. [Trajectory outputs](/roller/traces/trajectory-outputs/) specifies the exact retention and failure rules.
+
+## Importing sessions you already have
+
+`roller import` turns the agent sessions already on your machine into a run without a container, a model endpoint or a task list. It reads four Harnesses, and each session becomes a sample with its native session and ACTF trajectory, like a collected one. Whether a session also exports SFT depends on what the Harness recorded:
+
+| Harness | Sessions read | SFT export |
+| --- | --- | --- |
+| Claude Code | `~/.claude/projects` | One linear record, unless the context was compacted |
+| Codex | `~/.codex/sessions`, `~/.codex/archived_sessions` | One linear record, unless the context was compacted |
+| OpenCode | `opencode.db` in `~/.local/share/opencode` | One linear record, unless the context was compacted |
+| Pi | `~/.pi/agent/sessions` | One record per model call, only when the captured Calls are saved next to the session and every call verifies against them |
+
+[Session import](/roller/traces/import/) lists the files read, the cases without SFT and how to prepare an upload.
 
 ## Choosing a Harness
 

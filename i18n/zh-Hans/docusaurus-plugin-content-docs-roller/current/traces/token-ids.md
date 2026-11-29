@@ -139,6 +139,6 @@ roller export runs/my-run --format tokens
 
 ## 适用范围
 
-- `--token-ids` 需要 `--capture-calls`。在 Roller 0.7.0 及之后版本中，`--token-ids` 同样支持远程沙箱（`--sandbox-provider`）：在采集端（以及需要沙箱内代理的沙箱模板）安装 Roller 0.7.0+，Roller 会将 `token_ids.jsonl` 回收到 sample 中。
+- `--token-ids` 需要 `--capture-calls`。在 Roller 0.7.0 及之后版本中，`--token-ids` 同样支持远程沙箱（`--sandbox-provider`），Codex 和 OpenCode 自 Roller 0.8.0 起支持：在采集端（以及需要沙箱内代理的沙箱模板）安装 Roller 0.7.0+，Roller 会将 `token_ids.jsonl` 回收到 sample 中。
 - token id 是所服务模型的分词器编号。请把模型名称和版本与数据一起保存。
 - `roller export --format hf` 不包含 `token_ids.jsonl`。加上 `--include-runs` 时会复制 sample 的全部文件，其中包括 token id。文本脱敏作用不到 token id，除非打算公开这些 token，请在 `--redact-rules` 文件里加上 `"exclude": ["samples/*/token_ids.jsonl"]`。

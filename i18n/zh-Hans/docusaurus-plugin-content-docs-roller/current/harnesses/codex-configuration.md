@@ -24,7 +24,7 @@ Codex Harness 适用于以下场景：
 
 ## 准备条件
 
-- 已安装 Roller，Docker daemon 可用。
+- 已安装 Roller，Docker daemon 可用，或使用[远程沙箱](#remote-sandbox)。
 - 实现 Responses API 的模型服务，以及它的 API 地址、API Key 和模型 ID。仅 `/v1/chat/completions` 可用并不代表 Codex 能够运行。
 
 <Steps>
@@ -195,6 +195,29 @@ roller collect ... \
 - Codex 会静默忽略无法识别的键，拼写错误的键不会生效，仅当值的类型不正确时才会报错，因此须仔细核对键名。
 - 使用 `--api-base` 或 `--codex-api-base` 时，Roller 定义的 model provider 名为 `roller_api`。其 `stream_idle_timeout_ms`（默认 300000 毫秒）、`stream_max_retries`（默认 5）、`request_max_retries`（默认 4）等键可以调整；两个参数均未指定时，`model_providers.roller_api.*` 会被拒绝。`base_url`、`wire_api`、`env_key` 等由 Roller 管理的键会被拒绝，并提示应使用的 Roller 参数；各项设置之间也不得重叠。
 - 设置会写入 `lock.json` 和 `info.json`。仅当键名本身类似凭证（`token`、`api_key`、`password`、`secret` 等）时，对应的值才会被脱敏；TOML 内联表形式的值按原样记录。修改设置后请使用新的 `--run-name`。请勿通过此方式传递密钥。
+
+## 远程沙箱 {#remote-sandbox}
+
+单智能体 Codex task 清单可以在远程沙箱而不是 Docker 容器中运行。`--sandbox-provider NAME --sandbox-template NAME` 选择 provider 及其预构建模板；`e2b` 随 Roller 提供（`e2b` extra），其他 provider 在 `roller.sandbox_providers` entry point 下注册。
+
+<Steps>
+
+1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。
+2. 准备模板：`PATH` 中有 `codex` 0.172.0，Python 路径中安装与采集端相同版本的 `roller-agent`，因为 Roller 会在沙箱内启动请求记录器。
+3. 带有显式输入的 task 需将 `files.input_mode` 设为 `copy`。
+4. 运行 task 清单：
+
+   ```bash
+   roller collect --tasks tasks.jsonl --harness codex --model "$MODEL" \
+     --codex-api-base "$MODEL_API_BASE" \
+     --sandbox-provider e2b --sandbox-template "$TEMPLATE"
+   ```
+
+</Steps>
+
+Roller 把 task 输出复制到 `results/`，原生会话写入 `trace.jsonl`，其 ACTF 转换写入 `trace_ACTF.json`，并在 sample 的 `info.json` 的 `provenance` 中记录模板版本。沙箱需能直接或经 provider 可选的 `route_http` 访问模型端点。加上 `--wire-trace full --capture-calls` 还会记录模型请求和响应。采集 token ID 时，加上 `--capture-calls --codex-chat-completions --token-ids`，并使用能返回 token ID 且采集端也能访问的 Chat Completions 端点。
+
+远程沙箱不支持带 `user_simulator` 或自带 Docker 镜像的 task，也不支持 `--bench` 和 `--keep-container-on-error`。[远程沙箱快速上手](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/remote-sandbox-codex-opencode) 用 Codex 和 OpenCode 运行同一条 task，从无需沙箱凭据的 dry run 开始。
 
 ## 多模态输入
 

@@ -31,9 +31,10 @@ Choose the command for the job first, then add that command's flags.
 | `roller collect [OPTIONS]` | Reads tasks, runs a Harness, and collects trajectories |
 | `roller init [DIRECTORY]` | Writes the example tasks, configuration templates, and benchmark run configurations to `DIRECTORY/examples` (default: the current directory); existing files are kept |
 | `roller view RUN_DIR` | Opens an existing run in the Viewer |
-| `roller import [PATH ...]` | Imports the local Claude Code and Codex sessions as a run, with flags in [Import flags](#import-flags) |
+| `roller import [PATH ...]` | Imports the local Claude Code, Codex, OpenCode and Pi sessions as a run, with flags in [Import flags](#import-flags) |
 | `roller export RUN_DIR` | Exports an existing run as ATIF, the trajectory format Harbor reads, or as a Hugging Face dataset folder, with flags in [Export flags](#export-flags) |
 | `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in [Bench flags](#bench-flags) |
+| `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check |
 | `roller clean [PATH]` | Removes the containers and bundle directories that stopped collectors left behind; `--dry-run` lists them first |
 | `roller --version` | Shows the installed Roller version |
 
@@ -153,7 +154,7 @@ These flags select the image, Docker runtime settings, and model-service connect
 | Flag | Default | Purpose |
 | --- | --- | --- |
 | `--docker-image IMAGE` | Pinned image for the Harness | Overrides the Harness image for this run |
-| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed provider for single-agent DeepSeek WildClawBench runs |
+| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed provider; remote sandboxes run Claude Code and Stirrup, single-agent Codex and OpenCode task lists, and DeepSeek on WildClawBench |
 | `--sandbox-template TEMPLATE` | — | Template to use when a remote provider is selected |
 | `--container-user USER` | `0` | Sets the disposable container user, `image` keeps the image default |
 | `--docker-binary PATH` | `docker` | Selects the Docker CLI name or path |
@@ -285,7 +286,7 @@ Bench flags convert an external benchmark into Roller tasks, run collection, gra
 | `roller collect --bench ...` | Converts, runs, grades, and summarizes a benchmark, recommended for most users |
 | `roller bench run --config FILE` | Starts the same `collect --bench` run from layered YAML or JSON files |
 | `roller bench export ...` | Converts a benchmark to task JSONL without running tasks |
-| `roller bench report RUN_DIR` | Regenerates a grading summary for an existing run |
+| `roller bench report RUN_DIR` | Regenerates a grading summary for an existing run; `--json` or `--format json` prints the report JSON to stdout instead of the summary |
 
 Common command forms:
 
@@ -293,7 +294,7 @@ Common command forms:
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
 ```
 
 Prefer `collect --bench`. It converts tasks, runs containers, grades results, and aggregates them in one command, then saves `tasks.jsonl` and `bench-report.json` in the run directory.
@@ -349,13 +350,13 @@ The command does not modify the run. `--format atif` writes one `trajectory.json
 Import flags select the local sessions to turn into a run and where to write it.
 
 ```bash
-roller import [PATH ...] [--harness claude-code|codex] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
+roller import [PATH ...] [--harness claude-code|codex|opencode|pi] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
 ```
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
-| `PATH ...` | `~/.claude/projects`, `~/.codex/sessions`, `~/.codex/archived_sessions` | Selects session files or directories; `CLAUDE_CONFIG_DIR` and `CODEX_HOME` move the defaults |
-| `--harness` | Both | Imports only `claude-code` or `codex` sessions |
+| `PATH ...` | `~/.claude/projects`, `~/.codex/sessions`, `~/.codex/archived_sessions`, `~/.local/share/opencode`, `~/.pi/agent/sessions` | Selects session files or directories; `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME` and `OPENCODE_DATA_DIR` move the defaults |
+| `--harness` | All four | Imports only `claude-code`, `codex`, `opencode` or `pi` sessions |
 | `--output` | `runs` | Sets the output root |
 | `--run-name` | `imported` | Sets the run directory name |
 | `--since` | All | Imports the sessions that started on or after this date |

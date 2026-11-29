@@ -24,7 +24,7 @@ Pass first-turn images through `files.attach_images`. Subagents are available wi
 
 ## Prerequisites
 
-- Roller installed, and a working Docker daemon.
+- Roller installed, and a working Docker daemon or a [remote sandbox](#remote-sandbox).
 - An OpenAI Chat Completions service with streaming and tool-call support, with its API address, an API key, and a model ID.
 
 <Steps>
@@ -114,6 +114,29 @@ This table lists OpenCode-specific runtime flags only. See [Configure the model 
 
 The same settings apply when OpenCode is the Task Agent or User Simulator. After changing the image, API address, context window, step limit, or tool selection, use a new `--run-name` to avoid a conflict with the previous run configuration.
 
+## Remote sandbox {#remote-sandbox}
+
+A single-agent OpenCode task list can run in a remote sandbox instead of a Docker container. `--sandbox-provider NAME --sandbox-template NAME` select the provider and its prebuilt template; `e2b` ships with Roller behind the `e2b` extra, and other providers register under the `roller.sandbox_providers` entry point.
+
+<Steps>
+
+1. Install the provider. For E2B, run `python -m pip install 'roller-agent[e2b]'` in Python 3.11 or later and set `E2B_API_KEY`.
+2. Prepare the template as the [OpenCode runtime guide](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/README.md) describes: the pinned OpenCode CLI 1.19.6 and its plugin dependencies, and the collector's `roller-agent` version on its Python path.
+3. Set `files.input_mode` to `copy` for tasks with explicit inputs.
+4. Run the task list:
+
+   ```bash
+   roller collect --tasks tasks.jsonl --harness opencode --model "$MODEL" \
+     --opencode-api-base "$MODEL_API_BASE" \
+     --sandbox-provider e2b --sandbox-template "$TEMPLATE"
+   ```
+
+</Steps>
+
+Roller copies the task outputs to `results/`, the native session to `trace.jsonl` and its ACTF conversion to `trace_ACTF.json`, and records the template version under `provenance` in the sample's `info.json`. The sandbox must reach the model endpoint, directly or through the provider's optional `route_http`. `--wire-trace full --capture-calls` also records the model requests and responses. For `--token-ids`, use a Chat Completions endpoint that returns token IDs and that the collector can also reach.
+
+Tasks with a `user_simulator` or their own Docker image, `--bench` and `--keep-container-on-error` are not available in a remote sandbox. The [remote sandbox quickstart](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/remote-sandbox-codex-opencode) runs one task with Codex and with OpenCode, starting from dry runs that need no sandbox credentials.
+
 ## Multimodal input
 
 OpenCode can use `bash`, `read`, `write`, `edit`, `apply_patch`, `glob`, and `grep`. Vision-capable models and services can open local images through `read`. For a text-only model, disable the image-input declaration with `--no-opencode-vision`.
@@ -131,6 +154,8 @@ Multi-turn messages for the same participant resume one OpenCode session, so con
 Collection does not automatically share sessions, update OpenCode, or enable MCP, subagents, and network tools. Context and skill files remain readable by path.
 
 `--opencode-native-tools` permits the remaining tools of the native registry, including network tools. Subagents stay tied to `--capture-calls`, and the Explore subagent keeps its `bash/read/glob/grep` profile. See [Harness tool availability](/roller/harnesses/tool-availability/).
+
+OpenCode sessions already on a machine, outside a collection, become a run with `roller import --harness opencode`; see [Session import](/roller/traces/import/) and the [OpenCode local import walkthrough](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/opencode-local-import).
 
 ### Trajectory files
 

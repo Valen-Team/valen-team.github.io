@@ -324,7 +324,9 @@ Compaction segments instead start with the actual captured request context.
 Their extra `target_start_index` marks the first supervised assistant message;
 subsequent assistant messages are targets, while intervening user/tool messages
 remain context. Segment metadata in `info.json` records paths, order, boundary
-source, and Call IDs. If captured input cannot be represented faithfully,
+source, and Call IDs; a window started by an observed context change also
+records why in `window_break`, see
+[SFT format](/roller/traces/sft-format/). If captured input cannot be represented faithfully,
 Roller records SFT as unavailable and retains raw/ACTF evidence.
 With `--no-keep-thinking`, reasoning is cleared from segment prompts as well as
 targets, matching linear SFT.

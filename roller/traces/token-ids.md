@@ -139,6 +139,6 @@ A subagent has its own sequences. A conversation that was compacted continues in
 
 ## Scope
 
-- `--token-ids` needs `--capture-calls`. In Roller 0.7.0 and later, `--token-ids` also works in a remote sandbox (`--sandbox-provider`): install Roller 0.7.0+ on the collector (and in the sandbox template when the proxy runs inside the sandbox), and Roller saves `token_ids.jsonl` into the sample.
+- `--token-ids` needs `--capture-calls`. In Roller 0.7.0 and later, `--token-ids` also works in a remote sandbox (`--sandbox-provider`), and for Codex and OpenCode in Roller 0.8.0 and later: install Roller 0.7.0+ on the collector (and in the sandbox template when the proxy runs inside the sandbox), and Roller saves `token_ids.jsonl` into the sample.
 - Token ids are numbers of the tokenizer of the served model. Keep the model name and revision with the data.
 - `roller export --format hf` leaves `token_ids.jsonl` out. With `--include-runs` it copies every file of the samples, token ids included. Text redaction does not reach token ids, so add `"exclude": ["samples/*/token_ids.jsonl"]` to the `--redact-rules` file unless the tokens are meant to be published.
