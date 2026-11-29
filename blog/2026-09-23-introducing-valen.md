@@ -3,6 +3,7 @@ slug: introducing-valen
 title: "Introducing Valen: open multimodal decisions"
 description: "The first open Valen release, a preview checkpoint, and general training data."
 authors: [valen]
+image: /img/valen-glass-scene.webp
 tags: [models, release]
 ---
 

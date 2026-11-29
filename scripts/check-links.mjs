@@ -15,8 +15,8 @@ for (const [file,html] of content) {
     const target = new URL(href,current);
     if (target.origin !== 'https://valen-team.github.io') continue;
     const path = decodeURIComponent(target.pathname);
-    // Docusaurus's generated error pages advertise virtual localized 404 URLs.
-    if (file.endsWith('404.html') && /^\/(?:zh-Hans\/)?404(?:\.html)?\/$/.test(path)) continue;
+    // Error pages advertise virtual localized 404 URLs (Docusaurus metadata, and the header's language switch before hydration).
+    if (file.endsWith('404.html') && /^\/(?:zh-Hans\/)?404(?:\.html)?\/?$/.test(path)) continue;
     let destination = join(root,path);
     if (path.endsWith('/')) destination = join(destination,'index.html');
     if (!existsSync(destination) && existsSync(join(destination,'index.html'))) destination = join(destination,'index.html');

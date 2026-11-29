@@ -28,6 +28,13 @@ for (const locale of ['en', 'zh-Hans']) {
       entries.push({title, path, locale, section, text});
     }
   }
+  // News posts: every post sets its slug; the date prefix is not part of the URL.
+  const news = join(root, locale === 'en' ? 'blog' : 'i18n/zh-Hans/docusaurus-plugin-content-blog');
+  for (const file of walk(news)) {
+    const [, fm, body] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+    const text = body.replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|!]/g,' ').replace(/\s+/g,' ').trim();
+    entries.push({title: field(fm, 'title'), path: `${prefix}/news/${field(fm, 'slug')}/`, locale, section: locale === 'en' ? 'News' : '动态', text});
+  }
 
 }
 writeFileSync(join(root,'static/search-index.json'), JSON.stringify(entries));

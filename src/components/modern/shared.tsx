@@ -1,16 +1,22 @@
 import React,{createContext,useEffect,useRef,useId} from 'react';
 import {useLocation} from '@docusaurus/router';
 import Link from '@docusaurus/Link';
+import {usePluginData} from '@docusaurus/useGlobalData';
 import {useChinese} from '../Content';
-import {ArrowUpRight, BookOpen, Bot, Brain, Clapperboard, Database, FileText, GitBranch, ListChecks, Rocket, Route, ScanSearch, Server, SlidersHorizontal, Trophy, Upload, Wrench} from 'lucide-react';
-export const isModern = (path: string) => /^\/(?:zh-Hans\/?)?$/.test(path) || /\/(?:minimal|docs|cookbook|roller)(?:\/|$)/.test(path);
+import {ArrowUpRight, BookOpen, Bot, Brain, CalendarDays, Clapperboard, Database, FileText, GitBranch, ListChecks, Newspaper, Rocket, Route, ScanSearch, Server, SlidersHorizontal, Trophy, Upload, Wrench} from 'lucide-react';
+// The landing pages use the floating header; every other page, including 404, uses the documentation header.
+export const isLanding = (path: string) => /^\/(?:zh-Hans\/)?(?:minimal\/?)?$/.test(path);
 export const isCookbook = (path: string) => /^\/(?:zh-Hans\/)?cookbook(?:\/|$)/.test(path);
 export const isRoller = (path: string) => /^\/(?:zh-Hans\/)?roller(?:\/|$)/.test(path);
 export const isRollerCookbook = (path: string) => /^\/(?:zh-Hans\/)?roller\/cookbook(?:\/|$)/.test(path);
-export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller)(?:\/|$)/.test(path);
+export const isNews = (path: string) => /^\/(?:zh-Hans\/)?news(?:\/|$)/.test(path);
+export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller|news)(?:\/|$)/.test(path);
 // A doc page's explicit frontmatter description, rendered under its H1 by the Heading wrapper.
 export const LedeContext = createContext<string | undefined>(undefined);
-export const docSection = (path: string) => isCookbook(path) ? 'cookbook' : isRoller(path) ? 'roller' : 'docs';
+export const docSection = (path: string) => isCookbook(path) ? 'cookbook' : isRoller(path) ? 'roller' : isNews(path) ? 'news' : 'docs';
+// Listed news posts, newest first, from plugins/news.cjs.
+export type NewsPost = {title: string; permalink: string; date: string; description: string; readingTime?: number; authors: string[]; tags: {label: string; permalink: string}[]; cover?: string};
+export const useNewsPosts = () => (usePluginData('news') as {posts: NewsPost[]}).posts;
 // The supplied Valen mark, rendered as a monochrome SVG mask; source image is unchanged.
 export function ModernMark(){const id=useId().replaceAll(':','');return <svg width="30" height="26" viewBox="140 210 740 580" fill="none" aria-hidden="true"><defs><filter id={`mark-filter-${id}`} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.2126 -.7152 -.0722 1 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 1 1"/></feComponentTransfer></filter><mask id={`mark-mask-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="/img/valen-mark.png" width="1000" height="1000" filter={`url(#mark-filter-${id})`}/></mask></defs><path fill="currentColor" mask={`url(#mark-mask-${id})`} d="M0 0h1000v1000H0z"/></svg>;}
 export function ModernBrand(){return <Link className="modern-brand" to="/" aria-label="Valen"><ModernMark/><span>valen</span></Link>;}
@@ -22,7 +28,8 @@ const projects = [
 ];
 export function ProjectCards({onNavigate}: {onNavigate?:()=>void}) {
   const zh = useChinese();
-  const current = isRoller(useLocation().pathname) ? 'roller' : 'docs';
+  const {pathname} = useLocation();
+  const current = isRoller(pathname) ? 'roller' : isModernDoc(pathname) && !isNews(pathname) ? 'docs' : undefined;
   return <>{projects.map(project => <Link key={project.key} to={project.to} onClick={onNavigate}
     className={`modern-project-card${current === project.key ? ' selected' : ''}`} aria-current={current === project.key ? 'true' : undefined}>
     {project.key === 'roller' ? <RollerMark/> : <ModernMark/>}
@@ -57,6 +64,12 @@ export const rollerCookbookGroups = [
  {icon:Rocket,title:['Get started','开始使用'],items:[['cookbook','Cookbook overview','教程概览']]},
  {icon:Upload,title:['Collect & publish','采集与发布'],items:[['cookbook/wildclawbench-open-models','WildClawBench with two self-hosted models','用两个自部署模型采集 WildClawBench']]},
 ];
+// News: all posts and tags, then each year's posts, newest first.
+const newsGroups = (posts: NewsPost[]) => [
+ {icon:Newspaper,title:['News','动态'],items:[['/news/','All posts','全部文章'],['/news/tags/','Tags','标签']]},
+ ...Array.from(new Set(posts.map(post => post.date.slice(0, 4)))).map(year => ({icon:CalendarDays,title:[year,year],
+  items:posts.filter(post => post.date.startsWith(year)).map(post => [post.permalink.replace(/^\/zh-Hans/, '').replace(/\/?$/, '/'), post.title, post.title])})),
+];
 const deploymentChildren: Record<string, string[][]> = {
  'benches/qwenclawbench': [['benches/qwenclawbench-evaluation-2026-09-17','Audited evaluation, 2026-09','审计评测（2026-09）']],
  'jevalkit': [['jevalkit/quickstart','Quickstart','快速开始'],['jevalkit/models','Model interfaces','模型接入'],['jevalkit/benchmarks','Benchmarks and scoring','基准与评分']],
@@ -74,7 +87,8 @@ export function ModernSidebar({onNavigate}: {onNavigate?:()=>void}) {
   const {pathname} = useLocation();
   const currentPath = pathname.replace(/^\/zh-Hans/, '');
   const section = docSection(pathname);
-  const groups = section === 'cookbook' ? cookbookGroups : section === 'roller' ? (isRollerCookbook(pathname) ? rollerCookbookGroups : rollerGroups) : docGroups;
+  const posts = useNewsPosts();
+  const groups = section === 'cookbook' ? cookbookGroups : section === 'roller' ? (isRollerCookbook(pathname) ? rollerCookbookGroups : rollerGroups) : section === 'news' ? newsGroups(posts) : docGroups;
   const renderLink = ([id, en, cn, badge, trailingBadge]: string[]) => {
     const path = id.startsWith('/') ? id : `/${section}/${id ? `${id}/` : ''}`;
     return <Link to={path} className={currentPath === path ? 'active' : ''}
