@@ -2,6 +2,9 @@ import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {themes} from 'prism-react-renderer';
 
+// Doc pages link to their source file; Chinese pages to the translation under i18n/zh-Hans.
+const docSource = {editUrl: 'https://github.com/Valen-Team/valen-team.github.io/edit/main/', editLocalizedFiles: true, showLastUpdateTime: true};
+
 const config: Config = {
   title: 'Valen Team',
   customFields: {decisionProxyUrl: process.env.VALEN_DEMO_PROXY_URL || 'https://api.valen-team.workers.dev/v1/decisions'},
@@ -20,7 +23,7 @@ const config: Config = {
     localeConfigs: {en: {label: 'English', htmlLang: 'en'}, 'zh-Hans': {label: '简体中文', htmlLang: 'zh-CN'}},
   },
   presets: [['classic', {
-    docs: {sidebarPath: './sidebars.ts', showLastUpdateTime: false},
+    docs: {sidebarPath: './sidebars.ts', ...docSource},
     blog: {
       routeBasePath: 'news',
       blogTitle: 'News & releases',
@@ -35,10 +38,10 @@ const config: Config = {
   } satisfies Preset.Options]],
   plugins: ['./plugins/cookbook-redirects.cjs', './plugins/llms-txt.cjs', ['@docusaurus/plugin-content-docs', {
     id: 'cookbook', path: 'cookbook', routeBasePath: 'cookbook',
-    sidebarPath: './cookbook-sidebars.ts', showLastUpdateTime: false,
+    sidebarPath: './cookbook-sidebars.ts', ...docSource,
   }], ['@docusaurus/plugin-content-docs', {
     id: 'roller', path: 'roller', routeBasePath: 'roller',
-    sidebarPath: './roller-sidebars.ts', showLastUpdateTime: false,
+    sidebarPath: './roller-sidebars.ts', ...docSource,
   }]],
   themeConfig: {
     image: 'img/social-card.png',

@@ -206,15 +206,16 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
 /* Deployment routes sit beneath their SGLang overview in both sidebars. */
 .modern-sidebar-nav .modern-doc-list,
 .modern-sidebar-nav .modern-doc-children {list-style:none;margin:0;padding:0;}
-.modern-sidebar-nav .modern-doc-children {margin:2px 0 8px 24px;padding-left:8px;border-left:1px solid var(--border);}
+.modern-sidebar-nav .modern-doc-children {margin:2px 0 6px 35px;padding-left:6px;border-left:1px solid var(--border);}
+.modern-sidebar-nav .modern-doc-children a {padding-left:10px;}
 
-/* Documentation code blocks: override inline-code padding at block scope. */
+/* Documentation code blocks: a light raised surface, a title bar that carries the buttons, horizontal scroll by default. */
 .modern-doc-content .theme-doc-markdown [class*='codeBlockContainer'] {
-  margin-block: 18px 24px;
+  margin-block: 20px 28px;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 10px;
-  background: var(--surface);
+  background: var(--surface-raised);
   box-shadow: none;
 }
 .modern-doc-content .theme-doc-markdown pre {
@@ -223,44 +224,62 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
   border: 0;
   border-radius: 0;
   background: transparent !important;
-  font: 13px/1.75 var(--font-mono);
+  font: 13px/1.7 var(--font-mono);
   tab-size: 4;
 }
 .modern-doc-content .theme-doc-markdown pre code {
   display: block;
-  padding: 18px 20px;
+  padding: 16px 20px;
   border: 0;
   border-radius: 0;
   background: transparent;
   font: inherit;
   color: inherit;
-  white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
 }
-.modern-doc-content .theme-doc-markdown pre code[class*='WithNumbering'] {
-  display: table;
-  padding: 18px 0;
-}
-.modern-doc-content .theme-doc-markdown [class*='codeBlockTitle'] {
-  padding: 10px 20px;
+.modern-doc-content .theme-doc-markdown pre code[class*='WithNumbering'] {display: table; padding: 16px 0;}
+.modern-doc-content .theme-doc-markdown pre code[class*='WithNumbering'] [class*='codeLineContent'] {padding-right: 20px;}
+.code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 0 8px 0 16px;
   border-bottom: 1px solid var(--border);
-  background: transparent;
-  font: 12px/1.5 var(--font-mono);
+  background: color-mix(in srgb, var(--surface) 45%, var(--surface-raised));
+  color: var(--text-muted);
+  font: 500 12px/1.4 var(--font-doc);
 }
+.code-block-header > span {min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;}
+.theme-code-block .code-block-buttons {position: static; display: flex; gap: 2px;}
+.theme-code-block .code-block-buttons button {
+  opacity: 1;
+  width: 28px;
+  height: 28px;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+}
+.theme-code-block .code-block-buttons button:hover {background: var(--surface); color: var(--heading);}
+.theme-code-block .code-block-buttons svg {width: 16px; height: 16px;}
 @media (max-width: 600px) {
   .modern-doc-content .theme-doc-markdown pre code {padding: 14px 16px;}
   .modern-doc-content .theme-doc-markdown pre code[class*='WithNumbering'] {padding: 14px 0;}
 }
 
-/* Collapsed source files use the same warm neutrals as code blocks. */
+/* Collapsed source files use the same raised surface as code blocks. */
 .modern-doc-content .theme-doc-markdown details.alert {
-  --ifm-alert-background-color: transparent;
+  --ifm-alert-background-color: var(--surface-raised);
   --ifm-alert-background-color-highlight: var(--border);
   --ifm-alert-border-color: var(--border);
   --ifm-alert-foreground-color: var(--text);
   --docusaurus-details-decoration-color: var(--text-muted);
-  margin-block: 18px 24px;
+  margin-block: 20px 28px;
   border-radius: 10px;
   box-shadow: none;
 }
@@ -274,36 +293,15 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
 .modern-doc-content .theme-doc-markdown details.alert [class*='codeBlockContainer'] {
   margin-bottom: 0;
 }
-
-/* Numbered examples with a visible copy control. */
 .modern-doc-content .theme-doc-markdown [class*='codeLineNumber'] {
   width: 1%;
   padding: 0 16px 0 20px;
-  background: var(--surface);
+  background: transparent;
   user-select: none;
 }
 .modern-doc-content .theme-doc-markdown [class*='codeLineNumber']::before {
   color: var(--text-faint);
   opacity: 1;
-}
-.modern-doc-content .theme-doc-markdown [class*='codeLineContent'] {
-  padding-right: 48px;
-}
-.modern-doc-content .theme-doc-markdown [class*='buttonGroup'] {
-  top: 12px;
-  right: 12px;
-}
-.modern-doc-content .theme-doc-markdown [class*='buttonGroup'] button {
-  opacity: 1 !important;
-  border: 0;
-  border-radius: 6px;
-  background: var(--surface);
-  color: var(--text-muted);
-  padding: 6px;
-}
-.modern-doc-content .theme-doc-markdown [class*='buttonGroup'] button:hover {
-  background: var(--border);
-  color: var(--heading);
 }
 [data-theme='light'] .modern-doc-content .theme-doc-markdown .token.property {color: #075fc8 !important;}
 [data-theme='light'] .modern-doc-content .theme-doc-markdown .token.string {color: #12395c !important;}
@@ -328,13 +326,10 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
   color: #fdba74;
 }
 
-/* Documentation keeps instructions and examples in one reading column. */
-.modern-doc-grid {display:block;max-width:1120px;}
-.modern-doc-content {width:100%;max-width:none;}
 
 /* Cookbook directory: search, featured covers, goal tabs and a cover grid. */
 .cookbook-directory {margin-top:32px;}
-.cookbook-search {display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto 40px;padding:0 22px;min-height:60px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface);transition:border-color .2s,box-shadow .2s;}
+.cookbook-search {display:flex;align-items:center;gap:14px;max-width:760px;margin:0 auto 40px;padding:0 22px;min-height:60px;border:1px solid var(--border-strong);border-radius:999px;background:var(--surface-raised);transition:border-color .2s,box-shadow .2s;}
 .cookbook-search:focus-within {border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-soft);}
 .cookbook-search svg {width:22px;height:22px;flex:none;fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;}
 .cookbook-search input {flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--text);font:16px var(--font-doc);}
@@ -375,7 +370,6 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
 }
 
 /* The header describes content type; project names belong in the sidebar. */
-.modern-nav--docs .modern-brand:after {content:'Docs';font-size:15px;}
 .modern-sidebar-project + .modern-sidebar-project {margin-top:28px;padding-top:22px;border-top:1px solid var(--border);}
 .modern-sidebar-nav .modern-sidebar-project-title {font-size:14px;font-weight:600;color:var(--heading);letter-spacing:0;margin:0 12px 20px;}
 /* Roller pages carry Roller's own mark in the header. */
@@ -384,25 +378,71 @@ img.roller-mark--dark,[data-theme='dark'] img.roller-mark--light {display:none;}
 [data-theme='dark'] img.roller-mark--dark {display:block;}
 @media(max-width:360px){.modern-nav--docs .modern-brand img.roller-mark{width:25px;height:25px}}
 /* Documentation covers more than one project. The header switches between them; on narrow screens the drawer does. */
-.modern-nav-projects {display:flex;align-items:center;gap:8px;margin-inline:auto;}
-.modern-nav-projects a.modern-project-card {display:flex;align-items:center;gap:9px;height:40px;padding:0 14px 0 10px;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);white-space:nowrap;text-decoration:none;}
-.modern-nav-projects a.modern-project-card>span {display:flex;align-items:baseline;gap:8px;}
-.modern-nav-projects a.modern-project-card svg,.modern-nav-projects a.modern-project-card img.roller-mark {width:22px;height:22px;flex-shrink:0;}
+.modern-nav-projects {display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-sidebar);}
+.modern-nav-projects a.modern-project-card {display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border-radius:6px;color:var(--text-muted);white-space:nowrap;text-decoration:none;}
+.modern-nav-projects a.modern-project-card small {display:none;}
+.modern-nav-projects a.modern-project-card strong {font-weight:500;color:inherit;}
+.modern-nav-projects a.modern-project-card svg,.modern-nav-projects a.modern-project-card img.roller-mark {width:18px;height:18px;flex-shrink:0;}
+.modern-nav-projects a.modern-project-card:hover {color:var(--heading);text-decoration:none;}
+.modern-nav-projects a.modern-project-card.selected {background:var(--surface-raised);color:var(--heading);box-shadow:0 1px 2px rgba(9,45,78,.08),0 0 0 1px var(--border);}
+.modern-nav-projects a.modern-project-card.selected strong {font-weight:600;}
 .modern-sidebar-nav .modern-sidebar-projects {margin-bottom:22px;padding-bottom:20px;border-bottom:1px solid var(--border);}
 .modern-doc-sidebar .modern-sidebar-projects {display:none;}
-.modern-sidebar-nav a.modern-project-card {gap:12px;padding:10px 12px;margin-block:6px;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);}
+.modern-sidebar-nav a.modern-project-card {gap:12px;padding:10px 12px;margin-block:6px;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);background:var(--surface-raised);}
 .modern-sidebar-nav a.modern-project-card>span {display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35;}
 .modern-sidebar-nav a.modern-project-card svg,.modern-sidebar-nav a.modern-project-card img.roller-mark {width:28px;height:28px;flex-shrink:0;}
 a.modern-project-card svg {color:var(--primary);}
 a.modern-project-card strong {font:600 14px var(--font-doc);color:var(--heading);}
 a.modern-project-card small {font:12px var(--font-doc);color:var(--text-muted);}
-.modern-nav-projects a.modern-project-card:hover,.modern-sidebar-nav a.modern-project-card:hover {border-color:var(--border-strong);text-decoration:none;}
-.modern-nav-projects a.modern-project-card.selected,.modern-sidebar-nav a.modern-project-card.selected,.modern-sidebar-nav a.modern-project-card.selected:hover {background:var(--primary-soft);border-color:var(--primary);}
+.modern-sidebar-nav a.modern-project-card:hover {border-color:var(--border-strong);text-decoration:none;}
+.modern-sidebar-nav a.modern-project-card.selected,.modern-sidebar-nav a.modern-project-card.selected:hover {background:var(--primary-soft);border-color:var(--primary);}
 /* Search sits with the header actions and narrows to an icon before the project cards lose room. */
 .modern-nav-search--compact {width:auto;margin:0;}
 .modern-nav-search--compact .search-trigger {width:auto;}
 .modern-nav-search--compact .search-trigger kbd {margin-left:6px;}
-@media(min-width:1101px){.modern-nav--docs .modern-nav-row{position:relative}.modern-nav-projects{position:absolute;left:50%;transform:translateX(-50%);margin:0}}
-@media(max-width:1360px){.modern-nav-projects a.modern-project-card small{display:none}}
 @media(max-width:1100px){.modern-nav-search--compact .search-trigger>span,.modern-nav-search--compact .search-trigger>kbd{display:none}.modern-nav-search--compact .search-trigger{padding:0 9px}}
+@media(max-width:1000px){.modern-nav--docs .modern-nav-actions>.modern-nav-link{display:none}}
 @media(max-width:800px){.modern-nav-projects{display:none}.modern-nav--docs .modern-brand{margin-right:auto}}
+
+/* The docs header is also `.navbar` for the theme's TOC highlighting; keep the modern header's own box. */
+.modern-nav--docs.navbar {display:block;height:auto;padding:0;box-shadow:none;}
+[data-valen-modern='docs'] {scroll-padding-top:80px;}
+
+/* Breadcrumb and page actions share one row above the title. */
+.modern-doc-toolbar {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:32px;margin-bottom:24px;}
+@media(max-width:600px){.modern-doc-toolbar>.modern-breadcrumbs>:not(a){display:none}}
+.modern-page-actions {position:relative;display:flex;flex-shrink:0;border:1px solid var(--border-strong);border-radius:8px;background:var(--surface-raised);}
+.modern-page-actions>button {display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:0;background:none;color:var(--text);font:500 13px var(--font-doc);cursor:pointer;border-radius:7px 0 0 7px;}
+.modern-page-actions>button+button {padding:0 7px;border-left:1px solid var(--border);border-radius:0 7px 7px 0;color:var(--text-muted);}
+.modern-page-actions>button:hover {background:var(--surface);color:var(--heading);}
+.modern-page-actions-menu {position:absolute;z-index:20;top:calc(100% + 6px);right:0;min-width:210px;padding:5px;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);box-shadow:0 10px 30px rgba(9,45,78,.12);}
+.modern-page-actions-menu a {display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:6px;color:var(--text)!important;font-size:14px;white-space:nowrap;}
+.modern-page-actions-menu a:hover {background:var(--surface);text-decoration:none;}
+.modern-page-actions-menu svg {color:var(--text-muted);}
+
+/* Frontmatter description, set as a lede under the title. */
+.modern-doc-content .theme-doc-markdown .modern-lede {margin:0 0 32px;font-size:19px;line-height:1.6;color:var(--text-muted);}
+
+/* "On this page": a sticky column beside the content; above the content on narrower screens. */
+.modern-toc {position:sticky;top:92px;max-height:calc(100vh - 112px);overflow-y:auto;font:13px/1.5 var(--font-doc);}
+.modern-toc>p {margin:0 0 10px;font-weight:600;color:var(--heading);}
+.modern-toc .theme-doc-toc-desktop {position:static;max-height:none;overflow:visible;}
+.modern-toc .table-of-contents {padding:0;margin:0;border-left:1px solid var(--border);font-size:13px;}
+.modern-toc .table-of-contents ul {padding-left:12px;}
+.modern-toc .table-of-contents li {margin:0;}
+.modern-toc .table-of-contents__link {display:block;margin-left:-1px;padding:4px 0 4px 14px;border-left:1px solid transparent;color:var(--text-muted);}
+.modern-toc .table-of-contents ul .table-of-contents__link {margin-left:-13px;padding-left:26px;}
+.modern-toc .table-of-contents__link:hover {color:var(--heading);text-decoration:none;}
+.modern-toc code {padding:0;border:0;background:none;font-size:12px;}
+.modern-toc .table-of-contents__link--active {border-left-color:var(--primary);color:var(--primary-text);font-weight:500;}
+.modern-doc-content .theme-doc-toc-mobile {display:none;margin-bottom:24px;border:1px solid var(--border);border-radius:10px;background:var(--surface-raised);font-size:14px;}
+.modern-doc-content .theme-doc-toc-mobile button {color:var(--heading);font-weight:500;}
+@media(max-width:1100px){.modern-toc{display:none}.modern-doc-content .theme-doc-toc-mobile{display:block}}
+
+/* Edit link and last-updated date above the previous / next cards. */
+.modern-doc-content .theme-doc-footer {margin-top:48px;padding-top:16px;border-top:1px solid var(--border);font-size:13px;color:var(--text-muted);}
+.modern-doc-content .theme-doc-footer .row {margin:0;align-items:center;}
+.modern-doc-content .theme-doc-footer .col {padding:0;margin:0;font:inherit;}
+.modern-doc-content .theme-doc-footer a {display:inline-flex;align-items:center;color:var(--text-muted);}
+.modern-doc-content .theme-doc-footer a:hover {color:var(--primary-text);text-decoration:none;}
+.modern-doc-content .theme-doc-footer-edit-meta-row {margin-top:0!important;}

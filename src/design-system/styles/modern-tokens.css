@@ -9,8 +9,10 @@
   --text-muted: rgba(0,0,0,.55);
   --text-faint: rgba(0,0,0,.40);
   --bg: #F6F3EE;
-  --bg-doc: #F6F3EE;
+  --bg-doc: #FCFBF9;
+  --bg-sidebar: #F6F3EE;
   --surface: #EFEBE4;
+  --surface-raised: #FFFFFF;
   --border: rgba(9,45,78,.12);
   --border-strong: rgba(9,45,78,.18);
   --code-bg: #1B1B1D;

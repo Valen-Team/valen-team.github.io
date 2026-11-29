@@ -15,6 +15,5 @@
 @media(max-width:420px){.reliability-outcomes strong{font-size:22px}.reliability-outcomes span{font-size:10px}}
 
 /* Evidence uses the docs navigation while retaining room for both charts. */
-.reliability-doc-grid{grid-template-columns:minmax(0,1fr)}
 .reliability-doc-grid .modern-doc-content{max-width:1040px}
 .reliability-doc-grid .reliability-section{width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent}
