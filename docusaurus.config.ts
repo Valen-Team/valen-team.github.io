@@ -51,7 +51,7 @@ const config: Config = {
       logo: {alt: 'Valen Team', src: 'img/valen-mark.png', width: 38, height: 38},
       hideOnScroll: false,
       items: [
-        {to: '/', label: 'Chat', position: 'left'},
+        {to: '/', label: 'Chat', position: 'left', activeBaseRegex: '^/(zh-Hans/)?$'},
         {to: '/docs/', label: 'Documentation', position: 'left'},
         {to: '/cookbook/', label: 'Cookbook', position: 'left'},
         {to: '/news/', label: 'News', position: 'left'},

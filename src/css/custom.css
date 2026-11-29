@@ -272,27 +272,6 @@ article[itemprop='blogPost'] [class*='blogPostInfo'] {font-size:13px;color:var(-
   .modern-doc-content .theme-doc-markdown pre code[class*='WithNumbering'] {padding: 14px 0;}
 }
 
-/* Collapsed source files use the same raised surface as code blocks. */
-.modern-doc-content .theme-doc-markdown details.alert {
-  --ifm-alert-background-color: var(--surface-raised);
-  --ifm-alert-background-color-highlight: var(--border);
-  --ifm-alert-border-color: var(--border);
-  --ifm-alert-foreground-color: var(--text);
-  --docusaurus-details-decoration-color: var(--text-muted);
-  margin-block: 20px 28px;
-  border-radius: 10px;
-  box-shadow: none;
-}
-.modern-doc-content .theme-doc-markdown details.alert > summary {
-  color: var(--heading);
-  font: 500 14px/1.6 var(--font-mono);
-}
-.modern-doc-content .theme-doc-markdown details.alert [class*='collapsibleContent'] {
-  border-top-color: var(--border);
-}
-.modern-doc-content .theme-doc-markdown details.alert [class*='codeBlockContainer'] {
-  margin-bottom: 0;
-}
 .modern-doc-content .theme-doc-markdown [class*='codeLineNumber'] {
   width: 1%;
   padding: 0 16px 0 20px;
@@ -403,6 +382,8 @@ a.modern-project-card small {font:12px var(--font-doc);color:var(--text-muted);}
 @media(max-width:1100px){.modern-nav-search--compact .search-trigger>span,.modern-nav-search--compact .search-trigger>kbd{display:none}.modern-nav-search--compact .search-trigger{padding:0 9px}}
 @media(max-width:1000px){.modern-nav--docs .modern-nav-actions>.modern-nav-link{display:none}}
 @media(max-width:800px){.modern-nav-projects{display:none}.modern-nav--docs .modern-brand{margin-right:auto}}
+/* While the Valen / Roller switch is visible it names the product, so the docs header shows only the logo mark. */
+@media(min-width:801px){.modern-nav--docs .modern-nav-row>.modern-brand>span{display:none}}
 
 /* The docs header is also `.navbar` for the theme's TOC highlighting; keep the modern header's own box. */
 .modern-nav--docs.navbar {display:block;height:auto;padding:0;box-shadow:none;}

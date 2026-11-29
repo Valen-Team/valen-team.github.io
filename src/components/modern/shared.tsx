@@ -13,9 +13,9 @@ export const LedeContext = createContext<string | undefined>(undefined);
 export const docSection = (path: string) => isCookbook(path) ? 'cookbook' : isRoller(path) ? 'roller' : 'docs';
 // The supplied Valen mark, rendered as a monochrome SVG mask; source image is unchanged.
 export function ModernMark(){const id=useId().replaceAll(':','');return <svg width="30" height="26" viewBox="140 210 740 580" fill="none" aria-hidden="true"><defs><filter id={`mark-filter-${id}`} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.2126 -.7152 -.0722 1 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 1 1"/></feComponentTransfer></filter><mask id={`mark-mask-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="/img/valen-mark.png" width="1000" height="1000" filter={`url(#mark-filter-${id})`}/></mask></defs><path fill="currentColor" mask={`url(#mark-mask-${id})`} d="M0 0h1000v1000H0z"/></svg>;}
-export function ModernBrand(){return <Link className="modern-brand" to="/"><ModernMark/><span>valen</span></Link>;}
+export function ModernBrand(){return <Link className="modern-brand" to="/" aria-label="Valen"><ModernMark/><span>valen</span></Link>;}
 export function RollerMark(){return <><img className="roller-mark roller-mark--light" src="/img/roller/roller-logo.png" width="30" height="30" alt=""/><img className="roller-mark roller-mark--dark" src="/img/roller/roller-logo-dark.png" width="30" height="30" alt=""/></>;}
-export function RollerBrand(){return <Link className="modern-brand" to="/roller/"><RollerMark/><span>roller</span></Link>;}
+export function RollerBrand(){return <Link className="modern-brand" to="/roller/" aria-label="Roller"><RollerMark/><span>roller</span></Link>;}
 const projects = [
  {key:'docs',to:'/docs/',name:'Valen',about:['Decision models','决策模型']},
  {key:'roller',to:'/roller/',name:'Roller',about:['Agent trajectories','Agent 轨迹采集']},

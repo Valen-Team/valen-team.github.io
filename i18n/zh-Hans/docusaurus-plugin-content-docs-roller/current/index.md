@@ -2,13 +2,26 @@
 title: "Roller"
 slug: /
 description: "在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。"
+mdx:
+  format: mdx
 ---
 
 # Roller 文档
 
-Roller 在一次性 Docker 容器中运行能够调用工具的 AI Agent，并记录完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息。Roller 适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。
+Roller 记录每次 Agent 运行的完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息，适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。所有 Harness 写出相同的轨迹文件，供 Viewer、SFT 训练数据和数据集导出使用：
 
-初次使用 Roller 时，建议先阅读 [Roller 简介](/roller/start/introduction/)。该页解释核心概念，无需配置环境。然后按照[快速上手](/roller/start/getting-started/)生成第一条轨迹。
+<ThemedImage alt="轨迹数据流：采集或导入的 Harness session 复制为 trace.jsonl 并转换为 trace_ACTF.json，再生成 trace_SFT.json 和 sft.jsonl；roller export 把 session 脱敏后导出为 Hugging Face 数据集，并把统一轨迹转换为 ATIF；--capture-calls 开启压缩分段导出，--wire-trace full 将请求体保存到 wire_trace.jsonl" sources={{light: '/img/roller/pipeline-zh-Hans.svg', dark: '/img/roller/pipeline-zh-Hans-dark.svg'}}/>
+
+初次使用 Roller 时，建议先阅读 [Roller 简介](/zh-Hans/roller/start/introduction/)。该页解释 Task、Harness、rollout、run 和 trace，无需配置环境。
+
+<Cards>
+<Card title="快速上手" href="/zh-Hans/roller/start/getting-started/" icon="rocket">安装 Roller、执行 dry-run、完成一次采集并打开 Viewer。</Card>
+<Card title="Harness 配置" href="/zh-Hans/roller/harnesses/openclaw-configuration/" icon="bot">OpenClaw 及其余七种 Harness 的镜像、模型 API 和参数。</Card>
+<Card title="Task" href="/zh-Hans/roller/tasks/task-format/" icon="list-checks">用 roller.task/v1 格式编写自定义 Task。</Card>
+<Card title="轨迹与训练数据" href="/zh-Hans/roller/traces/trajectory-outputs/" icon="database">轨迹、SFT、wire trace 与失败保留的确切规则。</Card>
+<Card title="Benchmark" href="/zh-Hans/roller/benches/bench-format/" icon="trophy">把 benchmark 导出为 Task，并在容器销毁前用其自带评分器评分。</Card>
+<Card title="Cookbook" href="/zh-Hans/roller/cookbook/" icon="book-open">完整的采集案例，从采集命令到发布的轨迹。</Card>
+</Cards>
 
 ## Roller 的功能
 
@@ -39,7 +52,7 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 
 ## 选择 Harness
 
-首次运行教程使用 OpenClaw。成功生成第一条轨迹之前，可一直沿用该流程。需要特定 Agent 运行时或 API 协议时，再选择其他 Harness。
+首次运行教程使用 OpenClaw。成功生成第一条轨迹之前，可一直沿用该流程。需要特定 Agent 运行时或 API 协议时，再选择其他 Harness，并阅读对应的 Harness 指南。
 
 | Harness | 模型服务协议 | 常见用途 |
 | --- | --- | --- |
@@ -66,11 +79,3 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 | DeepSeek Harness | 支持 | 仅 WildClawBench（`e2b` / `roller.sandbox_providers`） | 支持 | 支持 | — | `ghcr.io/valen-team/roller-deepseek:0.2.2rc2` |
 | Pi Agent | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-pi:1.6.1` |
 | Stirrup | 支持 | 支持（`roller.sandbox_providers`） | — | 支持 | — | 基础镜像（`python:3.13-slim`） |
-
-## 入门步骤
-
-1. 阅读 [Roller 简介](/roller/start/introduction/)，理解 Task、Harness、rollout、run 和 trace。
-2. 按照[快速上手](/roller/start/getting-started/)安装 Roller、执行 dry-run、完成一次采集并打开 Viewer。
-3. 编写自定义 Task 时，阅读 [Task 格式](/roller/tasks/task-format/)。
-4. 需要使用 OpenClaw 以外的运行时时，再阅读对应的 Harness 指南。
-5. 需要确认轨迹、SFT、wire trace 或失败保留规则时，阅读[轨迹产出文件](/roller/traces/trajectory-outputs/)。

@@ -1,17 +1,37 @@
 ---
 title: 开发者文档
 slug: /
+description: 给出文本、图片或视频，定义要判断的问题，得到候选概率。
 ---
 
 # 用 Valen 构建决策应用
 
-给出文本、图片或视频，定义要判断的问题，得到候选概率。
+Valen 是用于分类、是非判断和评分的多模态模型。它回答带类型的问题（predicate、choice 和 score），代码再把回答变成决策。先用托管 API 试用，无需下载模型；需要时再在本地运行或进行微调。
 
-1. [第一次调用](/zh-Hans/docs/valen/getting-started/)：无需下载模型，先试一次 API。
-2. [版本选择](/zh-Hans/docs/valen/choosing/)：确定本地或在线接入方式。
-3. [Cookbook](/zh-Hans/cookbook/)：从工单分流、图片筛选等完整案例开始。
+<Cards>
+<Card title="第一次调用" href="/zh-Hans/docs/valen/getting-started/" icon="zap">发一次请求试用托管 API，无需下载模型。</Card>
+<Card title="版本选择" href="/zh-Hans/docs/valen/choosing/" icon="scale">确定在线或本地接入方式、模型尺寸和推理后端。</Card>
+<Card title="本地推理" href="/zh-Hans/docs/valen/quickstart/" icon="laptop">在 Python 中用 Transformers 加载 Valen，处理文本、图片和视频。</Card>
+<Card title="模型微调" href="/zh-Hans/docs/valen/training/" icon="sliders-horizontal">用自己的标注样例适配模型，从 LoRA 开始。</Card>
+<Card title="JevalKit 评测" href="/zh-Hans/docs/jevalkit/" icon="chart-column">评测 Jev 类决策模型的工具包：基准协议与模型接入。</Card>
+<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">从工单分流、图片筛选等完整案例开始。</Card>
+</Cards>
 
-[如何使用概率](/zh-Hans/docs/valen/probabilities/) · [模型微调](/zh-Hans/docs/valen/training/) · [JevalKit 评测](/zh-Hans/docs/jevalkit/)
+## 现在就发一次请求
+
+托管 API 可以直接回答下面这个请求，它判断一句话中是否有猫：
+
+```bash
+curl https://api.valen-team.workers.dev/v1/decisions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"valen-2b","input":"A cat is on the sofa.","questions":[{"name":"cat","type":"predicate","instructions":"A cat is present."}]}'
+```
+
+响应中的 `answers[0].probability` 是模型对该陈述的概率。[第一次调用](/zh-Hans/docs/valen/getting-started/)逐项解读响应，[如何使用概率](/zh-Hans/docs/valen/probabilities/)说明怎样把概率变成决策。
+
+## Roller
+
+[Roller](/zh-Hans/roller/) 同样来自万澜团队：在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。
 
 <a id="使用万澜团队的开放项目"></a>
 <a id="找到你的起点"></a>
