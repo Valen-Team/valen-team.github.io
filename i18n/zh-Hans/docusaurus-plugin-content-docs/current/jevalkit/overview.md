@@ -1,14 +1,14 @@
 ---
 title: JevalKit
 slug: /jevalkit/
-description: 用于 Jev 类决策模型的开放评测工具。
+description: 为 Jev 类决策模型提供共同的评测基础：一条命令覆盖多个基准，附整理好的数据集和模型适配器。
+mdx:
+  format: mdx
 ---
 
 # JevalKit
 
-**为决策模型提供共同的评测基础。**
-
-JevalKit 为 Jev 类决策模型提供统一接口和预处理评测数据，无需在多个仓库中分别准备 Benchmark，即可运行评测。
+JevalKit 是开源项目。它提供统一的模型接口和预处理评测数据，无需在多个仓库中分别准备 Benchmark，即可运行评测。
 
 ## 包含哪些能力
 
@@ -17,14 +17,19 @@ JevalKit 为 Jev 类决策模型提供统一接口和预处理评测数据，无
 - 已注册 **24 个模型家族**的适配器，包括 Valen-Decision-1.5。
 - 保存预测、来源清单、概率指标与排行榜导出。
 
+
+:::note[注册不等于已评测]
 模型注册不代表完成了完整实测。[排行榜](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)区分完整评测、冒烟检查和导入预测，具体覆盖与来源见各结果清单。
+:::
 
 ## 开始评测
 
-1. [安装并运行首次评测](/zh-Hans/docs/jevalkit/quickstart/)。
-2. [配置模型的原生依赖](/zh-Hans/docs/jevalkit/models/)。
-3. [阅读 Benchmark 评分协议](/zh-Hans/docs/jevalkit/benchmarks/)。
-4. [查看排行榜](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)。
+<Cards>
+<Card title="运行首次评测" href="/zh-Hans/docs/jevalkit/quickstart/" icon="rocket">安装 JevalKit，下载数据和模型并运行评测。</Card>
+<Card title="接入模型" href="/zh-Hans/docs/jevalkit/models/" icon="bot">配置模型的原生依赖。</Card>
+<Card title="Benchmark 评分协议" href="/zh-Hans/docs/jevalkit/benchmarks/" icon="list-checks">阅读各基准的评分协议。</Card>
+<Card title="排行榜" href="https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard" icon="trophy">查看完整评测及其结果清单。</Card>
+</Cards>
 
 ## 添加集成
 

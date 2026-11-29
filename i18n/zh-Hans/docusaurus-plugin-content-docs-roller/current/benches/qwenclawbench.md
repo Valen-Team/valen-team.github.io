@@ -1,18 +1,23 @@
 ---
 title: "QwenClawBench"
+description: "导出 QwenClawBench 的 100 个任务，用一键脚本对接本地或托管的模型与 judge 运行，并查看扣分后的成绩。"
+mdx:
+  format: mdx
 ---
 
 # QwenClawBench
 
 QwenClawBench v1.1 包含 100 个真实用户分布的 OpenClaw 任务，覆盖 8 个领域。
-上游：<https://github.com/SKYLENAGE-AI/QwenClawBench>。
+上游：[SKYLENAGE-AI/QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench)。
 
 Roller 复用上游任务、资产、自动 grader、LLM rubric、评分权重和 0.75 惩罚阈值。
 支持 OpenClaw、Codex、Claude Code、Hermes、OpenCode、DeepSeek 和 Pi。adapter
 默认写入 `harness: openclaw`，可用 `--harness` 覆盖。其他 Harness 可用于探索，但
 排行榜可比实验应优先使用 OpenClaw，并固定镜像、Agent 模型、judge 模型和运行次数。
 
-## 1. 数据与导出
+<Steps>
+
+## 数据与导出
 
 ```bash
 git clone https://github.com/SKYLENAGE-AI/QwenClawBench.git \
@@ -37,7 +42,7 @@ workspace 根，并创建 `workspace -> .` 兼容别名；因此模型和 grader
 原始 id、当前序号和总运行数分别保存在
 `bench.metadata.upstream_task_id`、`run_index` 和 `runs_per_task`。
 
-## 2. 一键运行脚本
+## 一键运行脚本
 
 `scripts/run-qwenclawbench.sh` 会自动导出任务、采集轨迹并生成
 `<OUTPUT_ROOT>/<RUN_NAME>/report.json`。完整 hybrid 运行前，需先将模型和 judge
@@ -84,6 +89,9 @@ QWENCLAW_REQUIRE_JUDGE=0 \
 `MAX_STEPS` 会映射到 Claude Code、Hermes、OpenCode、DeepSeek 和 Pi 对应的步数
 参数；OpenClaw 与 Codex 当前没有用于该上限的通用 CLI 参数。
 
+<details>
+<summary>改用 YAML 描述这次运行</summary>
+
 同一次运行也可以写成 YAML 文件，并通过 `roller bench run` 启动，见
 [Benchmark 运行配置](/roller/benches/benchmark-standard/)：
 
@@ -92,7 +100,11 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/qwenclawbench.yaml
 ```
 
-## 3. 本地 Qwen
+</details>
+
+</Steps>
+
+## 本地 Qwen
 
 仓库提供了 vLLM/OpenClaw 模型配置
 `examples/config/openclaw/models-local-vllm.json`，默认访问宿主机
@@ -124,7 +136,7 @@ API，Hermes、OpenCode、DeepSeek 和 Pi 使用 OpenAI-compatible Chat Completi
 API。具体 endpoint、key 和各 Harness 步数参数见
 [CLI 参数参考](/roller/start/cli-reference/)。
 
-## 4. Judge API
+## Judge API
 
 其余 99 个任务为 hybrid，需要 OpenAI-compatible
 `POST /v1/chat/completions` judge。grader 在容器内执行，以下变量由
@@ -158,7 +170,7 @@ roller collect --tasks /tmp/qwenclawbench.jsonl \
 后续如需测试外部 API，仅替换这三个 judge 变量。不同的 judge endpoint、模型或 prompt
 会改变分数，比较实验时须固定并记录这些配置。
 
-## 5. 评分与聚合
+## 评分与聚合
 
 Automated 分数是上游各数值检查项的平均值。LLM judge 按 rubric 返回 0 到 1 的分数。
 Hybrid 先计算简单加权分数：
@@ -184,7 +196,7 @@ roller bench report /tmp/qcb-runs/local-qwen --output /tmp/qcb-report.json
 同一上游任务的多次 rollout 先取平均，再计算 `strict_accuracy`：
 任务均分为 1.0 才算严格通过。报告还包含每题实际完成的 `runs_per_task`。
 
-## 6. 可比性边界
+## 可比性边界
 
 - 官方配置为 OpenClaw、每题 3 次；修改 Harness 或次数时应单独标注。
 - 必须使用 `--task-timeouts`，否则每题的 1800 秒上游预算不会生效。
@@ -193,6 +205,6 @@ roller bench report /tmp/qcb-runs/local-qwen --output /tmp/qcb-report.json
 - 当前 Adapter 固定使用惩罚式 `overall_score`，不提供上游 `--simple-scoring` 开关；
   `score_simple` 仅作为诊断值保留。
 
-## 7. 评测报告
+## 评测报告
 
 - [DeepSeek V4 Flash 与 GLM-5.2 审计评测（2026-09-17 至 2026-09-18，英文）](/roller/benches/qwenclawbench-evaluation-2026-09-17/)

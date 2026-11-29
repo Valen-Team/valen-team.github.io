@@ -1,6 +1,7 @@
 ---
 title: 一起构建
 sidebar_label: 参与贡献
+description: 模型、评测、数据与文档贡献分别提交到哪里，以及 issue 中需要包含什么。
 ---
 
 # 一起构建
@@ -24,5 +25,5 @@ sidebar_label: 参与贡献
 
 ## 改进文档
 
-在对应项目仓库反馈不清晰的步骤或失效示例。本站技术参考页从源仓库同步，并保留来源信息。
+本站就是文档的维护源：不清晰的步骤或失效示例请在 [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io/issues) 反馈；问题出在代码时，到对应项目仓库反馈。
 

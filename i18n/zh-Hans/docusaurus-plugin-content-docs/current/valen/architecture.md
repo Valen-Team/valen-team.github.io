@@ -1,5 +1,8 @@
 ---
 title: "发布模型架构"
+description: 发布模型如何把输入和候选变成概率、如何让多个问题共用一次骨干计算，以及 Valen-Decision-1.5 增加了什么。
+mdx:
+  format: mdx
 ---
 
 # 模型如何做决策
@@ -36,9 +39,13 @@ Valen-Decision-1.5 在同一架构上新增分块注意力和定位头。27B 基
 
 `question` 模式在每个分支重复 state：Choice/Noul 一题一个分支，Score 每等级一个分支。state 长度 B、后缀长度 Sᵢ 时，逻辑 token 为 `B + sum(Sᵢ)`，计算 token 为 `sum(B + Sᵢ)`，没有跨分支骨干 KV 缓存复用。这与发布版 shared-state 输入不同。
 
-Bilinear 使用两投影的缩放点积；MLP、role-MLP、dual-encoder 仍是研究选项。旧点积公式**不适用于 Mixer**。改变执行模式或评分头需要匹配训练及独立验证。
+Bilinear 使用两投影的缩放点积；MLP、role-MLP、dual-encoder 仍是研究选项。旧点积公式**不适用于 Mixer**。
 
-实现：[heads.py](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/heads.py)、[编译器](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py)、[完整模型加载](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/pretrained.py)。[Shared-state 参考](./qwen-shared-state.md) · [训练](./training.md)
+:::warning[改变执行模式或评分头]
+改变执行模式或评分头会改变输入或架构，需要匹配训练及独立验证。
+:::
+
+实现：[heads.py](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/heads.py)、[编译器](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py)、[完整模型加载](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/pretrained.py)。
 
 <a id="从-jsonl-到决策"></a>
 <a id="编译器做了什么"></a>
@@ -56,3 +63,12 @@ Bilinear 使用两投影的缩放点积；MLP、role-MLP、dual-encoder 仍是�
 这些是发布配置，不能用通用构建器的 `bilinear` / `question` fallback 替代。加载完整模型时继承已保存架构，拒绝不兼容的评分头尺寸，并保留训练后的评分头。
 
 </details>
+
+## 下一步
+
+<Cards>
+<Card title="多问题共享计算" href="/zh-Hans/docs/valen/qwen-shared-state/" icon="list-checks">共享序列、批处理、损失与两阶段训练。</Card>
+<Card title="如何使用概率" href="/zh-Hans/docs/valen/probabilities/" icon="chart-column">三种输出与置信度的含义。</Card>
+<Card title="Bbox 问题" href="/zh-Hans/docs/valen/bbox/" icon="zap">让定位头找出目标的位置。</Card>
+<Card title="模型微调" href="/zh-Hans/docs/valen/training/" icon="sliders-horizontal">在自己的数据上微调发布架构。</Card>
+</Cards>

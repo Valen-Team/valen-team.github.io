@@ -4,36 +4,89 @@ description: 使用离线原版或 ONNX 模型运行两种协议。
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/local_inference.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 本教程迁移旧本地 Notebook：加载一个缓存模型，用 **Decisions** 和 **SystemOne** 运行相同文本问题，再执行图片与直接视频推理。保留原视频独有的颜色和动作两道题。
 
-`Valen.local` 加载的是 **ONNX 模型包**。原版 Transformers 使用共享运行器中的另一个分支。两个分支均要求已有本地模型目录，采用 CPU FP32，并禁止隐式下载模型。请先按部署文档在实际计算机器上下载固定 revision。原版加载会执行模型仓库 Python 代码（`trust_remote_code=True`），应使用结果记录中的 revision。
+## 工作原理
+
+`Valen.local` 加载的是 **ONNX 模型包**。原版 Transformers 使用共享运行器中的另一个分支。两个分支均要求已有本地模型目录，采用 CPU FP32，并禁止隐式下载模型。请先按部署文档在实际计算机器上下载固定 revision。
 
 Decisions 返回有序答案列表、`predicate` 概率与带标签的评分等级；SystemOne 返回答案字典、`noul` 与有序评分标准。字符串候选键及顺序保持一致。score 是**从零开始的等级索引的概率加权平均**，不是 label 文本中的数字。下方代码及实际结果展示了映射与两种原始响应。
 
 直接视频使用模型的媒体配置，已验证的 0.8B 包采用 16 帧均匀采样，与单帧 HTTP 教程不同。它可以回答动作问题，但一段精选视频不能作为视频准确率基准。
 
-## 安装与输入
+:::warning[远程代码]
+原版加载会执行模型仓库 Python 代码（`trust_remote_code=True`），应使用结果记录中的 revision。
+:::
 
-Python 3.11+。先下载小型源文件包并解压，然后安装所需依赖：
+## 运行
+
+:::info[开始之前]
+需要 Python 3.11+、`curl`，以及已下载到本机的模型（见[部署文档](/zh-Hans/docs/valen/choosing/)）。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+</TabItem>
+</Tabs>
+
+### 安装本地后端
+
 ONNX CPU 还需安装本地 extra；原版分支另需 Torch/Transformers。这里只展示安装命令，不会在网页访问时下载任何依赖或模型。
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'valen-sdk[onnx,video]==0.5.0'
+# Only for --backend native:
+uv pip install torch torchvision transformers
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 python -m pip install 'valen-sdk[onnx,video]==0.5.0'
 # Only for --backend native:
 python -m pip install torch torchvision transformers
 ```
+
+</TabItem>
+</Tabs>
+
+### 下载媒体文件
 
 明确执行后才获取以下小素材（图片约 58 KB，视频约 395 KB）；也可将有权使用的同名文件放在 `--asset-dir` 指定目录。
 
@@ -42,7 +95,7 @@ curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
 
-## 运行
+### 运行
 
 ```bash
 python local_inference.py --backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX --asset-dir . --output local.json
@@ -50,7 +103,9 @@ python local_inference.py --backend onnx --model /path/to/Valen-Decision-1.5-0.8
 python local_inference.py --backend native --model /path/to/Valen-Decision-1.5-0.8B --asset-dir . --output native.json
 ```
 
-## 完整可执行代码
+</Steps>
+
+## 代码
 
 <CodeBlock language="python" title="local_inference.py">{source}</CodeBlock>
 
@@ -64,7 +119,7 @@ python local_inference.py --backend native --model /path/to/Valen-Decision-1.5-0
 
 </details>
 
-## 真实验证结果
+## 输出
 
 <CookbookEvidence id="local-inference" />
 
@@ -75,3 +130,10 @@ python local_inference.py --backend native --model /path/to/Valen-Decision-1.5-0
 代码与作者编写的 JSON 文本样例采用 <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>。工单为虚构示例。`sheep.jpg` 与 `momos.mp4` 来自 [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench) 的评测样本：`sheep.jpg` 是 A-OKVQA 验证集中的 COCO 图片（`visualdecisionbench_image:000196`），`momos.mp4` 是 LLaVA-Video-178K 收录的 YouTube 视频 `HlDfIuavPjg`（`visualdecisionbench_video:000110`）。二者沿用上游条款：COCO 图片遵循其 Flickr 作者的条款，视频遵循 YouTube 条款。Apache-2.0 代码许可适用于代码与文本样例。
 
 [Decisions API](/zh-Hans/docs/valen/api/decisions/) · [SystemOne API](/zh-Hans/docs/valen/api/systemone/) · [ONNX / SDK](/zh-Hans/docs/valen/onnx/) · [Native deployment](/zh-Hans/docs/valen/quickstart/) · [GGUF deployment](/zh-Hans/docs/valen/gguf/) · [Evaluation](/zh-Hans/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## 接下来读
+
+<Cards>
+<Card title="API 入门" href="/zh-Hans/cookbook/api-quickstart/" icon="book-open">运行原有文本、图片和视频抽帧示例。</Card>
+<Card title="领域微调" href="/zh-Hans/cookbook/domain-finetuning/" icon="book-open">在一个小型客服请求数据集上用 LoRA 微调 Valen-Decision-1.5-0.8B，并在同一测试集上与原模型比较。</Card>
+</Cards>

@@ -1,18 +1,19 @@
 ---
 title: "Files, Task Bundles, and result storage"
+description: "How task files travel from the host into the Agent workspace and into the saved sample, and the rules for snapshots, Context capture, output collection, privacy, retry and Resume."
 ---
 
 # Files, Task Bundles, and result storage
 
-This guide describes how task files move from the host into the Agent workspace and into the saved run/sample, and specifies the rules for snapshots, Context capture, result collection, retry, and Resume. For Task fields, see the [Task format reference](/roller/tasks/task-format/).
+For Task fields, see the [Task format reference](/roller/tasks/task-format/).
 
-## 1. File lifecycle
+## File lifecycle
 
 Files pass through four stages:
 
 1. **Host file pack**: inputs and Context under `file_root`, maintained by the user.
 2. **Task Bundle**: an immutable snapshot built before the run and shared by every model of the same task.
-3. **Agent workspace**: exclusive to each rollout. OpenClaw uses `/tmp_workspace`; Codex, Claude Code, Hermes, OpenCode, DeepSeek, and Pi use `/roller/workspace`.
+3. **Agent workspace**: exclusive to each rollout. OpenClaw uses `/tmp_workspace`; Codex, Claude Code, Hermes, OpenCode, DeepSeek, Pi, and Stirrup use `/roller/workspace`.
 4. **Sample**: the saved directory containing raw, ACTF, SFT, info, and optional `results/`.
 
 Typical paths:
@@ -28,7 +29,7 @@ Typical paths:
 
 `file_root` defines the logical workspace relationship, but Roller does not write Agent-generated files back into it. Each task/model rollout has its own container and sample, so parallel models do not overwrite each other's output.
 
-## 2. Input snapshots
+## Input snapshots
 
 Files and directories in `files.inputs` are scanned before Docker starts. Roller:
 
@@ -56,7 +57,7 @@ OpenClaw provides two entry points:
 
 The Task Bundle is stored in a temporary runtime directory and is deleted after collection finishes. With `--resume`, Roller rereads the current task and files, rebuilds the digest, and then decides whether an old sample can be reused.
 
-## 3. Context injection and capture
+## Context injection and capture
 
 Ordinary inputs are provided by path. Context also declares a `role` and `target`, which the Harness uses to place it where the Agent can discover it.
 
@@ -89,7 +90,7 @@ All three strategies copy Context directly into the runtime context directory, v
 
 By default, `user` and `memory` use `hash`, and other roles use `full`. Use `hash` for private content that still requires reliable change detection. Use `none` when not even a content hash should be recorded; in that case, the task cannot safely Resume.
 
-## 4. Agent workspace
+## Agent workspace
 
 Each rollout uses its own container and an isolated Harness home/session; it does not read the host's Agent login state or history. The working directories are:
 
@@ -116,7 +117,7 @@ Input files are mounted read-only at their source paths, and Context is injected
 
 Legacy workspace mode copies an entire old workspace snapshot into the working directory; new data should declare inputs and Context explicitly, to avoid including unrelated files in snapshots and digest calculations.
 
-## 5. Output collection
+## Output collection
 
 A Task needs to declare only one directory:
 
@@ -155,7 +156,7 @@ If the output is empty, `results/` is not created. If a symlink or special file 
 
 `--collect-path` can still copy extra container paths specified by older tasks into `results/legacy/`. In new tasks, the Agent should write files that must be kept into `output_dir`.
 
-## 6. Run and Sample
+## Run and Sample
 
 Final layout of an ordinary rollout:
 
@@ -222,11 +223,11 @@ A User Simulator sample also contains:
     └── info.json
 ```
 
-The root sample still represents the Task Agent; `user_simulator/` represents the simulated user. The combined usage of both participants is written to the root `info.json`, and the per-participant breakdown is written to `conversation.participants` in the same file. Details are described in [User Simulator and dynamic conversation](/roller/tasks/user-simulator/#8-saving-and-using-traces).
+The root sample still represents the Task Agent; `user_simulator/` represents the simulated user. The combined usage of both participants is written to the root `info.json`, and the per-participant breakdown is written to `conversation.participants` in the same file. Details are described in [User Simulator and dynamic conversation](/roller/tasks/user-simulator/#saving-and-using-traces).
 
-## 7. Raw Trace, ACTF, and SFT
+## Raw Trace, ACTF, and SFT
 
-### 7.1 `trace.jsonl`
+### `trace.jsonl`
 
 This file records the original events from the OpenClaw transcript. With the default image, Roller exports
 the transcript by session identity through the official public transcript SDK and then serializes each event to JSONL; only legacy OpenClaw falls back
@@ -234,9 +235,9 @@ to copying the session JSONL directly. Roller does not drop tool calls for train
 events into a custom text format. However, this file is not a byte-for-byte copy of the underlying store or of upstream HTTP responses.
 OpenClaw may assemble, compact, or trim context before a call, so a saved session message may not be sent verbatim
 in every model request. To inspect the messages/input that the model received, use `--wire-trace full`; see
-[Trajectory output file guide](/roller/traces/trajectory-outputs/#32-session-history-is-not-the-model-request-context).
+[Trajectory output file guide](/roller/traces/trajectory-outputs/#session-history-is-not-the-model-request-context).
 
-### 7.2 `trace_ACTF.json`
+### `trace_ACTF.json`
 
 The ACTF file stores an `ACTF_v1.0` trajectory object directly:
 
@@ -261,7 +262,7 @@ Conversion rules:
 
 If the Harness finishes successfully but no usable raw trace is available, the sample is marked `error`. If a trusted OpenClaw/OpenCode converter cannot represent an otherwise valid raw trace as ACTF, or ACTF contains non-text content that cannot be represented losslessly as SFT, the evaluation status remains `ok`. `runtime.trajectory_conversion` records the unavailable target and error; unavailable files are omitted and are not fabricated.
 
-### 7.3 `trace_SFT.json` and `sft.jsonl`
+### `trace_SFT.json` and `sft.jsonl`
 
 For linear samples, `trace_SFT.json` is projected from ACTF. Its text-only top level is `messages` and `tools`; it does not include
 task/model, usage, timestamps, or other run metadata. The run-root `sft.jsonl` aggregates eligible linear Task Agent records in request
@@ -271,29 +272,31 @@ order, one record of the same shape per line. Compacted samples instead export `
 Conditions for every trace layer, auxiliary file, parameter combination, and failure/Resume output are described in the
 [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-## 8. Security and privacy boundaries
+## Security and privacy boundaries {#8-security-and-privacy-boundaries}
 
-### 8.1 Files
+### Files
 
 - Inputs and Context reject symlinks and special files.
 - Paths must not escape the declared scope with `..`.
 - Only `output_dir` is collected; other files in the workspace are not saved.
 - Symlinks and special files in the output are not copied.
 
-### 8.2 API Key
+### API Key
 
 - `${ENV_NAME}` is expanded only at runtime.
 - Temporary OpenClaw model config is created in the system temp directory, injected into the container, and then deleted.
 - Run metadata records environment variable names, not values.
 - The API base is saved only after auth info, query, and fragment are removed.
 
+:::warning[Keep keys out of the repository]
 Do not put real keys in tasks, JSON examples, or READMEs in the repository. Prefer a local `.env` that Git ignores, or an external secret manager.
+:::
 
-### 8.3 Context
+### Context
 
 `capture=full` keeps Context source in the run directory under `context/`, so treat the run as holding that content. `capture=hash` still stores an irreversible content hash; if the hash must not be kept either, use `capture=none`. This disables safe Resume for the task because Roller cannot confirm whether Context changed.
 
-## 9. Retry and Resume
+## Retry and Resume
 
 `--retries N` runs at most N extra attempts in the same sample. The final `info.json` records each attempt's status, error, and duration; the canonical raw/ACTF/SFT files represent the last attempt, and intermediate runtime files are removed.
 

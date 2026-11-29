@@ -4,6 +4,8 @@ description: Score listing photos on lighting, background and framing once; each
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/composite_scoring.py?cookbook-source';
 import output from '@site/static/cookbook/outputs/composite_scoring.json?cookbook-source';
 
@@ -32,15 +34,58 @@ A score runs from 0 to 2 over three levels; code divides by 2 so each dimension 
 
 ## Run it
 
-Download the bundle once. The recorded answers in `caches/composite_scoring.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/composite_scoring.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### Run with the recorded answers
+
+```bash
 python composite_scoring.py
+```
+
+This prints the same output as the [Output](#output) section below.
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers:
+
+```bash
 python composite_scoring.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## Code
 
@@ -56,3 +101,10 @@ The kitchen-counter photo is well lit and fully framed, so the marketplace ranks
 
 - Store the per-dimension scores, not only the total. New weights, filters or a learned model can use them later without calling Valen again.
 - The photos are generated for this recipe.
+
+## Next recipes
+
+<Cards>
+<Card title="Screen product images" href="/cookbook/product-screening/" icon="book-open">Check photographic print listings for image/category mismatch.</Card>
+<Card title="Tag short videos" href="/cookbook/video-tagging/" icon="book-open">Produce a visual attribute tag with frame provenance and uncertainty handling.</Card>
+</Cards>

@@ -1,6 +1,10 @@
 ---
 title: "VIALS"
+description: "安装 VIALS 所需的 extra 和工具镜像，用 Stirrup 采集 161 道科学图像题，并查看基于 judge 的 pass^k、avg@k 和 pass@k。"
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # VIALS
 
@@ -8,13 +12,28 @@ VIALS bench 适配器运行 [VIALS](https://huggingface.co/datasets/handshake-ai
 
 可运行的 Cookbook 位于 [`examples/cookbook/vials-stirrup`](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/vials-stirrup)。
 
-## 1. 环境准备
+<Steps>
+
+## 环境准备
 
 安装带有 `vials` extra 的 Roller（使用默认 Stirrup Harness 时需 Python 3.12+ 并同时安装 `stirrup`）：
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'roller-agent[stirrup,vials]'
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 pip install 'roller-agent[stirrup,vials]'
 ```
+
+</TabItem>
+</Tabs>
 
 从 Roller 仓库的 `docker/vials` 目录构建工具镜像（包含 Python 3.13、题目提示词提到的 11 个科学计算 Python 库以及 Tesseract OCR）。如果仅通过 PyPI 安装了 `roller-agent`，请先克隆仓库获取 `docker/vials`：
 
@@ -26,7 +45,7 @@ docker build -t roller-vials docker/vials
 
 Roller 会按固定的 Hugging Face revision 将数据集下载缓存到 `--bench-root` 并在每个 task 中记录 revision；设置 `VIALS_REVISION` 可切换版本。
 
-## 2. 协议与执行
+## 协议与执行
 
 - **默认 Harness**：`stirrup`。
 - **工作区**：每道题的图片位于 `/task`，Agent 需将最终答案写入 `/task/answer.txt` 的 `ANSWER:` 行。
@@ -55,7 +74,7 @@ roller collect \
 roller bench report runs/vials-run
 ```
 
-## 3. 判分与指标
+## 判分与指标
 
 judge 会对比提取出的答案与参考答案（计数题包含可接受的数值范围）。若 judge 推理以 `UNVERIFIABLE:` 开头，Roller 会附上题目图片再次询问。缺少 `answer.txt` 或没有 `ANSWER:` 行直接计 `0` 分，不调用 judge。
 
@@ -66,3 +85,5 @@ judge 会对比提取出的答案与参考答案（计数题包含可接受的�
 - `pass^k`：全部 `k` 次采样均答对的题目占比
 - `avg@k`：答对 sample 的占比
 - `pass@k`：至少有 1 次采样答对的题目占比
+
+</Steps>

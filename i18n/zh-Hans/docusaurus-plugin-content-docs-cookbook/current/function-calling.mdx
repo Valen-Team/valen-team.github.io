@@ -4,6 +4,8 @@ description: 一次 Valen 请求选出函数并填好每个封闭集合参数；
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/function_calling.py?cookbook-source';
 import data from '@site/static/cookbook/code/function_calling_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/function_calling.json?cookbook-source';
@@ -31,15 +33,58 @@ import output from '@site/static/cookbook/outputs/function_calling.json?cookbook
 
 ## 运行
 
-先下载一次示例包。`caches/function_calling.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/function_calling.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 用录制的回答运行
+
+```bash
 python function_calling.py
+```
+
+输出与下方[输出](#输出)一节相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)：
+
+```bash
 python function_calling.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## 代码
 
@@ -58,3 +103,10 @@ python function_calling.py --replay off --base-url https://api.valen-team.worker
 - 在 `TOOLS` 里加一项就能新增函数：写一句描述，并给每个参数写一个直接的问题（"Which file format does the user want?"），请求会自动生成。自由文本、数字和日期留给代码处理（见[选出正确的日期](../value-extraction/)）。
 - 按用户想做的事和它涵盖的选项来描述每个函数（"Send this note to other people, or let them read or edit it"），而不是用它的 API 名称。
 - `is_command` 只问一件直白的事，状态里的 `app` 字段告诉 Valen 这段文本是在命令栏里输入的。有了这个上下文，天气问题或一句问候读起来就不是指令。
+
+## 接下来读
+
+<Cards>
+<Card title="工单分流" href="/zh-Hans/cookbook/ticket-routing/" icon="book-open">从客户消息生成处理队列、审核决策和优先级。</Card>
+<Card title="从邮件中选出正确的日期" href="/zh-Hans/cookbook/value-extraction/" icon="book-open">代码找出供应商邮件里的每个日期；Valen 选出新的交货日期，一道判断题识别没有新日期的邮件。</Card>
+</Cards>

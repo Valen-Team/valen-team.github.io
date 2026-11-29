@@ -1,6 +1,7 @@
 ---
 title: Models, datasets, and demos
 sidebar_label: Resources
+description: Download links for Valen weights, ONNX bundles, datasets, demos and source repositories.
 ---
 
 # Models, datasets, and demos

@@ -2,6 +2,8 @@
 title: Valen
 slug: /valen/
 description: 开放的多模态 System One 决策模型。
+mdx:
+  format: mdx
 ---
 
 # Valen 是什么
@@ -36,6 +38,10 @@ Valen 是一个用于分类、判断和评分的多模态模型。你提供文�
 
 同一个状态可以由多个问题共享。完整语义见[数据格式](/zh-Hans/docs/valen/data-format/)与[多问题共享计算](/zh-Hans/docs/valen/qwen-shared-state/)。
 
+:::note[两种协议]
+SystemOne 使用 `noul` 表达是非判断并返回同名字段；Decisions 使用 `predicate` 并返回 `probability`。Transformers 与 ONNX SDK 均支持两种协议，HTTP 端点结构见 [API 文档](/zh-Hans/docs/valen/api/)。
+:::
+
 ## 选择运行方式
 
 | 需求 | 接入方式 |
@@ -47,22 +53,21 @@ Valen 是一个用于分类、判断和评分的多模态模型。你提供文�
 | 部署 GPU HTTP 服务 | [SGLang](/zh-Hans/docs/valen/sglang/) · [vLLM](/zh-Hans/docs/valen/vllm/) |
 | 调用已有服务，无需本地权重 | [HTTP API](/zh-Hans/docs/valen/api/) |
 
+不确定选哪种？[版本选择](/zh-Hans/docs/valen/choosing/)从你的设备和任务出发给出建议。
+
 ## 开始使用
 
-1. 通过 [SGLang](/zh-Hans/docs/valen/sglang/) 或 [vLLM](/zh-Hans/docs/valen/vllm/) 部署服务，使用 [本地 Transformers](/zh-Hans/docs/valen/quickstart/) 或 [ONNX SDK](/zh-Hans/docs/valen/onnx/)，或阅读[托管 API 入门](/zh-Hans/docs/valen/api/)。
-2. 理解[图像与视频数据格式](/zh-Hans/docs/valen/data-format/)。
-3. 阅读[模型架构](/zh-Hans/docs/valen/architecture/)与[配置参考](/zh-Hans/docs/valen/configuration/)。
-4. [评测检查点](/zh-Hans/docs/valen/evaluation/)，或通过 [JevalKit](/zh-Hans/docs/jevalkit/) 比较模型。
+<Cards>
+<Card title="第一次调用" href="/zh-Hans/docs/valen/getting-started/" icon="zap">向托管 API 发一次请求，无需下载模型。</Card>
+<Card title="版本选择" href="/zh-Hans/docs/valen/choosing/" icon="scale">按设备和任务选择尺寸、格式和后端。</Card>
+<Card title="本地运行" href="/zh-Hans/docs/valen/quickstart/" icon="laptop">用 Transformers 加载原生权重，或使用 ONNX SDK。</Card>
+<Card title="图像与视频输入" href="/zh-Hans/docs/valen/data-format/#图片和视频" icon="file-text">在请求或训练记录中放入媒体。</Card>
+<Card title="模型架构" href="/zh-Hans/docs/valen/architecture/" icon="book-open">模型如何给候选打分，附配置参考。</Card>
+<Card title="评测" href="/zh-Hans/docs/valen/evaluation/" icon="chart-column">评测检查点，或用 JevalKit 比较模型。</Card>
+</Cards>
 
-[源码仓库](https://github.com/Valen-Team/Valen) · [Cookbook](https://valen-team.github.io/cookbook/) · [体验 Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
+更多路径：通过 [SGLang](/zh-Hans/docs/valen/sglang/) 或 [vLLM](/zh-Hans/docs/valen/vllm/) 部署服务，运行 [ONNX SDK](/zh-Hans/docs/valen/onnx/) 或 [GGUF](/zh-Hans/docs/valen/gguf/)，阅读[托管 API 入门](/zh-Hans/docs/valen/api/)与[配置参考](/zh-Hans/docs/valen/configuration/)，或通过 [JevalKit](/zh-Hans/docs/jevalkit/) 比较模型。
 
-
-SystemOne 使用 `noul` 表达是非判断并返回同名字段；Decisions 使用 `predicate` 并返回 `probability`。Transformers 与 ONNX SDK 均支持两种协议，HTTP 端点结构见 [API 文档](/zh-Hans/docs/valen/api/)。
-
-## 版本选择
-
-[版本选择](/zh-Hans/docs/valen/choosing/) · [GGUF](/zh-Hans/docs/valen/gguf/)
-
-[第一次调用](./getting-started.md) · [Cookbook](/zh-Hans/cookbook/)
+[源码仓库](https://github.com/Valen-Team/Valen) · [Cookbook](/zh-Hans/cookbook/) · [体验 Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
 
 <a id="最新动态"></a>

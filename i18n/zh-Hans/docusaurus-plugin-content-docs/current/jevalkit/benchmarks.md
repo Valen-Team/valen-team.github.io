@@ -1,7 +1,10 @@
 ---
 title: "Benchmark 评分协议"
 sidebar_label: "Benchmark 评分协议"
+description: "各基准家族如何准备数据、构造提示和评分，以及如何添加基准。"
 ---
+
+# Benchmark 评分协议
 
 [项目概览](/zh-Hans/docs/jevalkit/) · [使用指南](/zh-Hans/docs/jevalkit/quickstart/) · [模型接入](/zh-Hans/docs/jevalkit/models/)
 
@@ -20,7 +23,7 @@ Image/Video 子视图和 Decision Index 的 Text/Vision 轨道分别归属于各
 | JevAlt-Bench | 固定版本英语、土耳其语、德语测试文件：3,116 个输入、8,434 个问题 | 标签准确率；硬标签与软标签概率指标；语言切片；等频分箱参考 ECE |
 
 每个[基准目录](https://github.com/Valen-Team/JevalKit/tree/main/jevalkit/datasets)保存数据准备、评分实现及 `manifest.json`，其中固定了 TSV 哈希、数量和评分协议。
-发布数据的下载方式见[使用指南](/zh-Hans/docs/jevalkit/quickstart/#download-data)。
+发布数据的下载方式见[使用指南](/zh-Hans/docs/jevalkit/quickstart/#下载数据)。
 
 本项目的 `JevBench` 特指 [`fstandhartinger/jevbench`](https://github.com/fstandhartinger/jevbench)，
 版本为 `bb05a335bc809e61b20c0f745d25499a82b326fc`，与 Valen 公开比较采用的版本一致。

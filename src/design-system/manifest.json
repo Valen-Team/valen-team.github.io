@@ -1,6 +1,6 @@
 {
   "name": "@valen-team/design-system",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "source": "Valen-Team/design-system",
   "files": {
     "adapters/docusaurus.css": "7be54b2b1f8a453fe3dc7cd125a2395dec6417a09b8784fcfedf4bfed19a9295",
@@ -23,10 +23,10 @@
     "styles/fonts.css": "4a86328b6fd4dc79f43adb2afdb17e3fa5bf274cbb89fdbc6f085c07cc1ffa33",
     "styles/immersive.css": "324599641ff913d8a95bd363e790c4d88471492d3206642ff675f4fc68c72522",
     "styles/modern-tokens.css": "999af165752da47b14df688339a60f0cb4392e8f42671c7e3fe4e02ec67373eb",
-    "styles/modern.css": "099ca6afbfe60dd4cb48fb2684054636dfca5a5293cedd80942c8e83b5b3180a",
+    "styles/modern.css": "df86c75df8482f3838c2e7231b0e539b9b06cd7745296a580dce7672241616b6",
     "styles/product.css": "ed3c31b129dc712a3f5f2440593ba42bf7652473ef15bda9cf67b189fb369421",
-    "styles/tokens.css": "abeeab0d271e2b47dd4610f7d26d2e63775139f89714939770aedc7ac2e31369",
+    "styles/tokens.css": "dcb96a9d4921150252c81e5dabe1d1fb6efced23e61f71fe0c3ff2649dabda99",
     "tokens/modern.json": "81b4e6794752d2d6f34c719eb3d0fd40fcd30543ae3033cf4ebc7739e11b10a4",
-    "tokens/tokens.json": "d5a251f94e540259ce45757c1e804209064675554e8a8f62f12cbae257aa7408"
+    "tokens/tokens.json": "5abdf1cb864499128606325269718df98805a64ddf1d2e35e68dfd94498bb5b6"
   }
 }

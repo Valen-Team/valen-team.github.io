@@ -1,7 +1,10 @@
 ---
 title: "接入模型"
 sidebar_label: "接入模型"
+description: "已注册的模型家族、各自的运行方式、所需依赖与测试过的运行环境。"
 ---
+
+# 接入模型
 
 [项目概览](/zh-Hans/docs/jevalkit/) · [使用指南](/zh-Hans/docs/jevalkit/quickstart/) · [评分协议](/zh-Hans/docs/jevalkit/benchmarks/)
 

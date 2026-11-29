@@ -4,49 +4,92 @@ description: Check photographic print listings for image/category mismatch.
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/product_screening.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 A marketplace sells photographic animal prints. It receives two listing records pointing to the same sheep photo: one claims a flock of sheep, the other a clowder of cats. This intentionally small test lets you verify both the matching and mismatching business branches without inventing a second image.
 
+## How it works
+
 The original notebook's animal-group question is reused. The program asks it once per image, compares the selected group with each listing's declared category, and ranks listings by the probability of their declared group. Outputs are `accept`, `category_mismatch`, or `manual_review`; no listing is deleted. The choice needs selected probability ≥ 0.8 and a top-two gap ≥ 0.2. A weak result sends **both** listings to review.
 
+:::note[Scope]
 This validates category consistency for this sample, not product quality, copyright ownership, image safety, or real marketplace accuracy. A photo of sheep is being used as a print product; it is not a general product catalog dataset. Use a labeled product set and your own business taxonomy before expanding the task.
+:::
 
-## Install and prepare inputs
+The sample input, from `samples.json`:
 
-Use Python 3.11+. Download the small source bundle, extract it, then install its dependencies:
+<CookbookSample id="product" />
+
+## Run it
+
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/product_screening.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Fetch only these small assets when you choose to run (image ≈58 KB, clip ≈395 KB), or provide authorized files with the same names through `--asset-dir`.
+</TabItem>
+</Tabs>
+
+### Fetch the media
+
+Fetch only these small assets when you choose to run (image ≈58 KB), or provide authorized files with the same names through `--asset-dir`.
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/sheep.jpg -o sheep.jpg
 ```
 
-<CookbookSample id="product" />
-
-## Run
-
-The recorded answers in `caches/product_screening.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+### Run with the recorded answers
 
 ```bash
 python product_screening.py --asset-dir . --output result.json
+```
+
+This prints the same answers as the recorded run in [Output](#output).
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers; the last command uses an existing local HTTP deployment:
+
+```bash
 python product_screening.py --replay off --model valen-2b --asset-dir . --output result.json
 # An existing local HTTP deployment instead:
 python product_screening.py --replay off --base-url http://127.0.0.1:8000/v1 --model valen --asset-dir . --output result.json
 ```
 
-For direct ONNX execution, use `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX` and first install `valen-sdk[onnx,video]==0.5.0`. Connect a GGUF service through `--backend remote`; a GGUF file is not a `Valen.local` model.
+</Steps>
 
-## Complete executable code
+## Code
 
 <CodeBlock language="python" title="product_screening.py">{source}</CodeBlock>
 
@@ -60,14 +103,25 @@ The shared runner and `samples.json` are included in the download bundle, from t
 
 </details>
 
-## Real validation results
+## Output
 
 <CookbookEvidence id="product-screening" />
 
 Results belong to the recorded model and backend; they do not imply identical versions, scores or speed on the default public service. Policy unit tests use constructed answers. Real-model execution is recorded separately and is not replaced by those tests.
+
+## Make it yours
+
+- For direct ONNX execution, use `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX` and first install `valen-sdk[onnx,video]==0.5.0`. Connect a GGUF service through `--backend remote`; a GGUF file is not a `Valen.local` model.
 
 ## Sources, licensing and related documentation
 
 Code and authored JSON text samples use <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>. The ticket is fictional. `sheep.jpg` and `momos.mp4` are evaluation cases from [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench). `sheep.jpg` is a COCO image from the A-OKVQA validation set (`visualdecisionbench_image:000196`); `momos.mp4` is YouTube video `HlDfIuavPjg` from LLaVA-Video-178K (`visualdecisionbench_video:000110`). They keep their upstream terms: COCO images follow the Flickr terms of their owners, and the clip follows YouTube's terms. The Apache-2.0 code licence covers the code and text samples.
 
 [Decisions API](/docs/valen/api/decisions/) · [SystemOne API](/docs/valen/api/systemone/) · [ONNX / SDK](/docs/valen/onnx/) · [Native deployment](/docs/valen/quickstart/) · [GGUF deployment](/docs/valen/gguf/) · [Evaluation](/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## Next recipes
+
+<Cards>
+<Card title="Score photos once, weigh them per storefront" href="/cookbook/composite-scoring/" icon="book-open">Score listing photos on lighting, background and framing once; each storefront ranks them with its own weights in code.</Card>
+<Card title="Check scanned forms against the record" href="/cookbook/document-check/" icon="book-open">Ask one question per field of a scanned loan form, then accept, reject or send the scan for review in code.</Card>
+</Cards>

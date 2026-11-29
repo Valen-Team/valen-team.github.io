@@ -4,6 +4,8 @@ description: Compare explicit none choices and review thresholds on Valen suppor
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/unknown_categories.py?cookbook-source';
 import UnknownCategoryResults from '@site/src/components/UnknownCategoryResults';
 
@@ -37,14 +39,77 @@ The test requests are surface variants of 40 fictional scenarios. Grouping and e
 
 Define what `none` means. Here it covers requests outside refunds, tracking and invoices, plus messages with too little information to choose. Give it a meaningful description. If “other” is a real queue that your business can handle automatically, define it separately.
 
+<Steps>
+
+### Download the bundle
+
 <a href="/cookbook/valen-cookbook.zip">Download the example bundle (about 740 KB)</a>. Use Python 3.11+; no model download is needed:
 
 ```bash
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+```
+
+### Install the SDK
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install valen-sdk==0.5.0
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install valen-sdk==0.5.0
+```
+
+</TabItem>
+</Tabs>
+
+### Run the demo
+
+```bash
 python unknown_categories.py demo --text "Please change the delivery address before you ship my order."
 ```
+
+```json title="Output"
+{
+  "selected": "none",
+  "probability": 0.727456417632146,
+  "margin": 0.46143861669207786,
+  "probabilities": [
+    {
+      "probability": 0.001365803609338547,
+      "value": "refund"
+    },
+    {
+      "probability": 0.2660178009400681,
+      "value": "shipping"
+    },
+    {
+      "probability": 0.0051599778184473815,
+      "value": "invoice"
+    },
+    {
+      "probability": 0.727456417632146,
+      "value": "none"
+    }
+  ],
+  "route": "human_review",
+  "reason": "none_selected"
+}
+```
+
+The recorded answer comes from the hosted `valen-2b`, so its probabilities differ from the Valen-Decision-1.5-0.8B test above.
+
+</Steps>
 
 The answer is recorded in `caches/unknown_categories.json`, so the command runs without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/). For your own service, add `--replay off --base-url http://127.0.0.1:8000/v1 --model valen`, and supply `VALEN_API_KEY` through the environment for an authenticated service. This command demonstrates the none-only policy and prints the choice, candidate probabilities and routing outcome.
 
@@ -155,3 +220,10 @@ This example fixes temperature at 1. Use your own tickets to select fresh gates 
 </details>
 
 The bundle includes `common.py` and the labeled JSON. Code and authored fictional text use <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>.
+
+## Next recipes
+
+<Cards>
+<Card title="Route support tickets" href="/cookbook/ticket-routing/" icon="book-open">Produce a queue, review decision and priority from a customer message.</Card>
+<Card title="Calibrate ticket routing" href="/cookbook/calibrated-routing/" icon="book-open">Fit a reusable routing rule on your own tickets and send the rest for review.</Card>
+</Cards>

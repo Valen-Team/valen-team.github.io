@@ -1,34 +1,46 @@
 ---
 title: "PinchBench"
+description: "准备 PinchBench，配置 OpenClaw 模型，先跑两道自动评分题，再用默认 judge 运行 core 子集。"
+mdx:
+  format: mdx
 ---
 
 # PinchBench
 
 Roller 从 PinchBench 的 `tasks/manifest.yaml` 读取任务。目前支持 automated、LLM judge、
-hybrid grader 和多 session。上游仓库为 <https://github.com/pinchbench/skill>。
+hybrid grader 和多 session。上游仓库为 [pinchbench/skill](https://github.com/pinchbench/skill)。
 
 ## 准备环境
+
+<Steps>
+
+### 获取 benchmark 与镜像
 
 ```bash
 scripts/prepare-pinchbench.sh "$PWD/.benchmarks/pinchbench"
 export PINCHBENCH_ROOT="$PWD/.benchmarks/pinchbench"
+```
 
+`prepare-pinchbench.sh` 会在目录不存在时获取固定 commit 的上游数据，并拉取固定的
+`linux/amd64` OpenClaw 镜像。目录已存在时，脚本仅校验 commit，不改动数据。脚本会打印实际
+commit，便于将数据版本记入实验记录。脚本不读取或写入 key。如需手工准备，请 clone [pinchbench/skill](https://github.com/pinchbench/skill)，再拉取
+`ghcr.io/openclaw/openclaw:2026.11.10`。
+
+### 配置模型
+
+设置模型服务地址和 run 目录：
+
+```bash
 export MODEL_API_BASE_URL=https://api.example.com/v1
 export MODEL_API_KEY=replace-with-your-api-key
 export ROLLER_RUN_ROOT="$PWD/runs/pinchbench"
 mkdir -p "$ROLLER_RUN_ROOT"
 ```
 
-`prepare-pinchbench.sh` 会在目录不存在时获取固定 commit 的上游数据，并拉取固定的
-`linux/amd64` OpenClaw 镜像。目录已存在时，脚本仅校验 commit，不改动数据。脚本会打印实际
-commit，便于将数据版本记入实验记录。脚本不读取或写入 key。如需手工准备，请 clone
-<https://github.com/pinchbench/skill>，再拉取
-`ghcr.io/openclaw/openclaw:2026.11.10`。
-
 OpenClaw 还需要一份模型配置。将以下内容保存为 `example.models.json`，再将 API 地址、
 key 和模型 ID 替换为模型服务商提供的值：
 
-```json
+```json title="example.models.json"
 {
   "mode": "merge",
   "providers": {
@@ -42,6 +54,8 @@ key 和模型 ID 替换为模型服务商提供的值：
   }
 }
 ```
+
+### 冒烟测试
 
 先运行两道自动评分题。这一步不需要 judge：
 
@@ -57,6 +71,8 @@ roller collect --bench pinchbench --bench-root "$PINCHBENCH_ROOT" \
 命令完成后，结果写入 `smoke/tasks.jsonl` 和
 `smoke/bench-report.json`。
 
+### 运行 benchmark
+
 `all` 和 `core` 包含 LLM/hybrid 评分任务。如需与 PinchBench 官方设置比较，请使用默认 judge
 `anthropic/claude-haiku-4.5`。Roller 默认请求
 `https://openrouter.ai/api/v1`，因此只需设置 OpenRouter key：
@@ -71,6 +87,9 @@ roller collect --bench pinchbench --bench-root "$PINCHBENCH_ROOT" \
   --output "$ROLLER_RUN_ROOT" --run-name core
 ```
 
+<details>
+<summary>改用 YAML 描述这次运行</summary>
+
 同一次运行也可以写成 YAML 文件，并通过 `roller bench run` 启动，见
 [Benchmark 运行配置](/roller/benches/benchmark-standard/)：
 
@@ -78,6 +97,10 @@ roller collect --bench pinchbench --bench-root "$PINCHBENCH_ROOT" \
 roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/pinchbench.yaml
 ```
+
+</details>
+
+</Steps>
 
 ## Variant
 

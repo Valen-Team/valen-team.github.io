@@ -1,9 +1,14 @@
 ---
 title: "运行首次评测"
 sidebar_label: "运行首次评测"
+description: "安装 JevalKit，下载整理好的基准数据和模型，运行评测，并用结果生成排行榜。"
+mdx:
+  format: mdx
 ---
 
-[项目概览](/zh-Hans/docs/jevalkit/) · [模型接入](/zh-Hans/docs/jevalkit/models/) · [评分协议](/zh-Hans/docs/jevalkit/benchmarks/)
+# 运行首次评测
+
+<Steps>
 
 ## 安装
 
@@ -16,8 +21,6 @@ export JEVALKIT_DATA_ROOT="$PWD/data"
 
 命令行工具需要 Python 3.10 或更高版本。还需安装所选模型作者的依赖，部分原生 SDK 需要 Python 3.12 或更高版本。
 已验证的版本组合见[运行环境](/zh-Hans/docs/jevalkit/models/#tested-runtimes)。
-
-<a id="download-data"></a>
 
 ## 下载数据
 
@@ -32,6 +35,9 @@ hf download Valen-Team/JevalKit_Datasets --repo-type dataset \
 JevalKit 从随包发布的[基准目录](https://github.com/Valen-Team/JevalKit/tree/main/jevalkit/datasets)读取数据格式、数量和哈希，
 这些公开快照无需另备本地 manifest，也无需转换或构造数据集。
 
+<details>
+<summary>VisualDecisionBench 媒体文件</summary>
+
 VisualDecisionBench 还需下载并解压原始媒体文件：
 
 ```bash
@@ -40,6 +46,11 @@ hf download Valen-Team/VisualDecisionBench assets.zip --repo-type dataset \
 python -m zipfile -e "$JEVALKIT_DATA_ROOT/media/VisualDecisionBench/assets.zip" \
   "$JEVALKIT_DATA_ROOT/media/VisualDecisionBench"
 ```
+
+</details>
+
+<details>
+<summary>Decision Index 0.4.1 公开 Text 与 Vision 轨道</summary>
 
 Decision Index 需安装评分器并下载 0.3 版公开文本输入，0.4.1 榜单也沿用这部分数据：
 
@@ -66,6 +77,8 @@ Vision 准备过程会下载固定版本的原始数据并核对参考哈希。
 Mind2Web 还需要 Arial Bold 字体。评测两个公开轨道时使用
 `--data DecisionIndex_Text DecisionIndex_Vision`。Valen 的原生图像预算会自动设置，详见[评分协议](/zh-Hans/docs/jevalkit/benchmarks/)。
 
+</details>
+
 ## 下载模型并评测
 
 ```bash
@@ -83,6 +96,21 @@ python -m jevalkit run --model Valen-Decision-1.5-0.8B --data JevBench \
 
 每次运行保存 `predictions.jsonl`、`manifest.json` 和 `metrics.json`。
 使用 `python -m jevalkit score RUN_DIR` 可对已保存的预测重新评分，无需加载模型权重。
+
+## 比较结果
+
+```bash
+python -m jevalkit leaderboard "$JEVALKIT_DATA_ROOT/results" \
+  --output "$JEVALKIT_DATA_ROOT/leaderboard"
+```
+
+可[打开排行榜](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)，也可查看本地生成的 Markdown、TSV 和 JSON。
+比较成绩时需匹配数据哈希和评分协议；比较延迟还需匹配硬件条件。
+同一模型和基准采用最近一次符合条件的完整结果，不按重复测量中的最高分选择。
+
+</Steps>
+
+运行同一评测的其他方式：
 
 ## API 与作者服务
 
@@ -119,12 +147,11 @@ python -m jevalkit merge /path/to/shard-000 /path/to/shard-001 \
 合并时会核对代码、运行环境、权重哈希及完整请求覆盖情况，再重新计算全局指标。
 不完整的分片不会进入主榜。本地 HTTP 服务的 manifest 包含 worker 路径，应使用不分片的矩阵行。
 
-## 结果
+## 下一步
 
-```bash
-python -m jevalkit leaderboard "$JEVALKIT_DATA_ROOT/results" --output "$JEVALKIT_DATA_ROOT/leaderboard"
-```
-
-可[打开排行榜](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)，也可查看本地生成的 Markdown、TSV 和 JSON。
-比较成绩时需匹配数据哈希和评分协议；比较延迟还需匹配硬件条件。
-同一模型和基准采用最近一次符合条件的完整结果，不按重复测量中的最高分选择。
+<Cards>
+<Card title="接入模型" href="/zh-Hans/docs/jevalkit/models/" icon="bot">每个已注册模型的原生依赖与服务地址。</Card>
+<Card title="Benchmark 评分协议" href="/zh-Hans/docs/jevalkit/benchmarks/" icon="list-checks">各基准如何准备、如何评分。</Card>
+<Card title="排行榜" href="https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard" icon="trophy">完整评测、冒烟检查与导入预测。</Card>
+<Card title="项目概览" href="/zh-Hans/docs/jevalkit/" icon="book-open">JevalKit 包含什么，以及如何添加集成。</Card>
+</Cards>

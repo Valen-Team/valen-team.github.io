@@ -427,3 +427,9 @@ a.modern-project-card small {font:12px var(--font-doc);color:var(--text-muted);}
 .modern-doc-content .theme-doc-footer a {display:inline-flex;align-items:center;color:var(--text-muted);}
 .modern-doc-content .theme-doc-footer a:hover {color:var(--primary-text);text-decoration:none;}
 .modern-doc-content .theme-doc-footer-edit-meta-row {margin-top:0!important;}
+
+/* A one-line block without a title: no bar, the copy button at the end of the line. */
+.theme-code-block.code-block--bare {position: relative;}
+.modern-doc-content .theme-doc-markdown .code-block--bare pre code {padding-right: 52px;}
+.theme-code-block.code-block--bare .code-block-buttons {position: absolute; top: 50%; right: 8px; transform: translateY(-50%);}
+.theme-code-block.code-block--bare .code-block-buttons button:first-child:not(:only-child) {display: none;}

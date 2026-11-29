@@ -1,17 +1,18 @@
 ---
 title: "CLI 参数参考"
+description: "Roller 全部命令与参数：采集、Harness 运行、Thinking、Resume、Viewer、Benchmark、导出与导入。"
 ---
 
 # CLI 参数参考
 
-本页用于查询 Roller 命令行参数。首次使用 Roller 时，建议先完成[快速上手](/roller/start/getting-started/)。如需调整 task、并行数、输出目录或 Harness 行为，再回到本页查找对应参数。
+首次使用 Roller 时，建议先完成[快速上手](/roller/start/getting-started/)。如需调整 task、并行数、输出目录或 Harness 行为，再回到本页查找对应参数。
 
-首次查阅时，可先了解以下四点：
-
+:::tip[首次查阅时先记住四点]
 - `--tasks` 指定要运行的任务。
 - `--model` 和 `--harness` 指定使用哪个模型和 Agent 运行环境。
 - `--output` 和 `--run-name` 决定结果的保存位置。
 - `--dry-run` 可在不启动容器的情况下检查配置。
+:::
 
 当前使用的 Roller 版本支持的参数，始终以以下命令的输出为准：
 
@@ -21,7 +22,7 @@ roller collect --help
 roller view --help
 ```
 
-## 1. 命令结构
+## 命令结构
 
 先根据要完成的工作选择命令，再为该命令添加参数。
 
@@ -30,9 +31,9 @@ roller view --help
 | `roller collect [OPTIONS]` | 读取 task，运行 Harness 并采集轨迹 |
 | `roller init [DIRECTORY]` | 将示例 task、配置模板和 benchmark 运行配置写入 `DIRECTORY/examples`（默认当前目录），已存在的文件保持不变 |
 | `roller view RUN_DIR` | 在 Viewer 中浏览已有 run |
-| `roller import [PATH ...]` | 把本机 Claude Code 和 Codex 会话导入成 run，参数见第 10 节 |
-| `roller export RUN_DIR` | 把已有 run 导出为 Harbor 读取的轨迹格式 ATIF，或导出为 Hugging Face 数据集目录，参数见第 9 节 |
-| `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见第 8 节 |
+| `roller import [PATH ...]` | 把本机 Claude Code 和 Codex 会话导入成 run，参数见 [Import 参数](#import-参数) |
+| `roller export RUN_DIR` | 把已有 run 导出为 Harbor 读取的轨迹格式 ATIF，或导出为 Hugging Face 数据集目录，参数见 [Export 参数](#export-参数) |
+| `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见 [Bench 参数](#bench-参数) |
 | `roller clean [PATH]` | 清理已停止的采集进程留下的容器和 bundle 目录；`--dry-run` 先列出要清理的内容 |
 | `roller --version` | 查看当前安装的 Roller 版本 |
 
@@ -42,7 +43,7 @@ roller view --help
 roller collect --tasks tasks.jsonl --model provider/model
 ```
 
-## 2. 配置优先级
+## 配置优先级
 
 同一个设置可能同时出现在 task 和命令行中。Roller 按下表决定最终使用哪个值。
 
@@ -55,11 +56,11 @@ roller collect --tasks tasks.jsonl --model provider/model
 
 重复的 `--model` 会自动去重。指定多个模型时，每条选中的 task 都会分别使用这些模型运行。`--start-index` 和 `--limit` 会先筛选 task，再展开模型组合。
 
-## 3. 通用采集参数
+## 通用采集参数
 
 这些参数决定运行哪些 task、运行多少次，以及结果的保存位置。这些参数适用于所有 Harness。
 
-### 3.1 输入与运行对象
+### 输入与运行对象
 
 这组参数指定 Roller 读取 task 的位置，以及执行 task 的模型和 Harness。
 
@@ -68,9 +69,9 @@ roller collect --tasks tasks.jsonl --model provider/model
 | `--tasks PATH` | 必填 | 指定 JSON 或 JSONL task 清单 |
 | `--model MODEL` | task `model` | 指定模型，可重复传入多个模型 |
 | `--model-label LABEL` | 实际服务模型 ID | 为 sample 目录和容器设置安全的本地名称，不改变发送给模型服务的 ID，只适用于最终只有一个模型的运行 |
-| `--harness NAME` | task `harness` 或 `openclaw` | 选择 `openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek` 或 `pi` |
+| `--harness NAME` | task `harness` 或 `openclaw` | 选择 `openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek`、`pi` 或 `stirrup` |
 
-### 3.2 执行规模与任务范围
+### 执行规模与任务范围
 
 这组参数控制并行数、重复次数、重试和本次选取的 task 范围。
 
@@ -109,7 +110,7 @@ roller collect ... --retries 3 --retry-backoff 30
 - 中断时等待立即结束，待执行的重试取消。
 - 该值记录在 `info.json`，不写入 `lock.json`，因此 `--resume` 时可更改该值。
 
-### 3.3 输出、检查与续跑
+### 输出、检查与续跑
 
 这组参数控制结果目录，并决定是预检查、开始新 run 还是继续原 run。
 
@@ -118,10 +119,10 @@ roller collect ... --retries 3 --retry-backoff 30
 | `--output DIR` | `runs` | 设置所有 run 根目录的父目录 |
 | `--run-name NAME` | UTC 时间名 | 设置本次 run 的目录名 |
 | `--dry-run` | 关闭 | 检查 task、文件和运行计划，不启动 Docker，也不写入任何文件。每条计划中的 rollout 会列出正式运行将记录的 bundle digest |
-| `--resume` | 关闭 | 继续同一个 run，并跳过产物完整的成功 sample，详见第 6 节 |
+| `--resume` | 关闭 | 继续同一个 run，并跳过产物完整的成功 sample，详见 [Resume 参数](#resume-参数) |
 | `--resume-verify-outputs` | 关闭 | 与 `--resume` 一起使用，重新读取每个已记录的输出文件，内容与 SHA-256 不一致的 sample 会重跑。不加时 Resume 只比较路径和大小 |
 
-### 3.4 兼容与调试
+### 兼容与调试
 
 这组参数主要用于旧数据格式或排查运行日志。新 task 通常不需要修改前三项。
 
@@ -132,7 +133,7 @@ roller collect ... --retries 3 --retry-backoff 30
 | `--id-key NAME` | `id` | 指定旧数据中的 ID 字段名 |
 | `--log-level LEVEL` | `INFO` | 设置 `DEBUG`、`INFO`、`WARNING` 或 `ERROR` 日志级别 |
 
-### 3.5 输入文件限制
+### 输入文件限制
 
 这组参数限制 task 可以带入容器的文件大小，主要用于防止误传过大的输入。
 
@@ -141,11 +142,11 @@ roller collect ... --retries 3 --retry-backoff 30
 | `--max-input-file-bytes` | 10 GiB | 限制单个 input 或 context 文件的大小 |
 | `--max-task-input-bytes` | 50 GiB | 限制单条 task 全部输入文件的总大小 |
 
-## 4. Harness 通用运行参数
+## Harness 通用运行参数
 
 这些参数控制 Harness 容器如何启动、如何连接模型服务，以及轨迹中保留哪些信息。具体支持范围仍由所选 Harness 决定。
 
-### 4.1 容器与连接
+### 容器与连接
 
 这组参数用于选择镜像、Docker 运行方式和模型服务连接信息。
 
@@ -162,7 +163,7 @@ roller collect ... --retries 3 --retry-backoff 30
 | `--pass-env NAME` | 无 | 额外向 Harness 容器传入一个非空环境变量，可重复 |
 | `--keep-container-on-error` | 关闭 | 失败后保留已停止的容器，便于检查现场 |
 
-### 4.2 Reasoning 与轨迹
+### Reasoning 与轨迹
 
 `--thinking` 用于设置模型的 reasoning 或 thinking 强度。同一设置也可以写在 task 的 `runtime.thinking` 中。Task 设置优先于命令行，两处都省略时使用 Harness 或模型的默认值。
 
@@ -183,8 +184,7 @@ off | minimal | low | medium | high | xhigh | adaptive | max | ultra
 
 输入 `none` 会先规范化为 `off`。不受支持的值会在启动 rollout 前报错。
 
-七种 Harness 均可通过配置声明 provider/model 能力，无需在
-Roller 代码中添加模型名规则：
+八种 Harness 均可通过配置声明 provider/model 能力，无需在 Roller 代码中添加模型名规则：
 
 ```json
 {
@@ -200,18 +200,11 @@ Roller 代码中添加模型名规则：
 }
 ```
 
-使用 `--thinking-capabilities` 传入该文件。Harness 与实际请求的 model ID 必须精确
-匹配；`api_base` 可省略，端点专用条目优先于通用条目。命中 profile 后，请求不受支持的
-档位会在启动容器和模型请求前失败。未命中的模型仍由 provider 校验，Roller 不会静默替换
-档位。文件 SHA-256 会写入 run lock。
+使用 `--thinking-capabilities` 传入该文件。Harness 与实际请求的 model ID 必须精确匹配；`api_base` 可省略，端点专用条目优先于通用条目。命中 profile 后，请求不受支持的档位会在启动容器和模型请求前失败。未命中的模型仍由 provider 校验，Roller 不会静默替换档位。文件 SHA-256 会写入 run lock。
 
-profile 支持注册的七种 harness，并检查主 Agent 与 user simulator。未知 harness、JSON 字段
-和 model/端点两侧的空白会报错。声明使用 Roller 的逻辑档位，而非协议转换后的字段值
-（例如 Claude 的 `ultra` 不写成 `ultracode`）。OpenClaw 的 model 写完整 `provider/model`，
-端点从该 provider 的 model-config `baseUrl` 解析。无法解析端点时只匹配不带端点的通用条目；
-能力声明不覆盖原生不支持的档位，也不改写请求。
+profile 支持注册的八种 harness，并检查主 Agent 与 user simulator。未知 harness、JSON 字段和 model/端点两侧的空白会报错。声明使用 Roller 的逻辑档位，而非协议转换后的字段值（例如 Claude 的 `ultra` 不写成 `ultracode`）。OpenClaw 的 model 写完整 `provider/model`，端点从该 provider 的 model-config `baseUrl` 解析。无法解析端点时只匹配不带端点的通用条目；能力声明不覆盖原生不支持的档位，也不改写请求。
 
-### 4.3 Wire trace 模式
+### Wire trace 模式
 
 Wire trace 用于决定是否记录模型服务的实际 HTTP 请求，常规采集使用默认的 `actf` 即可。
 
@@ -223,11 +216,11 @@ Wire trace 用于决定是否记录模型服务的实际 HTTP 请求，常规采
 
 `full` 可能保存 prompt、reasoning、工具参数和结果等完整请求文本，因此文件更大，也更敏感。不同 Harness 的支持范围与网络要求见对应 Harness 指南，文件格式见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/#wire-trace-jsonl)。
 
-### 4.4 兼容性提示
+:::note[`--external-thinking` 已移除]
+旧命令应改用 `--thinking`，不再需要的参数应直接删除。
+:::
 
-`--external-thinking` 已移除。旧命令应改用 `--thinking`，不再需要的参数应直接删除。
-
-## 5. Harness 专属参数索引
+## Harness 专属参数索引
 
 当参数只属于某个 Harness 时，请在对应指南中查询。镜像、API、Key、执行上限和原生配置都由各指南单独维护。
 
@@ -240,6 +233,7 @@ Wire trace 用于决定是否记录模型服务的实际 HTTP 请求，常规采
 | OpenCode | [OpenCode Harness 指南](/roller/harnesses/opencode-configuration/#opencode-cli-flags) |
 | DeepSeek | [DeepSeek Harness 指南](/roller/harnesses/deepseek-configuration/#deepseek-cli-flags) |
 | Pi Agent | [Pi Agent Harness 指南](/roller/harnesses/pi-configuration/#pi-cli-flags) |
+| Stirrup | [Stirrup Harness 指南](/roller/harnesses/stirrup-configuration/#stirrup-cli-flags) |
 
 各 Harness 开放的工具及对应的选择参数见 [Harness 工具开放情况](/roller/harnesses/tool-availability/)。
 
@@ -251,7 +245,7 @@ Wire trace 用于决定是否记录模型服务的实际 HTTP 请求，常规采
 roller collect --help
 ```
 
-## 6. Resume 参数
+## Resume 参数
 
 `--resume` 用于在中断或部分失败后继续同一个 run，并复用已经完整成功的 sample。
 
@@ -263,7 +257,7 @@ Resume 会先比较 `lock.json` 中影响运行行为的配置和输入摘要，
 
 只有继续原实验时才使用 `--resume`。若改变现有模型的配置、镜像、thinking、wire 或其他影响运行语义的设置，应使用新的 `--run-name`；保留原有请求时可以增加模型和任务。
 
-## 7. Viewer 参数
+## Viewer 参数
 
 Viewer 参数用于选择要查看的 run，并设置本地网页的监听地址和端口。
 
@@ -277,9 +271,11 @@ roller view RUN_DIR [--host HOST] [--port PORT]
 | `--host` | `127.0.0.1` | 设置监听地址 |
 | `--port` | `17865` | 设置监听端口；未指定且默认端口被占用时改用空闲端口 |
 
+:::warning[不要监听 `0.0.0.0`]
 监听 `0.0.0.0` 会向网络暴露轨迹内容。远程访问时应保留默认地址，并使用 SSH 端口转发。
+:::
 
-## 8. Bench 参数
+## Bench 参数
 
 Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执行评分并汇总结果。
 
@@ -329,7 +325,7 @@ roller bench report RUN_DIR [--output REPORT.json]
 
 字段语义、评分时序、`stage` 防泄漏规则和聚合口径见 [Bench 接入与评分](/roller/benches/bench-format/)。
 
-## 9. Export 参数
+## Export 参数
 
 Export 参数用于选择要转换的 run、目标格式和结果的写入目录。
 
@@ -348,7 +344,7 @@ roller export RUN_DIR [--format atif|hf|sft|tokens] [--output DIR] [--min-score 
 
 该命令不修改 run。`--format atif` 为每个 sample 写入一个 `trajectory.json`，文件布局和字段对应关系见 [ATIF 导出](/roller/traces/trajectory-outputs/#atif-export)。`--format hf` 写入数据集卡片、供 Hub 轨迹查看器展示的 Agent 会话（每个 sample 一个）、以及每个 sample 一行的表格，并按 Harness 和模型分组、命名为 `<harness>-<model>`，同一目录可容纳多个 run，见 [Hugging Face 导出](/roller/traces/trajectory-outputs/#hugging-face-export)。`--format tokens` 写入 `tokens.jsonl`，见 [Token id 与 logprob](/roller/traces/token-ids/#export)。
 
-## 10. Import 参数
+## Import 参数
 
 Import 参数用于选择要导入成 run 的本机会话和写入位置。
 

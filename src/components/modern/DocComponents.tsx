@@ -18,6 +18,11 @@ export function Steps({children}: {children: ReactNode}) {
   return <div className="modern-steps">{steps.map((step, i) => <div className="modern-step" key={i}>{step}</div>)}</div>;
 }
 
+// A troubleshooting table (symptom, cause, what to do): full width with even columns.
+export function Symptoms({children}: {children: ReactNode}) {
+  return <div className="modern-symptoms">{children}</div>;
+}
+
 const icons = {'book-open': BookOpen, bot: Bot, 'chart-column': ChartColumn, database: Database, 'file-text': FileText, laptop: Laptop,
   'list-checks': ListChecks, rocket: Rocket, scale: Scale, 'sliders-horizontal': SlidersHorizontal, terminal: Terminal, trophy: Trophy, zap: Zap};
 

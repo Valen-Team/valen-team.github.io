@@ -1,6 +1,12 @@
 ---
 title: "会话导入"
+description: "把本机已有的 Claude Code 和 Codex 会话导入成 Roller run，在 Viewer 中查看，导出 SFT 记录并为上传做准备。"
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # 会话导入
 
@@ -8,11 +14,24 @@ title: "会话导入"
 
 这个命令包含在 Roller 0.5.0 及之后的版本中：
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
 ```bash
-uv tool install roller-agent    # 或：python -m pip install roller-agent
+uv tool install roller-agent
 ```
 
-## 1. 导入
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python -m pip install roller-agent
+```
+
+</TabItem>
+</Tabs>
+
+## 导入
 
 按项目列出会导入的会话，不写任何文件：
 
@@ -42,7 +61,7 @@ roller view runs/my-sessions
 
 几千个会话的导入需要几分钟。Codex 的压缩会话在 run 里以解压后的形式保存，磁盘请预留会话目录大小的三倍左右。
 
-## 2. 导入哪些文件
+## 导入哪些文件
 
 | Harness | 读取 | 不导入 |
 | --- | --- | --- |
@@ -59,22 +78,22 @@ roller view runs/my-sessions
 | --- | --- |
 | `trace.jsonl` | 原生会话；`.jsonl.zst` 文件存解压后的内容 |
 | `trace_ACTF.json` | 统一轨迹。Harness 注入到用户消息里的内容（如 `<system-reminder>`）保留在轨迹中，因为模型读到了它们 |
-| `trace_SFT.json` | 能转换时的 SFT 记录（见第 5 节） |
+| `trace_SFT.json` | 能转换时的 SFT 记录（见 [SFT 记录](#sft-记录)） |
 | `info.json` | 模型、用量、耗时、`title`、`project`，以及 `provenance.import`：源文件及其大小和修改时间、会话 id、工作目录、CLI 版本、git 分支、提交和远端，以及它续接的会话 |
 
 sample 的模型是会话里回复次数最多的那个；会话里出现过的所有模型列在 `provenance.import.models`。
 
-## 3. 再次导入
+## 再次导入
 
 再次运行同一条命令，会导入新会话，并把文件大小或修改时间有变化的会话重新导入到原来的 sample 目录。未变化的会话跳过。仍在写入的会话导入到当前位置，下次运行时更新。
 
-## 4. Viewer 里的标题
+## Viewer 里的标题
 
 Viewer 按开始时间倒序列出导入的 run。每个会话显示标题，下面一行是项目名和开始日期；搜索范围包括标题和项目名。
 
 标题取 Claude Code 会话名（用户设置的或自动生成的），没有时取用户输入的第一条消息。Harness 注入到用户消息里的内容会跳过，例如 `<system-reminder>`、`<environment_context>`、命令输出和图片占位。标题不改变轨迹。
 
-## 5. SFT 记录
+## SFT 记录
 
 `roller export runs/my-sessions --format sft` 写出 SFT 记录和索引；导入的 sample 在索引里多三个字段：
 
@@ -95,7 +114,7 @@ Viewer 按开始时间倒序列出导入的 run。每个会话显示标题，下
 
 每个 sample 的原因写在 `info.json` 的 `runtime.trajectory_conversion`，`roller export --format sft` 会统计被排除的 sample 数。
 
-## 6. 上传到 Hugging Face
+## 上传到 Hugging Face
 
 ```bash
 roller export runs/my-sessions --format hf --output my-sessions-hf
@@ -108,12 +127,18 @@ roller export runs/my-sessions --format hf --output my-sessions-hf
 - 导出机器的全局 git 用户名和邮箱；
 - 导出环境里凭据变量的值，即名字以 `key`、`token`、`secret`、`password` 或 `credential` 结尾的变量。
 
-其余邮箱、仓库地址、PR 链接、内网主机名和形状不固定的密钥不会替换。上传前：
+:::warning[并非所有内容都会替换]
+其余邮箱、仓库地址、PR 链接、内网主机名和形状不固定的密钥不会替换。
+:::
+
+上传前：
+
+<Steps>
 
 1. 查看 `my-sessions-hf.redaction-report.json`。它列出仍含邮箱、home 路径、内网 IP、凭据形状或私钥的行，不复制具体值。
 2. 为剩下的内容补规则后重新导出。`replace` 替换文本，`exclude` 排除文件，`forbid` 在仍能匹配时停止导出：
 
-   ```json
+   ```json title="rules.json"
    {
      "replace": [
        {"pattern": "my-private-org", "with": "example-org"},
@@ -133,5 +158,7 @@ roller export runs/my-sessions --format hf --output my-sessions-hf
    trufflehog filesystem my-sessions-hf
    gitleaks dir my-sessions-hf
    ```
+
+</Steps>
 
 导出只生成本地文件夹，是否上传由你决定。

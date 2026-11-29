@@ -1,5 +1,8 @@
 ---
 title: "Benchmark run configuration"
+description: "Describe a benchmark run as layered YAML or JSON files, check it with a dry-run, and start the same run that collect --bench would."
+mdx:
+  format: mdx
 ---
 
 # Benchmark run configuration
@@ -192,6 +195,10 @@ files; `harness.image`, `model.base_url` and `model.api_key_env` set the same va
 
 ## Prepare, run, report
 
+<Steps>
+
+### Prepare the benchmark
+
 Each benchmark with an example configuration has `scripts/prepare-<id>.sh [ROOT]`, and
 `scripts/prepare-benchmark.sh` dispatches to it by ID:
 
@@ -206,6 +213,10 @@ A preparation script fetches the pinned upstream revision and the Harness image.
 error when an existing checkout is at another revision and leaves that checkout unchanged. It
 does not read or write model or judge keys.
 
+### Check the plan
+
+Set the model variables, then check the configuration:
+
 ```bash
 export ROLLER_MODEL_ID=example-model
 export ROLLER_MODEL_BASE_URL=https://api.example.com/v1
@@ -216,10 +227,6 @@ roller bench run \
   --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/wildclawbench.yaml \
   --dry-run
-
-roller bench run \
-  --config examples/benchmarks/base.yaml \
-  --extra-config examples/benchmarks/wildclawbench.yaml
 ```
 
 `--dry-run` loads the adapter, selects the tasks and validates the endpoint, key variable,
@@ -227,11 +234,21 @@ thinking level and Harness options. It prints the effective configuration, the t
 trajectory counts, the image and the per-task timeouts without starting a container or creating
 a run directory.
 
+### Run and report
+
+```bash
+roller bench run \
+  --config examples/benchmarks/base.yaml \
+  --extra-config examples/benchmarks/wildclawbench.yaml
+```
+
 The run writes `bench-report.json`. To rebuild it after auditing or repairing samples:
 
 ```bash
 roller bench report runs/<run-name> --output runs/<run-name>/bench-report.json
 ```
+
+</Steps>
 
 ## Example configurations
 

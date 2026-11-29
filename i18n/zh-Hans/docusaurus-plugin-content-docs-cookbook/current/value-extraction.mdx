@@ -4,6 +4,8 @@ description: 代码找出供应商邮件里的每个日期；Valen 选出新的�
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/value_extraction.py?cookbook-source';
 import data from '@site/static/cookbook/code/value_extraction_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/value_extraction.json?cookbook-source';
@@ -27,15 +29,58 @@ import output from '@site/static/cookbook/outputs/value_extraction.json?cookbook
 
 ## 运行
 
-先下载一次示例包。`caches/value_extraction.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/value_extraction.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 用录制的回答运行
+
+```bash
 python value_extraction.py
+```
+
+输出与下方[输出](#输出)一节相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)：
+
+```bash
 python value_extraction.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## 代码
 
@@ -53,3 +98,10 @@ PO 1182 有四个候选日期，其中包括发票号 `2026-03-02`；Valen 选�
 
 - 同样的结构也适用于金额、订单号、姓名和地址：用代码找出候选项，问 Valen 业务上指的是哪一个，再用代码规范化。
 - 年份、时区或发件人的地区设置都在代码里补上；模型只负责选择。
+
+## 接下来读
+
+<Cards>
+<Card title="把指令转成函数调用" href="/zh-Hans/cookbook/function-calling/" icon="book-open">一次 Valen 请求选出函数并填好每个封闭集合参数；代码只读取被选中函数的回答。</Card>
+<Card title="对检索到的段落重新排序" href="/zh-Hans/cookbook/rerank/" icon="book-open">逐条询问检索到的帮助中心段落能否回答客户的问题，按概率排序，都不能回答时转人工。</Card>
+</Cards>

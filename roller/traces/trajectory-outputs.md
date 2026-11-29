@@ -1,14 +1,13 @@
 ---
 title: "Trajectory output file guide"
+description: "What each file in a run directory contains, when it is written and kept, and which file to use for training, analysis, debugging and publishing."
 ---
 
 # Trajectory output file guide
 
 `roller collect` saves traces, training data, run information, and task outputs.
-This guide describes their contents, when they are created and retained, and how
-to use them for training, analysis, and debugging.
 
-## 1. Quick reference
+## Quick reference
 
 | Need | Preferred file | Why |
 | --- | --- | --- |
@@ -17,7 +16,7 @@ to use them for training, analysis, and debugging.
 | Inspect compacted context | Sample-level `sft_segments/*.json` | Separate opt-in records with an explicit target mask |
 | Read all compacted records in a run | Run-level `sft_segments.jsonl` | Aggregates the same masked segment records in request order |
 | Trajectory analysis, scoring, token stats | `trace_ACTF.json` | Has step, reasoning, observation, metric, and timing |
-| Trace Harness session raw events | `trace.jsonl` | OpenClaw, Codex, Claude Code, Hermes, OpenCode, DeepSeek, or Pi native session; Roller does not clean it for training |
+| Trace Harness session raw events | `trace.jsonl` | OpenClaw, Codex, Claude Code, Hermes, OpenCode, DeepSeek, Pi, or Stirrup native session; Roller does not clean it for training |
 | Inspect the first system prompt captured into ACTF | Top level of `trace_ACTF.json` | Taken from whichever native/cache/wire source each Harness can obtain, frozen once |
 | Check whether the OpenClaw system prompt changes per call | `cache_trace.jsonl` from `--wire-trace full` | Keeps a diagnostic record of every OpenClaw LLM call |
 | Check the request history and tools received by the model | `wire_trace.jsonl` from `--wire-trace full` | Saves each JSON request body forwarded by the proxy |
@@ -29,15 +28,15 @@ to use them for training, analysis, and debugging.
 Use SFT for training and ACTF for analysis. When troubleshooting Harness execution, context assembly, or model-service behavior, inspect the native session in `trace.jsonl` and complete request records in `wire_trace.jsonl`.
 Complete request records repeat conversation history across turns and grow quickly, so they are unsuitable for direct use as training data.
 
-## 2. Directory layout
+## Directory layout
 
-### 2.1 Default ordinary rollout
+### Default ordinary rollout
 
 OpenClaw defaults are `--cache-trace --wire-trace actf --keep-thinking`; Codex
 disables web search by default and keeps the reasoning content or summary that
 is visible in the native session; Claude Code keeps plaintext thinking
 blocks from the native session. The main layout of a successful run is the same
-for all seven Harnesses:
+for all eight Harnesses:
 
 ```text
 <output>/<run-name>/
@@ -62,7 +61,7 @@ and retains `tools_capture.jsonl` after conversion. Claude Code temporarily capt
 `input_schema` when `--api-base` is set explicitly; with no API base or with
 `--wire-trace off`, it derives a permissive schema from actual `tool_use`.
 
-### 2.2 `--wire-trace full`
+### `--wire-trace full`
 
 `full` mode also keeps the diagnostic layer:
 
@@ -77,7 +76,7 @@ and retains `tools_capture.jsonl` after conversion. Claude Code temporarily capt
 └── results/                       # optional
 ```
 
-### 2.3 User Simulator rollout
+### User Simulator rollout
 
 A dynamic task stores the Task Agent in the root sample and the Simulator in a
 subdirectory:
@@ -100,13 +99,13 @@ subdirectory:
 Run-level `sft.jsonl` aggregates only the Task Agent in the root directory. It
 does not include User Simulator SFT.
 
-### 2.4 `--training-files-only` and image deduplication
+### `--training-files-only` and image deduplication
 
 `wire_trace.jsonl` and captured Calls store each image once per sample under `blobs/<sha256>.<subtype>` and reference it with `data:<mime>;base64,roller-blob:<sha256>.<subtype>`, restoring the original data URIs when read.
 
 `roller collect --training-files-only` (`training_files_only: true` in bench YAML configs) keeps only the files required for training once a sample completes and is graded: `trace_SFT.json` or `sft_segments/`, `token_ids.jsonl`, `info.json`, and `score.json`, with SFT images deduplicated once per run under the run directory's `blobs/`. Native `trace.jsonl`, `trace_ACTF.json`, `capture/`, and `wire_trace.jsonl` are removed after compaction windows are built, and run-level `sft.jsonl` is omitted. `roller export --format sft`, `--format xtuner`, and `--format tokens`, `--resume`, and `roller bench report` work normally; failed or unscored samples keep all files for `--resume`.
 
-## 3. Data path from a run to a training set
+## Data path from a run to a training set
 
 A trajectory is produced in this order:
 
@@ -136,7 +135,7 @@ The following figure shows the same data path, including the files that are enab
 those events into an analysis format; SFT removes fields that training does not
 need. SFT is not used to generate ACTF or raw.
 
-### 3.1 The three files answer three different questions
+### The three files answer three different questions
 
 | File | Capture point | Can answer | Cannot be used to claim |
 | --- | --- | --- | --- |
@@ -144,7 +143,7 @@ need. SFT is not used to generate ACTF or raw.
 | `cache_trace.jsonl` | OpenClaw context-assembly diagnostic point | The assembled system prompt and related diagnostic stages for each LLM call | Full messages/input and final provider request parameters |
 | `wire_trace.jsonl` (`full`) | After the Harness provider adapter, before the real model API | The JSON body forwarded by Roller's proxy, including messages/input, tools, and sampling parameters | How the model service tokenizes, truncates, or routes the request internally |
 
-### 3.2 Session history is not the model request context
+### Session history is not the model request context
 
 The presence of a message in `trace.jsonl` means only that it entered the Harness
 session record. It does not mean that it was sent verbatim on every later model call. OpenClaw
@@ -184,9 +183,9 @@ to inspect the JSON context sent in each HTTP model request. ACTF/SFT are
 converted from session raw and cannot reconstruct each request
 after compaction, pruning, or temporary context injection.
 
-## 4. How the core trace files differ
+## How the core trace files differ
 
-### 4.1 `trace.jsonl`: Harness-native raw trace
+### `trace.jsonl`: Harness-native raw trace
 
 OpenClaw content includes raw message events from the transcript: user,
 assistant, thinking, tool call, tool result, usage, and so on. In the default
@@ -233,7 +232,7 @@ Uses and limits:
 - Suitable for tracing upstream fields, event order, and conversion issues;
 - The structure belongs to the Harness and is not a stable training schema;
 - It cannot by itself verify context compaction, tool-result pruning, or the
-  real request after provider adaptation. All seven Harnesses should use
+  real request after provider adaptation. All eight Harnesses should use
   `--wire-trace full`;
 - Chat Completions `reasoning` / `reasoning_text` may be normalized to
   `reasoning_content` before they enter OpenClaw, so later turns can be replayed.
@@ -245,7 +244,7 @@ Uses and limits:
   layer; Codex and Claude Code only control the export and do not rewrite
   `resume` / `--continue` context.
 
-### 4.2 `trace_ACTF.json`: unified analysis trace
+### `trace_ACTF.json`: unified analysis trace
 
 The ACTF top level stores `schema_version`, `system_prompt`, the full `tools`,
 `steps`, and trajectory timing. Each assistant message becomes one step. A step
@@ -258,7 +257,7 @@ contains:
 - `observation`: tool results after those calls;
 - `metric`, start/end time, and stop reason.
 
-On all seven Harnesses, `metric.prompt_tokens_len` counts the whole prompt of the
+On all eight Harnesses, `metric.prompt_tokens_len` counts the whole prompt of the
 call, cached tokens included, and `metric.completion_tokens_len` counts the
 generated tokens. `cache_read_tokens` and `cache_write_tokens` give the part of
 the prompt read from and written to the prompt cache; Codex names them
@@ -296,7 +295,7 @@ Harness already failed or timed out. A failed sample may therefore still have
 ACTF. Explicitly recorded conversion unavailability is stored in
 `runtime.trajectory_conversion`, separately from the Harness collection status.
 
-### 4.3 Sample-level SFT records
+### Sample-level SFT records
 
 Linear SFT is generated from ACTF as `trace_SFT.json`. For main-agent
 compaction, Roller reconstructs windows from captured Calls and writes
@@ -360,7 +359,7 @@ export failure. Roller never silently discards content.
 
 See [SFT data format](/roller/traces/sft-format/) for the full field definition.
 
-### 4.4 `sft.jsonl`: run-level training set
+### `sft.jsonl`: run-level training set
 
 After the Collector finishes every request, it reads eligible linear
 `trace_SFT.json` records in request-index order and writes the run root
@@ -382,7 +381,7 @@ Each line is the same JSON object as its matching sample-level SFT record. No ta
 or other metadata is added. Sample provenance must be recovered from the
 adjacent run/sample `info.json` and from directory location.
 
-### 4.5 ATIF export: `trajectory.json` {#atif-export}
+### ATIF export: `trajectory.json` {#atif-export}
 
 `roller export RUN_DIR` converts the ACTF of every sample to
 [ATIF](https://github.com/harbor-framework/harbor/blob/main/rfcs/0001-trajectory-format.md),
@@ -438,7 +437,7 @@ python -m harbor.utils.trajectory_validator runs/demo/atif/MODEL/0000_TASK/traje
 harbor run -p TASK_DIR -a claude-code -m MODEL --load-trajectory runs/demo/atif/MODEL/0000_TASK/trajectory.json
 ```
 
-### 4.6 Hugging Face export: a dataset folder {#hugging-face-export}
+### Hugging Face export: a dataset folder {#hugging-face-export}
 
 `roller export RUN_DIR --format hf` packages a run as a folder that can be
 uploaded to the Hugging Face Hub as a dataset. It runs on an existing run and
@@ -600,9 +599,9 @@ hf upload OWNER/NAME dataset . --repo-type dataset
 [WildClawBench with two self-hosted models](/roller/cookbook/wildclawbench-open-models/)
 follows a run from collection to a published dataset.
 
-## 5. Diagnostic and auxiliary files
+## Diagnostic and auxiliary files
 
-### 5.1 Run `lock.json`
+### Run `lock.json`
 
 `lock.json` is written before collection so one run cannot mix samples that were
 parsed under different configurations. It freezes request order, the Task Bundle
@@ -619,7 +618,7 @@ lock mismatch. If those values would change actual model behavior, start a new
 run. Configuration objects are compared directly; task/input/context reuse the
 digests the Task Bundle already has.
 
-### 5.2 Run `info.json`
+### Run `info.json`
 
 The CLI writes initial run information before collection starts. The Collector
 updates it on the first result, then after every additional 25 results, and also
@@ -643,7 +642,7 @@ failure cannot perform that last write, but atomic writes and periodic
 checkpoints keep `info.json` as the previous complete snapshot. The Viewer also
 scans already finalized samples.
 
-### 5.3 Sample `info.json`
+### Sample `info.json`
 
 This file is written when a sample is finalized, including failed samples.
 It stores task/model, Harness, final status, error, attempt history, usage,
@@ -689,7 +688,7 @@ billing records.
 This processing does not modify raw. Re-parsing retained raw after upgrading can produce updated
 statistics, but resume does not recompute usage cached in existing `info.json`.
 
-### 5.4 `cache_trace.jsonl`
+### `cache_trace.jsonl`
 
 OpenClaw `diagnostics.cacheTrace` records the assembled system prompt of every
 LLM call. It is enabled by default. Roller copies it, recursively redacts
@@ -708,7 +707,7 @@ Redaction is based on JSON keys. It does not scan secrets in the free text of
 the system prompt. This file and the downstream ACTF/SFT should still be treated
 as sensitive data.
 
-### 5.5 `wire_trace.jsonl` {#wire-trace-jsonl}
+### `wire_trace.jsonl` {#wire-trace-jsonl}
 
 A local reverse proxy records wire data before the request is sent to the model
 service:
@@ -757,7 +756,7 @@ Limits:
 - Multi-turn requests repeat history, so file size is close to O(N²). Use it
   only for audit and debugging.
 
-### 5.6 How to audit context compaction or rewriting
+### How to audit context compaction or rewriting
 
 1. Run a minimal reproducible task with `--wire-trace full`. For OpenClaw, also
    keep the default `--cache-trace`. Do not use default `actf` as a substitute
@@ -781,7 +780,7 @@ After the audit, protect or delete cache/wire files separately. They may contain
 repeated user input, system prompts, tool results, reasoning, file contents, and
 runtime injections.
 
-### 5.7 `results/`
+### `results/`
 
 Created only when the task output directory contains ordinary files or
 directories. Roller:
@@ -796,7 +795,7 @@ directories. Roller:
 `results/` is Agent deliverable output. It is not conversation training data and
 is not written into `sft.jsonl`.
 
-### 5.8 `conversation.json`
+### `conversation.json`
 
 Created only for User Simulator tasks. It stores the user/assistant turns both
 sides can see, the termination reason, instructions that were pending but not
@@ -804,9 +803,9 @@ delivered, participating models, and timing. It does not copy hidden reasoning,
 tool calls, or tool results from either side. To train or analyze either
 participant, use that participant's own raw/ACTF/SFT.
 
-## 6. How flag combinations change traces
+## How flag combinations change traces
 
-### 6.1 Wire trace
+### Wire trace
 
 | Harness / mode | Proxy requirement | ACTF tools | Final auxiliary files | When to use |
 | --- | --- | --- | --- | --- |
@@ -823,9 +822,9 @@ schema if the trajectory contains tool calls. When there are no tool calls,
 SFT `tools` is `[]`. Claude Code retains its native schema fallback. Codex never
 infers schemas: absent capture (including `off`, WebSockets, or no API base),
 changing definitions, and programmatic `additional_tools` make SFT unavailable.
-See [Codex tool capture](/roller/harnesses/codex-configuration/#9-trajectories-and-request-recording).
+See [Codex tool capture](/roller/harnesses/codex-configuration/#sessions-and-trajectories).
 
-### 6.2 Thinking
+### Thinking
 
 | Flag | Current reply | Later request history | ACTF | SFT | raw |
 | --- | --- | --- | --- | --- | --- |
@@ -834,9 +833,9 @@ See [Codex tool capture](/roller/harnesses/codex-configuration/#9-trajectories-a
 
 `--thinking LEVEL` sets the reasoning level in the Harness/model request.
 Whether reasoning text can be saved depends on the service response. See
-[Thinking configuration](/roller/harnesses/openclaw-configuration/#6-thinking-configuration)
+[Thinking configuration](/roller/harnesses/openclaw-configuration/#thinking)
 for GPT native effort, open-model profiles, and OpenClaw image limits, and
-[Thinking configuration](/roller/harnesses/claude-code-configuration/#6-thinking-configuration)
+[Thinking configuration](/roller/harnesses/claude-code-configuration/#thinking)
 for the Claude Code mapping. When the backend reports only reasoning tokens and
 does not return a reasoning summary/content, ACTF/SFT have no
 `reasoning_content` to save. A GPT compacted summary enters that field as-is;
@@ -908,7 +907,7 @@ Even with `--wire-trace off`, `--no-keep-thinking` must still start a proxy to
 strip request history, so OpenClaw still requires a proxyable `baseUrl` in
 `--model-config`. Codex and Claude Code do not perform that history stripping.
 
-### 6.3 Cache trace (OpenClaw)
+### Cache trace (OpenClaw)
 
 | Flag | ACTF/SFT system | `cache_trace.jsonl` |
 | --- | --- | --- |
@@ -919,9 +918,9 @@ If training needs the first assembled system prompt the Agent captured, do not
 turn cache trace off. To reproduce the context of every model call,
 ACTF/SFT alone is not sufficient; full cache/wire must also be kept.
 
-## 7. Success, failure, retry, and Resume
+## Success, failure, retry, and Resume
 
-### 7.1 Success guarantees
+### Success guarantees
 
 An ordinary sample with status `ok` normally has:
 
@@ -937,7 +936,7 @@ may also be impossible for some native attachment or multimodal events. In that
 case the sample remains a valid evaluation result, `runtime.trajectory_conversion`
 records whether ACTF or SFT is unavailable, and run-level `sft.jsonl` skips it.
 
-### 7.2 Failed samples
+### Failed samples
 
 For an `error` or `timeout` sample, finalization still attempts to recover raw,
 the system prompt, tools, and safe outputs, then convert ACTF/SFT. Any retained
@@ -953,7 +952,7 @@ These cases turn an otherwise successful Harness result into `error`:
 - Either User Simulator participant failed, or its trajectory conversion
   failed.
 
-### 7.3 Retry
+### Retry
 
 `--retries N` runs at most N extra complete rollouts. Before each attempt
 starts, runtime raw/cache/wire files from the previous attempt are cleaned so
@@ -963,7 +962,7 @@ final status is not `ok`, the sample also keeps every attempt's process logs as
 `rollout/*.attempt-<N>.log` (for example OpenClaw's `gateway.attempt-1.log` and
 `agent.attempt-1.log`) for troubleshooting.
 
-### 7.4 Resume
+### Resume
 
 Resume first requires the current run lock to match the old `lock.json`. Changes
 to task/model order, the Task Bundle, model configuration, Docker image ID,
@@ -995,9 +994,9 @@ the entire sample is rerun. SHA-256 values stored in the output manifest are
 not recomputed on Resume, so a routine checkpoint restart does not reread large
 artifacts. For a content-level audit, verify that hash separately.
 
-## 8. Recommended configurations
+## Recommended configurations
 
-### 8.1 Batch-generate text/tool SFT
+### Batch-generate text/tool SFT
 
 ```bash
 roller collect \
@@ -1012,7 +1011,7 @@ roller collect \
 Keep the default `--cache-trace` and `--keep-thinking`. This configuration
 produces complete ACTF/SFT and deletes the larger diagnostic intermediate layer.
 
-### 8.2 Debug reasoning, compaction, or request history
+### Debug reasoning, compaction, or request history
 
 ```bash
 roller collect \
@@ -1030,7 +1029,7 @@ adaptation. After debugging, prefer to keep raw/ACTF/SFT. Delete full cache/wire
 once request-level audit is no longer needed, to reduce duplicated data and
 sensitive-information exposure.
 
-## 9. Checks before publishing a training set
+## Checks before publishing a training set
 
 Check at least the following:
 

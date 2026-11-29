@@ -19,7 +19,7 @@ function toMarkdown(raw, {title, url, siteDir}) {
     return `${titleAttr ? `\`${titleAttr[1]}\`:\n\n` : ''}\`\`\`${source.language}\n${source.code}\n\`\`\``;
   });
   body = body.replace(/^[ \t]*<TabItem\b[^>]*label="([^"]+)"[^>]*>[ \t]*$/gm, '\n**$1**\n');
-  body = body.replace(/^[ \t]*<\/?(Tabs|TabItem|Steps|Cards)\b[^>]*>[ \t]*$/gm, '');
+  body = body.replace(/^[ \t]*<\/?(Tabs|TabItem|Steps|Cards|Symptoms)\b[^>]*>[ \t]*$/gm, '');
   // Cards become a link list, a themed image its light variant.
   body = body.replace(/^[ \t]*<Card\b([^>]*?)\s*(?:\/>|>(.*?)<\/Card>)[ \t]*$/gm, (_, attrs, text) =>
     `- [${/title="([^"]+)"/.exec(attrs)[1]}](${/href="([^"]+)"/.exec(attrs)[1]})${text ? `: ${text}` : ''}`);

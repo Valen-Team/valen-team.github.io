@@ -1,34 +1,46 @@
 ---
 title: "WildClawBench"
+description: "用 Roller 运行 WildClawBench 的 60 个任务：检出 benchmark、加载环境变量、一条命令完成采集与评分，并把上游选项对应到 Roller。"
+mdx:
+  format: mdx
 ---
 
 # WildClawBench
 
-60 个真实场景 OpenClaw 任务，6 个类别。上游：<https://github.com/InternLM/WildClawBench>。
+WildClawBench 包含 60 个真实场景 OpenClaw 任务，分 6 个类别。上游：[InternLM/WildClawBench](https://github.com/InternLM/WildClawBench)。
 
-本页介绍 WildClawBench 的上游参数、对应的 Roller 配置，以及尚未支持的设置。
-bench 层通用机制（`bench` 块、grading 时序、`stage` 防泄漏、聚合口径）见
-[Bench 接入与评分](/roller/benches/bench-format/)。
+本页介绍 WildClawBench 的上游参数、对应的 Roller 配置，以及尚未支持的设置。bench 层通用机制（`bench` 块、grading 时序、`stage` 防泄漏、聚合口径）见 [Bench 接入与评分](/roller/benches/bench-format/)。
 
-## 1. 最短路径
+## 最短路径
 
-```bash
-# 1) 检出上游仓库
-git clone https://github.com/InternLM/WildClawBench ~/WildClawBench
+<Steps>
 
-# 2) 按原有方式 source 上游的环境变量；Roller 复用同一批变量名，见 §3
-set -a; . ~/WildClawBench/.env; set +a
+1. 检出上游仓库：
 
-# 3) 一键转换 + 采集 + 判分 + 汇总
-roller collect --bench wildclawbench --bench-root ~/WildClawBench \
-  --model <provider>/<model> \
-  --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-  --model-config my_api.json --parallel 4 \
-  --output /tmp/wcb --run-name run1 \
-  --pass-env NODE_EXTRA_CA_CERTS
-```
+   ```bash
+   git clone https://github.com/InternLM/WildClawBench ~/WildClawBench
+   ```
 
-任务快照与报告分别保存在 `run1/tasks.jsonl` 和 `run1/bench-report.json`。
+2. 按原有方式 source 上游的环境变量；Roller 复用同一批变量名，见[环境变量如何进入容器](#environment-variables)：
+
+   ```bash
+   set -a; . ~/WildClawBench/.env; set +a
+   ```
+
+3. 一条命令完成转换、采集、判分和汇总：
+
+   ```bash
+   roller collect --bench wildclawbench --bench-root ~/WildClawBench \
+     --model <provider>/<model> \
+     --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
+     --model-config my_api.json --parallel 4 \
+     --output /tmp/wcb --run-name run1 \
+     --pass-env NODE_EXTRA_CA_CERTS
+   ```
+
+   任务快照与报告分别保存在 `run1/tasks.jsonl` 和 `run1/bench-report.json`。
+
+</Steps>
 
 同一次运行也可以写成 YAML 文件，并通过 `roller bench run` 启动，见
 [Benchmark 运行配置](/roller/benches/benchmark-standard/)：
@@ -38,7 +50,7 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/wildclawbench.yaml
 ```
 
-## 2. 上游参数 → Roller 对应项
+## 上游参数 → Roller 对应项
 
 `eval/run_batch.py` 的 CLI 参数：
 
@@ -65,13 +77,13 @@ roller bench run --config examples/benchmarks/base.yaml \
 | `TASKS_SUBDIR` | `bench export` 的 `ROOT` 位置参数 | 也可传入 `<root>/tasks_x25`：若 `ROOT/tasks` 存在则使用该目录，否则将 `ROOT` 本身作为任务目录 |
 | `OUTPUT_SUBDIR` | `collect --output` + `--run-name` | |
 | `DEFAULT_MODEL` / `DEFAULT_PARALLEL` | 无默认值机制 | 显式传入 `--model` / `--parallel` |
-| `HTTP_PROXY_INNER` / `HTTPS_PROXY_INNER` / `NO_PROXY_INNER` | 宿主机 `http_proxy` / `https_proxy` / `no_proxy` | OpenClaw harness 默认透传这些变量名，见 §3 |
+| `HTTP_PROXY_INNER` / `HTTPS_PROXY_INNER` / `NO_PROXY_INNER` | 宿主机 `http_proxy` / `https_proxy` / `no_proxy` | OpenClaw harness 默认透传这些变量名，见[环境变量如何进入容器](#environment-variables) |
 | `BRAVE_API_KEY` | 同名，默认透传 | 同时用作 search shim 的 token |
-| `SEARCH_SHIM_HOST_IP` / `SEARCH_SHIM_HOSTNAME` / `SEARCH_SHIM_CERT` | export 时读取同名变量 | 见 §5 |
-| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | 同名 | 46/60 个任务的 grader 依赖这些变量评分，见 §3 |
-| `WILDCLAW_TIMEOUT_MULTIPLIER` | export 时读取同名变量 | 见 §4 |
+| `SEARCH_SHIM_HOST_IP` / `SEARCH_SHIM_HOSTNAME` / `SEARCH_SHIM_CERT` | export 时读取同名变量 | 见 [Search](#search) |
+| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | 同名 | 46/60 个任务的 grader 依赖这些变量评分，见[环境变量如何进入容器](#environment-variables) |
+| `WILDCLAW_TIMEOUT_MULTIPLIER` | export 时读取同名变量 | 见[超时](#timeouts) |
 
-## 3. 环境变量如何进入容器
+## 环境变量如何进入容器 {#environment-variables}
 
 环境变量通过三种方式进入容器：
 
@@ -87,7 +99,7 @@ roller bench run --config examples/benchmarks/base.yaml \
 60 个任务中有 46 个由 judge 评分。比较两个 run 前，应确认 `OPENROUTER_BASE_URL`
 和 `JUDGE_MODEL` 一致；不同的评分网关或 judge 模型会影响分数可比性。
 
-## 4. 超时
+## 超时 {#timeouts}
 
 每个任务自带 `timeout_seconds`（实测 300/360/600/900/1200 五档），因此
 必须启用 `--task-timeouts`，否则所有任务均回退到单一的 `--timeout`。
@@ -102,11 +114,11 @@ WILDCLAW_TIMEOUT_MULTIPLIER=2 roller bench export wildclawbench ~/WildClawBench 
 非法值（非数字、0、负数）会直接报错，不会静默按 1× 运行。
 
 `--timeout` 不能替代超时乘数。上游乘数修改任务文件中的 `timeout_seconds`，
-该值也会写入 prompt 前缀（§6），使提示中的时间预算与实际时限一致。
+该值也会写入 prompt 前缀（见 [Prompt 前缀](#prompt-prefix)），使提示中的时间预算与实际时限一致。
 `--timeout` 仅改变实际时限，例如 Agent 可能被告知有 300 秒，实际却有 600 秒。
 Adapter 在构建任务行之前应用乘数，prompt 和运行配置使用同一个调整后的值。
 
-## 5. Search：上游不调用真实的 Brave
+## Search：上游不调用真实的 Brave {#search}
 
 上游将 `api.search.brave.com` 指向本地 shim，该 shim 兼容 Brave 协议并使用 Serper 后端
 （`tools/serper_brave_shim.py`，443 端口自签 TLS），通过 `docker run --add-host` 和挂载的
@@ -128,9 +140,9 @@ export NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/wildclaw-search-shim
 roller collect ... --pass-env NODE_EXTRA_CA_CERTS
 ```
 
-缺少这一步时，每次搜索都会返回
-`{"status":"error","tool":"web_search","error":"fetch failed"}`，但 Agent 仍会继续执行，
-run 也会产生分数。运行后可用以下命令检查搜索是否失败：
+:::warning[缺少这一步时搜索会静默失败]
+每次搜索都会返回 `{"status":"error","tool":"web_search","error":"fetch failed"}`，但 Agent 仍会继续执行，run 也会产生分数。
+:::运行后可用以下命令检查搜索是否失败：
 
 ```bash
 grep -c '"toolName": "web_search"' <run>/samples/*/*/trace.jsonl
@@ -139,15 +151,15 @@ grep -c 'fetch failed'             <run>/samples/*/*/trace.jsonl
 
 `web_fetch` 经由 proxy 访问，与 shim 无关，因此"`web_fetch` 返回 200"不能证明搜索可用。
 
-## 6. Prompt：上游 runner 会添加前缀
+## Prompt：上游 runner 会添加前缀 {#prompt-prefix}
 
 上游 `eval/run_batch.py` 在每个任务的 user prompt 前添加一段 277 字符的前缀，
 其中写入该任务的 `timeout_seconds`。变量虽然名为 `system_prompt`，内容仍属于 user 消息。
 Adapter 保留这段前缀，使导出的 prompt 与上游逐字节一致；遗漏它会改变全部 60 个任务的输入。
 
-## 7. `## Workspace Path` 不是 Agent 的工作目录
+## `## Workspace Path` 不是 Agent 的工作目录 {#workspace-path}
 
-```
+```text
 <declared>/
 ├── exec/    # 种子文件 —— 这才是 Agent 的工作目录（60/60 个任务都有）
 ├── tmp/     # warmup 用的 fixture（5 个任务有）→ files.context，落到 <workspace>/tmp
@@ -160,19 +172,19 @@ Adapter 保留这段前缀，使导出的 prompt 与上游逐字节一致；遗�
 无需再过滤文件。Adapter 同时为每个 task 设置 `runtime.workspace_path` 为
 `/tmp_workspace`，各 Harness 的工作目录与任务 prompt 和 grader 中的绝对路径一致。
 
-## 8. 段落映射总表
+## 段落映射总表
 
 | 上游段落 | 映射到 |
 | --- | --- |
-| `## Prompt` | `prompt`（前置 §6 的前缀） |
+| `## Prompt` | `prompt`（前置 [prompt 前缀](#prompt-prefix)） |
 | `## Env` | `runtime.env` 和 `bench.grade.env` |
-| `## Warmup` | `runtime.setup`（位于 §5 的 shim 配置之后） |
+| `## Warmup` | `runtime.setup`（位于 [search shim](#search) 配置之后） |
 | `## Skills` | `files.context` 的 `role: skill` 条目 |
-| `## Workspace Path` | 见 §7 |
+| `## Workspace Path` | 见 [Workspace Path](#workspace-path) |
 | `## Automated Checks` | `bench.grade.code` |
 | frontmatter `timeout_seconds` | `timeout_seconds` |
 
-## 9. 已知问题
+## 已知问题
 
 - 镜像可能预设 `http_proxy`。例如 `wildclawbench-ubuntu:v1.3` 设置了代理，却未配置
   `no_proxy`，可能使自建 gateway 的请求超时，出现 `request_count=0` 和全部任务
@@ -189,7 +201,7 @@ Adapter 保留这段前缀，使导出的 prompt 与上游逐字节一致；遗�
 - 不能仅凭 `info.json` 的 `status` 统计失败率。`bench report` 读取 `score.json`。
   四种常见的 `status: error` 情况中，有三种仍有有效分数：observation 包含图片、
   工具调用中途超时、末轮只有工具调用而没有收尾文本。见
-  [Bench 接入与评分 §3.2](/roller/benches/bench-format/#32-grading-失败--0-分)。
+  [grading 失败不等于 0 分](/roller/benches/bench-format/#grading-failure)。
 - WildClawBench 的 task 设置了 `bench.grade.grade_on_agent_failure`：Agent 超时或
   报错退出后，Roller 仍对存活的 workspace 评分，与上游 runner 一致。分数由任务
   grader 决定。

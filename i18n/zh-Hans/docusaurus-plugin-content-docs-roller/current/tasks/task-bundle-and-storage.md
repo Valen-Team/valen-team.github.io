@@ -1,18 +1,19 @@
 ---
 title: "文件、Task Bundle 与结果存储"
+description: "task 文件如何从宿主机进入 Agent 工作区、再保存到 sample，以及快照、Context capture、输出回收、隐私、retry 与 Resume 的规则。"
 ---
 
 # 文件、Task Bundle 与结果存储
 
-本页介绍 task 文件如何从宿主机进入 Agent 工作区、如何保存到 run/sample，以及快照、Context capture、结果回收、retry 与 Resume 的规则。Task 字段见 [Task 格式参考](/roller/tasks/task-format/)。
+Task 字段见 [Task 格式参考](/roller/tasks/task-format/)。
 
-## 1. 文件生命周期
+## 文件生命周期
 
 文件在运行过程中经过四个阶段：
 
 1. **宿主机文件包**：`file_root` 下由用户维护的输入与 Context。
 2. **Task Bundle**：运行前构建的不可变快照，供同一 task 的所有模型使用。
-3. **Agent 工作区**：每个 rollout 独享；OpenClaw 使用 `/tmp_workspace`，Codex、Claude Code、Hermes、OpenCode、DeepSeek 与 Pi 使用 `/roller/workspace`。
+3. **Agent 工作区**：每个 rollout 独享；OpenClaw 使用 `/tmp_workspace`，Codex、Claude Code、Hermes、OpenCode、DeepSeek、Pi 与 Stirrup 使用 `/roller/workspace`。
 4. **Sample**：最终保存的目录，包含 raw、ACTF、SFT、info 和可选的 `results/`。
 
 一组典型路径如下：
@@ -28,7 +29,7 @@ title: "文件、Task Bundle 与结果存储"
 
 `file_root` 定义逻辑工作区关系，但 Roller 不会将 Agent 生成的文件直接写回该目录。每个 task/model rollout 都有自己的容器和 sample，因此并行模型不会覆盖彼此的输出。
 
-## 2. 输入快照
+## 输入快照
 
 `files.inputs` 中的文件和目录在 Docker 启动前扫描。Roller 执行以下操作：
 
@@ -56,7 +57,7 @@ OpenClaw 提供两个入口：
 
 Task Bundle 位于运行期临时目录，采集结束后删除。使用 `--resume` 时，Roller 重新读取当前 task 和文件，重建 digest 后再判断能否复用旧 sample。
 
-## 3. Context 注入与 capture
+## Context 注入与 capture
 
 普通输入按路径提供。Context 还声明 `role` 与 `target`，Harness 据此将其放置到 Agent 能识别的位置。
 
@@ -89,7 +90,7 @@ OpenClaw 的具体路径为：
 
 默认情况下，`user` 和 `memory` 使用 `hash`，其他 role 使用 `full`。若内容涉及隐私但仍需可靠检测变化，可使用 `hash`；若不希望记录任何内容 hash，则使用 `none`，此时该 task 无法安全 Resume。
 
-## 4. Agent 工作区
+## Agent 工作区
 
 每个 rollout 都使用独立容器和隔离的 Harness home/session，不会读取宿主机的 Agent 登录态或历史。工作目录如下：
 
@@ -116,7 +117,7 @@ OpenClaw 的具体路径为：
 
 Legacy workspace 模式会把整个旧 workspace 快照复制到工作区；新数据应显式声明输入和 Context，避免把无关文件纳入快照和 digest 计算。
 
-## 5. 输出回收
+## 输出回收
 
 Task 只需声明一个目录：
 
@@ -154,7 +155,7 @@ sample 的 `info.json` 为每个结果文件记录：
 
 `--collect-path` 仍可将旧 task 指定的额外容器路径复制到 `results/legacy/`。新 task 应让 Agent 将需要保留的文件写入 `output_dir`。
 
-## 6. Run 与 Sample
+## Run 与 Sample
 
 普通 rollout 的最终目录：
 
@@ -220,11 +221,11 @@ User Simulator sample 还包含：
     └── info.json
 ```
 
-根 sample 仍代表 Task Agent；`user_simulator/` 代表模拟用户。双方 usage 的总和写入根 `info.json`，分项写入该文件的 `conversation.participants`。详情见 [User Simulator 与动态对话](/roller/tasks/user-simulator/#8-保存与使用轨迹)。
+根 sample 仍代表 Task Agent；`user_simulator/` 代表模拟用户。双方 usage 的总和写入根 `info.json`，分项写入该文件的 `conversation.participants`。详情见 [User Simulator 与动态对话](/roller/tasks/user-simulator/#保存与使用轨迹)。
 
-## 7. Raw Trace、ACTF 与 SFT
+## Raw Trace、ACTF 与 SFT
 
-### 7.1 `trace.jsonl`
+### `trace.jsonl`
 
 该文件记录 OpenClaw transcript 中的原始事件。默认镜像下，Roller 通过官方公开
 transcript SDK 按 session identity 导出，再逐事件序列化为 JSONL；仅 legacy OpenClaw 回退
@@ -232,9 +233,9 @@ transcript SDK 按 session identity 导出，再逐事件序列化为 JSONL；�
 事件合并成自定义文本格式，但该文件不是底层存储的字节副本或上游 HTTP 响应副本。
 OpenClaw 可以在调用前组装、压缩或裁剪 context，因此 session 中保存的消息未必会
 逐字进入每次模型请求。如需核对模型实际收到的 messages/input，请使用 `--wire-trace full`；详见
-[轨迹产出文件指南](/roller/traces/trajectory-outputs/#32-session-历史不等于模型请求-context)。
+[轨迹产出文件指南](/roller/traces/trajectory-outputs/#session-历史不等于模型请求-context)。
 
-### 7.2 `trace_ACTF.json`
+### `trace_ACTF.json`
 
 ACTF 文件直接保存 `ACTF_v1.0` trajectory object：
 
@@ -259,7 +260,7 @@ ACTF 文件直接保存 `ACTF_v1.0` trajectory object：
 
 若 Harness 成功结束但没有可用 raw trace，sample 将标记为 `error`。若可信的 OpenClaw/OpenCode 转换器无法把有效 raw 无损表示为 ACTF，或 ACTF 含有无法无损表示为纯文本 SFT 的内容，评测状态仍保持 `ok`；`runtime.trajectory_conversion` 会记录缺失层和错误，不会伪造产物。
 
-### 7.3 `trace_SFT.json` 与 `sft.jsonl`
+### `trace_SFT.json` 与 `sft.jsonl`
 
 线性 sample 的 `trace_SFT.json` 由 ACTF 投影得到；纯文本记录顶层为 `messages` 和 `tools`，不包含
 task/model、usage、时间戳或其他运行 metadata。Run 根目录的 `sft.jsonl` 按 request
@@ -271,29 +272,31 @@ task/model、usage、时间戳或其他运行 metadata。Run 根目录的 `sft.j
 所有轨迹层、辅助文件、参数组合及失败/Resume 下的产出条件见
 [轨迹产出文件指南](/roller/traces/trajectory-outputs/)。
 
-## 8. 安全与隐私边界
+## 安全与隐私边界 {#8-安全与隐私边界}
 
-### 8.1 文件
+### 文件
 
 - 输入和 Context 拒绝符号链接与特殊文件。
 - 路径不允许使用 `..` 逃逸声明范围。
 - 输出只回收 `output_dir`，不保存工作区中的其他文件。
 - 输出中的符号链接和特殊文件不会被复制。
 
-### 8.2 API Key
+### API Key
 
 - `${ENV_NAME}` 只在运行时展开。
 - OpenClaw 临时模型配置在系统临时目录创建，注入容器后删除。
 - Run metadata 只记录环境变量名称，不记录值。
 - API base 会移除认证信息、query 和 fragment 后再保存。
 
+:::warning[不要把 Key 放进仓库]
 请勿将真实 Key 写入仓库中的 task、JSON 示例或 README。推荐使用被 Git 忽略的本地 `.env` 或外部 secret manager。
+:::
 
-### 8.3 Context
+### Context
 
 `capture=full` 会在 run 目录的 `context/` 下保存 Context 原文，run 目录应按包含这些内容来管理。`capture=hash` 仍会保存不可逆的内容 hash；若 hash 也不得保留，应使用 `capture=none`。此设置将关闭该 task 的安全 Resume，因为 Roller 无法确认 Context 是否发生变化。
 
-## 9. Retry 与 Resume
+## Retry 与 Resume
 
 `--retries N` 在同一 sample 中最多额外执行 N 次。最终 `info.json` 保存每次 attempt 的状态、错误与耗时；canonical raw/ACTF/SFT 代表最后一次 attempt，运行期中间文件会被清理。
 

@@ -266,7 +266,7 @@ The Viewer shows the ACTF timeline. The Inspector shows the system prompt, tools
 
 <Cards>
 <Card title="Task format" href="/roller/tasks/task-format/" icon="list-checks">Write custom task data.</Card>
-<Card title="OpenClaw Harness guide" href="/roller/harnesses/openclaw-configuration/#6-thinking-configuration" icon="bot">Configure reasoning.</Card>
+<Card title="OpenClaw Harness guide" href="/roller/harnesses/openclaw-configuration/#thinking" icon="bot">Configure reasoning.</Card>
 <Card title="SFT data format" href="/roller/traces/sft-format/" icon="database">Understand the training format.</Card>
 <Card title="CLI reference" href="/roller/start/cli-reference/" icon="terminal">List all CLI options.</Card>
 </Cards>

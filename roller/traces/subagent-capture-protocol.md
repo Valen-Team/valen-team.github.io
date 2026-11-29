@@ -1,5 +1,6 @@
 ---
 title: "Subagent capture protocol v1"
+description: "How --capture-calls records model calls, participants and subagent relations the same way across Harnesses, and where each Harness stops."
 ---
 
 # Subagent capture protocol v1
@@ -10,8 +11,8 @@ this protocol does not define training loss or reward.
 
 ## Enabling
 
-`roller collect ... --capture-calls` currently supports seven Harnesses: Claude Code,
-OpenCode, Codex, Hermes, OpenClaw, Pi, and DeepSeek. The original
+`roller collect ... --capture-calls` currently supports all eight Harnesses: Claude Code,
+OpenCode, Codex, Hermes, OpenClaw, Pi, DeepSeek, and Stirrup. The original
 `--claude-capture-calls` is still kept. The option requires an explicitly specified API base, host networking, and wire trace enabled.
 It is off by default; OpenCode permits the native `task` subtask tool only when this option is on.
 The capture mode is written to the run configuration, and Resume cannot mix samples collected before and after it was enabled.
@@ -122,7 +123,7 @@ to view the call tree expanded by agent; the script does not generate additional
 Roller publishes the file hashes after closing the recorder; a missing file, a modified file, or a wrong reference prevents Resume
 reuse. Even when auxiliary log retention is turned off, the formal capture evidence is not cleaned up.
 
-## Execution boundaries of the seven Harnesses
+## Execution boundaries of each Harness
 
 - Claude Code: the native `-p` loop of the pinned version keeps processing background completion notifications; Roller does not append user messages to drive execution.
   Completion and the result entering context are confirmed through the notification's task/tool ID and the later response ID. An automatic notification is still user input in the main ACTF/SFT;
@@ -153,11 +154,13 @@ reuse. Even when auxiliary log retention is turned off, the formal capture evide
 - Pi / DeepSeek: actual model I/O, the root participant, and integrity are recorded uniformly. Roller's built-in Pi configuration disables
   extensions, and DeepSeek uses the sdk-minimal profile; neither has a native delegation tool. The manifest explicitly declares
   `not_available_in_bundled_profile`; subtask tests are not_applicable and are not counted as passed.
+- Stirrup: actual model I/O, the root participant, and integrity are recorded the same way. Its built-in tools are
+  `code_exec`, `view_image`, and `finish`, with no delegation tool, and the manifest declares `not_available_in_bundled_profile`.
 
 Common acceptance covers a single subtask, parallelism, identical prompts, file sharing, tool errors, different tool configurations, and ordinary conversation.
-Cross-process resume, all nested/background combinations of the seven Harnesses, and compaction segment reconstruction have not yet been fully verified.
+Cross-process resume, all nested/background combinations of the eight Harnesses, and compaction segment reconstruction have not yet been fully verified.
 
-Shared acceptance entry point: `scripts/test_subagents_e2e.py --harness HARNESS ...` (all seven Harnesses can be selected).
+Shared acceptance entry point: `scripts/test_subagents_e2e.py --harness HARNESS ...` (all eight Harnesses can be selected).
 Test credentials are read only from the specified environment variables.
 
 Basis for the OpenCode native interface: [plugin hook definitions of the pinned version](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/plugin/src/index.ts),

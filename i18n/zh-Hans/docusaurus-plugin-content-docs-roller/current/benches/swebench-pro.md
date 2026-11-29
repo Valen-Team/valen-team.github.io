@@ -1,14 +1,22 @@
 ---
 title: "SWE-Bench Pro"
+description: "用官方实例镜像准备 SWE-Bench Pro，先跑一个实例，再运行全部 731 个任务并按 resolved 判定评分。"
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # SWE-Bench Pro
 
 Roller 运行 SWE-Bench Pro 公开 test split 中 11 个仓库的 731 个任务，并复用官方实例镜像、
 `run_script.sh`、`parser.py`、fail-to-pass 与 pass-to-pass 测试集合以及 resolved 判定。
-上游仓库为 <https://github.com/scaleapi/SWE-bench_Pro-os>。
+上游仓库为 [scaleapi/SWE-bench_Pro-os](https://github.com/scaleapi/SWE-bench_Pro-os)。
 
 ## 准备环境
+
+<Steps>
+
+### 获取 benchmark 与数据
 
 ```bash
 git clone https://github.com/scaleapi/SWE-bench_Pro-os.git "$PWD/.benchmarks/swebench-pro"
@@ -25,13 +33,28 @@ bench 根目录需要包含上游的 `run_scripts/` 目录，以及
 test split，文件名为 `test.jsonl`、`data.jsonl`、`test.parquet` 或 `data/test.parquet`。
 Roller 按此顺序读取第一个存在的文件。读取 Parquet 需要安装可选依赖：
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'roller-agent[swebench-pro]'
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
 ```bash
 pip install 'roller-agent[swebench-pro]'
 ```
 
+</TabItem>
+</Tabs>
+
 实例镜像以 `jefzda/sweap-images:<dockerhub_tag>` 发布，架构为 `linux/amd64`。Harness 镜像的
 架构须与实例镜像一致；两者不一致时，Roller 在构建前报错退出。OpenClaw 请使用官方
 `linux/amd64` 镜像，该镜像在 `/usr/local/bin/node` 提供 Node，在 `/app` 提供 OpenClaw。
+
+### 运行一个实例
 
 开始较大规模的运行前，先运行一个实例：
 
@@ -44,10 +67,13 @@ roller collect --bench swebench-pro --bench-root "$SWEBENCH_PRO_ROOT" \
 ```
 
 该命令会生成 `smoke/tasks.jsonl` 和 `smoke/bench-report.json`。`--bench-category` 使用仓库名，
-例如 `flipt-io/flipt`。模型配置的格式与 [PinchBench 指南](/roller/benches/pinchbench/#准备环境)相同。
+例如 `flipt-io/flipt`。模型配置的格式与 [PinchBench 指南](/roller/benches/pinchbench/#配置模型)相同。
 
-某个实例首次运行时，Roller 会拉取其镜像并构建派生镜像，需要较多的网络流量和磁盘空间；
-之后的运行复用本地镜像。完整运行会为每个实例拉取一个镜像，请关注 Docker 的磁盘占用。
+:::warning[每个实例一个镜像]
+某个实例首次运行时，Roller 会拉取其镜像并构建派生镜像，需要较多的网络流量和磁盘空间；之后的运行复用本地镜像。完整运行会为每个实例拉取一个镜像，请关注 Docker 的磁盘占用。
+:::
+
+</Steps>
 
 ## 运行脚本
 

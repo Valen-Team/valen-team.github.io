@@ -2,6 +2,8 @@
 title: Bbox 问题
 sidebar_label: Bbox 问题
 description: 向 Valen-Decision-1.5 询问目标在图片中的位置，返回边界框。
+mdx:
+  format: mdx
 ---
 
 # Bbox 问题
@@ -17,7 +19,9 @@ Valen-Decision-1.5 的全部尺寸（0.8B 到 27B）在每种本地运行方式�
 
 [托管 API](./api.md) 通过 [`/v1/decisions`](./api/decisions.md) 和 [`/v1/systemone`](./api/systemone.md) 回答 bbox 问题，可用 Valen-Decision-1.5 的 0.8B、2B、4B（`valen-0.8b`、`valen-2b`、`valen-4b`），每个请求一张图片。
 
-## 请求
+<Steps>
+
+## 发送请求
 
 按 [Transformers 本地推理](./quickstart.md)加载模型，并下载示例图片：
 
@@ -53,11 +57,11 @@ for answer in result["answers"]:
 
 bbox 问题没有候选项：图像 token 就是候选项。
 
-## 答案
+## 读取答案
 
 上述请求在 Valen-Decision-1.5-0.8B 上的输出：
 
-```json
+```json title="输出"
 {
   "model": "Valen",
   "answers": [
@@ -84,6 +88,8 @@ bbox 问题没有候选项：图像 token 就是候选项。
 
 该输出在 CPU 上以 FP32 记录，使用 torch 2.14.1 和 transformers 5.20.2；在 BF16 GPU 上末几位数值会有差异。可根据 `confidence` 决定是否采纳一个框。
 
+</Steps>
+
 ## SystemOne
 
 SystemOne 使用相同的问题字段，以问题 ID 为键，并在同名键下返回 `bbox`、`point` 和 `confidence`。
@@ -105,3 +111,12 @@ print(mug["bbox"], mug["point"], mug["confidence"])
 ## 训练目标
 
 训练数据中，bbox 问题的目标是归一化的框 `{"bbox": [x1, y1, x2, y2]}`（`x1 < x2`、`y1 < y2`），或归一化的点 `{"point": [x, y]}`。训练记录的其余字段见[数据格式](./data-format.md)，定位头如何读取图片见[模型架构](./architecture.md#valen-decision-15)。
+
+## 下一步
+
+<Cards>
+<Card title="SDK 中的 bbox" href="/zh-Hans/docs/valen/onnx/#bbox-问题" icon="laptop">用 ONNX 模型包在本地回答 bbox 问题。</Card>
+<Card title="GGUF 运行时中的 bbox" href="/zh-Hans/docs/valen/gguf/#带图片的-bbox-请求" icon="terminal">把图片发给本地 CPU 服务。</Card>
+<Card title="Decisions API" href="/zh-Hans/docs/valen/api/decisions/" icon="file-text">托管 API 上的 bbox 问题，每个请求一张图片。</Card>
+<Card title="发布模型架构" href="/zh-Hans/docs/valen/architecture/#valen-decision-15" icon="book-open">定位头如何读取图片。</Card>
+</Cards>

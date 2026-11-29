@@ -4,6 +4,8 @@ description: Ask one question per field of a scanned loan form, then accept, rej
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/document_check.py?cookbook-source';
 import data from '@site/static/cookbook/code/document_check_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/document_check.json?cookbook-source';
@@ -26,15 +28,58 @@ Code turns each field of the record into a statement a person could check at a g
 
 ## Run it
 
-Download the bundle once. The recorded answers in `caches/document_check.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/document_check.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### Run with the recorded answers
+
+```bash
 python document_check.py
+```
+
+This prints the same output as the [Output](#output) section below.
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers:
+
+```bash
 python document_check.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## Code
 
@@ -51,3 +96,10 @@ python document_check.py --replay off --base-url https://api.valen-team.workers.
 - Ask about the record in the form's own wording: dates as they are written, names as they are signed.
 - For long documents, crop each field region in code and send the crops as separate requests. Valen-Decision-1.5 answers [bbox questions](/docs/valen/bbox/), which return each field's box to crop.
 - The forms here are generated for this recipe with a handwriting font.
+
+## Next recipes
+
+<Cards>
+<Card title="Screen product images" href="/cookbook/product-screening/" icon="book-open">Check photographic print listings for image/category mismatch.</Card>
+<Card title="Check claims against their citations" href="/cookbook/citation-check/" icon="book-open">Two predicates per claim separate supported, contradicted and unsupported claims; the ones the source does not settle go to an editor.</Card>
+</Cards>

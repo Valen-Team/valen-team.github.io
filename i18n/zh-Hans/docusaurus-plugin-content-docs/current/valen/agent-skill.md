@@ -2,7 +2,12 @@
 title: 用编程 agent 构建
 sidebar_label: Agent skill
 description: 安装 Valen skill，让 Claude Code、Cursor、Codex 等编程 agent 设计好 Valen 集成。
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # 用编程 agent 构建
 
@@ -10,19 +15,24 @@ description: 安装 Valen skill，让 Claude Code、Cursor、Codex 等编程 age
 
 ## 安装
 
-Claude Code：
+<Tabs groupId="coding-agent">
+<TabItem value="claude-code" label="Claude Code">
 
 ```bash
 claude plugin marketplace add Valen-Team/skills
 claude plugin install valen@valen-team
 ```
 
-Codex：
+</TabItem>
+<TabItem value="codex" label="Codex">
 
 ```bash
 codex plugin marketplace add Valen-Team/skills
 codex plugin add valen@valen-team
 ```
+
+</TabItem>
+<TabItem value="skills-sh" label="Cursor、Gemini CLI 等">
 
 Cursor、Gemini CLI 等其他 agent 通过 [skills.sh](https://skills.sh) 安装：
 
@@ -30,7 +40,12 @@ Cursor、Gemini CLI 等其他 agent 通过 [skills.sh](https://skills.sh) 安装
 npx skills add Valen-Team/skills --skill valen
 ```
 
-默认安装到当前项目；加 `-g` 安装到全局。手动安装时，把 [`skills/valen/`](https://github.com/Valen-Team/skills/tree/main/skills/valen) 复制到 agent 的 skills 目录，例如 Claude Code 的 `.claude/skills/valen/` 或 Codex 的 `.agents/skills/valen/`。
+默认安装到当前项目；加 `-g` 安装到全局。
+
+</TabItem>
+</Tabs>
+
+手动安装时，把 [`skills/valen/`](https://github.com/Valen-Team/skills/tree/main/skills/valen) 复制到 agent 的 skills 目录，例如 Claude Code 的 `.claude/skills/valen/` 或 Codex 的 `.agents/skills/valen/`。
 
 ## 提问方式
 
@@ -57,4 +72,11 @@ npx skills add Valen-Team/skills --skill valen
 | 任意页面的 Markdown | 在路径后加 `.md`，例如 [`/zh-Hans/docs/valen/api/systemone.md`](https://valen-team.github.io/zh-Hans/docs/valen/api/systemone.md) |
 | 请求与响应结构 | [`/openapi.json`](https://valen-team.github.io/openapi.json) |
 
-下一步：[写好问题](./question-design.md) · [API 调用](./api.md) · [Cookbook](/cookbook/)
+## 下一步
+
+<Cards>
+<Card title="写好问题" href="/zh-Hans/docs/valen/question-design/" icon="list-checks">skill 所教的写法，以及已记录的难点。</Card>
+<Card title="客服路由教程" href="/zh-Hans/cookbook/skill-support-router/" icon="bot">agent 根据一页需求说明构建的结果，以及它的得分。</Card>
+<Card title="API 调用" href="/zh-Hans/docs/valen/api/" icon="file-text">协议、Base URL 与模型列表。</Card>
+<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">从输入到业务结果的完整工作流。</Card>
+</Cards>

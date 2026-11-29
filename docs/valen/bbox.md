@@ -2,6 +2,8 @@
 title: Bbox questions
 sidebar_label: Bbox questions
 description: Ask Valen-Decision-1.5 where something is in an image and get a box back.
+mdx:
+  format: mdx
 ---
 
 # Bbox questions
@@ -17,7 +19,9 @@ Every Valen-Decision-1.5 size, 0.8B to 27B, answers bbox questions in each local
 
 The [hosted API](./api.md) answers bbox questions with Valen-Decision-1.5 0.8B, 2B and 4B (`valen-0.8b`, `valen-2b`, `valen-4b`) through [`/v1/decisions`](./api/decisions.md) and [`/v1/systemone`](./api/systemone.md), one image per request.
 
-## Request
+<Steps>
+
+## Send the request
 
 Load the model as in [Transformers local inference](./quickstart.md#load-a-model) and download the example image:
 
@@ -53,11 +57,11 @@ for answer in result["answers"]:
 
 A bbox question has no candidates: the image tokens are the candidates.
 
-## Answer
+## Read the answer
 
 Output of the request above from Valen-Decision-1.5-0.8B:
 
-```json
+```json title="Output"
 {
   "model": "Valen",
   "answers": [
@@ -84,6 +88,8 @@ Coordinates are normalized to `[0, 1]` against the original image width and heig
 
 The output was recorded on CPU in FP32 with torch 2.14.1 and transformers 5.20.2; values on a BF16 GPU differ in the last digits. Use `confidence` to decide when to accept a box.
 
+</Steps>
+
 ## SystemOne
 
 SystemOne uses the same question fields, keyed by question ID, and returns `bbox`, `point` and `confidence` under the same key.
@@ -105,3 +111,12 @@ print(mug["bbox"], mug["point"], mug["confidence"])
 ## Training targets
 
 In training data, the target of a bbox question is a normalized box, `{"bbox": [x1, y1, x2, y2]}` with `x1 < x2` and `y1 < y2`, or a normalized point, `{"point": [x, y]}`. See the [data format](./data-format.md) for the rest of a training record and [the architecture](./architecture.md#valen-decision-15) for how the grounding head reads the image.
+
+## Next steps
+
+<Cards>
+<Card title="Bbox in the SDKs" href="/docs/valen/onnx/#bbox-questions" icon="laptop">Answer bbox questions locally with an ONNX bundle.</Card>
+<Card title="Bbox on the GGUF runtime" href="/docs/valen/gguf/#bbox-request-with-an-image" icon="terminal">Send images to the local CPU service.</Card>
+<Card title="Decisions API" href="/docs/valen/api/decisions/" icon="file-text">Bbox questions on the hosted API, one image per request.</Card>
+<Card title="Released architecture" href="/docs/valen/architecture/#valen-decision-15" icon="book-open">How the grounding head reads the image.</Card>
+</Cards>

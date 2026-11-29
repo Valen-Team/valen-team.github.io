@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: Decisions
 sidebar_label: POST Decisions
+description: "Request and response reference for POST /v1/decisions: a list of questions over one shared input."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -297,7 +298,8 @@ A request over a limit returns HTTP 400 with the limit in `detail`. For video, s
 
 | Status | Description |
 |---|---|
-| `400` | Request rejected by the upstream API. |
+| `400` | Request rejected: the body is not JSON, a field is missing or invalid, or a [limit](#limits) is exceeded. `detail` names the field or limit, for example `questions.0.predicate.instructions: Field required`. |
+| `403` | The model ID is not available with this credential, for example an unknown ID; `detail` reads `model is not allowed for this credential`. |
 | `429` | Rate limit exceeded; retry later. |
 
 Protocol reference: [OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions).

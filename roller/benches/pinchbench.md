@@ -1,36 +1,48 @@
 ---
 title: "PinchBench"
+description: "Prepare PinchBench, configure an OpenClaw model, check two automated tasks, then run the core set with its default judge."
+mdx:
+  format: mdx
 ---
 
 # PinchBench
 
 Roller reads PinchBench tasks from `tasks/manifest.yaml`. It supports automated grading, LLM
-judging, hybrid grading, and multiple sessions. The upstream repository is
-<https://github.com/pinchbench/skill>.
+judging, hybrid grading, and multiple sessions. The upstream repository is [pinchbench/skill](https://github.com/pinchbench/skill).
 
 ## Prepare the environment
+
+<Steps>
+
+### Fetch the benchmark and image
 
 ```bash
 scripts/prepare-pinchbench.sh "$PWD/.benchmarks/pinchbench"
 export PINCHBENCH_ROOT="$PWD/.benchmarks/pinchbench"
-
-export MODEL_API_BASE_URL=https://api.example.com/v1
-export MODEL_API_KEY=replace-with-your-api-key
-export ROLLER_RUN_ROOT="$PWD/runs/pinchbench"
-mkdir -p "$ROLLER_RUN_ROOT"
 ```
 
 `prepare-pinchbench.sh` fetches the pinned upstream commit when the target directory is missing
 and pulls the pinned `linux/amd64` OpenClaw image. For an existing checkout, it verifies the
 commit without changing the data. The script prints the commit for experiment records and does
 not read or write API keys. To prepare the
-environment manually, clone <https://github.com/pinchbench/skill> and pull
+environment manually, clone [pinchbench/skill](https://github.com/pinchbench/skill) and pull
 `ghcr.io/openclaw/openclaw:2026.11.10`.
+
+### Configure the model
+
+Set the model endpoint and the run directory:
+
+```bash
+export MODEL_API_BASE_URL=https://api.example.com/v1
+export MODEL_API_KEY=replace-with-your-api-key
+export ROLLER_RUN_ROOT="$PWD/runs/pinchbench"
+mkdir -p "$ROLLER_RUN_ROOT"
+```
 
 OpenClaw also requires a model configuration. Save the following as `example.models.json`, then
 replace the API URL, key, and model ID with the values from the model provider:
 
-```json
+```json title="example.models.json"
 {
   "mode": "merge",
   "providers": {
@@ -45,6 +57,8 @@ replace the API URL, key, and model ID with the values from the model provider:
 }
 ```
 
+### Run a smoke test
+
 Before starting a larger job, run two automatically graded tasks. These tasks do not require a judge:
 
 ```bash
@@ -58,6 +72,8 @@ roller collect --bench pinchbench --bench-root "$PINCHBENCH_ROOT" \
 
 The command writes `smoke/tasks.jsonl` and
 `smoke/bench-report.json`.
+
+### Run the benchmark
 
 The `all` and `core` variants contain LLM and hybrid grading tasks. For a result comparable to
 the upstream PinchBench setup, keep the default judge,
@@ -74,6 +90,9 @@ roller collect --bench pinchbench --bench-root "$PINCHBENCH_ROOT" \
   --output "$ROLLER_RUN_ROOT" --run-name core
 ```
 
+<details>
+<summary>Describe the run in YAML instead</summary>
+
 The same run can be described in a YAML file and started with `roller bench run`; see
 [Benchmark run configuration](/roller/benches/benchmark-standard/):
 
@@ -81,6 +100,10 @@ The same run can be described in a YAML file and started with `roller bench run`
 roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/pinchbench.yaml
 ```
+
+</details>
+
+</Steps>
 
 ## Variants
 

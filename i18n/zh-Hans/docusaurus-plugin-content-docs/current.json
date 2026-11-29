@@ -3,10 +3,6 @@
     "message": "Next",
     "description": "The label for version current"
   },
-  "sidebar.main.category.Valen": {
-    "message": "Valen",
-    "description": "The label for category 'Valen' in sidebar 'main'"
-  },
   "sidebar.main.category.JevalKit": {
     "message": "JevalKit",
     "description": "The label for category 'JevalKit' in sidebar 'main'"
@@ -22,25 +18,22 @@
   "sidebar.main.category.Getting started": {
     "message": "开始使用"
   },
-  "sidebar.main.category.Integrations": {
-    "message": "接入方式"
-  },
-  "sidebar.main.category.Model concepts": {
-    "message": "模型介绍"
-  },
-  "sidebar.main.category.Training and fine-tuning": {
-    "message": "训练与微调"
-  },
-  "sidebar.main.category.Evaluation": {
-    "message": "评测"
-  },
-  "sidebar.main.category.Protocol reference": {
-    "message": "协议参考"
-  },
   "sidebar.main.category.vLLM deployment": {
     "message": "vLLM 部署"
   },
-  "sidebar.main.category.Probability reliability": {
-    "message": "概率可靠性"
+  "sidebar.main.category.Run and deploy": {
+    "message": "运行与部署"
+  },
+  "sidebar.main.category.Fine-tune and evaluate": {
+    "message": "微调与评测"
+  },
+  "sidebar.main.category.Fine-tuning": {
+    "message": "模型微调"
+  },
+  "sidebar.main.category.Concepts": {
+    "message": "概念"
+  },
+  "sidebar.main.category.Reference": {
+    "message": "参考"
   }
 }

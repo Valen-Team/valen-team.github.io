@@ -1,37 +1,46 @@
 ---
 title: "WildClawBench"
+description: "Run the 60 WildClawBench tasks with Roller: check out the benchmark, load its environment, collect and grade in one command, and map upstream options to Roller."
+mdx:
+  format: mdx
 ---
 
 # WildClawBench
 
-60 real-scenario OpenClaw tasks in 6 categories. Upstream:
-<https://github.com/InternLM/WildClawBench>.
+WildClawBench has 60 real-scenario OpenClaw tasks in 6 categories. Upstream: [InternLM/WildClawBench](https://github.com/InternLM/WildClawBench).
 
-This guide maps WildClawBench's upstream parameters to Roller settings and
-identifies options not yet supported. Generic bench-layer mechanics (`bench` block, grading timing, `stage`
-leak prevention, aggregation) are in
-[Bench integration and scoring](/roller/benches/bench-format/).
+This guide maps WildClawBench's upstream parameters to Roller settings and identifies options not yet supported. Generic bench-layer mechanics (`bench` block, grading timing, `stage` leak prevention, aggregation) are in [Bench integration and scoring](/roller/benches/bench-format/).
 
-## 1. Shortest path
+## Shortest path
 
-```bash
-# 1) Check out upstream
-git clone https://github.com/InternLM/WildClawBench ~/WildClawBench
+<Steps>
 
-# 2) Source the upstream environment variables as usual; Roller reuses the same variable names (see §3)
-set -a; . ~/WildClawBench/.env; set +a
+1. Check out upstream:
 
-# 3) Translate + collect + grade + report in one command
-roller collect --bench wildclawbench --bench-root ~/WildClawBench \
-  --model <provider>/<model> \
-  --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-  --model-config my_api.json --parallel 4 \
-  --output /tmp/wcb --run-name run1 \
-  --pass-env NODE_EXTRA_CA_CERTS
-```
+   ```bash
+   git clone https://github.com/InternLM/WildClawBench ~/WildClawBench
+   ```
 
-The task snapshot and report are saved as `run1/tasks.jsonl` and
-`run1/bench-report.json`.
+2. Source the upstream environment variables as usual; Roller reuses the same variable names (see [How environment variables enter the container](#environment-variables)):
+
+   ```bash
+   set -a; . ~/WildClawBench/.env; set +a
+   ```
+
+3. Translate, collect, grade, and report in one command:
+
+   ```bash
+   roller collect --bench wildclawbench --bench-root ~/WildClawBench \
+     --model <provider>/<model> \
+     --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
+     --model-config my_api.json --parallel 4 \
+     --output /tmp/wcb --run-name run1 \
+     --pass-env NODE_EXTRA_CA_CERTS
+   ```
+
+   The task snapshot and report are saved as `run1/tasks.jsonl` and `run1/bench-report.json`.
+
+</Steps>
 
 The same run can be described in a YAML file and started with `roller bench run`; see
 [Benchmark run configuration](/roller/benches/benchmark-standard/):
@@ -41,7 +50,7 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/wildclawbench.yaml
 ```
 
-## 2. Upstream parameters → Roller equivalents
+## Upstream parameters → Roller equivalents
 
 CLI flags of `eval/run_batch.py`:
 
@@ -68,13 +77,13 @@ Environment variables (`.env`):
 | `TASKS_SUBDIR` | `ROOT` positional argument of `bench export` | `<root>/tasks_x25` can also be passed: Roller uses `ROOT/tasks` when it exists and otherwise treats `ROOT` itself as the task directory |
 | `OUTPUT_SUBDIR` | `collect --output` + `--run-name` | |
 | `DEFAULT_MODEL` / `DEFAULT_PARALLEL` | no default-value mechanism | Pass `--model` / `--parallel` explicitly |
-| `HTTP_PROXY_INNER` / `HTTPS_PROXY_INNER` / `NO_PROXY_INNER` | host `http_proxy` / `https_proxy` / `no_proxy` | The OpenClaw harness already passes these names by default; see §3 |
+| `HTTP_PROXY_INNER` / `HTTPS_PROXY_INNER` / `NO_PROXY_INNER` | host `http_proxy` / `https_proxy` / `no_proxy` | The OpenClaw harness already passes these names by default; see [How environment variables enter the container](#environment-variables) |
 | `BRAVE_API_KEY` | same name, passed through by default | Also used as the search shim token |
-| `SEARCH_SHIM_HOST_IP` / `SEARCH_SHIM_HOSTNAME` / `SEARCH_SHIM_CERT` | Read the matching variables at export | See §5 |
-| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | same name | Graders for 46/60 tasks depend on them for scoring; see §3 |
-| `WILDCLAW_TIMEOUT_MULTIPLIER` | Read the matching variable at export | See §4 |
+| `SEARCH_SHIM_HOST_IP` / `SEARCH_SHIM_HOSTNAME` / `SEARCH_SHIM_CERT` | Read the matching variables at export | See [Search](#search) |
+| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | same name | Graders for 46/60 tasks depend on them for scoring; see [How environment variables enter the container](#environment-variables) |
+| `WILDCLAW_TIMEOUT_MULTIPLIER` | Read the matching variable at export | See [Timeouts](#timeouts) |
 
-## 3. How environment variables enter the container
+## How environment variables enter the container {#environment-variables}
 
 Environment variables enter the container in three ways:
 
@@ -92,7 +101,7 @@ A judge scores 46 of the 60 tasks. Before comparing runs, check that
 `OPENROUTER_BASE_URL` and `JUDGE_MODEL` match. Changing the scoring gateway or
 judge model affects score comparability.
 
-## 4. Timeouts
+## Timeouts {#timeouts}
 
 Each task carries its own `timeout_seconds` (five measured values:
 300/360/600/900/1200), so `--task-timeouts` must be enabled. Otherwise all tasks
@@ -111,12 +120,12 @@ negative) raise an error immediately instead of silently running at 1×.
 
 `--timeout` cannot replace the multiplier. The upstream multiplier changes
 `timeout_seconds` in the task file, which also sets the time budget in the
-prompt prefix (§6). `--timeout` changes only the execution limit: the prompt
+prompt prefix (see [Prompt prefix](#prompt-prefix)). `--timeout` changes only the execution limit: the prompt
 may state that the Agent has 300 seconds while the actual limit is 600.
 The adapter applies the multiplier before building the task row, so the prompt
 and execution limit use the same adjusted value.
 
-## 5. Search: upstream does not call the real Brave API
+## Search: upstream does not call the real Brave API {#search}
 
 Upstream resolves `api.search.brave.com` to a local shim that implements the Brave protocol
 with a Serper backend (`tools/serper_brave_shim.py`, self-signed TLS on port
@@ -142,9 +151,9 @@ export NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/wildclaw-search-shim
 roller collect ... --pass-env NODE_EXTRA_CA_CERTS
 ```
 
-Without this step, every search returns
-`{"status":"error","tool":"web_search","error":"fetch failed"}`, but the Agent
-continues working and the run still produces scores. After a run, check for
+:::warning[Search fails silently without this]
+Without this step, every search returns `{"status":"error","tool":"web_search","error":"fetch failed"}`, but the Agent continues working and the run still produces scores.
+::: After a run, check for
 search failures with the following commands:
 
 ```bash
@@ -155,7 +164,7 @@ grep -c 'fetch failed'             <run>/samples/*/*/trace.jsonl
 `web_fetch` uses the proxy and is unrelated to the shim. Therefore a 200 response
 from `web_fetch` does not prove that search works.
 
-## 6. Prompt: the upstream runner prepends a prefix
+## Prompt: the upstream runner prepends a prefix {#prompt-prefix}
 
 Upstream `eval/run_batch.py` adds a 277-character prefix to every user prompt,
 including the task's `timeout_seconds`. Despite the variable name
@@ -163,9 +172,9 @@ including the task's `timeout_seconds`. Despite the variable name
 the prefix so exported prompts match upstream byte for byte. Omitting it would
 change the input to all 60 tasks.
 
-## 7. `## Workspace Path` is not the Agent workspace
+## `## Workspace Path` is not the Agent workspace {#workspace-path}
 
-```
+```text
 <declared>/
 ├── exec/    # seed files; the Agent's working directory (present in 60/60 tasks)
 ├── tmp/     # warmup fixtures (present in 5 tasks) → files.context, placed in <workspace>/tmp
@@ -180,19 +189,19 @@ filtering individual files. The adapter also sets `runtime.workspace_path` to
 `/tmp_workspace` on every row, so each Harness works in the directory that task
 prompts and graders address by absolute path.
 
-## 8. Section mapping
+## Section mapping
 
 | Upstream section | Maps to |
 | --- | --- |
-| `## Prompt` | `prompt` (with the §6 prefix prepended) |
+| `## Prompt` | `prompt` (with the [prompt prefix](#prompt-prefix) prepended) |
 | `## Env` | `runtime.env` and `bench.grade.env` |
-| `## Warmup` | `runtime.setup` (after the §5 shim wiring) |
+| `## Warmup` | `runtime.setup` (after the [search shim](#search) wiring) |
 | `## Skills` | `files.context` entries with `role: skill` |
-| `## Workspace Path` | See §7 |
+| `## Workspace Path` | See [Workspace Path](#workspace-path) |
 | `## Automated Checks` | `bench.grade.code` |
 | frontmatter `timeout_seconds` | `timeout_seconds` |
 
-## 9. Known pitfalls
+## Known pitfalls
 
 - An image may preset `http_proxy`. For example, `wildclawbench-ubuntu:v1.3`
   sets it without a matching `no_proxy`. Requests to a self-hosted gateway
@@ -213,7 +222,7 @@ prompts and graders address by absolute path.
   `bench report` reads `score.json`. Of four common `status: error` cases,
   three still have valid scores: images in observations, timeouts during tool
   calls, and a final turn with only a tool call and no closing text. See
-  [Bench integration and scoring §3.2](/roller/benches/bench-format/#32-a-grading-failure-is-not-a-0-score).
+  [A grading failure is not a 0 score](/roller/benches/bench-format/#grading-failure).
 - WildClawBench rows set `bench.grade.grade_on_agent_failure`, so a sample whose
   Agent timed out or exited with an error is still graded on the live workspace,
   as the upstream runner does. The task grader decides its score.

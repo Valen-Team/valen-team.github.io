@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: System One
 sidebar_label: POST System One
+description: "POST /v1/systemone 的请求与响应参考：按 ID 索引的问题，共用一个 state。"
 ---
 
 import Tabs from '@theme/Tabs';
@@ -264,7 +265,8 @@ POST /v1/systemone
 
 | 状态 | 说明 |
 |---|---|
-| `400` | 上游拒绝请求。 |
+| `400` | 请求被拒绝：请求体不是 JSON、取值未通过检查（例如 `instructions` 为空），或超出[限制](#限制)。`detail` 说明具体问题。 |
+| `403` | 当前凭据无权使用该模型 ID，例如 ID 不存在；`detail` 为 `model is not allowed for this credential`。 |
 | `422` | 上游字段校验失败，`detail` 为错误列表。 |
 | `429` | 触发限流，请稍后重试。 |
 

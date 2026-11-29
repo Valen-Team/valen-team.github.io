@@ -28,10 +28,14 @@ function splitConsole(metadata: CodeBlockMetadata) {
 }
 
 // The wrap and copy buttons sit in the title bar so they never cover code.
+// A one-line block without a title has no bar; its copy button sits at the end of the line.
 export default function CodeBlockLayout({className}: Props) {
   const {metadata, wordWrap} = useCodeBlockContext();
   const terminal = metadata.language === 'console' ? splitConsole(metadata) : undefined;
   const buttons = <Buttons className="code-block-buttons"/>;
+  if (!metadata.title && !metadata.code.trim().includes('\n')) return <Container as="div" className={clsx(className, metadata.className, 'code-block--bare')}>
+    <Content/>{buttons}
+  </Container>;
   return <Container as="div" className={clsx(className, metadata.className)}>
     <div className="code-block-header">
       <span><Title>{metadata.title}</Title></span>

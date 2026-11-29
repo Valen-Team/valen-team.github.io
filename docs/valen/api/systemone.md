@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: System One
 sidebar_label: POST System One
+description: "Request and response reference for POST /v1/systemone: questions keyed by ID over one shared state."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -264,7 +265,8 @@ A request over a limit returns HTTP 400 with the limit in `detail`. For video, s
 
 | Status | Description |
 |---|---|
-| `400` | Request rejected by the upstream API. |
+| `400` | Request rejected: the body is not JSON, a value fails a check such as nonempty `instructions`, or a [limit](#limits) is exceeded. `detail` names the problem. |
+| `403` | The model ID is not available with this credential, for example an unknown ID; `detail` reads `model is not allowed for this credential`. |
 | `422` | Upstream field validation failed; `detail` is an error list. |
 | `429` | Rate limit exceeded; retry later. |
 

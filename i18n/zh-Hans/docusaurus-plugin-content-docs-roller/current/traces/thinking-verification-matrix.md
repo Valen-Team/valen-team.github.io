@@ -1,5 +1,6 @@
 ---
 title: "Thinking 回归检查矩阵"
+description: "复核 thinking 预检、请求审计、轨迹保存和训练过滤的检查项，分为无需模型服务和真实服务两部分。"
 ---
 
 # Thinking 回归检查矩阵

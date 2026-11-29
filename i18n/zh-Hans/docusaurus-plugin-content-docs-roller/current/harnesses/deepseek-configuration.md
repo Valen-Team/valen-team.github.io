@@ -1,16 +1,17 @@
 ---
 title: "DeepSeek Harness 指南"
+description: "拉取或构建 DeepSeek Harness 镜像，接入支持 DeepSeek thinking 字段的 Chat Completions 服务，先跑通一个 task，再按需选择 profile、权限、上限和 E2B 沙箱。"
+mdx:
+  format: mdx
 ---
 
 # DeepSeek Harness 指南
 
-DeepSeek Harness 用于通过官方 DeepSeek Harness 运行文本和文件类 task。该 Harness 连接支持流式响应、工具调用和 DeepSeek thinking 字段的 Chat Completions 服务。本页按照镜像、API、专属参数、session 和轨迹的顺序介绍首次使用所需内容。
+DeepSeek Harness 通过官方 DeepSeek Harness 运行文本和文件类 task，连接支持流式响应、工具调用和 DeepSeek thinking 字段的 Chat Completions 服务。
 
 Roller 当前固定使用官方 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 0.2.2rc2，并使用只提供 Bash 的 `sdk-minimal` 工具配置。Task 字段见 [Task 格式参考](/roller/tasks/task-format/)，通用产物见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/)。
 
-首次使用时，请先完成第 1 至第 3 节并运行示例命令。后续章节介绍专属参数、工具限制和轨迹，可在需要相应功能时查阅。
-
-## 1. 适用范围
+## 适用场景
 
 DeepSeek Harness 适合以下场景：
 
@@ -21,7 +22,14 @@ DeepSeek Harness 适合以下场景：
 
 当前工具配置没有图片查看工具，因此不适合需要理解图片内容的 task。交互登录、自定义插件和跨 task 长期记忆也暂不支持。
 
-## 2. 镜像准备
+## 准备条件
+
+- 已安装 Roller，Docker daemon 可用。
+- 支持流式响应、工具调用和 DeepSeek thinking 字段的 Chat Completions 服务，以及它的 API 地址、API Key 和模型 ID。
+
+<Steps>
+
+## 准备镜像
 
 拉取预构建镜像，并标记为 Roller 默认使用的名称：
 
@@ -30,29 +38,24 @@ docker pull ghcr.io/valen-team/roller-deepseek:0.2.2rc2
 docker tag ghcr.io/valen-team/roller-deepseek:0.2.2rc2 roller-deepseek:0.2.2rc2
 ```
 
-预构建镜像的平台为 `linux/amd64`。如需自行构建，在 Roller 仓库根目录执行：
+预构建镜像的平台为 `linux/amd64`。镜像包含官方 SDK 和运行时。宿主机无需另外安装 DeepSeek Harness。
+
+<details>
+<summary>自行构建镜像</summary>
+
+在 Roller 仓库根目录执行：
 
 ```bash
 docker build -t roller-deepseek:0.2.2rc2 docker/deepseek
 ```
 
-镜像包含官方 SDK 和运行时。宿主机无需另外安装 DeepSeek Harness。构建完成后，在第 3 节配置 API 地址、API Key 和模型 ID。
-
 默认基础镜像为 `python:3.12-slim`，支持 Linux x86_64 和 aarch64。如需更换基础镜像或 Debian 软件源，请参见 [Docker 构建与镜像源](/roller/start/docker-builds/)。
 
+</details>
 
-### 在 E2B 上运行 WildClawBench
+## 配置模型 API
 
-采集端使用 Python 3.11 或更高版本，从 Roller 检出安装 `e2b` 扩展。
-按[模板配方](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)
-构建使用固定 Harness 运行时的模板。设置采集端的 `E2B_API_KEY`，
-在单代理 WildClawBench 采集中传入
-`--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"`。
-模型端点和评分端点须能从沙箱访问。Roller 记录模板构建版本，并在收回任务产物和评分后释放实例。
-
-## 3. 环境变量与 API
-
-DeepSeek Harness 连接支持流式响应、工具调用和 DeepSeek thinking 字段的 Chat Completions 服务。首次运行需要准备 API 地址、API Key 和模型 ID。
+DeepSeek Harness 读取以下三项配置：
 
 | 配置项 | 默认读取 | CLI 覆盖 |
 | --- | --- | --- |
@@ -60,13 +63,17 @@ DeepSeek Harness 连接支持流式响应、工具调用和 DeepSeek thinking �
 | API Key | `DEEPSEEK_API_KEY` | `--deepseek-api-key-env`，单一 Harness 运行也可用 `--api-key-env` |
 | 模型 ID | task 的 `model` 或 `--model` | 原样发送给服务 |
 
-`--deepseek-api-key-env` 和 `--api-key-env` 的值是宿主机环境变量名，不是 Key 本身。Key 仅在执行时读取，不写入 task、run 配置或公开产物。
-
-将以下命令中的 `...`、API 地址和 `model-id` 替换为模型服务提供的实际值。首次运行仅执行一个 task，以便在大规模运行前确认配置是否正确：
+`--deepseek-api-key-env` 和 `--api-key-env` 的值是宿主机环境变量名，不是 Key 本身。Key 仅在执行时读取，不写入 task、run 配置或公开产物。将 Key 保存在宿主机变量中：
 
 ```bash
 export ROLLER_DEEPSEEK_KEY='...'
+```
 
+## 运行一个 task
+
+将上面的 `...`、以下命令中的 API 地址和 `model-id` 替换为模型服务提供的实际值。该命令仅执行一个 task，以便在大规模运行前确认配置是否正确：
+
+```bash
 roller collect \
   --harness deepseek \
   --tasks examples/tasks/tasks.jsonl \
@@ -79,9 +86,18 @@ roller collect \
   --run-name deepseek-demo
 ```
 
-## 4. DeepSeek 专属参数 {#deepseek-cli-flags}
+命令结束后依次检查：
 
-下表仅列出 DeepSeek 专属运行参数。API 地址和 Key 的配置方式见第 3 节。所有 Harness 共用的参数见 [CLI 参数参考](/roller/start/cli-reference/)。
+1. run 目录的 `info.json` 中 `state` 为 `finished`。
+2. sample 的 `info.json` 中 `status` 为 `ok`。
+3. sample 中存在 `trace.jsonl`、`trace_ACTF.json` 和 `trace_SFT.json`。
+4. task 要求生成文件时，`results/` 中存在对应文件。
+
+</Steps>
+
+## DeepSeek 专属参数 {#deepseek-cli-flags}
+
+下表仅列出 DeepSeek 专属运行参数。API 地址和 Key 的配置方式见[配置模型 API](#配置模型-api)。所有 Harness 共用的参数见 [CLI 参数参考](/roller/start/cli-reference/)。
 
 | 参数 | 默认值与行为 |
 | --- | --- |
@@ -98,19 +114,17 @@ roller collect \
 
 DeepSeek 作为 Task Agent 或 User Simulator 时均使用这些参数。修改镜像、API 地址、profile、权限模式、步数或 token 上限后，建议使用新的 `--run-name`，以免与原有运行配置冲突。
 
-## 5. 多模态能力
+### 在 E2B 上运行 WildClawBench
+
+采集端使用 Python 3.11 或更高版本，从 Roller 检出安装 `e2b` 扩展。按[模板配方](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)构建使用固定 Harness 运行时的模板。设置采集端的 `E2B_API_KEY`，在单代理 WildClawBench 采集中传入 `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"`。模型端点和评分端点须能从沙箱访问。Roller 记录模板构建版本，并在收回任务产物和评分后释放实例。
+
+## 多模态输入
 
 默认的 `sdk-minimal` 配置仅向模型提供持久化 `bash`，不提供图片查看工具，因此只适用于文本和普通文件任务。
 
 需要模型看图时，选择 `--deepseek-profile sdk` 并加上 `--deepseek-input-modalities text,image`。图片文件通过 `files.inputs` 放入工作区，模型用 `read_image` 工具打开。读到的图片随对应的工具结果保留在 ACTF 和 SFT 中。Task 的 `messages[].content` 只支持字符串，不支持 `files.attach_images`。
 
-## 6. Session 与工作区
-
-每个 Agent 或 Simulator 均在独立容器中运行。输入文件只读，Context 文件复制到 task 声明的位置，输出文件在结束后回收至 sample 的 `results/`。
-
-同一参与者的多轮消息复用同一个 DeepSeek session 和 Bash 环境。对话历史、工作区文件、shell 变量和当前工作目录均会保留，因此后续轮次可沿用此前的状态。
-
-## 7. 工具与能力限制
+## 工具与能力限制
 
 当前 `sdk-minimal` 工具配置只提供一个持续可用的 `bash` 工具。读写文件和搜索内容也通过 Bash 命令完成，不提供单独的图片、Web、MCP 或子 Agent 工具。
 
@@ -118,7 +132,15 @@ DeepSeek 作为 Task Agent 或 User Simulator 时均使用这些参数。修改�
 
 自动压缩已关闭。长 task 需要通过 `--deepseek-context-length` 设置足够大的上下文窗口；所选模型服务须支持 DeepSeek 的请求格式和 thinking 字段。
 
-## 8. 轨迹与请求记录
+## Session 与轨迹
+
+### Session 与工作区
+
+每个 Agent 或 Simulator 均在独立容器中运行。输入文件只读，Context 文件复制到 task 声明的位置，输出文件在结束后回收至 sample 的 `results/`。
+
+同一参与者的多轮消息复用同一个 DeepSeek session 和 Bash 环境。对话历史、工作区文件、shell 变量和当前工作目录均会保留，因此后续轮次可沿用此前的状态。
+
+### 轨迹文件
 
 一次运行生成三类主要轨迹文件：
 
@@ -130,33 +152,16 @@ DeepSeek 作为 Task Agent 或 User Simulator 时均使用这些参数。修改�
 
 错误、截断、空回复、未完成的工具调用或无法完整保存的内容不会被标记为成功。超时后停止容器，并尽量回收已生成的轨迹和结果文件。
 
-## 9. 首次运行检查
+## 常见问题
 
-首次运行建议只使用一个简单 task。完成后依次检查：
+<Symptoms>
 
-1. run 目录的 `info.json` 中 `state` 为 `finished`。
-2. sample 的 `info.json` 中 `status` 为 `ok`。
-3. sample 中存在 `trace.jsonl`、`trace_ACTF.json` 和 `trace_SFT.json`。
-4. task 要求生成文件时，`results/` 中存在对应文件。
+| 现象 | 原因 | 处理方法 |
+| --- | --- | --- |
+| 轨迹被拒绝 | 错误、截断或空回复、未完成的工具调用，以及无法无损表示为文本的内容均会被拒绝 | 检查 `trace.jsonl` 定位原因 |
+| 长任务超出上下文窗口 | 自动压缩已关闭 | 按实际服务能力调大 `--deepseek-context-length` |
+| task 执行超时 | 整个容器被停止，已有文件被回收 | 按需调整 `--timeout` 或 `--deepseek-max-steps` |
+| 无法继续旧的 run | 镜像、API 地址或运行参数变化后，旧 run 无法安全地继续执行 | 使用新的 `--run-name` |
+| `--wire-trace full` 无法启动 | `full` 需要显式 API 地址和 host 网络 | 设置显式 API 地址，并保持启用 `--network host` |
 
-## 10. 常见问题
-
-**(1) 轨迹被拒绝**
-
-错误、截断或空回复、未完成的工具调用，以及无法无损表示为文本的内容均会被拒绝。请检查 `trace.jsonl` 定位原因。
-
-**(2) 长任务超出上下文窗口**
-
-自动压缩已关闭。请按实际服务能力调大 `--deepseek-context-length`。
-
-**(3) task 执行超时**
-
-整个容器将被停止，已有文件会被回收。可按需调整 `--timeout` 或 `--deepseek-max-steps`。
-
-**(4) 无法继续旧的 run**
-
-镜像、API 地址或运行参数发生变化后，旧 run 无法安全地继续执行。请使用新的 `--run-name`。
-
-**(5) `--wire-trace full` 无法启动**
-
-请设置显式 API 地址，并保持启用 `--network host`。
+</Symptoms>

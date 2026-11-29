@@ -61,18 +61,48 @@ agent 用自己标注的样本，以及调参后才写的留出集做测试，�
 
 ## 运行
 
-只需 Python 3.11+ 和标准库。下载示例包，或直接复制下面的代码：
+:::info[开始之前]
+只需 Python 3.11+ 和标准库。
+:::
+
+<Steps>
+
+### 下载示例包
+
+下载示例包，或直接复制下面的[代码](#完整代码)：
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+```
+
+### 分流一条消息
+
+```bash
 python skill_support_router.py --message "Order was super late AND they forgot my drink" --order-status delivered
 ```
 
 这条消息的回答已录制在 `caches/skill_support_router.json`，不联网也能运行。换成新消息时会调用[免费托管 API](/zh-Hans/docs/valen/api/) 并录制下来；加 `--replay off` 则每次都调用。
 
-脚本会输出分流结果、返回的 `model_id`、问题集版本和每个问题的回答。`predict(item)` 就是评测打分时调用的函数。
+脚本会输出分流结果、返回的 `model_id`、问题集版本和每个问题的回答：
+
+```json title="输出（节选）"
+{
+  "route": {
+    "queue": "human_review",
+    "safety": false,
+    "compensation": false
+  },
+  "model_id": "Valen-Team/Valen-Decision-1.5-4B",
+  "question_set": "v3",
+  "answers": { ... }
+}
+```
+
+这条消息提出了两个问题，`multi` 的回答（0.997）把它送到 `human_review`。`predict(item)` 就是评测打分时调用的函数。
+
+</Steps>
 
 ## 完整代码
 
@@ -83,3 +113,10 @@ agent 原本写成三个文件：`questions.py`（全部措辞和阈值）、`va
 代码采用 <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>。消息和标签都是为评测编写的虚构内容。
 
 [Agent skill](/docs/valen/agent-skill/) · [写好问题](/docs/valen/question-design/) · [System One API](/docs/valen/api/systemone/) · [工单分流](../ticket-routing/) · [候选项都不对](../unknown-categories/)
+
+## 接下来读
+
+<Cards>
+<Card title="工单分流" href="/zh-Hans/cookbook/ticket-routing/" icon="book-open">从客户消息生成处理队列、审核决策和优先级。</Card>
+<Card title="候选项都不对: 未知类别处理" href="/zh-Hans/cookbook/unknown-categories/" icon="book-open">用 Valen 的显式 none 候选和人工复核阈值处理未知工单，对比真实预测、漏检、误报及自动处理覆盖率。</Card>
+</Cards>

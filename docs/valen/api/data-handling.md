@@ -1,6 +1,7 @@
 ---
 title: API data handling and retention
 sidebar_label: Data handling and retention
+description: "How the hosted Valen API uses, retains and deletes request data."
 ---
 
 # API data handling and retention

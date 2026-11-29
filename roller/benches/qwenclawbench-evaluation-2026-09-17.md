@@ -1,5 +1,6 @@
 ---
 title: "QwenClawBench final leaderboard"
+description: "Final strict QwenClawBench results for GLM-5.2 and DeepSeek V4 Flash, placed against the published leaderboard."
 ---
 
 # QwenClawBench final leaderboard

@@ -17,6 +17,8 @@ export default function CodeBlock(props: Props) {
   const zh = useChinese();
   const language = (props.language || props.className?.match(/(?:^|\s)language-([\w-]+)/)?.[1])?.toLowerCase();
   const hasMetadataTitle = /(?:^|\s)title\s*=/.test(props.metastring || '');
-  const label = language && (terminal.has(language) ? (zh ? '终端' : 'Terminal') : languageLabels[language] || language);
-  return <OriginalCodeBlock {...props} title={props.title ?? (hasMetadataTitle ? undefined : label)}/>;
+  // A one-line block of plain text gets no title bar.
+  const plainLine = (!language || language === 'text' || language === 'plaintext') && typeof props.children === 'string' && !props.children.trim().includes('\n');
+  const label = language && !plainLine && (terminal.has(language) ? (zh ? '终端' : 'Terminal') : languageLabels[language] || language);
+  return <OriginalCodeBlock {...props} title={props.title ?? (hasMetadataTitle ? undefined : label || undefined)}/>;
 }

@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: vLLM image deployment
 sidebar_label: vLLM image
+description: "Build one Docker image with the vLLM runtime and the Valen plugin, then serve Valen over HTTP from one GPU."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,15 +11,19 @@ import TabItem from '@theme/TabItem';
 
 # Deploy with the vLLM image
 
-Run a local HTTP service with a Docker image containing the vLLM runtime and Valen plugin.
+The image builds on the official vLLM 0.33.0 runtime (`vllm/vllm-openai:v0.33.0`) and contains the serving runtime; model weights download on first startup. To install the plugin into an existing vLLM environment instead, see [plugin deployment](./vllm-plugin.md).
 
-## Requirements
+:::info[Before you start]
+- Linux x86-64 with an NVIDIA GPU and a compatible CUDA driver.
+- Docker with Buildx and NVIDIA Container Toolkit.
+- The [Valen source](https://github.com/Valen-Team/Valen) to build the image.
+:::
 
-Linux x86-64, an NVIDIA GPU, a compatible CUDA driver, and Docker with Buildx and NVIDIA Container Toolkit. The image builds on the official vLLM 0.33.0 runtime (`vllm/vllm-openai:v0.33.0`).
+<Steps>
 
 ## Build the image
 
-Get the [Valen source](https://github.com/Valen-Team/Valen) and build `valen-vllm:0.1.0-dev2` from the repository root. The image contains the serving runtime; model weights download on first startup.
+Build `valen-vllm:0.1.0-dev2` from the root of the Valen repository:
 
 ```bash
 docker buildx build --platform linux/amd64 --load \
@@ -30,12 +35,6 @@ docker buildx build --platform linux/amd64 --load \
 
 Start the container and wait for the model to load. The example mounts the Hugging Face cache on the host so later launches can reuse the weights.
 
-| Setting | Example default | Purpose |
-| --- | --- | --- |
-| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub model name or complete checkpoint directory |
-| `--served-model-name` | `valen` | Model name sent in requests |
-| Port mapping | `127.0.0.1:8000:8000` | Access from the local host |
-
 ```bash
 docker run --rm --gpus device=0 --ipc=host \
   -p 127.0.0.1:8000:8000 \
@@ -45,6 +44,12 @@ docker run --rm --gpus device=0 --ipc=host \
   --served-model-name valen \
   --host 0.0.0.0 --port 8000
 ```
+
+| Setting | Example default | Purpose |
+| --- | --- | --- |
+| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub model name or complete checkpoint directory |
+| `--served-model-name` | `valen` | Model name sent in requests |
+| Port mapping | `127.0.0.1:8000:8000` | Access from the local host |
 
 ## Send a request
 
@@ -223,10 +228,25 @@ print(response.json()["answers"])
 </TabItem>
 </Tabs>
 
+</Steps>
+
 ## Supported scope
 
-Full Valen Qwen3.5 Mixer checkpoints, `shared_state` execution, one GPU, TP=PP=1. The default maximum input length is 8192; adjust it with `--max-model-len`. Text and images support predicate, choice, and score questions: choice has 1–255 candidates; score has 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image. On Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02. The launcher sets `--gdn-prefill-backend triton`, the GDN prefill kernel that matches the native model and gives the same answers regardless of batch composition. For video, extract frames and submit them as image inputs.
-
-Each request supports up to 16 images, each up to 24 MiB encoded and 32 megapixels.
+- **Checkpoints:** full Valen Qwen3.5 Mixer checkpoints with `shared_state` execution, on one GPU with TP=PP=1.
+- **Input length:** 8192 by default; adjust it with `--max-model-len`.
+- **Questions:** predicate, choice and score over text and images. Choice takes 1–255 candidates; score takes 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image.
+- **Images:** up to 16 per request, each up to 24 MiB encoded and 32 megapixels.
+- **Video:** extract frames and submit them as image inputs.
+- **Agreement with the native model:** on Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02.
+- **Prefill kernel:** the launcher sets `--gdn-prefill-backend triton`, the GDN prefill kernel that matches the native model and gives the same answers regardless of batch composition.
 
 See [SystemOne](./api/systemone.md) and [Decisions](./api/decisions.md) for question and answer structures.
+
+## Next steps
+
+<Cards>
+<Card title="Decisions API" href="/docs/valen/api/decisions/" icon="file-text">Question and answer fields when the request sends input and a question list.</Card>
+<Card title="System One API" href="/docs/valen/api/systemone/" icon="file-text">Question and answer fields when the request sends state and questions keyed by ID.</Card>
+<Card title="Bbox questions" href="/docs/valen/bbox/" icon="zap">Locate a described object in an image and get a box back.</Card>
+<Card title="Use probabilities" href="/docs/valen/probabilities/" icon="chart-column">Turn served probabilities into thresholds and review rules.</Card>
+</Cards>

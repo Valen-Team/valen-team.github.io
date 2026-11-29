@@ -1,6 +1,12 @@
 ---
 title: "Stirrup Harness guide"
+description: "Install the Stirrup extra, choose a container image or remote sandbox, connect a Chat Completions endpoint and run Stirrup with its sampling and context flags."
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Stirrup Harness guide
 
@@ -8,25 +14,56 @@ The Stirrup Harness runs Stirrup 0.2.2 in the Roller process while a Docker cont
 
 For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-## 1. Requirements and installation
+## When to use it
 
-Stirrup requires Python 3.12 or later and the `stirrup` extra:
+Stirrup speaks OpenAI Chat Completions. Use it when:
+
+- the agent loop should stay on the host, so the container or sandbox needs no model API key and no egress.
+- a task is a single prompt: Stirrup runs one prompt per task and does not serve as a User Simulator.
+- the built-in tools `code_exec`, `view_image`, and `finish` are enough for the task.
+
+## Prerequisites
+
+- Python 3.12 or later.
+- A Docker daemon, or a remote sandbox provider (see the next step).
+- An OpenAI Chat Completions endpoint, with its API address, an API key, and a model ID.
+
+<Steps>
+
+## Install the Stirrup extra
+
+Stirrup requires the `stirrup` extra of Roller:
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'roller-agent[stirrup]'
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 pip install 'roller-agent[stirrup]'
 ```
 
-The `stirrup` extra cannot be installed together with the `pdf` extra in the same Python environment because of Pillow version constraints.
+</TabItem>
+</Tabs>
 
-## 2. Container image or remote sandbox
+:::warning[Separate environment from the `pdf` extra]
+The `stirrup` extra cannot be installed together with the `pdf` extra in the same Python environment because of Pillow version constraints.
+:::
+
+## Choose a container image or remote sandbox
 
 The default Docker image is `python:3.13-slim`. Any image that includes `bash`, GNU coreutils and the packages required by the task works; no Stirrup runtime needs to be installed inside the container.
 
 To run commands in a remote sandbox instead of Docker, install a provider package registered under the `roller.sandbox_providers` entry point and pass `--sandbox-provider NAME --sandbox-template NAME`. The Stirrup agent loop stays in the Roller host process while the sandbox executes commands and stores task files.
 
-## 3. Environment variables and API
+## Configure the model API
 
-Stirrup speaks OpenAI Chat Completions and forwards requests through Roller's local request recording proxy.
+Stirrup forwards requests through Roller's local request recording proxy.
 
 | Setting | Default source | CLI override |
 | --- | --- | --- |
@@ -36,7 +73,11 @@ Stirrup speaks OpenAI Chat Completions and forwards requests through Roller's lo
 
 ```bash
 export OPENAI_API_KEY='...'
+```
 
+## Run a collection
+
+```bash
 roller collect \
   --harness stirrup \
   --tasks examples/tasks/tasks.jsonl \
@@ -48,7 +89,9 @@ roller collect \
   --run-name stirrup-demo
 ```
 
-## 4. Stirrup-specific flags
+</Steps>
+
+## Stirrup-specific flags {#stirrup-cli-flags}
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
@@ -63,10 +106,8 @@ roller collect \
 | `--stirrup-request-set KEY=JSON` | None | Repeatable extra JSON fields merged into each Chat Completions request |
 | `--thinking` | None | Sent as `chat_template_kwargs.reasoning_effort` |
 
-## 5. Tools, outputs and scope
+## Sessions and trajectories
 
-- **Built-in tools**: `code_exec`, `view_image`, and `finish`.
-- **Single prompt per task**: Stirrup runs one prompt per task and does not serve as a User Simulator.
 - **No proxy forwarding into the container**: Because model requests start in the Roller host process, Stirrup passes no proxy variables into the task container.
 - **Compaction and token IDs**: `--wire-trace full`, `--capture-calls`, and `--token-ids` work in both Docker and remote sandboxes. When Stirrup summarizes conversation history, captured Calls split SFT into separate context windows under `sft_segments/`, including the summary request as its own window.
 - **No output directory mode**: Tasks may set `files.output_dir: null` so Roller collects nothing from the workspace (used by [VIALS](/roller/benches/vials/)).

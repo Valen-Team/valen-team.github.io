@@ -1,5 +1,6 @@
 ---
 title: "Thinking regression check matrix"
+description: "The checks that re-verify thinking preflight, request audit, trajectory saving and training filters, with and without a real model service."
 ---
 
 # Thinking regression check matrix

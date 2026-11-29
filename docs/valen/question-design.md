@@ -2,6 +2,8 @@
 title: Write questions that work
 sidebar_label: Question design
 description: How to turn a decision into Valen questions, design text and image state, write candidates, and restructure around recorded hard cases.
+mdx:
+  format: mdx
 ---
 
 # Write questions that work
@@ -60,4 +62,11 @@ Cases where Valen answers less reliably, how large the effect is and how to rest
 
 Check, in order: the payload as sent (images, model ID); the state against the human test; whether the right answer is among the candidates; whether the question can be split; the other questions in the request; and only then the wording. Wording written to force one value, criteria that name test items, and thresholds fitted to a handful of cases tend to break on new inputs. Write a held-out set before iterating and a second one after freezing the final version. Better state, a separate question, or code is the durable fix.
 
-Next: [Agent skill](./agent-skill.md) · [API calls](./api.md) · [Cookbook](/cookbook/)
+## Next steps
+
+<Cards>
+<Card title="Known limitations" href="/docs/valen/known-limitations/" icon="list-checks">Measured hard cases and how to restructure each one.</Card>
+<Card title="Agent skill" href="/docs/valen/agent-skill/" icon="bot">Let a coding agent apply these patterns for you.</Card>
+<Card title="API calls" href="/docs/valen/api/" icon="file-text">Send the questions to the hosted API.</Card>
+<Card title="Cookbook" href="/cookbook/" icon="book-open">Complete workflows built on these patterns.</Card>
+</Cards>

@@ -1,12 +1,13 @@
 ---
 title: "Harness tool availability"
+description: "Which tools each Harness offers the model by default, the flags that select a different set, and when subagent tools are available."
 ---
 
 # Harness tool availability
 
-This page lists the tools each Harness exposes to the model by default and the flags that select a different set. The tool definitions a model actually received are recorded in `trace.jsonl` and in the `tools` field of `trace_ACTF.json`.
+The tool definitions a model actually received are recorded in `trace.jsonl` and in the `tools` field of `trace_ACTF.json`.
 
-## 1. Default tools and selection flags
+## Default tools and selection flags
 
 | Harness | Default tools | Selection flags |
 | --- | --- | --- |
@@ -21,19 +22,19 @@ This page lists the tools each Harness exposes to the model by default and the f
 
 Without these flags a Harness keeps its default tools, and existing runs resume with their recorded configuration.
 
-## 2. Hermes toolsets
+## Hermes toolsets
 
 `--hermes-toolset NAME` replaces the default toolsets with the named ones. Repeat the flag to select several. `--hermes-toolset native` passes no toolset list, so Hermes enables whatever its own discovery finds in the container.
 
 Tools run through the `local` terminal backend inside the task container. Lazy dependency installation, host identity, persistent memory, and background review stay disabled, so a toolset that needs extra packages or service credentials works only when the image provides the packages and `--pass-env` or the task's `runtime.env` provides the credentials. `--no-hermes-vision` excludes the `vision` toolset from any selection.
 
-## 3. OpenCode native tools
+## OpenCode native tools
 
 `--opencode-native-tools` permits every tool in the native OpenCode registry. Collection is non-interactive, so permitted tools run without approval prompts. `--opencode-deny-tool NAME` denies one tool or permission and can be repeated.
 
 LSP servers, formatters, default plugins, and project configuration discovery stay disabled. Tools that call external services need their dependencies and credentials inside the container.
 
-## 4. DeepSeek profiles
+## DeepSeek profiles
 
 `--deepseek-profile sdk` selects the full native profile, which adds file and search tools next to the shell. Its Bash tool starts a separate process for each call. `sdk-minimal` keeps one shell, so shell variables persist there and not under `sdk`. Files and the session persist under both. A custom profile name is passed to the SDK unchanged and must exist in the image.
 
@@ -43,7 +44,7 @@ LSP servers, formatters, default plugins, and project configuration discovery st
 
 Under any profile Roller records every model request, enforces `--deepseek-max-steps`, and disables automatic model retries and session uploads to the provider.
 
-## 5. Subagents
+## Subagents
 
 Subagent tools are available only when their calls are captured with `--capture-calls`:
 
@@ -55,6 +56,6 @@ Subagent tools are available only when their calls are captured with `--capture-
 
 `--capture-calls` requires an explicit API address, `--network host`, and wire tracing. The [Subagent capture protocol](/roller/traces/subagent-capture-protocol/) describes what it records.
 
-## 6. Run configuration
+## Run configuration
 
 The run configuration records the Hermes toolsets, the OpenCode tool policy and deny list, and the DeepSeek profile, permission mode and input modalities. Changing any of them requires a new `--run-name`. A `null` tool list in the run configuration means that the native runtime selects the tools.

@@ -1,6 +1,12 @@
 ---
 title: "Token id 与 logprob"
+description: "保存端点收到和生成的 token id 以及每个生成 token 的 logprob，并导出为训练序列。"
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Token id 与 logprob
 
@@ -8,11 +14,24 @@ title: "Token id 与 logprob"
 
 八个 Harness 都支持。本页的选项包含在 Roller 0.6.0 及之后的版本中（远程沙箱支持与 Stirrup 在 Roller 0.7.0 加入）：
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
 ```bash
-uv tool install roller-agent    # 或：python -m pip install roller-agent
+uv tool install roller-agent
 ```
 
-## 1. 端点
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python -m pip install roller-agent
+```
+
+</TabItem>
+</Tabs>
+
+## 端点
 
 使用能按请求返回 token id 的 Chat Completions 端点。vLLM 通过请求字段 `return_token_ids` 提供，Roller 会自己加上这个字段。
 
@@ -29,7 +48,7 @@ vllm serve <model> --logprobs-mode processed_logprobs
 
 再加上模型需要的工具调用解析器和思考解析器。第一个 rollout 开始前，Roller 用两个不同的 temperature 各发一次只生成一个 token 的请求，判断端点属于哪一种，并以 `processed` 或 `raw` 记在 run 的 `info.json` 的 `configuration.token_ids.logprobs` 下。端点不返回 token id 时，run 在这一步结束。
 
-## 2. 采集
+## 采集
 
 采集在 Docker 中运行并显式指定 API 地址时，加上 `--capture-calls --token-ids`：
 
@@ -65,7 +84,7 @@ roller collect --tasks tasks.jsonl --harness codex --model my-model \
 
 Harness 感知不到差别。代理在转发的请求里加上 `return_token_ids` 和 `logprobs`，并在 Harness 读到响应之前去掉其中的 token 字段。`capture/` 下保存的调用和 `wire_trace.jsonl` 记录的是 Harness 发出和收到的内容。
 
-## 3. `token_ids.jsonl`
+## `token_ids.jsonl`
 
 每个 sample 有一个 `token_ids.jsonl`，生成了 token 的每次模型调用占一行：
 
@@ -88,7 +107,7 @@ prompt 不以这种方式开头时，`continues` 为 `null`：
 - 上下文压缩时生成摘要的那次调用，以及压缩之后的第一次调用，后者的 prompt 从摘要开始；
 - Harness 以另一种形式回传历史的调用。例如 Hermes 在后续请求里不带之前各轮的思考。
 
-## 4. 导出 {#export}
+## 导出 {#export}
 
 ```bash
 roller export runs/my-run --format tokens
@@ -118,7 +137,7 @@ roller export runs/my-run --format tokens
 
 子 Agent 有自己的序列。发生过上下文压缩的对话，从摘要开始另起一条序列。
 
-## 5. 适用范围
+## 适用范围
 
 - `--token-ids` 需要 `--capture-calls`。在 Roller 0.7.0 及之后版本中，`--token-ids` 同样支持远程沙箱（`--sandbox-provider`）：在采集端（以及需要沙箱内代理的沙箱模板）安装 Roller 0.7.0+，Roller 会将 `token_ids.jsonl` 回收到 sample 中。
 - token id 是所服务模型的分词器编号。请把模型名称和版本与数据一起保存。

@@ -1,5 +1,6 @@
 ---
 title: "Trajectory Viewer"
+description: "Open a run in Roller's read-only web Viewer, reach it from another machine, and read tasks, rollouts, reasoning and tool calls side by side."
 ---
 
 # Trajectory Viewer
@@ -10,18 +11,12 @@ and final replies. The Viewer reads existing Roller artifacts directly.
 It does not generate a new trajectory copy, and it does not modify
 `trace_SFT.json` or `sft.jsonl`.
 
-## 1. Start
+## Start
 
-Pass the path of a Roller run root that contains `info.json` or `samples/`:
+Pass the path of a Roller run root that contains `info.json` or `samples/`. The Viewer listens on `127.0.0.1:17865` by default, and the terminal prints the actual URL and the locked run path:
 
-```bash
-roller view /path/to/runs/my-run
-```
-
-The Viewer listens on `127.0.0.1:17865` by default. The terminal prints the actual URL
-and the locked run path:
-
-```text
+```console
+$ roller view /path/to/runs/my-run
 Roller Viewer: http://127.0.0.1:17865
 Run directory: /path/to/runs/my-run
 ```
@@ -40,7 +35,7 @@ roller view /path/to/runs/my-run --port 9000
 The Viewer process only reads files and serves the page. It does not start
 Docker, OpenClaw, or a model service. Stop it with `Ctrl-C`.
 
-## 2. Access from a remote machine
+## Access from a remote machine
 
 For remote access, keep the Viewer on the loopback address and open an SSH tunnel
 from the local machine:
@@ -57,11 +52,11 @@ If the service must be exposed directly, run:
 roller view /path/to/run --host 0.0.0.0 --port 17865
 ```
 
-The Viewer currently has no authentication. Listening on a public interface
-exposes system prompts, user input, reasoning, tool arguments, tool results, and
-run metadata. Use it only on a trusted network that already has access control.
+:::warning[No authentication]
+The Viewer currently has no authentication. Listening on a public interface exposes system prompts, user input, reasoning, tool arguments, tool results, and run metadata. Use it only on a trusted network that already has access control.
+:::
 
-## 3. Page layout
+## Page layout
 
 The page has three columns:
 
@@ -96,7 +91,7 @@ trajectory are not executed.
 The page hash stores the rollout ID; the current URL can therefore be copied
 and used as a deep link to that task in the same Viewer process.
 
-## 4. Data sources
+## Data sources
 
 | Content | File | When loaded |
 | --- | --- | --- |
@@ -118,7 +113,7 @@ provider call, the middle timeline cannot prove which history the model saw
 verbatim. For that kind of audit, enable `--wire-trace full` at collection time
 and inspect `wire_trace.jsonl` and `cache_trace.jsonl` in the sample offline.
 See the limits in
-[Trajectory output file guide](/roller/traces/trajectory-outputs/#32-session-history-is-not-the-model-request-context).
+[Trajectory output file guide](/roller/traces/trajectory-outputs/#session-history-is-not-the-model-request-context).
 
 During collection, the Run card on the home page shows `state` and
 `processed / total` from the latest checkpoint. Roller updates on the first
@@ -135,7 +130,7 @@ still appear. In-progress temporary directories without a sample `info.json` are
 not listed. Click **Refresh** in the upper-right corner to reload state and
 samples.
 
-## 5. Lazy loading and large content
+## Lazy loading and large content
 
 The home page does not read every ACTF. The server parses the matching
 `trace_ACTF.json` only when the user selects a rollout, and keeps a limited
@@ -147,7 +142,7 @@ the original length and a "Load more" button. A further load is capped at
 1,000,000 characters. This limit applies only to the browser response and does
 not modify files on disk.
 
-## 6. Missing and failed traces
+## Missing and failed traces
 
 - Samples with `status=error/timeout` still appear in the list. If ACTF already
   exists, the partial trajectory up to the failure can be browsed.
@@ -159,7 +154,7 @@ not modify files on disk.
 - ACTF reasoning produced with `--no-keep-thinking` is empty. The page does not
   fabricate content or reconstruct it from SFT.
 
-## 7. Read-only and path safety
+## Read-only and path safety
 
 `roller view` pins one run directory as the only root it is allowed to read.
 The API uses an internal rollout ID and does not accept an arbitrary host
@@ -172,15 +167,13 @@ sniffing, and execution of inline/external scripts. These limits are not a
 substitute for network authentication; therefore a sensitive run should still be
 accessed only through loopback or an SSH tunnel.
 
-## 8. Common questions
+## Common questions
 
-**(1) Newly finished tasks do not appear on the page**
-
+### Newly finished tasks do not appear on the page
 Click **Refresh** in the upper-right corner. The Viewer does not continuously poll the
 disk, so that a large run does not generate additional I/O.
 
-**(2) Port already in use**
-
+### Port already in use
 This error occurs only when the port is set with `--port`; without this option,
 the Viewer switches to a free port automatically. Choose another port, or remove `--port`:
 
@@ -188,8 +181,7 @@ the Viewer switches to a free port automatically. Choose another port, or remove
 roller view /path/to/run --port 17866
 ```
 
-**(3) The Viewer reports that the path is not a Roller run**
-
+### The Viewer reports that the path is not a Roller run
 The input path must be the run root, not `samples/`, a single sample, or
 `trace_ACTF.json`. A valid root contains run `info.json` or `samples/`.
 

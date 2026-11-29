@@ -1,12 +1,17 @@
 ---
 title: 验证、性能与版本
+description: 各后端的实测范围、在同一台 CPU 主机上的速度与内存，以及每次发布依据的检查。
 ---
 
 import {PerformanceTable, ServerTimingTable, BackendCapabilities, NumericalTable, RecipeConsistencyTable, GgufTable, VersionSummary} from '@site/src/components/CookbookValidation';
 
 # 实测范围与复现
 
-验证日期：**2026 年 11 月 10 日**，模型为 **Valen-Decision-1.5**。本页直接读取统一版本清单、性能 JSON、数值对比和能力表，避免双语页面手工维护不同数字。性能测试使用真实 Valen-Decision-1.5-0.8B 权重、一个固定文本和合成诊断图片/视频，不是代表性业务准确率或生产负载基准。
+验证日期：**2026 年 11 月 10 日**，模型为 **Valen-Decision-1.5**。本页直接读取统一版本清单、性能 JSON、数值对比和能力表，避免双语页面手工维护不同数字。性能测试使用真实 Valen-Decision-1.5-0.8B 权重、一个固定文本和合成诊断图片/视频。
+
+:::note[范围]
+这些测试不是代表性业务准确率或生产负载基准。
+:::
 
 <VersionSummary />
 
@@ -14,7 +19,7 @@ import {PerformanceTable, ServerTimingTable, BackendCapabilities, NumericalTable
 
 ## 同机 CPU 延迟与内存
 
-下列各行来自**同一个独占集群资源分配中的一次测量**：Intel Xeon Platinum 8558、Linux x86-64、分配 16 核、每个服务 4 个 CPU 线程，未使用 GPU。原版与 ONNX 为 FP32，GGUF 为 Q8_0 backbone + F32 视觉文件，其内存/延迟权衡包含精度差异。原模型 revision 为 `ae8bdf7606c0dbd627301174c9cb800240fb4ec7`。
+下列各行来自**同一个独占资源分配中的一次测量**：Linux x86-64 服务器 CPU、分配 16 核、每个服务 4 个 CPU 线程，未使用 GPU。原版与 ONNX 为 FP32，GGUF 为 Q8_0 backbone + F32 视觉文件，其内存/延迟权衡包含精度差异。原模型 revision 为 `ae8bdf7606c0dbd627301174c9cb800240fb4ec7`。
 
 每个后端/模态使用新服务进程，先执行一次冷请求，再预热 2 次，最后顺序重复 7 次，且每次测量的答案都必须与冷请求完全相同。p50/p95 在有序样本上采用线性插值。并发数为 **1**，测的是延迟，不是吞吐。启动时间包括解释器/运行时 import、模型初始化和健康就绪；ONNX 在首请求中才初始化图会话，因此冷请求慢于热请求。**未清空操作系统页缓存**，“冷”指新进程，不是冷磁盘。
 
@@ -87,7 +92,7 @@ GGUF 测试使用已发布的[运行时 0.2.0 压缩包](https://github.com/Vale
 | 真实模型 + 完整教程 | `local_inference.py` 分别用原版和 ONNX，4 个 HTTP 脚本分别连接生产 ONNX 服务和 GGUF 运行时，共 10 次成功 CLI 执行 | 样例的端到端流程与真实业务输出 |
 | 线上发布 | 部署后单独验证 | 不能用构建或本地测试冒充上线通过 |
 
-快速构造响应检查接入主仓库 CI。官网 CI 检查源文件/输出哈希、双语构建和链接。代码或样例变更后，真实执行哈希失效，须补跑。相关模型/运行时/SDK 发布前，必须在集群缓存上执行真实检查，并校验固定的发布证据；CI 不下载权重。详见[发布与复现流程](https://github.com/Valen-Team/Valen/blob/main/scripts/validation/README.md)。
+快速构造响应检查接入主仓库 CI。官网 CI 检查源文件/输出哈希、双语构建和链接。代码或样例变更后，真实执行哈希失效，须补跑。相关模型/运行时/SDK 发布前，必须在已缓存的模型权重上执行真实检查，并校验固定的发布证据；CI 不下载权重。详见[发布与复现流程](https://github.com/Valen-Team/Valen/blob/main/scripts/validation/README.md)。
 
 SDK 检查脚本只在服务返回 HTTP 4xx 时才把异常用例记为通过。两个 SDK 现在会在发送前拒绝 `duplicate-names` 和 `numeric-choice`，因此报告把这两项列为未通过；在契约夹具中，服务对这两项都返回 HTTP 400。此前在共享登录节点上的三次性能测试尝试均保留：第一次原版视频因缺少 torchcodec 失败，第二次 FFmpeg 库路径不完整，第三次在登录节点过载重启时中断。本页发布的数据只来自上面的独占资源分配中的那一次运行。
 

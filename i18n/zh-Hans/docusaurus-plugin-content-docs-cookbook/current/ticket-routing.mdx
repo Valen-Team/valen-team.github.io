@@ -4,47 +4,84 @@ description: 从客户消息生成处理队列、审核决策和优先级。
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/ticket_routing.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 客服系统收到工单，需要生成处理队列。输入复用旧 Notebook 中虚构的收货地址变更消息；输出包括工单 ID、意图队列、地址变更概率、明确程度评分（0–2）及审核优先级。程序只提出分流建议，不修改订单。
 
+## 工作原理
+
 对同一输入同时提问三道题。选择题的选中概率至少为 0.8、前两名概率差至少为 0.2 才自动分流。若选择“修改地址”，独立判断题的地址变更概率还须至少为 0.8；两个答案冲突时进入 `human_review`。审核优先级按 `地址变更概率 × 明确程度评分 / 2` 排序。score 接近 2 表示请求更明确，不表示业务必然能成功执行。
 
+:::warning[阈值仅作演示]
 这些阈值仅演示流程，**不是经过校准的准确率保证**。上线前须在自有标注工单上衡量错误分流成本并调整阈值；含糊、新颖或置信度不足的消息进入人工复核。
+:::
 
-要用自己的标签数据选择分流门槛，继续阅读[校准工单分流](/cookbook/calibrated-routing/)。
-
-正确类别可能不在候选里？见[候选项都不对: 未知类别处理](../unknown-categories/)，对比显式 none 和人工复核门槛。
-
-## 安装与输入
-
-Python 3.11+。先下载小型源文件包并解压，然后安装所需依赖：
-
-```bash
-curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
-python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook
-python -m pip install -r requirements.txt
-```
+示例输入，取自 `samples.json`：
 
 <CookbookSample id="ticket" />
 
 ## 运行
 
-`caches/ticket_routing.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/ticket_routing.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 用录制的回答运行
 
 ```bash
 python ticket_routing.py --asset-dir . --output result.json
+```
+
+输出的答案与[输出](#输出)一节中的录制结果相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)；最后一条命令改用已有的本地 HTTP 部署：
+
+```bash
 python ticket_routing.py --replay off --model valen-2b --asset-dir . --output result.json
 # 改用已有的本地 HTTP 部署：
 python ticket_routing.py --replay off --base-url http://127.0.0.1:8000/v1 --model valen --asset-dir . --output result.json
 ```
 
-本地 ONNX 也可直接运行：把参数改为 `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX`，并先安装 `valen-sdk[onnx,video]==0.5.0`。GGUF 服务通过 `--backend remote` 接入；不能把 GGUF 文件传给 `Valen.local`。
+</Steps>
 
-## 完整可执行代码
+## 代码
 
 <CodeBlock language="python" title="ticket_routing.py">{source}</CodeBlock>
 
@@ -58,14 +95,27 @@ python ticket_routing.py --replay off --base-url http://127.0.0.1:8000/v1 --mode
 
 </details>
 
-## 真实验证结果
+## 输出
 
 <CookbookEvidence id="ticket-routing" />
 
 这里记录的是指定版本与后端的实测，不意味着默认公共服务的模型版本、分数或速度完全相同。业务阈值单元测试使用构造响应，真实模型执行单独记录，二者不互相替代。
+
+## 改成你自己的
+
+- 本地 ONNX 也可直接运行：把参数改为 `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX`，并先安装 `valen-sdk[onnx,video]==0.5.0`。GGUF 服务通过 `--backend remote` 接入；不能把 GGUF 文件传给 `Valen.local`。
+- 要用自己的标签数据选择分流门槛，继续阅读[校准工单分流](/cookbook/calibrated-routing/)。
+- 正确类别可能不在候选里？见[候选项都不对: 未知类别处理](../unknown-categories/)，对比显式 none 和人工复核门槛。
 
 ## 素材、许可与相关文档
 
 代码与作者编写的 JSON 文本样例采用 <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>。工单为虚构示例。`sheep.jpg` 与 `momos.mp4` 来自 [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench) 的评测样本：`sheep.jpg` 是 A-OKVQA 验证集中的 COCO 图片（`visualdecisionbench_image:000196`），`momos.mp4` 是 LLaVA-Video-178K 收录的 YouTube 视频 `HlDfIuavPjg`（`visualdecisionbench_video:000110`）。二者沿用上游条款：COCO 图片遵循其 Flickr 作者的条款，视频遵循 YouTube 条款。Apache-2.0 代码许可适用于代码与文本样例。
 
 [Decisions API](/zh-Hans/docs/valen/api/decisions/) · [SystemOne API](/zh-Hans/docs/valen/api/systemone/) · [ONNX / SDK](/zh-Hans/docs/valen/onnx/) · [Native deployment](/zh-Hans/docs/valen/quickstart/) · [GGUF deployment](/zh-Hans/docs/valen/gguf/) · [Evaluation](/zh-Hans/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## 接下来读
+
+<Cards>
+<Card title="校准工单分流" href="/zh-Hans/cookbook/calibrated-routing/" icon="book-open">用自己的工单拟合可复用的分流规则，将未达条件的请求交给人工。</Card>
+<Card title="候选项都不对: 未知类别处理" href="/zh-Hans/cookbook/unknown-categories/" icon="book-open">用 Valen 的显式 none 候选和人工复核阈值处理未知工单，对比真实预测、漏检、误报及自动处理覆盖率。</Card>
+</Cards>

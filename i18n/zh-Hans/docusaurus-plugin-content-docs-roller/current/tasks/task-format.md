@@ -1,17 +1,18 @@
 ---
 title: "Task 格式参考"
+description: "roller.task/v1 格式：一个 Task 如何声明对话、输入文件、Context、输出目录和运行设置，以及 Roller 在运行前做哪些检查。"
 ---
 
 # Task 格式参考
 
-Roller 使用 `roller.task/v1` 描述一次 rollout 所需的对话、文件、Context 和运行设置。Task 清单可以是 JSONL 或 JSON：
+Task 清单可以是 JSONL 或 JSON：
 
 - `.jsonl`：每个非空行是一条 task。
 - `.json`：顶层是 task 数组，或 `{"tasks": [...]}`。
 
 机器可读约束见 [Task JSON Schema](https://github.com/Valen-Team/Roller/blob/main/schemas/task.schema.json)。
 
-## 1. 完整单轮示例
+## 完整单轮示例
 
 ```json
 {
@@ -60,7 +61,7 @@ examples/tasks/files/product_summary/
 
 task 运行时，输入仍位于 `inputs/product-brief.md`。Agent 写入 `outputs/summary.md` 的文件在 sample 中保存为 `results/summary.md`。
 
-## 2. 顶层字段
+## 顶层字段
 
 | 字段 | 必需 | 说明 |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ task 运行时，输入仍位于 `inputs/product-brief.md`。Agent 写入 `outpu
 | `id` | 是 | Task 清单内唯一的字符串或整数标识 |
 | `prompt` / `question` / `messages` / `user_simulator` | 选择一种 | 单轮、兼容单轮、预定义多轮或动态多轮 |
 | `file_root` | 否 | 文件包根目录；默认为 task 清单所在目录 |
-| `harness`（或 `agent_harness` / `task_agent.harness`） | 否 | Task Agent 使用的 Harness：`openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek` 或 `pi`；默认 `openclaw`。命令行 `--harness` 可统一覆盖 |
+| `harness`（或 `agent_harness` / `task_agent.harness`） | 否 | Task Agent 使用的 Harness：`openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek`、`pi` 或 `stirrup`；默认 `openclaw`。命令行 `--harness` 可统一覆盖 |
 | `model` | 条件必需 | Task 自身的模型；若命令行提供 `--model`，则使用命令行模型 |
 | `files` | 否 | 输入、Context 和输出目录声明 |
 | `runtime` | 否 | 必需环境变量、setup 命令和 thinking 设置 |
@@ -85,9 +86,9 @@ Task Agent 的设置也可集中写在一个对象中：
 
 若 task 未指定 `model`，运行时须提供至少一个 `--model`。重复指定 `--model` 时，每条 task 对每个模型各执行一次。命令行提供模型后，task 自身的 `model` 不参与本次组合。
 
-## 3. 对话模式
+## 对话模式
 
-### 3.1 单轮输入
+### 单轮输入
 
 ```json
 {
@@ -99,7 +100,7 @@ Task Agent 的设置也可集中写在一个对象中：
 
 `question` 与 `prompt` 行为相同，主要用于兼容旧数据。新 task 建议使用 `prompt`。
 
-### 3.2 预定义多轮
+### 预定义多轮
 
 `messages` 中的每个元素是一轮 user message。Roller 按顺序将这些元素发送到同一个 Agent session：
 
@@ -130,7 +131,7 @@ Task Agent 的设置也可集中写在一个对象中：
 
 Roller 不从 Markdown 标题、分隔线或其他文本标记中推断轮次。包含 `## Round 1` 或 `---` 的 message 仍视为一轮。
 
-### 3.3 User Simulator 动态多轮
+### User Simulator 动态多轮
 
 ```json
 {
@@ -154,7 +155,7 @@ Roller 不从 Markdown 标题、分隔线或其他文本标记中推断轮次。
 
 `user_simulator` 不能与 `prompt`、`question`、`messages` 同时出现。字段和调度细节见 [User Simulator 与动态对话](/roller/tasks/user-simulator/)。
 
-## 4. `file_root`
+## `file_root`
 
 `file_root` 是当前 task 的文件包根目录。相对路径以 task 清单所在目录为基准；绝对路径也可用于 `file_root`，但可移植数据集建议使用相对路径。
 
@@ -177,7 +178,7 @@ dataset/
 
 `files.inputs[].source` 和 `files.output_dir` 都是该根目录下的逻辑相对路径。Roller 不会将 Agent 输出直接写回宿主机 `file_root`，以免并行模型互相覆盖；输出文件统一保存到各 sample 的 `results/`。
 
-## 5. 输入文件
+## 输入文件
 
 `files.inputs` 接受文件或目录：
 
@@ -237,11 +238,11 @@ dataset/
 
 - 每个路径必须是 `files.inputs` 中声明的 `.png`、`.jpg`、`.jpeg`、`.webp` 或 `.gif` 文件，可以直接声明，也可以位于已声明的目录内。图片按列出的顺序发送。
 - 图片只随 task 的首条消息发送；后续消息（包括 `new_session` 边界之后的消息）只发送文本。
-- OpenClaw、Codex、Claude Code、OpenCode 和 Pi 支持该字段。task 在 Hermes 或 DeepSeek 上使用该字段时，会在 run 启动前报错。所选模型和 API 服务须支持图片输入。
+- OpenClaw、Codex、Claude Code、OpenCode 和 Pi 支持该字段。task 在 Hermes、DeepSeek 或 Stirrup 上使用该字段时，会在 run 启动前报错。所选模型和 API 服务须支持图片输入。
 - ACTF 在首条用户消息中保留这些图片，SFT 将其导出为 `<image>` 占位符和顶层 `images` 条目。
 - 该列表属于 Task Bundle 身份的一部分，因此修改后 `--resume` 会重新运行该 task。
 
-## 6. Context 与系统文件
+## Context 与系统文件
 
 `files.context` 声明由 Harness 加载的 Context 文件：
 
@@ -282,9 +283,9 @@ dataset/
 | `agents` | `AGENTS.md` |
 | `skill` / `skills` | `skills/<source-name>` |
 
-OpenClaw adapter 将 Context 注入 `/root/<target>` 与 `/tmp_workspace/<target>`。Capture 策略和内容留存规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#3-context-注入与-capture)。
+OpenClaw adapter 将 Context 注入 `/root/<target>` 与 `/tmp_workspace/<target>`。Capture 策略和内容留存规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#context-注入与-capture)。
 
-## 7. 输出目录
+## 输出目录
 
 ```json
 {
@@ -300,7 +301,7 @@ task 结束后，该目录内的全部安全文件与空目录将复制到 sampl
 
 `files.output_dir` 指定 Agent 工作区中需要回收的目录；CLI `--output` 指定宿主机上保存整个 run 的根目录。例如，设置 `files.output_dir=outputs` 并使用 `--output /data/roller-runs --run-name demo` 时，Agent 的 `outputs/report.md` 将保存为 `/data/roller-runs/demo/samples/.../results/report.md`。
 
-## 8. Runtime
+## Runtime
 
 ```json
 {
@@ -320,7 +321,7 @@ task 结束后，该目录内的全部安全文件与空目录将复制到 sampl
 | --- | --- |
 | `env` | Task 强制依赖的宿主机环境变量名；缺失或为空时 task 失败 |
 | `setup` | Agent 启动前在 `/tmp_workspace` 执行的 shell 命令 |
-| `thinking` | 覆盖本 task 的 Harness reasoning/thinking 设置；OpenClaw 见 [Thinking 配置](/roller/harnesses/openclaw-configuration/#6-thinking-配置)，Codex 见 [Thinking 配置](/roller/harnesses/codex-configuration/#6-thinking-配置)，Claude Code 见 [Thinking 配置](/roller/harnesses/claude-code-configuration/#6-thinking-配置) |
+| `thinking` | 覆盖本 task 的 Harness reasoning/thinking 设置；OpenClaw 见 [Thinking 配置](/roller/harnesses/openclaw-configuration/#thinking)，Codex 见 [Thinking 配置](/roller/harnesses/codex-configuration/#thinking)，Claude Code 见 [Thinking 配置](/roller/harnesses/claude-code-configuration/#thinking) |
 | `image` | 覆盖该 task 使用的容器镜像；主要由 bench adapter 生成 |
 | `workspace_path` | 覆盖该 task 在容器内的绝对工作目录 |
 | `image_build` | 可复现的 task 镜像构建定义；Roller 在 collect 前构建缺失镜像 |
@@ -335,9 +336,9 @@ OpenClaw 专用 `adaptive` 和没有通用等价语义的 `off`；其他档位�
 再由所选模型与服务端点验证。Claude Code 2.1.332 接受
 `low/medium/high/xhigh/max/ultracode`，Roller 将 `ultra` 映射为 `ultracode`，拒绝
 `off/minimal/adaptive`。最终可用档位仍由 Harness 版本、model 和 provider 共同校验。
-Task Agent 可以使用 OpenClaw、Codex、Claude Code、Hermes、OpenCode、DeepSeek 或 Pi；User Simulator 也可在其自身的 `harness` 字段中选择这七种 Harness。Task Agent harness 可按 task 混用，显式 `--harness` 会统一覆盖；Simulator 的 Harness 可独立选择。
+Task Agent 可以使用 OpenClaw、Codex、Claude Code、Hermes、OpenCode、DeepSeek、Pi 或 Stirrup；User Simulator 可在其自身的 `harness` 字段中选择前七种（Stirrup 每个 task 只运行一条 prompt，不能模拟用户）。Task Agent harness 可按 task 混用，显式 `--harness` 会统一覆盖；Simulator 的 Harness 可独立选择。
 
-## 9. 路径与格式校验
+## 路径与格式校验
 
 Roller 在启动 Docker 前执行以下检查：
 
@@ -352,7 +353,7 @@ Roller 在启动 Docker 前执行以下检查：
 
 随后 Task Bundle 阶段还会检查文件是否存在、类型、大小、符号链接和实际 hash。
 
-## 10. Legacy 兼容
+## Legacy 兼容
 
 Roller 仍可读取 Interns2_data 风格的部分旧字段：
 

@@ -1,6 +1,8 @@
 ---
 title: "WildClawBench with four models and five Harnesses"
 description: "Collect, grade and browse WildClawBench trajectories with OpenClaw, Codex, Claude Code, DeepSeek Harness and OpenCode, using four self-hosted models."
+mdx:
+  format: mdx
 ---
 
 # WildClawBench with four models and five Harnesses
@@ -32,7 +34,7 @@ card records the versions and settings. The comparison uses all attempts
 and counts missing scores as zero in the means. The trajectory table retains
 missing scores as null and includes execution status and grader errors.
 
-## 1. Requirements
+## Requirements
 
 Install Roller from a Git checkout. Use a running Docker daemon for Docker
 collection, or Python 3.11 or later for E2B.
@@ -67,7 +69,7 @@ installs the pinned CLI from the npm registry on first use in a new container.
 Roller stages task inputs and deliberate test keys from the benchmark checkout.
 See the [build instructions](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench).
 
-## 2. Configure a judge
+## Configure a judge
 
 Point the graders at an OpenAI-compatible Chat Completions service:
 
@@ -81,7 +83,7 @@ Replace the addresses and keys with your own services. If a proxy is configured,
 add internal service hostnames to `NO_PROXY`. Roller expands matching CIDR
 entries for grader endpoints so HTTPX can also bypass those services.
 
-## 3. Collect with Codex
+## Collect with Codex
 
 The model endpoint must support Responses, including streaming, tool calls and
 images. Set the model ID exactly as your service exposes it:
@@ -115,7 +117,7 @@ TASK_IDS_FILE="$PWD/one-task.txt" RUNS_PER_TASK=1 PARALLEL=1 \
   RUN_NAME=wildclawbench-codex-check ./collect-codex.sh
 ```
 
-## 4. Collect with OpenClaw
+## Collect with OpenClaw
 
 Edit `models.json` so its model IDs and context windows match your service.
 It lists four example models behind one Chat Completions endpoint:
@@ -141,7 +143,7 @@ at the configured server defaults. The published settings were:
 The Codex collection retained those backend defaults and used a 32,768-token
 response cap. New runs can use the settings supported by their own endpoint.
 
-## 5. Collect with Claude Code
+## Collect with Claude Code
 
 Use an Anthropic Messages endpoint that supports streaming, tool calls and
 images returned by tools. Set the model ID exactly as the endpoint exposes it.
@@ -190,7 +192,7 @@ option. GLM retries for context errors used the endpoint's 98,304-token window.
 The dataset keeps one row for each task and repetition, including errors and
 timeouts after those settings were applied.
 
-## 6. Collect with DeepSeek Harness
+## Collect with DeepSeek Harness
 
 Use a Chat Completions endpoint that streams tool calls. For image tasks, select
 a model that accepts images.
@@ -217,9 +219,9 @@ For a first run with a local grader, use the template recipe's single-task
 command with the calendar scheduling task. It installs its warmup dependencies
 from PyPI.
 
-## 7. Collect with OpenCode
+## Collect with OpenCode
 
-Use the Git checkout from step 1 and an OpenAI Chat Completions endpoint with
+Use the Git checkout from [Requirements](#requirements) and an OpenAI Chat Completions endpoint with
 streaming, tool-call and image support. Set `OPENAI_API_KEY` for authentication
 if required. From the example directory, build the WildClawBench task image
 with OpenCode 1.18.30 and run one model at a time.
@@ -244,7 +246,7 @@ batch used isolated sandboxes. This recipe uses Docker.
 For a one-task check, set `TASK_IDS_FILE`, `RUNS_PER_TASK=1` and `PARALLEL=1`.
 See [OpenCode configuration](/roller/harnesses/opencode-configuration/).
 
-## 8. Inspect and export
+## Inspect and export
 
 ```bash
 roller view runs/wildclawbench-codex-glm
@@ -262,7 +264,7 @@ replacing known environment credentials, collection endpoints and host paths.
 Adjust the example `redact.json` for environment-specific values and review the
 exported content before publishing. See [trajectory outputs](/roller/traces/trajectory-outputs/#hugging-face-export).
 
-## 9. Append to an HF dataset
+## Append to an HF dataset
 
 ```bash
 hf upload <owner>/<dataset> dataset . --repo-type dataset
@@ -277,3 +279,10 @@ settings. Update the dataset card and results from the same exported tables.
 This example publishes all attempts and scores, with no separately filtered SFT
 subset. HF holds the browsable data, GitHub holds the code and usage example,
 and GHCR holds the task environments.
+
+## Next steps
+
+<Cards>
+<Card title="WildClawBench guide" href="/roller/benches/wildclawbench/" icon="trophy">Upstream options, timeouts, search and known pitfalls.</Card>
+<Card title="Hugging Face export" href="/roller/traces/trajectory-outputs/#hugging-face-export" icon="database">What the exported dataset folder contains.</Card>
+</Cards>

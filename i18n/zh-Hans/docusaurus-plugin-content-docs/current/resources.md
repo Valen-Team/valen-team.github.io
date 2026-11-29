@@ -1,6 +1,7 @@
 ---
 title: 模型、数据与 Demo
 sidebar_label: 资源
+description: Valen 权重、ONNX 模型包、数据集、在线体验与源码仓库的下载链接。
 ---
 
 # 模型、数据与 Demo

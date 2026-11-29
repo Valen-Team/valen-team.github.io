@@ -1,9 +1,14 @@
 ---
 title: "Run your first evaluation"
 sidebar_label: "Run your first evaluation"
+description: "Install JevalKit, download the prepared benchmark data and a model, run an evaluation and build a leaderboard from the results."
+mdx:
+  format: mdx
 ---
 
-[Project overview](/docs/jevalkit/) · [Model integrations](/docs/jevalkit/models/) · [Scoring protocols](/docs/jevalkit/benchmarks/)
+# Run your first evaluation
+
+<Steps>
 
 ## Install
 
@@ -31,6 +36,9 @@ JevalKit reads the published schema, counts and hashes from its bundled
 [benchmark packages](https://github.com/Valen-Team/JevalKit/tree/main/jevalkit/datasets); local manifests are optional
 for these published snapshots. No conversion or dataset construction is needed.
 
+<details>
+<summary>VisualDecisionBench media</summary>
+
 For VisualDecisionBench, download and extract the original media:
 
 ```bash
@@ -39,6 +47,11 @@ hf download Valen-Team/VisualDecisionBench assets.zip --repo-type dataset \
 python -m zipfile -e "$JEVALKIT_DATA_ROOT/media/VisualDecisionBench/assets.zip" \
   "$JEVALKIT_DATA_ROOT/media/VisualDecisionBench"
 ```
+
+</details>
+
+<details>
+<summary>Decision Index 0.4.1 public Text and Vision tracks</summary>
 
 For Decision Index, install its scorer and download the edition 0.3 public text
 inputs, also used by the 0.4.1 board:
@@ -67,6 +80,8 @@ for the account authenticated with `hf auth login`, plus Arial Bold for Mind2Web
 Use `--data DecisionIndex_Text DecisionIndex_Vision` when running the two public
 tracks. Valen's native image budget is set automatically; see the [protocols](/docs/jevalkit/benchmarks/).
 
+</details>
+
 ## Download a model and evaluate
 
 ```bash
@@ -85,6 +100,22 @@ to continue an interrupted run with unchanged data, weights and settings.
 
 Each result retains `predictions.jsonl`, `manifest.json` and `metrics.json`.
 Re-score saved answers without loading weights with `python -m jevalkit score RUN_DIR`.
+
+## Compare results
+
+```bash
+python -m jevalkit leaderboard "$JEVALKIT_DATA_ROOT/results" \
+  --output "$JEVALKIT_DATA_ROOT/leaderboard"
+```
+
+[Open the leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
+or browse the generated Markdown, TSV and JSON. Compare matching dataset hashes
+and protocols; latency also requires matching hardware. The latest eligible full
+run is selected for each model and benchmark, rather than the best repeated score.
+
+</Steps>
+
+Other ways to run the same evaluation:
 
 ## APIs and author servers
 
@@ -124,13 +155,11 @@ The merger checks source, runtime, checkpoint hashes and exact request coverage,
 then recomputes global metrics. Partial shards never enter the primary leaderboard.
 Use unsharded rows for managed HTTP services, whose manifests include worker paths.
 
-## Results
+## Next steps
 
-```bash
-python -m jevalkit leaderboard "$JEVALKIT_DATA_ROOT/results" --output "$JEVALKIT_DATA_ROOT/leaderboard"
-```
-
-[Open the leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
-or browse the generated Markdown, TSV and JSON. Compare matching dataset hashes
-and protocols; latency also requires matching hardware. The latest eligible full
-run is selected for each model and benchmark, rather than the best repeated score.
+<Cards>
+<Card title="Model integrations" href="/docs/jevalkit/models/" icon="bot">Native dependencies and endpoints for each registered model.</Card>
+<Card title="Benchmark protocols" href="/docs/jevalkit/benchmarks/" icon="list-checks">How each benchmark is prepared and scored.</Card>
+<Card title="Leaderboard" href="https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard" icon="trophy">Full evaluations, smoke tests and imported predictions.</Card>
+<Card title="Project overview" href="/docs/jevalkit/" icon="book-open">What JevalKit includes and how to add an integration.</Card>
+</Cards>

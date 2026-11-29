@@ -1,7 +1,10 @@
 ---
 title: "Benchmark protocols"
 sidebar_label: "Benchmark protocols"
+description: "How each benchmark family is prepared, prompted and scored, and how to add a benchmark."
 ---
+
+# Benchmark protocols
 
 [Project overview](/docs/jevalkit/) · [Running evaluations](/docs/jevalkit/quickstart/) · [Model integrations](/docs/jevalkit/models/)
 

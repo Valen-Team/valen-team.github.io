@@ -61,18 +61,48 @@ Across all three benchmark tasks (text routing, image sorting, video tagging), o
 
 ## Run it
 
-Python 3.11+ and the standard library only. Download the bundle or copy the code below:
+:::info[Before you start]
+Python 3.11+ and the standard library only.
+:::
+
+<Steps>
+
+### Download the bundle
+
+Download the bundle, or copy the [code](#complete-code) below:
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+```
+
+### Route a message
+
+```bash
 python skill_support_router.py --message "Order was super late AND they forgot my drink" --order-status delivered
 ```
 
 The answer for this message is recorded in `caches/skill_support_router.json`, so the command runs without network access. A new message is sent to the [free hosted API](/docs/valen/api/) and recorded; `--replay off` always calls it.
 
-The script prints the route, the returned `model_id`, the question-set version and every answer. `predict(item)` is the function the benchmark grader calls.
+The script prints the route, the returned `model_id`, the question-set version and every answer:
+
+```json title="Output (abridged)"
+{
+  "route": {
+    "queue": "human_review",
+    "safety": false,
+    "compensation": false
+  },
+  "model_id": "Valen-Team/Valen-Decision-1.5-4B",
+  "question_set": "v3",
+  "answers": { ... }
+}
+```
+
+The message raises two problems, so the `multi` answer (0.997) sends it to `human_review`. `predict(item)` is the function the benchmark grader calls.
+
+</Steps>
 
 ## Complete code
 
@@ -83,3 +113,10 @@ The agent wrote it as three files: `questions.py` (all wording and thresholds), 
 Code uses <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>. Messages and labels are fictional and written for the benchmark.
 
 [Agent skill](/docs/valen/agent-skill/) · [Write questions that work](/docs/valen/question-design/) · [System One API](/docs/valen/api/systemone/) · [Route support tickets](../ticket-routing/) · [When no option fits](../unknown-categories/)
+
+## Next recipes
+
+<Cards>
+<Card title="Route support tickets" href="/cookbook/ticket-routing/" icon="book-open">Produce a queue, review decision and priority from a customer message.</Card>
+<Card title="When no option fits: handling unknown categories" href="/cookbook/unknown-categories/" icon="book-open">Compare explicit none choices and review thresholds on Valen support-ticket decisions, with reproducible predictions and failure cases.</Card>
+</Cards>

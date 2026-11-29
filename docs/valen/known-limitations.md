@@ -2,6 +2,8 @@
 title: Known limitations
 sidebar_label: Known limitations
 description: Where Valen's answers become unreliable, measured on public benchmarks, and how to restructure each case.
+mdx:
+  format: mdx
 ---
 
 # Known limitations
@@ -46,4 +48,9 @@ The hosted API limits the images, questions, candidates and characters in each r
 
 If a clear question with complete state still gets a confidently wrong answer, open an issue at [Valen-Team/Valen](https://github.com/Valen-Team/Valen/issues) with the request payload, the answer and the answer you expected.
 
-Next: [Question design](./question-design.md) · [Agent skill](./agent-skill.md)
+## Next steps
+
+<Cards>
+<Card title="Write questions that work" href="/docs/valen/question-design/" icon="list-checks">Patterns that avoid these cases from the start.</Card>
+<Card title="Agent skill" href="/docs/valen/agent-skill/" icon="bot">Have a coding agent design the questions.</Card>
+</Cards>

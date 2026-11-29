@@ -1,5 +1,6 @@
 ---
 title: "轨迹可视化 Viewer"
+description: "在 Roller 的只读网页 Viewer 中打开 run，从另一台机器访问，并对照查看 task、rollout、reasoning 和工具调用。"
 ---
 
 # 轨迹可视化 Viewer
@@ -8,17 +9,12 @@ Roller 内置只读 Web Viewer，无需安装额外依赖。Viewer 按 task 分�
 模型 rollout、reasoning、工具调用、工具结果和最终回复。Viewer 直接读取现有 Roller
 产物，不生成新的轨迹副本，也不会修改 `trace_SFT.json` 或 `sft.jsonl`。
 
-## 1. 启动
+## 启动
 
-将命令参数指向包含 `info.json` 或 `samples/` 的 Roller run 根目录：
+将命令参数指向包含 `info.json` 或 `samples/` 的 Roller run 根目录。Viewer 默认监听 `127.0.0.1:17865`，终端会输出实际 URL 和被锁定的 run 路径：
 
-```bash
-roller view /path/to/runs/my-run
-```
-
-Viewer 默认监听 `127.0.0.1:17865`。终端会输出实际 URL 和被锁定的 run 路径：
-
-```text
+```console
+$ roller view /path/to/runs/my-run
 Roller Viewer: http://127.0.0.1:17865
 Run directory: /path/to/runs/my-run
 ```
@@ -35,7 +31,7 @@ roller view /path/to/runs/my-run --port 9000
 Viewer 进程只负责读取文件并提供页面，不会启动 Docker、OpenClaw 或模型服务。按
 `Ctrl-C` 停止。
 
-## 2. 远程机器访问
+## 远程机器访问
 
 远程访问时，应保持 Viewer 监听本地回环地址，并从本地机器建立 SSH 隧道：
 
@@ -51,10 +47,11 @@ ssh -L 17865:127.0.0.1:17865 user@remote-host
 roller view /path/to/run --host 0.0.0.0 --port 17865
 ```
 
-Viewer 当前不提供认证。对外监听会暴露 system prompt、用户输入、reasoning、工具
-参数、工具结果和运行 metadata，必须在已有访问控制的可信网络中使用。
+:::warning[没有认证]
+Viewer 当前不提供认证。对外监听会暴露 system prompt、用户输入、reasoning、工具参数、工具结果和运行 metadata，必须在已有访问控制的可信网络中使用。
+:::
 
-## 3. 页面结构
+## 页面结构
 
 页面分为三列：
 
@@ -78,7 +75,7 @@ HTML 或脚本。
 
 页面 hash 保存 rollout ID，因此当前 URL 可作为同一 Viewer 进程中该 task 的深链接。
 
-## 4. 数据来源
+## 数据来源
 
 | 内容 | 文件 | 加载时机 |
 | --- | --- | --- |
@@ -96,7 +93,7 @@ Viewer 展示的内容是 ACTF 对 session 事件的分析投影，不包含每�
 OpenClaw 在 session 与 provider 调用之间发生 compaction、pruning、runtime/hook 注入或
 协议适配时，中间时间线不能证明模型逐字看到了哪些历史。此类审计应在采集时启用
 `--wire-trace full`，离线检查 sample 中的 `wire_trace.jsonl` 和 `cache_trace.jsonl`；
-详细边界见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/#32-session-历史不等于模型请求-context)。
+详细边界见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/#session-历史不等于模型请求-context)。
 
 采集过程中，首页的 Run 卡片显示 `state` 和最近 checkpoint 的 `processed / total`。Roller 在
 首条结果、之后每累计 25 条结果时更新；若完成事件间隔至少 30 秒，也会立即更新；在
@@ -108,7 +105,7 @@ run `info.json` 尚未完成收尾时，Viewer 还会扫描 `samples/<model>/<ta
 checkpoint 之后完成 finalize 的 sample 仍会显示。没有 sample `info.json` 的运行中临时目录
 不进入列表；点击页面右上角“刷新”可重新读取状态与 sample。
 
-## 5. 懒加载和大内容
+## 懒加载和大内容
 
 首页不会读取所有 ACTF。服务端只在用户选择 rollout 时解析对应
 `trace_ACTF.json`，并在内存中保留有限数量的最近轨迹。
@@ -117,7 +114,7 @@ checkpoint 之后完成 finalize 的 sample 仍会显示。没有 sample `info.j
 40,000 字符。被截断的区域会显示原始长度和“加载更多”按钮；再次加载的上限为
 1,000,000 字符。该限制仅影响浏览器响应，不修改磁盘文件。
 
-## 6. 缺失与失败轨迹
+## 缺失与失败轨迹
 
 - `status=error/timeout` 的 sample 仍会出现在列表中；若已有 ACTF，可浏览失败前
   的部分轨迹。
@@ -127,7 +124,7 @@ checkpoint 之后完成 finalize 的 sample 仍会显示。没有 sample `info.j
   展示。
 - `--no-keep-thinking` 产生的 ACTF reasoning 为空，页面不会伪造或从 SFT 反推内容。
 
-## 7. 只读与路径安全
+## 只读与路径安全
 
 `roller view` 启动时将一个 run 目录固定为唯一允许读取的根路径。API 使用内部 rollout
 ID，不接受浏览器提交任意宿主机目录；run `info.json` 中逃逸根目录的 sample/ACTF 路径
@@ -136,14 +133,12 @@ ID，不接受浏览器提交任意宿主机目录；run `info.json` 中逃逸�
 浏览器响应使用禁止跨源读取、禁止 MIME 猜测和禁止执行内联/外部脚本的安全 header。
 这些限制不能替代网络认证，因此敏感 run 仍应只通过 loopback/SSH 隧道访问。
 
-## 8. 常见问题
+## 常见问题
 
-**(1) 页面中没有新完成的 task**
-
+### 页面中没有新完成的 task
 点击右上角“刷新”。Viewer 不持续轮询磁盘，以免大规模 run 产生额外 I/O。
 
-**(2) 端口已占用**
-
+### 端口已占用
 仅当显式指定的 `--port` 被占用时才会出现该错误；未指定 `--port` 时，Viewer 会自动改用空闲端口。
 请更换端口，或移除 `--port`：
 
@@ -151,8 +146,7 @@ ID，不接受浏览器提交任意宿主机目录；run `info.json` 中逃逸�
 roller view /path/to/run --port 17866
 ```
 
-**(3) Viewer 报告不是 Roller run**
-
+### Viewer 报告不是 Roller run
 输入路径必须是 run 根目录，而不是 `samples/`、单个 sample 或
 `trace_ACTF.json`。合法根目录包含 run `info.json` 或 `samples/`。
 

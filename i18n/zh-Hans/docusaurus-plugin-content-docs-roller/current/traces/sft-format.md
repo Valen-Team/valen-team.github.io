@@ -1,5 +1,6 @@
 ---
 title: "SFT 数据格式"
+description: "Roller 为轨迹写出的 SFT 记录：字段、压缩分段、多模态记录、完整性检查和文件位置。"
 ---
 
 # SFT 数据格式
@@ -9,7 +10,7 @@ Roller 为线性轨迹生成 `trace_SFT.json`。主 Agent 压缩上下文时，R
 列出路径。Run 根目录的 `sft.jsonl` 保持原有线性 record 格式，每个符合条件的线性
 sample 占一行；压缩分段独立保存，须由显式支持目标范围的读取器使用。
 
-## 1. 顶层结构
+## 顶层结构
 
 纯文本线性 SFT record 的顶层有且仅有 `messages` 和 `tools`：
 
@@ -81,7 +82,7 @@ root Calls 按顺序绑定 ACTF 主干步骤。Codex 和 OpenClaw 以主 Agent �
 Roller 不会静默改写模型输入。
 原有 `sft.jsonl` 不收录这些分段，以免旧读取器将 prompt 中的 assistant 历史误作训练目标。
 
-### 1.1 多模态 record
+### 多模态 record
 
 当 user message 或工具结果携带图片，且 ACTF 层已将其无损捕获为 base64 字节时，record 额外包含顶层
 `images` 列表。图片不内联保留：其在消息文本中的位置替换为保留占位符 `<image>`，
@@ -128,7 +129,7 @@ Roller 不会静默改写模型输入。
 - 源文本、reasoning 或工具输出中出现的字面 `<image>` 会原样保留，不会阻断 SFT 导出。
 - `roller export --format sft` 和 `--format xtuner` 仍兼容并自动升级旧版磁盘上的 `<image>` + 顶层 `images` 格式 run。
 
-## 2. Message 规则
+## Message 规则
 
 - 第一条消息固定为 `system`；未捕获 system prompt 时，`content` 为 `""`。
 - `user` 只包含 `role` 和字符串 `content`。
@@ -140,7 +141,7 @@ Roller 不会静默改写模型输入。
 - `tools` 保留捕获的工具定义。Codex 使用原始 Responses 列表（扁平 function、namespace、custom grammar、内置工具），包含未调用工具及原始 schema 全部字段；训练端须支持该格式。其他 Harness 保持原有的嵌套 function 表示。Codex 即使未调用工具也必须捕获定义，缺失的捕获不会被替换为空列表。
 - Codex custom call 使用 `{"id":"...","type":"custom","custom":{"name":"...","input":"原始字符串"}}`，function/custom call 的 namespace 字段保留。工具定义跨请求变化或存在 programmatic `additional_tools` item 时，ACTF 保留完整快照，SFT 明确不可用。
 
-## 3. ACTF 映射
+## ACTF 映射
 
 | ACTF | SFT |
 | --- | --- |
@@ -156,7 +157,7 @@ Roller 不会静默改写模型输入。
 reasoning 不进入训练数据；只有 ACTF 中可见的 reasoning summary 会进入
 `reasoning_content`。
 
-## 4. 数据完整性
+## 数据完整性
 
 导出器要求：
 
@@ -200,7 +201,7 @@ Roller 不会静默删除内容。转换器本身不读取文件，也不访问
 OpenCode 图片附件若只有远程 URL 或文件路径，仍会保留在 ACTF 中，但无法生成多模态
 SFT，因为导出过程不读取文件，也不访问网络。该 sample 保留 raw/ACTF，并将 SFT 记录为不可用。
 
-## 5. 文件位置
+## 文件位置
 
 ```text
 <run>/
@@ -218,7 +219,7 @@ SFT，因为导出过程不读取文件，也不访问网络。该 sample 保留
 User Simulator rollout 的 Task Agent SFT 位于根 sample，模拟用户自身的 SFT 位于
 `user_simulator/trace_SFT.json`；run 级 `sft.jsonl` 仅汇总 Task Agent。
 
-## 6. 并行工具结果的顺序
+## 并行工具结果的顺序
 
 同一条 assistant 消息中的多个工具调用可能按任意顺序完成。SFT 导出按 `tool_call_id` 配对，然后按该消息的 `tool_calls` 数组顺序输出 tool 消息；不会按工具名或 ID 字典序排序，也不会跨 step 移动结果。重复、缺失、无对应调用或工具名不匹配的结果仍会导致转换失败。
 

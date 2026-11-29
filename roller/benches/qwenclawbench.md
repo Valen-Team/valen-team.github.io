@@ -1,11 +1,14 @@
 ---
 title: "QwenClawBench"
+description: "Export the 100 QwenClawBench tasks, run them with the one-command runner against a local or hosted model and judge, and read the penalized scores."
+mdx:
+  format: mdx
 ---
 
 # QwenClawBench
 
 QwenClawBench v1.1 contains 100 real-user-distribution OpenClaw tasks across
-8 domains. Upstream: <https://github.com/SKYLENAGE-AI/QwenClawBench>.
+8 domains. Upstream: [SKYLENAGE-AI/QwenClawBench](https://github.com/SKYLENAGE-AI/QwenClawBench).
 
 Roller reuses the upstream tasks, assets, automated graders, LLM rubrics,
 weights, and 0.75 penalty threshold. It supports OpenClaw, Codex, Claude Code,
@@ -14,7 +17,9 @@ Hermes, OpenCode, DeepSeek, and Pi. The adapter defaults to
 used for exploration. Comparable leaderboard experiments should use OpenClaw and fix
 the image, agent model, judge model, and run count.
 
-## 1. Data and export
+<Steps>
+
+## Data and export
 
 ```bash
 git clone https://github.com/SKYLENAGE-AI/QwenClawBench.git \
@@ -42,7 +47,7 @@ Repeated row ids end in `__run_01`, `__run_02`, and `__run_03`. The original
 id, run index, and total run count remain in
 `bench.metadata.upstream_task_id`, `run_index`, and `runs_per_task`.
 
-## 2. One-command runner
+## One-command runner
 
 `scripts/run-qwenclawbench.sh` exports tasks, collects trajectories, and writes
 `<OUTPUT_ROOT>/<RUN_NAME>/report.json`. Before a full hybrid run, set the model and judge
@@ -92,6 +97,9 @@ Arguments after the script are appended to `roller collect`, for example
 Code, Hermes, OpenCode, DeepSeek, or Pi option. OpenClaw and Codex currently
 have no common CLI option for that limit.
 
+<details>
+<summary>Describe the run in YAML instead</summary>
+
 The same run can be described in a YAML file and started with `roller bench run`; see
 [Benchmark run configuration](/roller/benches/benchmark-standard/):
 
@@ -100,7 +108,11 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/qwenclawbench.yaml
 ```
 
-## 3. Local Qwen
+</details>
+
+</Steps>
+
+## Local Qwen
 
 The repository includes
 `examples/config/openclaw/models-local-vllm.json`. It points OpenClaw to
@@ -133,7 +145,7 @@ OpenAI-compatible Chat Completions API. See the
 [CLI reference](/roller/start/cli-reference/) for endpoint, key, and Harness step
 options.
 
-## 4. Judge API
+## Judge API
 
 The other 99 tasks are hybrid and require an OpenAI-compatible
 `POST /v1/chat/completions` judge. The grader runs in the container.
@@ -169,7 +181,7 @@ To test an external API later, replace only these three judge variables. A
 different judge endpoint, model, or prompt changes scores. Record and fix
 these settings for comparative runs.
 
-## 5. Scoring and aggregation
+## Scoring and aggregation
 
 The automated score is the mean of the upstream numeric checks. The LLM judge
 returns a rubric score from 0 to 1. Hybrid tasks first compute:
@@ -199,7 +211,7 @@ Rollouts for the same upstream task are averaged first. `strict_accuracy`
 counts a task only when its mean is 1.0. The report also records the number of
 completed `runs_per_task` for every upstream task.
 
-## 6. Comparability boundary
+## Comparability boundary
 
 - The official setup uses OpenClaw and three runs per task. Label changes to
   the harness or run count.
@@ -211,6 +223,6 @@ completed `runs_per_task` for every upstream task.
 - The adapter fixes `overall_score` to penalized scoring. It does not expose
   upstream `--simple-scoring`; `score_simple` is retained for diagnostics.
 
-## 7. Evaluation reports
+## Evaluation reports
 
 - [Audited evaluation of DeepSeek V4 Flash and GLM-5.2 (2026-09-17 to 2026-09-18)](/roller/benches/qwenclawbench-evaluation-2026-09-17/)

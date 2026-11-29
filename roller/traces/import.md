@@ -1,6 +1,12 @@
 ---
 title: "Session import"
+description: "Turn the Claude Code and Codex sessions already on this machine into a Roller run, read them in the Viewer, export SFT records and prepare an upload."
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Session import
 
@@ -8,11 +14,24 @@ title: "Session import"
 
 The command is part of Roller 0.5.0 and later:
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
 ```bash
-uv tool install roller-agent    # or: python -m pip install roller-agent
+uv tool install roller-agent
 ```
 
-## 1. Import
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python -m pip install roller-agent
+```
+
+</TabItem>
+</Tabs>
+
+## Import
 
 List what would be imported, by project, without writing anything:
 
@@ -42,7 +61,7 @@ The command ends with a summary: new, updated, unchanged, empty and failed sessi
 
 A run of a few thousand sessions takes a few minutes. Compressed Codex sessions are stored decompressed in the run, so leave room for about three times the size of the session directories.
 
-## 2. What is imported
+## What is imported
 
 | Harness | Read | Left out |
 | --- | --- | --- |
@@ -59,22 +78,22 @@ Each sample lies in `samples/<model>/<index>_<session id>/`:
 | --- | --- |
 | `trace.jsonl` | The native session, decompressed for `.jsonl.zst` files |
 | `trace_ACTF.json` | The unified trajectory. User messages that the Harness injected, such as `<system-reminder>`, stay in it, because the model read them |
-| `trace_SFT.json` | The SFT record, when the session can form one (section 5) |
+| `trace_SFT.json` | The SFT record, when the session can form one (see [SFT records](#sft-records)) |
 | `info.json` | Model, usage, timing, `title`, `project`, and `provenance.import`: the source file, its size and modification time, the session id, working directory, CLI version, git branch, commit and remote, and the session it continues |
 
 The model of a sample is the one that answered most often in the session; every model is listed in `provenance.import.models`.
 
-## 3. Importing again
+## Importing again
 
 Running the same command again imports new sessions and re-imports a session whose file size or modification time changed, into the same sample directory. Unchanged sessions are skipped. A session still being written is imported as far as it goes and updated on the next run.
 
-## 4. Titles in the Viewer
+## Titles in the Viewer
 
 The Viewer lists an imported run newest first. Each session shows a title, with its project and start date below, and the search covers titles and projects.
 
 The title is the Claude Code session name when one was set or generated, and otherwise the first user message that the user typed. Text the Harness injected into user messages, such as `<system-reminder>`, `<environment_context>`, command output and image placeholders, is skipped. The title does not change the trajectory.
 
-## 5. SFT records
+## SFT records
 
 `roller export runs/my-sessions --format sft` writes the SFT records with an index; the index of an imported sample adds three fields:
 
@@ -95,7 +114,7 @@ A session has no SFT record when:
 
 The reason of each sample is in `runtime.trajectory_conversion` of its `info.json`, and `roller export --format sft` counts the samples it left out.
 
-## 6. Uploading to Hugging Face
+## Uploading to Hugging Face
 
 ```bash
 roller export runs/my-sessions --format hf --output my-sessions-hf
@@ -108,12 +127,18 @@ Besides what it replaces in every run, see [Hugging Face export](/roller/traces/
 - the global git user name and email of the exporting machine;
 - the values of the credential variables in the exporting environment, those whose name ends in `key`, `token`, `secret`, `password` or `credential`.
 
-Other email addresses, repository URLs, pull request links, internal host names and secrets without a known shape stay. Before uploading:
+:::warning[Not everything is replaced]
+Other email addresses, repository URLs, pull request links, internal host names and secrets without a known shape stay.
+:::
+
+Before uploading:
+
+<Steps>
 
 1. Read `my-sessions-hf.redaction-report.json`. It lists the lines that still hold an email address, home path, private IP address, credential shape or private key, without copying their values.
 2. Add rules for what remains and export again. `replace` rewrites text, `exclude` leaves files out, and `forbid` stops the export when a pattern is still present:
 
-   ```json
+   ```json title="rules.json"
    {
      "replace": [
        {"pattern": "my-private-org", "with": "example-org"},
@@ -133,5 +158,7 @@ Other email addresses, repository URLs, pull request links, internal host names 
    trufflehog filesystem my-sessions-hf
    gitleaks dir my-sessions-hf
    ```
+
+</Steps>
 
 The export writes a local folder only; uploading it is up to you.

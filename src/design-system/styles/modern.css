@@ -73,7 +73,7 @@
 .modern-doc-tabs a {display:flex;align-items:center;color:var(--text-muted);border-bottom:2px solid transparent;padding:2px 2px 0;text-decoration:none;white-space:nowrap;}
 .modern-doc-tabs a:hover {color:var(--heading);text-decoration:none;}
 .modern-doc-tabs a.active {color:var(--heading);font-weight:500;border-color:var(--primary);}
-.modern-doc-root {display:grid;grid-template-columns:272px minmax(0,1fr);min-height:calc(100vh - 56px);margin-top:56px;background:var(--bg-doc);color:var(--text);font-family:var(--font-doc);}
+.modern-doc-root {display:grid;grid-template-columns:272px minmax(0,1fr);margin-top:56px;background:var(--bg-doc);color:var(--text);font-family:var(--font-doc);}
 .modern-doc-sidebar {border-right:1px solid var(--border);min-width:0;background:var(--bg-sidebar);}
 .modern-sidebar-nav {position:sticky;top:56px;max-height:calc(100vh - 56px);overflow:auto;padding:24px 16px 48px;}
 .modern-sidebar-nav section {margin-bottom:20px;}
@@ -236,3 +236,17 @@ html[lang='zh-CN'] .modern-doc-content .theme-doc-markdown :is(h1,h2,h3) {letter
 .modern-doc-content .theme-doc-markdown details.alert [class*='collapsibleContent'] [class*='codeBlockContainer'] {margin-block:12px 0;}
 /* Figures and standalone images get the same air above and below. */
 .modern-doc-content .theme-doc-markdown>img,.modern-doc-content .theme-doc-markdown p:has(>img:only-child) {margin-block:28px 32px;}
+/* The sidebar never makes a page taller than its content: it takes the content's height and scrolls inside it. */
+.modern-doc-sidebar {contain:size;}
+.modern-doc-sidebar .modern-sidebar-nav {max-height:min(calc(100vh - 56px),100%);}
+/* A table that scrolls fades at the edge that hides content: right at the start, left at the end, both in between. */
+@property --table-fade-start {syntax:'<length>';inherits:false;initial-value:0px;}
+@property --table-fade-end {syntax:'<length>';inherits:false;initial-value:0px;}
+@keyframes table-fade {from {--table-fade-start:0px;--table-fade-end:40px;} 10% {--table-fade-start:40px;} 90% {--table-fade-end:40px;} to {--table-fade-start:40px;--table-fade-end:0px;}}
+@supports (animation-timeline:scroll()) {
+  .modern-doc-content .theme-doc-markdown table {animation:table-fade linear both;animation-timeline:scroll(self inline);mask-image:linear-gradient(to right,transparent,#000 var(--table-fade-start),#000 calc(100% - var(--table-fade-end)),transparent);}
+}
+/* Troubleshooting tables (symptom, cause, what to do): full width, fixed even columns; error strings in the symptom column wrap at spaces. */
+.modern-doc-content .theme-doc-markdown .modern-symptoms table {display:table;width:100%;table-layout:fixed;}
+.modern-doc-content .theme-doc-markdown .modern-symptoms td:first-child code {white-space:normal;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+@media(max-width:600px){.modern-doc-content .theme-doc-markdown .modern-symptoms table{display:block;width:auto;table-layout:auto}}

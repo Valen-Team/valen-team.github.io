@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: SGLang plugin deployment
 sidebar_label: SGLang plugin
+description: "Install the Valen plugin in the official SGLang 0.5.23 image and serve SystemOne and Decisions requests from one GPU."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,15 +11,19 @@ import TabItem from '@theme/TabItem';
 
 # Deploy with the SGLang plugin
 
-Install the Valen plugin in an official SGLang environment and start a local HTTP inference service.
+Use this route when you already run SGLang: the plugin installs into its official environment. To run one prebuilt container instead, see [image deployment](./sglang-image.md).
 
-## Requirements
+:::info[Before you start]
+- Linux x86-64 with an NVIDIA GPU that supports FA3 and a compatible CUDA driver.
+- Docker with NVIDIA Container Toolkit. You can also install the plugin directly in an existing SGLang Python environment.
+- The [Valen source](https://github.com/Valen-Team/Valen) to build the kit, and a complete checkpoint such as Valen-Decision-1.5-2B.
+:::
 
-Linux x86-64, an NVIDIA GPU supporting FA3 (such as H100 or H200), a compatible CUDA driver, and Docker with NVIDIA Container Toolkit. You can also install the plugin directly in an existing SGLang Python environment.
+<Steps>
 
 ## Build the kit
 
-Get the [Valen source](https://github.com/Valen-Team/Valen) and build the wheel and kit from the repository root. Copy `serving-kit/sglang/` and a complete checkpoint to the GPU host.
+Build the wheel and kit from the root of the Valen repository, then copy `serving-kit/sglang/` and a complete checkpoint to the GPU host.
 
 ```bash
 python -m pip install build
@@ -30,7 +35,7 @@ python serving/sglang/build_kit.py \
 
 ## Prepare the runtime
 
-Use the official SGLang 0.5.23 image. Replace the kit and checkpoint paths below:
+Start the official SGLang 0.5.23 image with the kit and the checkpoint mounted. Replace both host paths:
 
 ```bash
 docker run --rm -it --gpus device=0 --ipc=host \
@@ -41,7 +46,7 @@ docker run --rm -it --gpus device=0 --ipc=host \
   docker.io/lmsysorg/sglang:v0.5.23
 ```
 
-Inside the container, `/opt/valen-kit` and `/models/Valen-Decision-1.5-2B` refer to those mounts. In an existing Python environment, substitute the actual paths below.
+Inside the container, `/opt/valen-kit` and `/models/Valen-Decision-1.5-2B` refer to those mounts. In an existing Python environment, substitute the actual paths in the next step.
 
 ## Install and start
 
@@ -239,8 +244,22 @@ print(response.json()["answers"])
 </TabItem>
 </Tabs>
 
+</Steps>
+
 ## Supported scope
 
-Full Valen Qwen3.5 Mixer checkpoints, `shared_state` execution, one GPU, TP=PP=1. Text and images support predicate, choice, and score questions: choice has 1–255 candidates; score has 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image. On Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02. For video, extract frames and submit them as image inputs.
+- **Checkpoints:** full Valen Qwen3.5 Mixer checkpoints with `shared_state` execution, on one GPU with TP=PP=1.
+- **Questions:** predicate, choice and score over text and images. Choice takes 1–255 candidates; score takes 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image.
+- **Video:** extract frames and submit them as image inputs.
+- **Agreement with the native model:** on Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02.
 
 See [SystemOne](./api/systemone.md) and [Decisions](./api/decisions.md) for question and answer structures.
+
+## Next steps
+
+<Cards>
+<Card title="Decisions API" href="/docs/valen/api/decisions/" icon="file-text">Question and answer fields when the request sends input and a question list.</Card>
+<Card title="System One API" href="/docs/valen/api/systemone/" icon="file-text">Question and answer fields when the request sends state and questions keyed by ID.</Card>
+<Card title="Bbox questions" href="/docs/valen/bbox/" icon="zap">Locate a described object in an image and get a box back.</Card>
+<Card title="Use probabilities" href="/docs/valen/probabilities/" icon="chart-column">Turn served probabilities into thresholds and review rules.</Card>
+</Cards>

@@ -1,5 +1,8 @@
 ---
 title: 训练配置
+description: 训练前需要填写的配方字段、发布模型自带的设置，以及控制显存和学习率的参数。
+mdx:
+  format: mdx
 ---
 
 # 训练配置
@@ -19,10 +22,14 @@ python -m valen.train --config finetune.json
 | `data.path` | 训练 JSONL |
 | `training.output` | 本次实验的新输出目录 |
 | `training.epochs`、`max_steps` | 轮数、步数上限，先达到者结束训练 |
-| `training.tokens_per_step` | 每卡每次更新的 token 预算 |
+| `training.tokens_per_step` | 每卡每次更新的 token 预算；调低可减少显存 |
 | `data.max_length` | 单条完整共享序列的长度上限 |
 
-完整模型会继承已保存的 Mixer、执行模式和媒体设置；Valen-Decision-1.5 模型还会继承注意力掩码（`full_attention_mask`，发布模型为 `bbox_blocks`）和已训练的定位头（`grounding_head`），同一份配方即按发布时的架构微调。续训时不要重新指定一套评分头。
+完整模型会继承已保存的 Mixer、执行模式和媒体设置；Valen-Decision-1.5 模型还会继承注意力掩码（`full_attention_mask`，发布模型为 `bbox_blocks`）和已训练的定位头（`grounding_head`），同一份配方即按发布时的架构微调。
+
+:::note[在发布模型上继续训练]
+在发布模型上继续训练时，保留已保存的架构、注意力掩码和定位头，不要重新指定一套评分头。
+:::
 
 ## 显存与学习率
 

@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: List Models
 sidebar_label: GET List Models
+description: "Request and response reference for GET /v1/models, which lists the hosted model IDs."
 ---
 
 import Tabs from '@theme/Tabs';

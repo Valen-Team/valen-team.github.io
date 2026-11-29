@@ -1,16 +1,17 @@
 ---
 title: "Codex Harness guide"
+description: "Pull or build the Codex image, connect it to a Responses API service, run one task, then configure native Codex settings, images, thinking, Web Search and request recording."
+mdx:
+  format: mdx
 ---
 
 # Codex Harness guide
 
-The Codex Harness runs tasks through the Codex CLI when they require terminal, file, or image tools. It connects to a model service that supports the Responses API. This guide follows the order needed for a first run: image, API, Harness-specific flags, sessions, and outputs.
+The Codex Harness runs tasks through the Codex CLI when they require terminal, file, or image tools. It connects to a model service that supports the Responses API.
 
 Roller currently pins Codex 0.172.0. For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-For a first run, complete sections 1 through 3 and run the example command. Read the later sections on Harness-specific flags, thinking, and trajectories when those features are needed.
-
-## 1. Scope
+## When to use it
 
 Use the Codex Harness when a task needs:
 
@@ -21,7 +22,14 @@ Use the Codex Harness when a task needs:
 
 An endpoint that only supports Chat Completions cannot be used directly. Task messages also cannot contain image blocks directly. Roller can preserve only the visible reasoning or summaries returned by the API; hidden reasoning cannot be recovered.
 
-## 2. Image preparation
+## Prerequisites
+
+- Roller installed, and a working Docker daemon.
+- A model service that implements the Responses API, with its API address, an API key, and a model ID. A working `/v1/chat/completions` route alone does not mean that Codex can run.
+
+<Steps>
+
+## Prepare the image
 
 Pull the prebuilt image and give it the name Roller uses by default:
 
@@ -30,11 +38,12 @@ docker pull ghcr.io/valen-team/roller-codex:0.172.0
 docker tag ghcr.io/valen-team/roller-codex:0.172.0 roller-codex:0.172.0
 ```
 
-The prebuilt image is `linux/amd64`. The rest of this section describes building it yourself.
+The prebuilt image is `linux/amd64`.
 
-Roller uses [`docker/codex/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/codex/Dockerfile). The base image is
-`node:22-bookworm-slim`, and the default pinned install is `@openai/codex@0.172.0`. The image also includes Git, ripgrep,
-Python, curl, jq, an SSH client, and other common task tools.
+<details>
+<summary>Build the image yourself</summary>
+
+Roller uses [`docker/codex/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/codex/Dockerfile). The base image is `node:22-bookworm-slim`, and the default pinned install is `@openai/codex@0.172.0`. The image also includes Git, ripgrep, Python, curl, jq, an SSH client, and other common task tools.
 
 Online environment:
 
@@ -62,8 +71,7 @@ docker build \
 
 For `DEBIAN_MIRROR` and `DEBIAN_SECURITY_MIRROR`, see [Docker builds and package mirrors](/roller/start/docker-builds/). Set `NPM_REGISTRY` to override npm downloads, or leave it unset to keep the existing npm configuration.
 
-If the default Debian mirrors are slow on the current network, override the mirror URLs at build time instead of
-editing the Dockerfile:
+If the default Debian mirrors are slow on the current network, override the mirror URLs at build time instead of editing the Dockerfile:
 
 ```bash
 docker build \
@@ -89,6 +97,8 @@ docker save -o roller-codex-0.172.0-linux-amd64.tar roller-codex:0.172.0
 docker load -i roller-codex-0.172.0-linux-amd64.tar
 ```
 
+</details>
+
 Another already-built image can be selected through a command-line option or environment variable:
 
 ```bash
@@ -96,12 +106,13 @@ export ROLLER_CODEX_IMAGE=roller-codex:0.172.0
 # Or: roller collect ... --docker-image roller-codex:0.172.0
 ```
 
-Do not use the automatically changing `@openai/codex@latest` for a production collection. Roller writes the
-actual `codex_version`, image tag, and image ID to the run and sample `info.json` files, so the environment can be verified later.
+:::note[Pin the Codex version]
+Do not use the automatically changing `@openai/codex@latest` for a production collection. Roller writes the actual `codex_version`, image tag, and image ID to the run and sample `info.json` files, so the environment can be verified later.
+:::
 
-## 3. Environment variables and API
+## Configure the model API
 
-The Codex Harness requires a model service that implements the Responses API. A first run requires an API address, an API key, and a model ID. A working `/v1/chat/completions` route alone does not mean that Codex can run.
+The Codex Harness reads three settings:
 
 | Setting | Default source | CLI override |
 | --- | --- | --- |
@@ -109,11 +120,17 @@ The Codex Harness requires a model service that implements the Responses API. A 
 | API key | `OPENAI_API_KEY` | `--codex-api-key-env`, or `--api-key-env` for a single-Harness run |
 | Model ID | The task `model` or `--model` | Sent to Codex unchanged |
 
-Store the key in a host environment variable and pass its name to Roller:
+Store the key in a host environment variable; the next step passes its name to Roller:
 
 ```bash
 export ROLLER_CODEX_KEY='...'
+```
 
+`--api-key-env` accepts an environment-variable name, not the key itself. With a custom API address, Roller uses Responses HTTP streaming by default. Keep the default `--no-codex-websockets` unless the service explicitly supports Responses WebSocket.
+
+## Run one task
+
+```bash
 roller collect \
   --harness codex \
   --tasks examples/tasks/tasks.jsonl \
@@ -126,13 +143,20 @@ roller collect \
   --run-name codex-demo
 ```
 
-`--api-key-env` accepts an environment-variable name, not the key itself. With a custom API address, Roller uses Responses HTTP streaming by default. Keep the default `--no-codex-websockets` unless the service explicitly supports Responses WebSocket.
+Keep the default `--wire-trace actf` and `--network host` so that Roller can record the tool definitions required for ACTF/SFT. If request recording is disabled, Roller still produces the native Codex trace and ACTF, but it does not export SFT without complete tool definitions.
 
-Keep the default `--wire-trace actf` and `--network host` in the example command so that Roller can record the tool definitions required for ACTF/SFT. If request recording is disabled, Roller still produces the native Codex trace and ACTF, but it does not export SFT without complete tool definitions.
+After the command finishes, check:
 
-## 4. Codex-specific flags {#codex-cli-flags}
+1. `info.json` in the run directory has `state` set to `finished`.
+2. The sample `info.json` has `status` set to `ok`.
+3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
+4. If the task creates files, the expected files exist under `results/`.
 
-This table lists Codex-specific runtime flags only. API addresses and keys are described in section 3. For the flags shared by all Harnesses, see the [CLI reference](/roller/start/cli-reference/).
+</Steps>
+
+## Codex-specific flags {#codex-cli-flags}
+
+This table lists Codex-specific runtime flags only. API addresses and keys are described in [Configure the model API](#configure-the-model-api). For the flags shared by all Harnesses, see the [CLI reference](/roller/start/cli-reference/).
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
@@ -147,6 +171,8 @@ This table lists Codex-specific runtime flags only. API addresses and keys are d
 | `--codex-chat-completions` | Off | Translate the Responses requests of Codex to Chat Completions at the request recording proxy, for endpoints that serve only that API. Needed for [`--token-ids`](/roller/traces/token-ids/) |
 
 A single Codex run can use the shared flag forms. In a mixed-Harness run, use the dedicated forms such as `--codex-image`, `--codex-api-base`, and `--codex-api-key-env` so that the settings apply only to the intended participant.
+
+### Native Codex settings
 
 For a custom model provider, an MCP server, or another native Codex setting, provide a configuration file:
 
@@ -170,11 +196,13 @@ roller collect ... \
 - With `--api-base` or `--codex-api-base`, the model provider that Roller defines is named `roller_api`. Its `stream_idle_timeout_ms` (300000 ms by default), `stream_max_retries` (5 by default), `request_max_retries` (4 by default), and similar keys can be changed. Without either flag, `model_providers.roller_api.*` keys are rejected. Keys that Roller manages, such as `base_url`, `wire_api`, and `env_key`, are rejected with a reference to the Roller flag to use instead, and settings must not overlap each other.
 - Settings are recorded in `lock.json` and `info.json`. A value is redacted only when its own key name resembles a credential (`token`, `api_key`, `password`, `secret`, ...); inline TOML table values are recorded verbatim. Use a new `--run-name` after changing them, and do not pass secrets this way.
 
-## 5. Multimodal capabilities
+## Multimodal input
 
 The Codex Harness supports both text-only models and vision-capable Responses models. Images enter the workspace through `files.inputs`, and Codex can open local images with its native `view_image` tool. Image tool results are preserved in the native trace, ACTF, and multimodal SFT, where SFT uses `<image>` placeholders and the top-level `images` field.
 
 Vision tasks also require the Codex version, the selected model, and the Responses API service to support image input. Task `messages[].content` currently accepts strings only and cannot contain image blocks directly. To send an input image with the first user message, list it in [`files.attach_images`](/roller/tasks/task-format/). Text-only models can continue to process text and ordinary files, but they cannot complete tasks that require understanding image content.
+
+### Image detail
 
 Codex sends Responses `input_image` blocks without a `detail` field. For an endpoint that requires the field, set `--codex-image-detail` to `auto`, `low`, `high`, or `original`:
 
@@ -186,8 +214,9 @@ roller collect ... --harness codex --api-base https://example.test/v1 --codex-im
 - The flag requires the proxy: `--api-base`, the default `--network host`, `--no-codex-websockets`, and `--wire-trace actf` or `full`.
 - The value is recorded in `lock.json` and `info.json` when it is set. Use a new `--run-name` after changing it.
 
-For a Responses backend that accepts user images but ignores images returned by
-`view_image`, enable `--codex-tool-images-as-user`:
+### Tool images as user messages
+
+For a Responses backend that accepts user images but ignores images returned by `view_image`, enable `--codex-tool-images-as-user`:
 
 ```bash
 roller collect ... --harness codex --api-base http://localhost:8000/v1 \
@@ -195,17 +224,11 @@ roller collect ... --harness codex --api-base http://localhost:8000/v1 \
   --codex-config-set features.enable_request_compression=false
 ```
 
-The proxy keeps tool text in its original output and attaches the same image
-bytes in a following user message. This setting was needed by the Kimi K3.1 Pro
-backend in the [WildClawBench example](/roller/cookbook/wildclawbench-open-models/).
-Leave it off for backends with native multimodal tool output support. Like image
-detail, it requires the HTTP request proxy and is recorded when enabled.
+The proxy keeps tool text in its original output and attaches the same image bytes in a following user message. This setting was needed by the Kimi K3.1 Pro backend in the [WildClawBench example](/roller/cookbook/wildclawbench-open-models/). Leave it off for backends with native multimodal tool output support. Like image detail, it requires the HTTP request proxy and is recorded when enabled.
 
-## 6. Thinking configuration
+## Thinking {#thinking}
 
 `--thinking` sets Codex reasoning effort. If it is omitted, Codex, the model, and the service use their defaults.
-
-Example:
 
 ```bash
 roller collect ... \
@@ -220,7 +243,7 @@ The Codex Harness passes `minimal`, `low`, `medium`, `high`, `xhigh`, `max`, and
 
 `--no-keep-thinking` clears ACTF/SFT `reasoning_content` only. It does not change the native Codex session or the continuation context.
 
-## 7. Web Search
+## Web Search
 
 Codex disables Web Search by default. Change this setting only for tasks that require online information:
 
@@ -230,15 +253,15 @@ Codex disables Web Search by default. Change this setting only for tasks that re
 | `cached` | Prefer existing search results |
 | `live` | Allow live web queries |
 
-Example:
-
-```text
---codex-web-search live
+```bash
+roller collect ... --codex-web-search live
 ```
 
 Searches are stored as tool calls in the trajectory; therefore, the query and the returned results can be inspected in Viewer.
 
-## 8. Sessions and workspace
+## Sessions and trajectories
+
+### Sessions and workspace
 
 Each Agent or Simulator runs in an isolated disposable container and does not read host Codex accounts, configuration, or session history.
 
@@ -249,11 +272,9 @@ Each Agent or Simulator runs in an isolated disposable container and does not re
 
 Predefined multi-turn messages continue one Codex session, so conversation history and workspace files remain available in later turns.
 
-### 8.1 User Simulator
-
 Codex can act as either the Task Agent or the User Simulator. Configure the Harness and model separately at the task top level and under `user_simulator`. Each role keeps its own session in an isolated container.
 
-## 9. Trajectories and request recording
+### Trajectory files
 
 A run produces the following main files:
 
@@ -264,61 +285,40 @@ A run produces the following main files:
 | `tools_capture.jsonl` | Preserves the tool definitions used in actual model requests |
 | `trace_SFT.json` | Converts a successful trajectory into training-data format |
 
-### 9.1 `trace.jsonl`
+- **`trace.jsonl`** preserves native Codex events, context, and token usage for troubleshooting. It is not the complete HTTP request sent to the model service, and its format may change with Codex versions.
+- **`trace_ACTF.json`** groups reasoning, text, and tool calls from one response and pairs each result with its call. The system prompt and tool definitions come from the actual run.
+- **`trace_SFT.json` and `sft.jsonl`** keep the Responses tool format used by Codex. Image samples add an `images` field. If tool definitions are missing, corrupt, or change across requests, Roller keeps the native trajectory but does not generate a potentially inaccurate SFT record.
 
-This file preserves native Codex events, context, and token usage for troubleshooting. It is not the complete HTTP request sent to the model service, and its format may change with Codex versions.
+### Complete request records
 
-### 9.2 `trace_ACTF.json`
-
-ACTF groups reasoning, text, and tool calls from one response and pairs each result with its call. The system prompt and tool definitions come from the actual run.
-
-### 9.3 `trace_SFT.json` and `sft.jsonl`
-
-SFT keeps the Responses tool format used by Codex. Image samples add an `images` field. If tool definitions are missing, corrupt, or change across requests, Roller keeps the native trajectory but does not generate a potentially inaccurate SFT record.
-
-### 9.4 Complete request records
-
-The default `--wire-trace actf` keeps only the tool information required for ACTF/SFT. To inspect the complete request received by the model, use the following setting temporarily:
-
-```text
---wire-trace full
-```
+The default `--wire-trace actf` keeps only the tool information required for ACTF/SFT. To inspect the complete request received by the model, use `--wire-trace full` temporarily.
 
 The sample then retains complete request records. They can contain message text, tool arguments, and reasoning settings; therefore, they should be used only for troubleshooting or auditing. `--wire-trace off` records no request tool definitions. Codex still produces its native trace and ACTF, but it does not generate SFT without complete tool definitions.
 
-## 10. First-run check
+## Troubleshooting
 
-Keep `--limit 1` in the example command for the first run. After it finishes, check the following:
+<Symptoms>
 
-1. `info.json` in the run directory has `state` set to `finished`.
-2. The sample `info.json` has `status` set to `ok`.
-3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
-4. If the task creates files, the expected files exist under `results/`.
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| `Codex requires a non-empty API key` | The host variable referenced by `--api-key-env` is missing or empty | Verify the variable name. Do not put the key directly in the task |
+| `/responses` returns 404 or a protocol error | The API service only has Chat Completions, or its Responses streaming/tool protocol is incompatible | Switch to a Responses-capable service. For model services that support only Chat Completions, the OpenClaw Harness remains available |
+| `Codex native trace produced no assistant steps` | Codex exited before producing a valid reply | Inspect the sample `info.json` and `trace.jsonl` first. For further troubleshooting, use `--keep-container-on-error` to retain the failed container and verify the `codex_version` recorded in `info.json` |
+| `invalid_encrypted_content` / `Encrypted content could not be decrypted or parsed` | Some relayed endpoints intermittently fail to verify reasoning they issued themselves | Roller retries these automatically; persistent failures need a fix on the endpoint side. See [Encrypted reasoning](#encrypted-reasoning) |
+| `apply_patch: command not found` | The image was built before the Dockerfile installed a fixed `apply_patch` alias | Rebuild the image from the current `docker/codex/Dockerfile`. See [`apply_patch`](#apply-patch) |
+| `idle timeout waiting for SSE` or `stream disconnected before completion` | The service does not stream tool-call arguments, so long arguments trip Codex's 5-minute idle timeout | Raise the idle timeout; see [Stream idle timeout](#stream-idle-timeout) |
 
-## 11. Common issues
+</Symptoms>
 
-**(1) `Codex requires a non-empty API key`**
-
-The host variable referenced by `--api-key-env` is missing or empty. Verify the variable name. Do not put the key directly in the task.
-
-**(2) `/responses` returns 404 or a protocol error**
-
-The API service only has Chat Completions, or its Responses streaming/tool protocol is incompatible. Switch to a
-Responses-capable service. For model services that support only Chat Completions, the OpenClaw Harness remains available.
-
-**(3) `Codex native trace produced no assistant steps`**
-
-Codex exited before producing a valid reply. Inspect the sample `info.json` and `trace.jsonl` first. For further troubleshooting, use `--keep-container-on-error` to retain the failed container and verify the `codex_version` recorded in `info.json`.
-
-**(4) `invalid_encrypted_content` / `Encrypted content could not be decrypted or parsed`**
+### Encrypted reasoning {#encrypted-reasoning}
 
 Codex always sends Responses requests with `store: false` and replays earlier `reasoning.encrypted_content` items, and Codex does not expose a setting to turn this off. Some relayed endpoints intermittently fail to verify reasoning they issued themselves. When the request recording proxy is active (the default `--wire-trace actf` with `--no-codex-websockets`), Roller resends the identical request up to 3 times when a 400 response has JSON `error.code` equal to `invalid_encrypted_content`, including gzip/deflate responses. Each retry is recorded as an `upstream_retry` entry in `--wire-trace full` records. Stopping the proxy cancels pending retries. If every attempt fails, the error still ends the rollout. Persistent failures require a fix on the endpoint side.
 
-**(5) `apply_patch: command not found`**
+### `apply_patch` {#apply-patch}
 
 Codex adds its `apply_patch` alias to `PATH` at runtime, but Debian's `/etc/profile` resets `PATH` in the login shells that Codex uses to run commands. The current `docker/codex/Dockerfile` installs a fixed `/usr/local/bin/apply_patch` alias; images built before this change must be rebuilt.
 
-**(6) `idle timeout waiting for SSE` or `stream disconnected before completion`**
+### Stream idle timeout {#stream-idle-timeout}
 
 Codex drops a streaming response after 5 minutes without data (`stream_idle_timeout_ms`, 300000 ms by default) and retries up to 5 times, each retry making the model generate again. Services that do not stream tool-call arguments trip this timeout when the model writes long arguments. With `--api-base` or `--codex-api-base`, raise the idle timeout of Roller's provider:
 

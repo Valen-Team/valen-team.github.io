@@ -23,6 +23,8 @@ import TabItem from '@theme/TabItem';
 
 ## 安装 Roller
 
+<a id="1-准备运行环境"></a>
+
 建议使用独立的 Python 环境。以下命令使用 Python 3.11：
 
 <Tabs groupId="python-installer">
@@ -266,7 +268,7 @@ Viewer 展示 ACTF 时间线。Inspector 用于查看 system prompt、tools sche
 
 <Cards>
 <Card title="Task 格式参考" href="/zh-Hans/roller/tasks/task-format/" icon="list-checks">编写自定义 task 数据。</Card>
-<Card title="OpenClaw Harness 指南" href="/zh-Hans/roller/harnesses/openclaw-configuration/#6-thinking-配置" icon="bot">配置 reasoning。</Card>
+<Card title="OpenClaw Harness 指南" href="/zh-Hans/roller/harnesses/openclaw-configuration/#thinking" icon="bot">配置 reasoning。</Card>
 <Card title="SFT 数据格式" href="/zh-Hans/roller/traces/sft-format/" icon="database">理解训练格式。</Card>
 <Card title="CLI 参数参考" href="/zh-Hans/roller/start/cli-reference/" icon="terminal">查询全部命令行选项。</Card>
 </Cards>

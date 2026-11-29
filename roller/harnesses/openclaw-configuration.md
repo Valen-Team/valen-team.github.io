@@ -1,14 +1,17 @@
 ---
 title: "OpenClaw Harness guide"
+description: "Prepare the OpenClaw image, point it at a Responses or Chat Completions model, run one task, then tune thinking, multimodal input, Web Search and request recording."
+mdx:
+  format: mdx
 ---
 
 # OpenClaw Harness guide
 
-The OpenClaw Harness runs text, file, image, and Web Search tasks through OpenClaw Agent. It can connect to OpenAI Responses or Chat Completions-compatible services. This guide follows the order needed for a first run: image, model API, Harness-specific flags, thinking, trajectories, and search.
+The OpenClaw Harness runs text, file, image, and Web Search tasks through OpenClaw Agent. It connects to OpenAI Responses or Chat Completions-compatible services.
 
 For a first collection, follow [Getting started](/roller/start/getting-started/). This guide covers custom models and OpenClaw-specific features. For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-## 1. Scope
+## When to use it
 
 Use the OpenClaw Harness when a task needs:
 
@@ -19,18 +22,18 @@ Use the OpenClaw Harness when a task needs:
 
 Task messages cannot contain image blocks directly. Add images through `files.inputs`. The OpenClaw image tool then reads them from the workspace.
 
-## 2. Image preparation
-
-Before collection, prepare:
+## Prerequisites
 
 - Python 3.10+.
-- a working Docker daemon.
-- an OpenClaw Docker image.
-- the API endpoint and credentials required by the model service.
+- A working Docker daemon.
+- An OpenClaw Docker image (the first step below).
+- The API endpoint and credentials required by the model service.
 
-Roller defaults to the pinned official stable image `ghcr.io/openclaw/openclaw:2026.11.10`, which includes
-OpenClaw, Node.js, and Python 3. Roller runs it without source changes or a derived image.
-Pull the pinned image when online:
+<Steps>
+
+## Prepare the image
+
+Roller defaults to the pinned official stable image `ghcr.io/openclaw/openclaw:2026.11.10`, which includes OpenClaw, Node.js, and Python 3. Roller runs it without source changes or a derived image. Pull the pinned image when online:
 
 ```bash
 docker pull --platform linux/amd64 ghcr.io/openclaw/openclaw:2026.11.10
@@ -51,27 +54,22 @@ roller collect ... --docker-image custom-openclaw-image:tag
 export ROLLER_OPENCLAW_IMAGE=custom-openclaw-image:tag
 ```
 
-If the Docker daemon is on another machine, use the Docker CLI's own `DOCKER_HOST` and related settings. Roller invokes the local `docker` command, so when `docker version` can connect, Roller can usually use the same daemon.
+:::tip[Docker daemon on another machine]
+Use the Docker CLI's own `DOCKER_HOST` and related settings. Roller invokes the local `docker` command, so when `docker version` can connect, Roller can usually use the same daemon:
 
 ```bash
 docker version
 docker image inspect custom-openclaw-image:tag
 ```
+:::
 
-The official OpenClaw image does not require any additional container-user configuration. Roller automatically prepares a writable workspace and local Gateway settings inside each one-shot container. These settings do not change host permissions. The task workspace is `/tmp_workspace`. OpenClaw runs in `/root/.openclaw/workspace`, the workspace path of an OpenClaw install, which Roller links to the task workspace; session files record this path as the working directory. Pass `--container-user image` only when a custom image already provides a writable workspace for its default user and should run as that user.
-
-## 3. Environment variables and API
+## Configure the model API
 
 OpenClaw reads the model name, API protocol, service address, and credentials from a model config file. Sensitive values use environment-variable placeholders and are loaded from the current shell before the run.
 
-### 3.1 Model configuration
+`--model-config` accepts an OpenClaw models JSON. The basic text template is [`examples/config/openclaw/models.json`](https://github.com/Valen-Team/Roller/blob/main/examples/config/openclaw/models.json). The GPT and Chat Completions reasoning template is [`examples/config/openclaw/models-reasoning.json`](https://github.com/Valen-Team/Roller/blob/main/examples/config/openclaw/models-reasoning.json):
 
-`--model-config` accepts an OpenClaw models JSON. The basic text template is
-[`examples/config/openclaw/models.json`](https://github.com/Valen-Team/Roller/blob/main/examples/config/openclaw/models.json). The GPT and
-Chat Completions reasoning template is
-[`examples/config/openclaw/models-reasoning.json`](https://github.com/Valen-Team/Roller/blob/main/examples/config/openclaw/models-reasoning.json):
-
-```json
+```json title="examples/config/openclaw/models.json"
 {
   "mode": "merge",
   "providers": {
@@ -87,15 +85,9 @@ Chat Completions reasoning template is
 }
 ```
 
-The `--model` value uses the `provider/model-id` format. `provider` is the name under `providers`, and `model-id` is the value of `models[].id`. The example above uses:
-
-```text
-my-openai-proxy/my-model
-```
+The `--model` value uses the `provider/model-id` format. `provider` is the name under `providers`, and `model-id` is the value of `models[].id`. The example above uses `my-openai-proxy/my-model`.
 
 Change the model ID to the name used by the model service. The command value must exactly match the configuration. `${ENV_NAME}` is read from the current shell. Roller reports an error before starting the task if a referenced variable is missing or empty.
-
-### 3.2 API protocol
 
 The `api` value selects the protocol supported by the model service:
 
@@ -106,9 +98,7 @@ The `api` value selects the protocol supported by the model service:
 
 `apiKey` must be non-empty. For a service that does not require authentication, use `"apiKey":"not-required"`.
 
-### 3.3 Load environment variables
-
-The API address and credentials in the model config are read from the current shell through `${ENV_NAME}` placeholders. Create a local file from the example, then set `MY_PROXY_BASE_URL` and `MY_PROXY_API_KEY` to the actual values provided by the model service:
+Create a local environment file from the example, set `MY_PROXY_BASE_URL` and `MY_PROXY_API_KEY` in it to the actual values provided by the model service, then load it into the current shell:
 
 ```bash
 cp examples/env/api.env.example examples/env/api.env
@@ -119,7 +109,18 @@ source examples/env/api.env
 set +a
 ```
 
-After configuring the model and loading the environment variables, run one task to check the setup:
+The following common variables are passed into the OpenClaw container automatically when they are set and non-empty on the host:
+
+```text
+OPENROUTER_API_KEY        OPENROUTER_BASE_URL
+BRAVE_API_KEY             TAVILY_API_KEY
+HTTP_PROXY                HTTPS_PROXY               NO_PROXY
+http_proxy                https_proxy               no_proxy
+```
+
+## Run one task
+
+Run one task to check the setup before a larger run:
 
 ```bash
 roller collect \
@@ -132,18 +133,18 @@ roller collect \
   --run-name openclaw-demo
 ```
 
-The `my-openai-proxy/my-model` value must match the model configuration in section 3.1. The command runs one task so that the configuration can be verified before a larger run.
+The `my-openai-proxy/my-model` value must match the model configuration. After the command finishes, check:
 
-The following common variables are passed into the OpenClaw container automatically when they are set and non-empty on the host:
+1. `info.json` in the run directory has `state` set to `finished`.
+2. The sample `info.json` has `status` set to `ok`.
+3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
+4. If the task creates files, the expected files exist under `results/`.
 
-```text
-OPENROUTER_API_KEY        OPENROUTER_BASE_URL
-BRAVE_API_KEY             TAVILY_API_KEY
-HTTP_PROXY                HTTPS_PROXY               NO_PROXY
-http_proxy                https_proxy               no_proxy
-```
+Start a larger collection after the configuration is verified.
 
-## 4. OpenClaw-specific flags {#openclaw-cli-flags}
+</Steps>
+
+## OpenClaw-specific flags {#openclaw-cli-flags}
 
 This section lists the flags that need special attention when running OpenClaw. For task, parallelism, retry, and output flags shared by all Harnesses, see [CLI reference](/roller/start/cli-reference/).
 
@@ -156,11 +157,11 @@ This section lists the flags that need special attention when running OpenClaw. 
 | `--openclaw-model-request-timeout` | OpenClaw default | Model request timeout in seconds, also used as the streaming idle timeout. Requires `--model-config` |
 | `--openclaw-config-set KEY=VALUE` | none | Run `openclaw config set KEY VALUE` in every OpenClaw container. Repeatable |
 | `--network` | `host` | Container network mode |
-| `--gateway-port` | Automatic | Gateway start port. When omitted, the first free range starting at `18789` is used. Keep an explicit range below `32768`; see section 10 (4) |
+| `--gateway-port` | Automatic | Gateway start port. When omitted, the first free range starting at `18789` is used. Keep an explicit range below `32768`; see [Gateway ports](#gateway-ports) |
 | `--gateway-port-step` | `10` | Port interval between workers |
 | `--gateway-startup-timeout` | `240` | Seconds to wait for the gateway to become ready |
 | `--session-id` | `roller` | OpenClaw session ID prefix |
-| `--thinking` | none | Sets model reasoning effort. See section 6 for common levels and retention behavior |
+| `--thinking` | none | Sets model reasoning effort. See [Thinking](#thinking) for common levels and retention behavior |
 | `--keep-thinking` / `--no-keep-thinking` | on | Whether to keep thinking in the trajectory and request history |
 | `--cache-trace` / `--no-cache-trace` | on | Whether to record each assembled system prompt. ACTF persists the first valid value |
 | `--wire-trace` | `actf` | Tool-definition or complete-request recording mode |
@@ -169,6 +170,14 @@ This section lists the flags that need special attention when running OpenClaw. 
 | `--set-image-model` / `--no-set-image-model` | on | Whether to set the OpenClaw image model |
 | `--keep-container-on-error` | off | Keep the container after an error for debugging |
 | `--collect-path` | none | Legacy: also collect an absolute path from the container |
+
+Check the flags available in the installed version:
+
+```bash
+roller collect --help
+```
+
+### Other OpenClaw settings
 
 To change an OpenClaw setting that Roller has no dedicated flag for, use `--openclaw-config-set`:
 
@@ -182,15 +191,12 @@ roller collect ... \
 - Roller rejects paths that it manages and names the Roller flag to use instead, for example `gateway.port` (`--gateway-port`), `models` (`--model-config`), and `agents.defaults.thinkingDefault` (`--thinking`). Settings must not overlap each other either, for example `agents.defaults.compaction` together with `agents.defaults.compaction.reserveTokens`.
 - Roller's `--timeout` governs the agent turn: Roller passes the remaining budget to `openclaw agent --timeout`, which overrides `agents.defaults.timeoutSeconds`.
 - Settings are recorded in `lock.json` and `info.json`. A value is redacted only when its own key name resembles a credential (`token`, `apiKey`, `password`, `secret`, ...); JSON object values are recorded verbatim. Use a new `--run-name` after changing them; `--resume` refuses a run whose settings differ.
-- Do not pass secrets this way: values also appear on the `docker exec` command line.
 
-Check the flags available in the installed version:
+:::warning[No secrets in settings]
+Do not pass secrets with `--openclaw-config-set`: values also appear on the `docker exec` command line.
+:::
 
-```bash
-roller collect --help
-```
-
-## 5. Multimodal capabilities
+## Multimodal input
 
 Ordinary text models use:
 
@@ -216,11 +222,11 @@ By default, Roller also attempts to set the task model as OpenClaw's image model
 
 Native image blocks on user messages are kept in ACTF and become ordered `<image>` placeholders plus top-level `images` entries in SFT. OpenClaw's `image` tool sends the image in a separate model request and writes only the text answer to the session. With `--wire-trace actf` or `full`, Roller reads the image inputs of that request from the wire trace and attaches them to the matching tool result; in `actf` mode each image is stored once and other request text is not kept. With `--wire-trace off`, the tool result keeps only the text answer.
 
-## 6. Thinking configuration
+## Thinking {#thinking}
 
 Thinking is the reasoning a model performs before producing its final answer. `--thinking` sets the reasoning effort requested by OpenClaw. It affects how the model generates a response and does not change the task content.
 
-### 6.1 When to set it
+### When to set it
 
 For a first run, `--thinking` can be omitted so OpenClaw and the model use their defaults. Add the flag when a specific reasoning effort is needed:
 
@@ -230,7 +236,7 @@ roller collect ... --thinking high
 
 The same setting can be placed in task `runtime.thinking`. A task value takes precedence over the command line. If neither is set, OpenClaw or the model default is used.
 
-### 6.2 Choosing a level
+### Choosing a level
 
 The commonly used levels are:
 
@@ -245,10 +251,11 @@ Roller also recognizes `minimal`, `xhigh`, `adaptive`, `max`, and `ultra`. These
 
 A level recognized by Roller is not necessarily supported by the selected model. The value passes through Roller, OpenClaw, and the model API, and any of these layers can reject it. For a new model, choose a level documented by the model service and validate it with one task first.
 
-> [!NOTE]
-> The older OpenClaw version in `wildclawbench-ubuntu:v1.3` reliably supports levels only through `high`. Do not use `xhigh`, `adaptive`, `max`, or `ultra` with this image.
+:::note[`wildclawbench-ubuntu:v1.3`]
+The older OpenClaw version in this image reliably supports levels only through `high`. Do not use `xhigh`, `adaptive`, `max`, or `ultra` with it.
+:::
 
-### 6.3 Running a check
+### Running a check
 
 The following command runs one task and is suitable for checking a thinking configuration before a larger collection run:
 
@@ -270,7 +277,7 @@ When thinking is set to a level other than `off` and the model configuration doe
 
 Some API services accept only certain levels or use service-specific reasoning fields. Configure `compat` according to that service's API documentation. Do not copy another model's `compat` settings. See [CLI flag reference](/roller/start/cli-reference/) for the shared rules.
 
-### 6.4 Saving reasoning content
+### Saving reasoning content
 
 `--thinking` and `--keep-thinking` have different purposes: `--thinking` controls the requested reasoning effort, and `--keep-thinking` controls whether visible reasoning is written to trajectories.
 
@@ -278,7 +285,7 @@ Some API services accept only certain levels or use service-specific reasoning f
 
 Some services return only a reasoning-token count and no reasoning text. In that case, `reasoning_content` may be empty even though the model reasoned. Roller does not generate or reconstruct reasoning text from token counts.
 
-### 6.5 Checking whether thinking works
+### Checking whether thinking works
 
 Run one short task with `--limit 1` before starting a batch. Check these items in order:
 
@@ -290,44 +297,13 @@ To confirm the thinking parameters received by the model, temporarily add `--wir
 
 If OpenClaw reports that a level is unsupported, switch to a level explicitly supported by the model service. If support is still unclear, remove `--thinking` first and confirm that the default configuration runs successfully before adjusting it again.
 
-## 7. Trajectories and request recording
-
-This section describes which OpenClaw runtime information Roller records and how to retain complete model requests for troubleshooting.
-
-A run produces the following main trajectory files:
-
-| File | Purpose |
-| --- | --- |
-| `trace.jsonl` | Records native OpenClaw session events for troubleshooting |
-| `trace_ACTF.json` | Normalizes replies, thinking, tool calls, and results |
-| `trace_SFT.json` | Converts a successful trajectory into training-data format |
-
-
-The default `--cache-trace` writes the system prompt assembled by OpenClaw into `trace_ACTF.json`. `--wire-trace` controls whether Roller also records tool definitions or complete requests:
-
-| `--wire-trace` | Recorded content | Use for |
-| --- | --- | --- |
-| `actf` (default) | Writes tool definitions to `trace_ACTF.json` without keeping complete requests | Normal collection |
-| `full` | Also writes complete requests to `wire_trace.jsonl` and creates a redacted `cache_trace.jsonl` | Troubleshooting or auditing what the model received |
-| `off` | Keeps no wire data and sets ACTF `tools` to `null` | Runs that do not need request information |
-
-By default OpenClaw abbreviates credential-shaped text when it writes the session record (for example `RV_9fc89bb7400a1812` becomes `RV_9fc…1812`), and later turns rebuild their context from that record, so neither the model nor the final outputs see the original text. Roller therefore sets `logging.redactSensitive=off` at startup so `trace.jsonl`, ACTF, and SFT keep the task text verbatim; treat these files as sensitive data. OpenClaw releases that removed this setting reject it; Roller logs a warning and continues.
-
-OpenClaw also polls its main session with a heartbeat message, on a timer and when a subagent finishes. Each poll is a model request outside the task, and with `--capture-calls` its session appears as a second root participant. Roller sets `agents.defaults.heartbeat.every=0m` at startup to turn the polls off; a release that rejects the setting keeps them, and Roller logs a warning.
-
-`trace.jsonl` contains OpenClaw session events and may not match the complete request sent to the model. Use `--wire-trace full` to inspect the actual messages, tools, and parameters received by the model.
-
-`full` creates larger files that may contain sensitive prompts, reasoning, tool arguments, and results. Do not leave it enabled for large collection runs unless needed. When using `actf` or `full`, keep the default `--network host` and provide an accessible absolute `baseUrl` in the model configuration. See [Trajectory outputs](/roller/traces/trajectory-outputs/#32-session-history-is-not-the-model-request-context) for details.
-
-## 8. Web Search
+## Web Search
 
 Web Search allows the OpenClaw agent to query the web while running a task. Configure it only when a task needs online search. Tasks that use local files, existing context, or no web information do not require this configuration.
 
-Web Search requires both a search provider and its API key. The following example uses Brave Search.
+Web Search requires both a search provider and its API key. The following example uses Brave Search. First, set the key in the local environment file:
 
-First, set the key in `examples/env/api.env`:
-
-```bash
+```bash title="examples/env/api.env"
 BRAVE_API_KEY=actual-Brave-API-key
 ```
 
@@ -347,30 +323,60 @@ roller collect \
   --search-provider brave
 ```
 
-## 9. First-run check
+## Sessions and trajectories
 
-Use `--limit 1` for the first run, and start a larger collection after the configuration is verified. After the command finishes, check the following:
+### Workspace and container user
 
-1. `info.json` in the run directory has `state` set to `finished`.
-2. The sample `info.json` has `status` set to `ok`.
-3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
-4. If the task creates files, the expected files exist under `results/`.
+The official OpenClaw image does not require any additional container-user configuration. Roller automatically prepares a writable workspace and local Gateway settings inside each one-shot container. These settings do not change host permissions. The task workspace is `/tmp_workspace`. OpenClaw runs in `/root/.openclaw/workspace`, the workspace path of an OpenClaw install, which Roller links to the task workspace; session files record this path as the working directory. Pass `--container-user image` only when a custom image already provides a writable workspace for its default user and should run as that user.
 
-## 10. Common issues
+### Trajectory files
 
-**(1) Docker preflight failed**
+A run produces the following main trajectory files:
 
-Run `docker version` first. If Docker uses a remote daemon, confirm that the current shell's Docker context, `DOCKER_HOST`, and certificate settings can connect.
+| File | Purpose |
+| --- | --- |
+| `trace.jsonl` | Records native OpenClaw session events for troubleshooting |
+| `trace_ACTF.json` | Normalizes replies, thinking, tool calls, and results |
+| `trace_SFT.json` | Converts a successful trajectory into training-data format |
 
-**(2) `model config references missing environment variable`**
+### Request recording
 
-A `${ENV_NAME}` in the model JSON is unset in the current shell, or its value is empty. Load the local env file and retry.
+The default `--cache-trace` writes the system prompt assembled by OpenClaw into `trace_ACTF.json`. `--wire-trace` controls whether Roller also records tool definitions or complete requests:
 
-**(3) Model request returns 404 or a protocol error**
+| `--wire-trace` | Recorded content | Use for |
+| --- | --- | --- |
+| `actf` (default) | Writes tool definitions to `trace_ACTF.json` without keeping complete requests | Normal collection |
+| `full` | Also writes complete requests to `wire_trace.jsonl` and creates a redacted `cache_trace.jsonl` | Troubleshooting or auditing what the model received |
+| `off` | Keeps no wire data and sets ACTF `tools` to `null` | Runs that do not need request information |
 
-The usual cause is a mismatch in the trailing path of `baseUrl` or in the selected `api` protocol. Confirm whether the server implements the Responses API or the Chat Completions API.
+`trace.jsonl` contains OpenClaw session events and may not match the complete request sent to the model. Use `--wire-trace full` to inspect the actual messages, tools, and parameters received by the model.
 
-**(4) Gateway port conflict**
+`full` creates larger files that may contain sensitive prompts, reasoning, tool arguments, and results. Do not leave it enabled for large collection runs unless needed. When using `actf` or `full`, keep the default `--network host` and provide an accessible absolute `baseUrl` in the model configuration. See [Trajectory outputs](/roller/traces/trajectory-outputs/#session-history-is-not-the-model-request-context) for details.
+
+### Settings Roller applies at startup
+
+:::warning[Trajectories keep task text verbatim]
+By default OpenClaw abbreviates credential-shaped text when it writes the session record (for example `RV_9fc89bb7400a1812` becomes `RV_9fc…1812`), and later turns rebuild their context from that record, so neither the model nor the final outputs see the original text. Roller therefore sets `logging.redactSensitive=off` at startup so `trace.jsonl`, ACTF, and SFT keep the task text verbatim; treat these files as sensitive data. OpenClaw releases that removed this setting reject it; Roller logs a warning and continues.
+:::
+
+OpenClaw also polls its main session with a heartbeat message, on a timer and when a subagent finishes. Each poll is a model request outside the task, and with `--capture-calls` its session appears as a second root participant. Roller sets `agents.defaults.heartbeat.every=0m` at startup to turn the polls off; a release that rejects the setting keeps them, and Roller logs a warning.
+
+## Troubleshooting
+
+<Symptoms>
+
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| Docker preflight failed | The Docker CLI cannot reach a daemon | Run `docker version` first. If Docker uses a remote daemon, confirm that the current shell's Docker context, `DOCKER_HOST`, and certificate settings can connect |
+| `model config references missing environment variable` | A `${ENV_NAME}` in the model JSON is unset in the current shell, or its value is empty | Load the local env file and retry |
+| Model request returns 404 or a protocol error | Usually a mismatch in the trailing path of `baseUrl` or in the selected `api` protocol | Confirm whether the server implements the Responses API or the Chat Completions API, and set `api` to match |
+| Gateway port conflict | Runs on the same machine use overlapping gateway port ranges | See [Gateway ports](#gateway-ports) |
+| The task replied successfully but the sample failed | Usually a trajectory-conversion failure, or symlinks and special files that cannot be collected safely from the output directory | Inspect the sample `info.json` and `trace.jsonl` first. See [Trajectory output file guide](/roller/traces/trajectory-outputs/) and [Result storage](/roller/tasks/task-bundle-and-storage/#output-collection) for the detailed rules |
+| `LLM idle timeout (120s)` or `OPENCLAW_DIRECT_ABORT` while writing long tool arguments | The service sends tool-call arguments in one piece, so the stream stays idle | Raise both OpenClaw limits; see [Long tool arguments](#long-tool-arguments) |
+
+</Symptoms>
+
+### Gateway ports {#gateway-ports}
 
 With the default `--network host`, each rollout's OpenClaw gateway listens on the host at `start port + slot × --gateway-port-step` (with an OpenClaw user simulator, the number of slots is twice `--parallel`). Runs on the same machine must not use overlapping ranges.
 
@@ -385,11 +391,7 @@ Programs that do not take a lock, including older Roller versions, are detected 
 roller collect ... --gateway-port 22000
 ```
 
-**(5) The task replied successfully but the sample failed**
-
-Inspect the sample `info.json` and `trace.jsonl` first. Common causes are a trajectory-conversion failure or symlinks and special files that cannot be collected safely from the output directory. See [Trajectory output file guide](/roller/traces/trajectory-outputs/) and [Result storage](/roller/tasks/task-bundle-and-storage/#5-output-collection) for the detailed rules.
-
-**(6) Interrupted while writing long tool arguments: `LLM idle timeout (120s)` or `OPENCLAW_DIRECT_ABORT`**
+### Long tool arguments {#long-tool-arguments}
 
 Some OpenAI-compatible services do not stream tool-call arguments and send them in one piece after they are complete. When the agent writes a large file in one call, the connection can remain idle for minutes and trigger two OpenClaw watchdogs:
 

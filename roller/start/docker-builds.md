@@ -1,10 +1,9 @@
 ---
 title: "Docker builds and package mirrors"
+description: "Which build arguments, package mirrors, base images and proxies to use when building a Roller Harness image locally."
 ---
 
 # Docker builds and package mirrors
-
-This page describes how to select package repositories, base images, and proxies when building a Roller-provided Harness image locally.
 
 The quickstart with OpenClaw usually does not require the build arguments below. Roller uses a pinned official OpenClaw image directly. See the [OpenClaw Harness guide](/roller/harnesses/openclaw-configuration/) for image preparation and overrides.
 
@@ -12,7 +11,7 @@ Prebuilt `linux/amd64` images of Codex, Hermes, OpenCode, DeepSeek, and Pi are p
 
 Codex, Claude Code, Hermes, OpenCode, DeepSeek, and Pi use Dockerfiles in this repository. When the public package services are reachable, follow the default build command in the corresponding Harness guide. Continue with this page only when downloads are slow, an internal package service is required, a different base image is needed, or the build must use a proxy.
 
-## 1. Identify the image source first
+## Identify the image source first
 
 | Harness | How the image is prepared | Relevant parts of this page |
 | --- | --- | --- |
@@ -23,10 +22,11 @@ Codex, Claude Code, Hermes, OpenCode, DeepSeek, and Pi use Dockerfiles in this r
 | [OpenCode](/roller/harnesses/opencode-configuration/) | Build locally with [`docker/opencode/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/Dockerfile) | Debian repositories, npm registry, base image, and proxies |
 | [DeepSeek](/roller/harnesses/deepseek-configuration/) | Build locally with [`docker/deepseek/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/deepseek/Dockerfile) | Debian repositories, base image, and proxies |
 | [Pi](/roller/harnesses/pi-configuration/) | Build locally with [`docker/pi/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/pi/Dockerfile) | Debian repositories, npm registry, base image, and proxies |
+| [Stirrup](/roller/harnesses/stirrup-configuration/) | Uses `python:3.13-slim`, or any image with `bash`, GNU coreutils and the task's packages | The Roller Dockerfile arguments below do not apply |
 
 The corresponding Harness guide linked in the table provides the default image name, pinned version, and complete build command. This page covers download sources used during the build. Pass these settings to `docker build` with `--build-arg`. They are not `roller collect` options.
 
-## 2. Choose settings by the failing download step
+## Choose settings by the failing download step
 
 The arguments below have different scopes. Do not pass every argument to every Harness.
 
@@ -39,7 +39,7 @@ The arguments below have different scopes. Do not pass every argument to every H
 | A prepared base image | Hermes, OpenCode, DeepSeek, and Pi | `BASE_IMAGE` |
 | Base-image pulls, GitHub access, or other downloads | Any affected Harness | Docker proxy and Docker daemon network settings |
 
-## 3. Debian repositories
+## Debian repositories
 
 All six local Dockerfiles support these arguments:
 
@@ -66,7 +66,7 @@ Custom repositories that already use other URLs, Ubuntu repositories, and third-
 
 The Node slim base images used by Pi, Codex, and Claude Code may lack a system CA bundle. Before the first HTTPS apt request, the build checks `/etc/ssl/certs/ca-certificates.crt`. If the file is missing or empty, the build initializes it from [Node's bundled Mozilla root certificates](https://nodejs.org/docs/latest-v22.x/api/tls.html#tlsrootcertificates). An existing non-empty file is preserved. HTTPS certificate verification and apt repository signature checks remain enabled.
 
-## 4. npm registry
+## npm registry
 
 Only the four Harnesses that download content from npm use `NPM_REGISTRY`:
 
@@ -81,7 +81,7 @@ Codex, Claude Code, and Pi use a non-empty `NPM_REGISTRY` during installation on
 
 An OpenCode mirror must serve both npm package metadata and tarballs. Pi still downloads `fd` from GitHub Releases. Changing the npm registry does not redirect that download.
 
-## 5. Python package sources for Hermes
+## Python package sources for Hermes
 
 This section applies only to Hermes. The Hermes image has two separate Python dependency steps, so it exposes two groups of settings:
 
@@ -110,7 +110,7 @@ docker build \
 
 The DeepSeek and OpenCode Dockerfiles also install Python components, but they do not currently expose these four Hermes-specific build arguments. They use the normal network and proxy settings, so the arguments in this section should not be copied to those builds. See their Harness guides for image requirements and default build commands.
 
-## 6. Base images, proxies, and private CAs
+## Base images, proxies, and private CAs
 
 The settings above control apt, npm, or the Hermes Python download steps. They do not make the entire build work offline. Base images, GitHub downloads, and other dependencies still require network access or an internal proxy.
 
@@ -123,7 +123,7 @@ See [Docker build variables](https://docs.docker.com/build/building/variables/#p
 
 If an internal HTTPS package service uses a private CA, install that CA in the base image's system trust store first. Node's bundled roots do not include private enterprise CAs.
 
-## 7. Maintainer build tests
+## Maintainer build tests
 
 This section is for regression checks after changing a Dockerfile or mirror behavior. Users who only need to build a Harness image can skip it.
 

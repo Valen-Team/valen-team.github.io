@@ -4,6 +4,8 @@ description: Ask the same predicates of evenly spaced frames and smooth the prob
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/event_monitoring.py?cookbook-source';
 import output from '@site/static/cookbook/outputs/event_monitoring.json?cookbook-source';
 
@@ -20,21 +22,66 @@ Code turns twelve probabilities per event into one time: the event starts at the
 
 ## Run it
 
-Download the bundle once. The recorded answers in `caches/event_monitoring.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/event_monitoring.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
-python event_monitoring.py --asset-dir .
-python event_monitoring.py --asset-dir . --replay off --base-url https://api.valen-team.workers.dev/v1
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### Fetch the clip
 
 The clip `momos.mp4` (≈395 KB) is not in the bundle; fetch it next to the scripts:
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
+
+### Run with the recorded answers
+
+```bash
+python event_monitoring.py --asset-dir .
+```
+
+This prints the same output as the [Output](#output) section below.
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers:
+
+```bash
+python event_monitoring.py --asset-dir . --replay off --base-url https://api.valen-team.workers.dev/v1
+```
+
+</Steps>
 
 ## Code
 
@@ -50,3 +97,10 @@ The plate is served at 1.17 s and the dumpling is opened at 3.53 s.
 
 - Raise `count` for longer clips, or sample one frame per second; every frame is one request.
 - Video models like Valen's local backends can also take the whole clip; per-frame questions give you a timeline instead of one answer.
+
+## Next recipes
+
+<Cards>
+<Card title="Tag short videos" href="/cookbook/video-tagging/" icon="book-open">Produce a visual attribute tag with frame provenance and uncertainty handling.</Card>
+<Card title="Screen product images" href="/cookbook/product-screening/" icon="book-open">Check photographic print listings for image/category mismatch.</Card>
+</Cards>
