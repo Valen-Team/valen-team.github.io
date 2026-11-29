@@ -80,7 +80,7 @@ judge 会对比提取出的答案与参考答案（计数题包含可接受的�
 
 可通过 `JUDGE_MODEL`、`JUDGE_REASONING_EFFORT`、`JUDGE_MAX_TOKENS`（或带 `VIALS_` 前缀的同名变量）覆盖 judge 配置。judge 调用失败的 sample 保持未评分状态，执行 `roller collect --resume` 会重新判分。
 
-每题采样 `k` 次（Cookbook 默认 3 次）后，`roller bench report` 输出：
+每题采样 `k` 次（教程默认 3 次）后，`roller bench report` 输出：
 
 - `pass^k`：全部 `k` 次采样均答对的题目占比
 - `avg@k`：答对 sample 的占比
