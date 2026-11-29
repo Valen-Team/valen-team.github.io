@@ -4,6 +4,7 @@ title: "Valen 0.8B, 2B, and 4B — now with vision"
 description: "Open multimodal decision models and VisualDecisionBench for image and video evaluation."
 authors: [valen]
 tags: [models, data, release]
+release: valen-0.2.0
 ---
 
 We are releasing Valen in three sizes — **0.8B, 2B, and 4B** — with support for text, images, and video.

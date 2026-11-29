@@ -151,10 +151,10 @@ html[lang='zh-CN'] .modern-doc-content .theme-doc-markdown :is(h1,h2,h3) {letter
 .modern-example-note {font:12px/1.8 var(--font-doc);color:var(--text-muted);margin:18px 0 8px;}
 .modern-example-link {display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--primary-text);}
 .modern-mobile-menu {display:none;}
-.modern-drawer {max-height:100dvh;height:100dvh;max-width:88vw;width:300px;margin:0;padding:0;border:0;border-right:1px solid var(--border);background:var(--bg-sidebar);color:var(--text);}
+.modern-drawer {max-height:100dvh;height:100dvh;max-width:88vw;width:320px;margin:0;padding:0;border:0;border-right:1px solid var(--border);background:var(--bg-sidebar);color:var(--text);}
 .modern-drawer::backdrop {background:#101a3240;backdrop-filter:blur(3px);}
 .modern-drawer-heading {display:flex;justify-content:space-between;align-items:center;padding:16px;border-bottom:1px solid var(--border);}
-.modern-drawer .modern-doc-tabs {height:44px;padding-inline:16px;border-bottom:1px solid var(--border);}
+.modern-drawer .modern-doc-tabs {gap:12px;height:44px;padding-inline:16px;border-bottom:1px solid var(--border);font-size:13px;}
 .modern-drawer .modern-sidebar-nav {position:static;max-height:calc(100dvh - 116px);}
 [data-theme='dark'] .modern-nav.is-scrolled {background:rgba(27,27,29,.8);}
 .modern-nav--docs.is-scrolled,[data-theme='dark'] .modern-nav--docs.is-scrolled {background:var(--bg-doc);}
@@ -278,12 +278,31 @@ html[lang='zh-CN'] .modern-doc-content .theme-doc-markdown :is(h1,h2,h3) {letter
 .news-tag>span {font-weight:400;color:var(--text-faint);font-variant-numeric:tabular-nums;}
 .modern-doc-content .theme-doc-markdown .news-post-header .modern-lede {margin-bottom:16px;}
 .news-post-header {margin-bottom:40px;}
+/* The post body drops the theme's clearfix box at its top, so the header's bottom margin and a leading heading's top margin collapse as on a docs page. */
+.news-post-body::before {display:none;}
 .news-rail .news-tags {margin-bottom:24px;}
 .news-rss {display:inline-flex;align-items:center;gap:7px;color:var(--text-muted);}
 .news-rss:hover {color:var(--primary-text);text-decoration:none;}
 @media(max-width:1280px){.news-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:1100px){.modern-toc.news-rail{display:block;position:static;max-height:none;overflow:visible;padding-top:24px;border-top:1px solid var(--border)}}
 @media(max-width:600px){.news-grid{grid-template-columns:1fr;gap:16px}}
+/* Releases: current-version cards and the release list, one row per release (date, title, product and series chips). */
+.release-current {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:20px 0 8px;}
+.modern-doc-content a.release-current-item {display:flex;flex-direction:column;gap:2px;min-width:0;padding:14px 16px;border:1px solid var(--border);border-radius:12px;background:var(--surface-raised);font:13px/1.5 var(--font-doc);color:var(--text-muted);text-decoration:none;transition:border-color 150ms,box-shadow 150ms;}
+.modern-doc-content a.release-current-item:hover {border-color:color-mix(in srgb,var(--primary) 55%,var(--border));box-shadow:0 6px 20px rgba(9,45,78,.07);text-decoration:none;}
+.release-current-item>strong {font:600 20px/1.3 var(--font-doc);color:var(--heading);font-variant-numeric:tabular-nums;}
+.release-current-item>time {color:var(--text-faint);font-variant-numeric:tabular-nums;}
+.release-list {margin:20px 0 0;padding:0;list-style:none;border-top:1px solid var(--border);}
+.release-list>li {margin:0;border-bottom:1px solid var(--border);}
+.modern-doc-content a.release-row {display:grid;grid-template-columns:92px minmax(0,1fr) auto;align-items:baseline;gap:4px 20px;padding:14px 8px;font:14px/1.5 var(--font-doc);color:var(--text-muted);text-decoration:none;transition:background-color 150ms;}
+.modern-doc-content a.release-row:hover {background:var(--surface-raised);text-decoration:none;}
+.release-row>time {color:var(--text-faint);font-variant-numeric:tabular-nums;}
+.release-row>strong {font:500 15px/1.5 var(--font-doc);color:var(--heading);transition:color 150ms;}
+.release-row:hover>strong {color:var(--primary-text);}
+.release-row>.news-tags {flex-wrap:nowrap;}
+.news-meta>a {display:inline-flex;align-items:center;gap:3px;}
+@media(max-width:1280px){.release-current{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.release-current{gap:10px}.modern-doc-content a.release-row{grid-template-columns:minmax(0,1fr);gap:6px;padding:12px 4px}}
 /* 404: a centred message under the documentation header, with the main destinations. */
 .modern-not-found {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:min(640px,calc(100vh - 56px));margin-top:56px;padding:64px 16px 72px;text-align:center;font-family:var(--font-doc);background:var(--bg-doc);}
 .modern-not-found>p:first-child {margin:0 0 16px;font:500 13px/1 var(--font-mono);letter-spacing:.12em;color:var(--primary-text);}

@@ -1,0 +1,24 @@
+roller:
+  permalink: /roller
+  label: Roller
+  description: Agent trajectory collection, benchmark grading and SFT export
+valen:
+  permalink: /valen
+  label: Valen
+  description: Model code, training, serving and released weights
+gguf-runtime:
+  permalink: /gguf-runtime
+  label: GGUF runtime
+  description: The Valen-patched llama.cpp server for Linux x86-64 CPU
+python-sdk:
+  permalink: /python-sdk
+  label: Python SDK
+  description: valen-sdk on PyPI, for HTTP and local ONNX inference
+javascript-sdk:
+  permalink: /javascript-sdk
+  label: JavaScript SDK
+  description: "@valen-team/sdk on npm, for HTTP and local ONNX inference"
+dify:
+  permalink: /dify
+  label: Valen for Dify
+  description: Valen tools and a starter workflow for Dify

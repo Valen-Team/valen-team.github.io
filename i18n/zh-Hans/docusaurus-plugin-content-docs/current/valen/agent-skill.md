@@ -78,5 +78,5 @@ npx skills add Valen-Team/skills --skill valen
 <Card title="写好问题" href="/zh-Hans/docs/valen/question-design/" icon="list-checks">skill 所教的写法，以及已记录的难点。</Card>
 <Card title="客服路由教程" href="/zh-Hans/cookbook/skill-support-router/" icon="bot">agent 根据一页需求说明构建的结果，以及它的得分。</Card>
 <Card title="API 调用" href="/zh-Hans/docs/valen/api/" icon="file-text">协议、Base URL 与模型列表。</Card>
-<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">从输入到业务结果的完整工作流。</Card>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">从输入到业务结果的完整工作流。</Card>
 </Cards>

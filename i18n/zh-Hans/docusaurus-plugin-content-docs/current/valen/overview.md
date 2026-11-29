@@ -12,7 +12,7 @@ Valen 是一个用于分类、判断和评分的多模态模型。你提供文�
 
 例如：给一条客户消息，判断它是在修改地址还是取消订单；给一张商品图片，判断它是否符合要求。
 
-[第一次调用](./getting-started.md)无需下载模型。[Cookbook](/zh-Hans/cookbook/)提供完整应用示例。
+[第一次调用](./getting-started.md)无需下载模型。[教程](/zh-Hans/cookbook/)提供完整应用示例。
 
 ## 选择模型
 
@@ -68,6 +68,6 @@ SystemOne 使用 `noul` 表达是非判断并返回同名字段；Decisions 使�
 
 更多路径：通过 [SGLang](/zh-Hans/docs/valen/sglang/) 或 [vLLM](/zh-Hans/docs/valen/vllm/) 部署服务，运行 [ONNX SDK](/zh-Hans/docs/valen/onnx/) 或 [GGUF](/zh-Hans/docs/valen/gguf/)，阅读[托管 API 入门](/zh-Hans/docs/valen/api/)与[配置参考](/zh-Hans/docs/valen/configuration/)，或通过 [JevalKit](/zh-Hans/docs/jevalkit/) 比较模型。
 
-[源码仓库](https://github.com/Valen-Team/Valen) · [Cookbook](/zh-Hans/cookbook/) · [体验 Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
+[源码仓库](https://github.com/Valen-Team/Valen) · [教程](/zh-Hans/cookbook/) · [体验 Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
 
 <a id="最新动态"></a>

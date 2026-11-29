@@ -4,6 +4,7 @@ title: "More ways to run Valen: API, ONNX, and GGUF"
 description: "New deployment formats and an API cookbook bring Valen decisions into more applications."
 authors: [valen]
 tags: [release, models]
+release: valen-0.2.1
 ---
 
 Valen now offers additional deployment formats and documented API access.

@@ -40,6 +40,13 @@ const config: Config = {
   plugins: ['./plugins/cookbook-redirects.cjs', './plugins/llms-txt.cjs', './plugins/news.cjs', ['@docusaurus/plugin-content-docs', {
     id: 'cookbook', path: 'cookbook', routeBasePath: 'cookbook',
     sidebarPath: './cookbook-sidebars.ts', ...docSource,
+  }], ['@docusaurus/plugin-content-blog', {
+    // Releases: one Markdown file per release and locale; the product is its tag.
+    id: 'release', path: 'release', routeBasePath: 'release',
+    blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, the SDKs and integrations, newest first.',
+    blogSidebarCount: 0, postsPerPage: 'ALL', archiveBasePath: null, onInlineTags: 'throw', onUntruncatedBlogPosts: 'ignore',
+    feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Releases'},
+    ...docSource,
   }], ['@docusaurus/plugin-content-docs', {
     id: 'roller', path: 'roller', routeBasePath: 'roller',
     sidebarPath: './roller-sidebars.ts', ...docSource,

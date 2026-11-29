@@ -45,8 +45,8 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 
 - [Valen Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
 - [JevalKit Leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
-- [API Cookbook](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/)
-- [本地推理 Cookbook](https://valen-team.github.io/zh-Hans/cookbook/local-inference/)
+- [API 教程](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/)
+- [本地推理教程](https://valen-team.github.io/zh-Hans/cookbook/local-inference/)
 
 ## 源码仓库
 

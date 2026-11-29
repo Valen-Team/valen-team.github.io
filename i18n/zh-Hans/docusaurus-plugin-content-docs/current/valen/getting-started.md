@@ -55,7 +55,7 @@ curl https://api.valen-team.workers.dev/v1/decisions \
 <Cards>
 <Card title="版本选择" href="/zh-Hans/docs/valen/choosing/" icon="scale">按设备和任务选择尺寸、格式和后端。</Card>
 <Card title="如何使用概率" href="/zh-Hans/docs/valen/probabilities/" icon="chart-column">在留出数据上选定阈值，把不确定的中间区间交给人工复核。</Card>
-<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">完整的工作流，从输入到业务结果。</Card>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">完整的工作流，从输入到业务结果。</Card>
 <Card title="API 调用" href="/zh-Hans/docs/valen/api/" icon="file-text">协议、Base URL、API key 与模型列表。</Card>
 </Cards>
 

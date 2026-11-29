@@ -68,5 +68,5 @@ Valen 在哪些情形下不够可靠、影响多大、各自怎么改写，见[�
 <Card title="已知局限" href="/zh-Hans/docs/valen/known-limitations/" icon="list-checks">实测的难点情形，以及每种情形的改法。</Card>
 <Card title="Agent skill" href="/zh-Hans/docs/valen/agent-skill/" icon="bot">让编程 agent 替你套用这些写法。</Card>
 <Card title="API 调用" href="/zh-Hans/docs/valen/api/" icon="file-text">把问题发给托管 API。</Card>
-<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">基于这些写法的完整工作流。</Card>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">基于这些写法的完整工作流。</Card>
 </Cards>

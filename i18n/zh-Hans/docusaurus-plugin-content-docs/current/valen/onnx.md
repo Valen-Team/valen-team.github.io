@@ -91,7 +91,7 @@ with Valen.local("Valen-Team/Valen-Decision-1.5-0.8B-ONNX", variant="fp32") as c
 
 </Steps>
 
-完整工单分流、图片筛选、视频标注与真实输出只在[官网 Cookbook](https://valen-team.github.io/zh-Hans/cookbook/)维护。本页维护安装、后端选项和最短调用。`Valen.local` 是 ONNX 路径；GGUF 服务须通过 `Valen.remote` 接入。
+完整工单分流、图片筛选、视频标注与真实输出只在[官网教程](https://valen-team.github.io/zh-Hans/cookbook/)维护。本页维护安装、后端选项和最短调用。`Valen.local` 是 ONNX 路径；GGUF 服务须通过 `Valen.remote` 接入。
 
 ## 模型与变体
 
@@ -107,7 +107,7 @@ with Valen.local("Valen-Team/Valen-Decision-1.5-0.8B-ONNX", variant="fp32") as c
 
 每个模型包包含 `valen_onnx.json` 清单以及 `embedding`、`vision`、`decision`、`grounding` 四张图：与 Valen-Decision-1.0 模型包结构相同，另有回答 [bbox 问题](#bbox-问题)的 grounding 图。CPU 建议从 `fp32` 开始。`q8-mlp` 将主干 MLP 权重量化为 8 位，决策头、定位头和视觉图保持 FP32。`cuda-fp16` 通过 Python SDK 在 NVIDIA GPU 上以 FP16 运行主干和嵌入，视觉图、决策头和定位头保持 FP32。`web-portable` 是供 JavaScript SDK 在浏览器 WebGPU 中运行的 0.8B 图，使用相同的 Valen 权重。四个变体都能回答 bbox 问题。
 
-每个模型包附带 `validation.json`。0.8B 在 CPU 上与原生 PyTorch 模型对比，覆盖 13 个 Cookbook 应用（216 个对比值）：
+每个模型包附带 `validation.json`。0.8B 在 CPU 上与原生 PyTorch 模型对比，覆盖 13 个教程应用（216 个对比值）：
 
 | 变体 | 决策一致率 | 概率平均绝对差 | 最大差 |
 | --- | --- | --- | --- |
@@ -347,7 +347,7 @@ SDK 默认 `execution="shared_state"`，在同一请求中共享一次前向计�
 ## 下一步
 
 <Cards>
-<Card title="Cookbook" href="/zh-Hans/cookbook/" icon="book-open">完整的工单分流、图片筛选与视频标注，附实测输出。</Card>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">完整的工单分流、图片筛选与视频标注，附实测输出。</Card>
 <Card title="GGUF 本地服务" href="/zh-Hans/docs/valen/gguf/" icon="terminal">用定制运行时在 Linux CPU 上提供 HTTP 服务。</Card>
 <Card title="Transformers 推理" href="/zh-Hans/docs/valen/quickstart/" icon="laptop">用 PyTorch 运行原生 Python 模型。</Card>
 <Card title="模型下载" href="/zh-Hans/docs/resources/" icon="database">权重、ONNX 模型包、数据集与在线体验。</Card>

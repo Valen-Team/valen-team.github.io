@@ -23,17 +23,18 @@ for (const locale of ['en', 'zh-Hans']) {
       const slug = field(fm, 'slug');
       const title = field(fm, 'title') || body.match(/^# (.+)$/m)?.[1] || name;
       const path = `${prefix}/${type}/${(slug || name).replace(/^\/|\/$/g, '')}/`.replace(/\/+/g, '/');
-      const section = type === 'cookbook' ? 'Cookbook' : type === 'roller' ? 'Roller' : name.startsWith('valen/') ? 'Valen' : name.startsWith('jevalkit/') ? 'JevalKit' : (locale === 'en' ? 'Documentation' : '文档');
+      const section = type === 'cookbook' ? (locale === 'en' ? 'Cookbook' : '教程') : type === 'roller' ? 'Roller' : name.startsWith('valen/') ? 'Valen' : name.startsWith('jevalkit/') ? 'JevalKit' : (locale === 'en' ? 'Documentation' : '文档');
       const text = body.replace(/^import .*$/gm,'').replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|]/g,' ').replace(/\s+/g,' ').trim();
       entries.push({title, path, locale, section, text});
     }
   }
-  // News posts: every post sets its slug; the date prefix is not part of the URL.
-  const news = join(root, locale === 'en' ? 'blog' : 'i18n/zh-Hans/docusaurus-plugin-content-blog');
-  for (const file of walk(news)) {
-    const [, fm, body] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-    const text = body.replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|!]/g,' ').replace(/\s+/g,' ').trim();
-    entries.push({title: field(fm, 'title'), path: `${prefix}/news/${field(fm, 'slug')}/`, locale, section: locale === 'en' ? 'News' : '动态', text});
+  // News posts and releases: every post sets its slug; the date prefix is not part of the URL.
+  for (const [route, dir, section] of [['news', 'blog', locale === 'en' ? 'News' : '动态'], ['release', 'release', locale === 'en' ? 'Releases' : '发布']]) {
+    for (const file of walk(join(root, locale === 'en' ? dir : `i18n/zh-Hans/docusaurus-plugin-content-blog${dir === 'blog' ? '' : `-${dir}`}`))) {
+      const [, fm, body] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
+      const text = body.replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|!]/g,' ').replace(/\s+/g,' ').trim();
+      entries.push({title: field(fm, 'title'), path: `${prefix}/${route}/${field(fm, 'slug')}/`, locale, section, text});
+    }
   }
 
 }

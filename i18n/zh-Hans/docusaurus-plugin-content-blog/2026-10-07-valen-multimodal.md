@@ -4,6 +4,7 @@ title: "Valen 0.8B、2B、4B：让决策看见世界"
 description: "开放多模态决策模型，以及用于图像与视频评测的 VisualDecisionBench。"
 authors: [valen]
 tags: [models, data, release]
+release: valen-0.2.0
 ---
 
 我们发布了 **0.8B、2B、4B** 三个规模的 Valen 模型，支持文本、图像与视频输入。

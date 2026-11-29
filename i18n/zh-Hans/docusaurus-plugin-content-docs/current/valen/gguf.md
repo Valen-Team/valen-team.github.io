@@ -186,7 +186,7 @@ echo '930d29c39c7104bb69a028a0605fad5eba0949e1f3ad4a3a3bbca13716c4b9d6  Valen-0.
   -t 4 --parallel 1 --no-warmup
 ```
 
-上面的文本请求可直接使用。图片请求需增加 `--mmproj /your/cache/vision-native-limits-F32.gguf --no-mmproj-offload --image-min-tokens 64 --image-max-tokens 256`，视觉文件取自同一 Valen-Decision-1.0 仓库（0.8B 的 SHA256 为 `db28fe68408846202ad9dd8ac71c4f43df7d8665e0d94422fa1e91e3029fe03b`）；图片实测记录见 [Cookbook 验证](https://valen-team.github.io/zh-Hans/cookbook/validation/)。
+上面的文本请求可直接使用。图片请求需增加 `--mmproj /your/cache/vision-native-limits-F32.gguf --no-mmproj-offload --image-min-tokens 64 --image-max-tokens 256`，视觉文件取自同一 Valen-Decision-1.0 仓库（0.8B 的 SHA256 为 `db28fe68408846202ad9dd8ac71c4f43df7d8665e0d94422fa1e91e3029fe03b`）；图片实测记录见 [教程验证页](https://valen-team.github.io/zh-Hans/cookbook/validation/)。
 
 Valen-Decision-1.0 的源码 pin、补丁、许可证和源码构建/Ollama 说明由各模型仓库提供；定制 Ollama 运行 Valen-Decision-1.0 的文件：
 

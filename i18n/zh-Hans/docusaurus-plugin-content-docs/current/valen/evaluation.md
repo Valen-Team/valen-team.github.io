@@ -18,7 +18,7 @@ python -m valen.evaluate --checkpoint output/domain/run/latest \
   --data test.jsonl --output output/evaluation
 ```
 
-结果包括逐题 `predictions.jsonl` 和汇总 `metrics.json`。报告样本量、失败数和每类结果；训练 loss 不能替代测试表现。完整前后比较见 [Cookbook](/zh-Hans/cookbook/domain-finetuning/)。
+结果包括逐题 `predictions.jsonl` 和汇总 `metrics.json`。报告样本量、失败数和每类结果；训练 loss 不能替代测试表现。完整前后比较见[教程](/zh-Hans/cookbook/domain-finetuning/)。
 
 ## 指标
 
@@ -37,7 +37,7 @@ python -m valen.evaluate --checkpoint output/domain/run/latest \
 
 分组 key 包括 `overall`、`task/*`、`modality/*`、`task_modality/*/*`、`language/*`、`domain/*`。模态优先读取 `meta.modality`；未提供时只有 `text` 和 `media` 两种分类，不自动区分图片与视频。
 
-概率含义与阈值见[概率指南](./probabilities.md)，性能与后端测量见 [Cookbook 验证](/zh-Hans/cookbook/validation/)。命令默认 T=1，可通过 `--calibration` 与 `--protocol` 加载版本化参数，在同一次前向推理中报告原始和校准后指标；`--cache-role`、`--group-namespace` 和协议文件可保存离线校准缓存。参见[校准与自动处理](./calibration.md)。完整计时和汇总实现见 [evaluate.py](https://github.com/Valen-Team/Valen/blob/main/valen/evaluation/evaluate.py)。
+概率含义与阈值见[概率指南](./probabilities.md)，性能与后端测量见 [教程验证页](/zh-Hans/cookbook/validation/)。命令默认 T=1，可通过 `--calibration` 与 `--protocol` 加载版本化参数，在同一次前向推理中报告原始和校准后指标；`--cache-role`、`--group-namespace` 和协议文件可保存离线校准缓存。参见[校准与自动处理](./calibration.md)。完整计时和汇总实现见 [evaluate.py](https://github.com/Valen-Team/Valen/blob/main/valen/evaluation/evaluate.py)。
 
 ## 下一步
 

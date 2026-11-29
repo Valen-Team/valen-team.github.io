@@ -10,7 +10,7 @@ mdx:
 微调就是用自己的标注数据继续训练已有模型，例如让 Valen 学习你公司的客服分类规则。建议从 Valen-Decision-1.5-0.8B 的 LoRA 微调开始，只更新少量参数，先做小规模尝试。
 
 :::tip[可运行的示例]
-[领域微调 Cookbook](/zh-Hans/cookbook/domain-finetuning/)包含数据模板和可直接运行的完整步骤。
+[领域微调教程](/zh-Hans/cookbook/domain-finetuning/)包含数据模板和可直接运行的完整步骤。
 :::
 
 <Steps>

@@ -5,6 +5,7 @@ description: "The first open Valen release, a preview checkpoint, and general tr
 authors: [valen]
 image: /img/valen-glass-scene.webp
 tags: [models, release]
+release: valen-0.1.0
 ---
 
 We are open-sourcing the Valen repository and releasing **Valen-preview-0923** with its corresponding training data.

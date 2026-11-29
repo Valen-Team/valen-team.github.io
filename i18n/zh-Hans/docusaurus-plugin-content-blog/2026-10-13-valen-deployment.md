@@ -1,20 +1,21 @@
 ---
 slug: valen-deployment
 title: "通过 API、ONNX 和 GGUF 使用 Valen"
-description: "新增部署格式与 API Cookbook，更方便地将 Valen 决策能力接入应用。"
+description: "新增部署格式与 API 教程，更方便地将 Valen 决策能力接入应用。"
 authors: [valen]
 tags: [release, models]
+release: valen-0.2.1
 ---
 
 Valen 新增部署格式，并提供 API 调用文档。
 
-ONNX 与 GGUF 版本已发布到 Valen Team 的 Hugging Face 组织。API Cookbook 包含预览版本以及 0.8B、2B、4B 模型的调用示例。
+ONNX 与 GGUF 版本已发布到 Valen Team 的 Hugging Face 组织。API 教程包含预览版本以及 0.8B、2B、4B 模型的调用示例。
 
 <!-- truncate -->
 
 ## 调用托管模型
 
-[API Cookbook](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/) 包含可执行示例、输入预览和保存结果。可以先通过 [API 入门](/zh-Hans/docs/valen/api/)了解请求结构。
+[API 教程](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/) 包含可执行示例、输入预览和保存结果。可以先通过 [API 入门](/zh-Hans/docs/valen/api/)了解请求结构。
 
 ## 运行导出模型
 
