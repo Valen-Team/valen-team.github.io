@@ -24,8 +24,12 @@ Complete tutorials live in `cookbook/` and the matching Chinese docs-plugin loca
 
 Immutable real-model outputs, failed attempts, runtime integrity and benchmark records are under `static/cookbook/validation/`; `versions.json` is the shared version/scope manifest. Update recorded hashes only after real execution of changed code. Never use synthetic checks to mark real-model validation passed.
 
+## Releases
+
+`/release/` is a second blog instance: each release is one Markdown file per locale, `release/YYYY-MM-DD-<product>-<version>.md` and the same name under `i18n/zh-Hans/docusaurus-plugin-content-blog-release/`. Copy the newest file of the same product and change `slug`, `title`, `description`, `date` (the GitHub publish date), `version`, `github`, `registry` and the notes, which come only from the published release notes and changelog. The product is the post's single tag (`release/tags.yml`); the index, current versions, sidebar, product pages, feeds, search and llms.txt pick the file up on the next build.
+
 ## Documentation ownership
 
-The website is the sole user-facing documentation maintenance source. Edit `docs/` and its Chinese locale directly: five groups cover getting started, integrations, model concepts, training/fine-tuning and evaluation. Cookbook owns complete executable applications, including domain fine-tuning. The Roller handbook is a separate docs section: edit `roller/` and `i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current/`, and keep its navigation in `rollerGroups` (`src/components/modern/shared.tsx`) and `roller-sidebars.ts` in step. Protocol pages own fields; concepts own semantics; training/evaluation pages own methods and references. Code-adjacent implementation notes remain in code repositories.
+The website is the sole user-facing documentation maintenance source. Edit `docs/` and its Chinese locale directly: six groups cover getting started, run and deploy, fine-tune and evaluate, concepts, reference and resources. Cookbook owns complete executable applications, including domain fine-tuning. The Roller handbook is a separate docs section: edit `roller/` and `i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current/`, and keep its navigation in `rollerGroups` (`src/components/modern/shared.tsx`) and `roller-sidebars.ts` in step. Protocol pages own fields; concepts own semantics; training/evaluation pages own methods and references. Code-adjacent implementation notes remain in code repositories.
 
 `scripts/sync-docs.mjs` is retired and refuses to restore upstream prose. `content-sources.json` is historical provenance only. Migration records are kept with delivery evidence and the code repository migration README.

@@ -4,6 +4,7 @@ title: "Valen-Decision-1.5: five sizes, bounding boxes, one forward pass"
 description: "Open decision models from 0.8B to 27B with block-structured attention and a grounding head, in native, ONNX and GGUF formats."
 authors: [valen]
 tags: [models, release]
+release: valen-0.4.0
 ---
 
 Valen-Decision-1.5 is available in five sizes, from 0.8B to 27B. It answers predicate, choice and score questions about text, images and video, and it now locates what you describe in an image.

@@ -1,14 +1,14 @@
 ---
 title: JevalKit
 slug: /jevalkit/
-description: A toolkit for evaluating Jev-like decision models.
+description: A common ground for evaluating Jev-like decision models, with one command across benchmarks, prepared datasets and model adapters.
+mdx:
+  format: mdx
 ---
 
 # JevalKit
 
-**A common ground for evaluating decision models.**
-
-JevalKit is an open-source evaluation toolkit for Jev-like decision models. It provides unified model interfaces and prepared evaluation datasets, so you can evaluate models without preparing each benchmark in a separate repository.
+JevalKit is open source. Its unified model interfaces and prepared evaluation datasets let you evaluate models without preparing each benchmark in a separate repository.
 
 ## What's included
 
@@ -17,14 +17,19 @@ JevalKit is an open-source evaluation toolkit for Jev-like decision models. It p
 - Adapters for **twenty-four model families**, including Valen-Decision-1.5.
 - Saved predictions, manifests, probability metrics, and leaderboard exports.
 
+
+:::note[Registered is not evaluated]
 Registration does not imply a completed evaluation. The [leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard) distinguishes full evaluations, smoke tests, and imported predictions. See its manifests for coverage and provenance.
+:::
 
 ## Start evaluating
 
-1. [Install and run your first evaluation](/docs/jevalkit/quickstart/).
-2. [Set up a model's native dependencies](/docs/jevalkit/models/).
-3. [Read the benchmark's scoring protocol](/docs/jevalkit/benchmarks/).
-4. [Explore the leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard).
+<Cards>
+<Card title="Run your first evaluation" href="/docs/jevalkit/quickstart/" icon="rocket">Install JevalKit, download data and a model, and evaluate.</Card>
+<Card title="Model integrations" href="/docs/jevalkit/models/" icon="bot">Set up a model's native dependencies.</Card>
+<Card title="Benchmark protocols" href="/docs/jevalkit/benchmarks/" icon="list-checks">Read each benchmark's scoring protocol.</Card>
+<Card title="Leaderboard" href="https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard" icon="trophy">Explore full evaluations and their manifests.</Card>
+</Cards>
 
 ## Add an integration
 

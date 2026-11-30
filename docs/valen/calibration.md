@@ -1,13 +1,13 @@
 ---
 title: Calibrate and automate
 description: Use measured results to choose what Valen routes automatically and what needs review.
+mdx:
+  format: mdx
 ---
 
 # Let Valen route the clear cases
 
 Valen returns probabilities over your candidate intents. Use them to route qualifying tickets automatically and send the rest for human review.
-
-[Try a ticket in the browser →](/?example=ticket)
 
 ## See how much work it can take on
 
@@ -15,7 +15,12 @@ On the BANKING77 test split, Valen-Decision-1.5-0.8B accepted **783 of 1,276 que
 
 A stricter target shrinks the automated share. At a 2% target, 2B accepted 634 questions with 5 errors (0.79%) and 4B accepted 654 with 3 errors (0.46%), while 0.8B had no qualifying rule. At a 1% target no size had a qualifying rule, so every question goes to review.
 
-This is an English benchmark with 77 candidate intents. Explore the [released-model evidence](/docs/valen/reliability/) to compare models and validation targets, inspect accepted counts and errors, and check the study's scope.
+
+:::note[Scope]
+This is an English benchmark with 77 candidate intents.
+:::
+
+Explore the [released-model evidence](/docs/valen/reliability/) to compare models and validation targets, inspect accepted counts and errors, and check the study's scope.
 
 ## Choose the scope using your own data
 
@@ -23,6 +28,13 @@ Calibration uses labeled examples from your workflow to check and adjust the rep
 
 Fitting calibration parameters requires no model retraining. Save the parameters and routing policy for the same model and runtime configuration, and decide whether to adopt them using your independent test results.
 
-[Run the complete ticket-routing example →](/cookbook/calibrated-routing/)
+The [calibrated ticket-routing example](/cookbook/calibrated-routing/) includes the data format, calibration commands and routing code. It returns `automatic` or `human_review` for integration with your existing queues.
 
-The example includes the data format, calibration commands and routing code. It returns `automatic` or `human_review` for integration with your existing queues.
+## Next steps
+
+<Cards>
+<Card title="Run the ticket-routing example" href="/cookbook/calibrated-routing/" icon="book-open">Calibrate on labeled tickets and route automatic or human review.</Card>
+<Card title="Try a ticket in the browser" href="/?example=ticket" icon="zap">Send one ticket to the hosted model and see its probabilities.</Card>
+<Card title="Released-model evidence" href="/docs/valen/reliability/" icon="chart-column">Compare models and validation targets.</Card>
+<Card title="Use probabilities" href="/docs/valen/probabilities/" icon="scale">Thresholds, confidence and revalidation.</Card>
+</Cards>

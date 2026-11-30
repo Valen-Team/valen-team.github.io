@@ -4,49 +4,90 @@ description: Produce a visual attribute tag with frame provenance and uncertaint
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/video_tagging.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 A clip index needs a searchable visual tag. Read the original short dumpling clip, extract its middle frame, ask the original sauce-color question, and emit a JSON annotation containing the clip ID, tag, confidence, frame index, timestamp and total decoded frames.
 
+## How it works
+
 This recipe deliberately produces a **single-frame visual attribute**. It does not infer the clip's action or assign the tag to every moment. Direct video and the original action question are retained in the local-inference tutorial. The bounded decoder counts at most 1800 frames, limits frame dimensions to 4K, decodes in two passes, and holds only one selected image. It converts the selected frame to a JPEG with longest edge ≤ 512 pixels before sending one image to the backend.
 
 Emit the tag only when its selected probability ≥ 0.8 and the top-two gap ≥ 0.2. Otherwise emit no tag and set `manual_review`. Confidence can prioritize the review queue, but it is not a calibrated correctness estimate. Sample multiple time segments and validate temporal coverage if your application needs clip-wide labels.
 
-## Install and prepare inputs
+The sample input, from `samples.json`:
 
-Use Python 3.11+. Download the small source bundle, extract it, then install its dependencies:
+<CookbookSample id="video" />
+
+## Run it
+
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/video_tagging.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-Fetch only these small assets when you choose to run (image ≈58 KB, clip ≈395 KB), or provide authorized files with the same names through `--asset-dir`.
+</TabItem>
+</Tabs>
+
+### Fetch the media
+
+Fetch only these small assets when you choose to run (clip ≈395 KB), or provide authorized files with the same names through `--asset-dir`.
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
 
-<CookbookSample id="video" />
-
-## Run
-
-The recorded answers in `caches/video_tagging.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+### Run with the recorded answers
 
 ```bash
 python video_tagging.py --asset-dir . --output result.json
+```
+
+This prints the same answers as the recorded run in [Output](#output).
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers; the last command uses an existing local HTTP deployment:
+
+```bash
 python video_tagging.py --replay off --model valen-2b --asset-dir . --output result.json
 # An existing local HTTP deployment instead:
 python video_tagging.py --replay off --base-url http://127.0.0.1:8000/v1 --model valen --asset-dir . --output result.json
 ```
 
-For direct ONNX execution, use `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX` and first install `valen-sdk[onnx,video]==0.5.0`. Connect a GGUF service through `--backend remote`; a GGUF file is not a `Valen.local` model.
+</Steps>
 
-## Complete executable code
+## Code
 
 <CodeBlock language="python" title="video_tagging.py">{source}</CodeBlock>
 
@@ -60,14 +101,25 @@ The shared runner and `samples.json` are included in the download bundle, from t
 
 </details>
 
-## Real validation results
+## Output
 
 <CookbookEvidence id="video-tagging" />
 
 Results belong to the recorded model and backend; they do not imply identical versions, scores or speed on the default public service. Policy unit tests use constructed answers. Real-model execution is recorded separately and is not replaced by those tests.
+
+## Make it yours
+
+- For direct ONNX execution, use `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX` and first install `valen-sdk[onnx,video]==0.5.0`. Connect a GGUF service through `--backend remote`; a GGUF file is not a `Valen.local` model.
 
 ## Sources, licensing and related documentation
 
 Code and authored JSON text samples use <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>. The ticket is fictional. `sheep.jpg` and `momos.mp4` are evaluation cases from [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench). `sheep.jpg` is a COCO image from the A-OKVQA validation set (`visualdecisionbench_image:000196`); `momos.mp4` is YouTube video `HlDfIuavPjg` from LLaVA-Video-178K (`visualdecisionbench_video:000110`). They keep their upstream terms: COCO images follow the Flickr terms of their owners, and the clip follows YouTube's terms. The Apache-2.0 code licence covers the code and text samples.
 
 [Decisions API](/docs/valen/api/decisions/) · [SystemOne API](/docs/valen/api/systemone/) · [ONNX / SDK](/docs/valen/onnx/) · [Native deployment](/docs/valen/quickstart/) · [GGUF deployment](/docs/valen/gguf/) · [Evaluation](/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## Next recipes
+
+<Cards>
+<Card title="Find when events happen in a clip" href="/cookbook/event-monitoring/" icon="book-open">Ask the same predicates of evenly spaced frames and smooth the probabilities into event times in code.</Card>
+<Card title="Screen product images" href="/cookbook/product-screening/" icon="book-open">Check photographic print listings for image/category mismatch.</Card>
+</Cards>

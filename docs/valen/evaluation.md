@@ -1,10 +1,17 @@
 ---
 title: Evaluation
+description: Score a checkpoint on your own labeled test set with valen.evaluate and read the per-question predictions and aggregate metrics.
+mdx:
+  format: mdx
 ---
 
 # Evaluate on your data
 
-Use the same independent test before and after fine-tuning. Keep candidates, order, temperature, media budgets and backend fixed. Select settings on validation before inspecting test results.
+Use the same independent test before and after fine-tuning.
+
+:::tip[Keep the comparison fair]
+Keep candidates, order, temperature, media budgets and backend fixed. Select settings on validation before inspecting test results.
+:::
 
 ```bash
 python -m valen.evaluate --checkpoint output/domain/run/latest \
@@ -14,6 +21,7 @@ python -m valen.evaluate --checkpoint output/domain/run/latest \
 Outputs are per-question predictions.jsonl and aggregate metrics.json. Report sample counts, failures and per-class results; training loss cannot replace test performance. See the complete [Cookbook comparison](/cookbook/domain-finetuning/).
 
 ## Metrics
+
 Let y be the label distribution and p the predicted distribution. The implementation is in [question_metrics / summarize](https://github.com/Valen-Team/Valen/blob/main/valen/evaluation/metrics.py).
 
 | Metric | Applies to | Definition |
@@ -30,6 +38,15 @@ Aggregates are **equal-weight averages over questions**. `metric_counts` gives t
 Group keys include `overall`, `task/*`, `modality/*`, `task_modality/*/*`, `language/*` and `domain/*`. Modality comes from `meta.modality` when present; otherwise there are only two categories, `text` and `media`, with no automatic distinction between images and video.
 
 See [probabilities and thresholds](./probabilities.md) and [backend measurements](/cookbook/validation/). The CLI defaults to T=1 and accepts a versioned `--calibration` with `--protocol`; it reports raw and calibrated metrics from one forward pass. `--cache-role`, `--group-namespace` and the protocol file save an offline calibration cache. See [calibration and automation](./calibration.md). Exact timing and aggregation are defined in [evaluate.py](https://github.com/Valen-Team/Valen/blob/main/valen/evaluation/evaluate.py).
+
+## Next steps
+
+<Cards>
+<Card title="JevalKit" href="/docs/jevalkit/" icon="trophy">Compare models on public decision benchmarks.</Card>
+<Card title="Calibrate and automate" href="/docs/valen/calibration/" icon="sliders-horizontal">Choose what to route automatically from measured results.</Card>
+<Card title="Use probabilities" href="/docs/valen/probabilities/" icon="chart-column">Pick thresholds on held-out data.</Card>
+<Card title="Domain fine-tuning recipe" href="/cookbook/domain-finetuning/" icon="book-open">The complete before-and-after comparison.</Card>
+</Cards>
 
 <a id="inference-command"></a>
 <a id="answer-fields-for-the-three-types"></a>

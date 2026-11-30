@@ -4,6 +4,8 @@ description: 用 Valen 的显式 none 候选和人工复核阈值处理未知工
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/unknown_categories.py?cookbook-source';
 import UnknownCategoryResults from '@site/src/components/UnknownCategoryResults';
 
@@ -37,14 +39,77 @@ import UnknownCategoryResults from '@site/src/components/UnknownCategoryResults'
 
 先把 `none` 的含义写清楚。在这个示例中，它表示“退款、物流查询、发票都不适用，或者消息不足以判断”。业务中的“其他”队列可以保留自己的类别和处理流程。
 
+<Steps>
+
+### 下载示例包
+
 <a href="/cookbook/valen-cookbook.zip">下载示例源码包（约 740 KB）</a>，使用 Python 3.11+ 即可运行，不需要下载模型：
 
 ```bash
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+```
+
+### 安装 SDK
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install valen-sdk==0.5.0
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install valen-sdk==0.5.0
+```
+
+</TabItem>
+</Tabs>
+
+### 运行演示
+
+```bash
 python unknown_categories.py demo --text "Please change the delivery address before you ship my order."
 ```
+
+```json title="输出"
+{
+  "selected": "none",
+  "probability": 0.727456417632146,
+  "margin": 0.46143861669207786,
+  "probabilities": [
+    {
+      "probability": 0.001365803609338547,
+      "value": "refund"
+    },
+    {
+      "probability": 0.2660178009400681,
+      "value": "shipping"
+    },
+    {
+      "probability": 0.0051599778184473815,
+      "value": "invoice"
+    },
+    {
+      "probability": 0.727456417632146,
+      "value": "none"
+    }
+  ],
+  "route": "human_review",
+  "reason": "none_selected"
+}
+```
+
+录制的回答来自托管的 `valen-2b`，所以概率与上文 Valen-Decision-1.5-0.8B 的测试不同。
+
+</Steps>
 
 回答已录制在 `caches/unknown_categories.json`，无需 API key 即可运行；加 `--replay off` 则调用[免费托管 API](/zh-Hans/docs/valen/api/)。换成自己的服务时加 `--replay off --base-url http://127.0.0.1:8000/v1 --model valen`，鉴权服务通过环境变量 `VALEN_API_KEY` 提供凭证。上面的命令演示仅使用 `none` 的策略，输出选中类别、候选概率以及最终处理路径。
 
@@ -155,3 +220,10 @@ python unknown_categories.py demo --backend native --device cpu --threads 8 \
 </details>
 
 下载包包含 `common.py` 和标注 JSON。代码及虚构文本使用 <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>。
+
+## 接下来读
+
+<Cards>
+<Card title="工单分流" href="/zh-Hans/cookbook/ticket-routing/" icon="book-open">从客户消息生成处理队列、审核决策和优先级。</Card>
+<Card title="校准工单分流" href="/zh-Hans/cookbook/calibrated-routing/" icon="book-open">用自己的工单拟合可复用的分流规则，将未达条件的请求交给人工。</Card>
+</Cards>

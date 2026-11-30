@@ -1,16 +1,17 @@
 ---
 title: "Hermes Harness guide"
+description: "Pull or build the Hermes image, connect it to a Chat Completions service with tool calls, run one task, then choose toolsets, image input and request recording."
+mdx:
+  format: mdx
 ---
 
 # Hermes Harness guide
 
-The Hermes Harness runs tasks through Hermes Agent with terminal, file, and optional image tools. It connects to an OpenAI Chat Completions service with tool-call support and does not require a separate Hermes gateway. This guide follows the order needed for a first run: image, API, Harness-specific flags, sessions, and outputs.
+The Hermes Harness runs tasks through Hermes Agent with terminal, file, and optional image tools. It connects to an OpenAI Chat Completions service with tool-call support and does not require a separate Hermes gateway.
 
 Roller uses the Python interface from [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent), currently pinned to 0.21.1. For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-For a first run, complete sections 1 through 3 and run the example command. Read the later sections on Harness-specific flags, sessions, and trajectories when those features are needed.
-
-## 1. Scope
+## When to use it
 
 Use the Hermes Harness when a task needs:
 
@@ -21,7 +22,15 @@ Use the Hermes Harness when a task needs:
 
 The Hermes Harness does not currently accept images or video directly in task messages. Remote terminals, persistent memory, and automatic skill learning are also outside its scope.
 
-## 2. Image preparation
+## Prerequisites
+
+- Roller installed, and a working Docker daemon.
+- An OpenAI Chat Completions service with tool-call support, with its API address, an API key, and a model ID.
+- A model context window of at least 64,000 tokens. If the service reports the wrong size, set `--hermes-context-length` to the actual supported value.
+
+<Steps>
+
+## Prepare the image
 
 Pull the prebuilt image and give it the name Roller uses by default:
 
@@ -30,21 +39,24 @@ docker pull ghcr.io/valen-team/roller-hermes:8fc037444731
 docker tag ghcr.io/valen-team/roller-hermes:8fc037444731 roller-hermes:8fc037444731
 ```
 
-The prebuilt image is `linux/amd64`. To build the image yourself instead, run this from the Roller repository root:
+The prebuilt image is `linux/amd64`. The image contains Hermes and its Python dependencies. The host does not need a separate Hermes installation or gateway.
+
+<details>
+<summary>Build the image yourself</summary>
+
+Run this from the Roller repository root:
 
 ```bash
 docker build -t roller-hermes:8fc037444731 docker/hermes
 ```
 
-The image contains Hermes and its Python dependencies. The host does not need a separate Hermes installation or gateway. After the build, configure the API address, API key, and model ID in section 3.
-
-This version requires a model context window of at least 64,000 tokens. If the service reports the wrong size, set `--hermes-context-length` to the actual supported value.
-
 The default base image uses Python 3.11. For another base image or package mirror, see [Docker builds and package mirrors](/roller/start/docker-builds/). `PIP_INDEX_URL` and `PYPI_DOWNLOAD_BASE` are only needed when the normal dependency sources are unavailable.
 
-## 3. Environment variables and API
+</details>
 
-The Hermes Harness connects to an OpenAI Chat Completions service with tool-call support. It does not require a separate Hermes gateway. A first run requires an API address, an API key, and a model ID.
+## Configure the model API
+
+The Hermes Harness reads three settings:
 
 | Setting | Default source | CLI override |
 | --- | --- | --- |
@@ -52,13 +64,17 @@ The Hermes Harness connects to an OpenAI Chat Completions service with tool-call
 | API key | `OPENAI_API_KEY` | `--hermes-api-key-env`, or `--api-key-env` for a single-Harness run |
 | Model ID | The task `model` or `--model` | Sent to the service unchanged |
 
-The value of `--hermes-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to public examples or run configuration.
-
-Replace `...`, the API address, and `model-id` with values from the model service. The following command runs a single task so that the configuration can be checked before a larger run:
+The value of `--hermes-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to public examples or run configuration. Store it in a host variable:
 
 ```bash
 export ROLLER_HERMES_KEY='...'
+```
 
+## Run one task
+
+Replace `...` above, the API address, and `model-id` with values from the model service. The command runs a single task so that the configuration can be checked before a larger run:
+
+```bash
 roller collect \
   --harness hermes \
   --tasks examples/tasks/tasks.jsonl \
@@ -71,9 +87,18 @@ roller collect \
   --run-name hermes-demo
 ```
 
-## 4. Hermes-specific flags {#hermes-cli-flags}
+After the command finishes, check:
 
-This table lists Hermes-specific runtime flags only. See section 3 for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
+1. `info.json` in the run directory has `state` set to `finished`.
+2. The sample `info.json` has `status` set to `ok`.
+3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
+4. If the task creates files, the expected files exist under `results/`.
+
+</Steps>
+
+## Hermes-specific flags {#hermes-cli-flags}
+
+This table lists Hermes-specific runtime flags only. See [Configure the model API](#configure-the-model-api) for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
 
 | Option | Default / behavior |
 | --- | --- |
@@ -88,13 +113,15 @@ This table lists Hermes-specific runtime flags only. See section 3 for API addre
 
 The same settings apply when Hermes is the Task Agent or User Simulator. After changing the image, API address, iteration limit, or toolsets, use a new `--run-name` to avoid a conflict with the previous run configuration.
 
-## 5. Multimodal capabilities
+## Multimodal input
 
 Hermes provides terminal, file, and optional image tools. When both the model and API service accept image input, `vision_analyze` can open a local image. For a text-only model, disable the image tool with `--no-hermes-vision`.
 
 Images enter the workspace through `files.inputs`, and image-tool results are preserved in the native trace, ACTF, and multimodal SFT. Task `messages[].content` accepts strings only and cannot contain image blocks directly. `files.attach_images` is not supported. Video and remote terminals are not supported.
 
-## 6. Sessions and workspace
+## Sessions and trajectories
+
+### Sessions and workspace
 
 Each Agent or Simulator runs in an isolated disposable container. Inputs are read-only, Context files are copied to their declared task paths, and output files are collected into the sample `results/` directory.
 
@@ -104,7 +131,7 @@ Persistent Hermes memory and automatic skill learning are disabled during collec
 
 Toolsets selected with `--hermes-toolset` run inside the same container. Toolsets that call external services need their dependencies in the image and their credentials passed through `--pass-env` or the task's `runtime.env`. See [Harness tool availability](/roller/harnesses/tool-availability/).
 
-## 7. Trajectories and request recording
+### Trajectory files
 
 A run produces three main trajectory files:
 
@@ -118,33 +145,16 @@ Image-tool results remain in the trajectory. Some compatible services reject ima
 
 Incomplete turns, empty replies, malformed tool arguments, or invalid JSONL are not marked successful. A timeout stops execution and preserves available trajectories and result files when possible.
 
-## 8. First-run check
+## Troubleshooting
 
-For a first run, use one simple task and then check:
+<Symptoms>
 
-1. `info.json` in the run directory has `state` set to `finished`.
-2. The sample `info.json` has `status` set to `ok`.
-3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
-4. If the task creates files, the expected files exist under `results/`.
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| The endpoint reports a context window error | This revision requires at least 64,000 tokens | Set `--hermes-context-length` to the context size supported by the model |
+| A trajectory is not counted as successful | Incomplete turns, empty final replies, malformed tool arguments or definitions, and corrupt JSONL all fail | Inspect `trace.jsonl` to locate the cause |
+| Task execution times out | Execution is stopped and the available artifacts are retained | Adjust `--timeout` or `--hermes-max-iterations` as needed |
+| An existing run cannot be resumed | An old run cannot be resumed safely after the image, API address, or runtime settings change | Use a new `--run-name` |
+| `--wire-trace full` fails to start | `full` needs an explicit API address and host networking | Set an explicit API address and keep `--network host` enabled |
 
-## 9. Common issues
-
-**(1) The endpoint reports a context window error**
-
-This revision requires at least 64,000 tokens. Set `--hermes-context-length` to the context size supported by the model.
-
-**(2) A trajectory is not counted as successful**
-
-Incomplete turns, empty final replies, malformed tool arguments or definitions, and corrupt JSONL all fail. Inspect `trace.jsonl` to locate the cause.
-
-**(3) Task execution times out**
-
-Execution is stopped and the available artifacts are retained. Adjust `--timeout` or `--hermes-max-iterations` as needed.
-
-**(4) An existing run cannot be resumed**
-
-An old run cannot be resumed safely after the image, API address, or runtime settings change. Use a new `--run-name`.
-
-**(5) `--wire-trace full` fails to start**
-
-Set an explicit API address and keep `--network host` enabled.
+</Symptoms>

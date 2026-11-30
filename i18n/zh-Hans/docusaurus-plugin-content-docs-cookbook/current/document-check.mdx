@@ -4,6 +4,8 @@ description: 对扫描的借用单逐个字段提问，再由代码决定接受�
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/document_check.py?cookbook-source';
 import data from '@site/static/cookbook/code/document_check_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/document_check.json?cookbook-source';
@@ -26,15 +28,58 @@ import output from '@site/static/cookbook/outputs/document_check.json?cookbook-s
 
 ## 运行
 
-先下载一次示例包。`caches/document_check.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/document_check.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 用录制的回答运行
+
+```bash
 python document_check.py
+```
+
+输出与下方[输出](#输出)一节相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)：
+
+```bash
 python document_check.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## 代码
 
@@ -51,3 +96,10 @@ python document_check.py --replay off --base-url https://api.valen-team.workers.
 - 用表单自身的写法询问记录内容：日期按书写的样子，姓名按签名的样子。
 - 对于长文档，用代码裁出每个字段区域，把裁剪图作为单独的请求发送。Valen-Decision-1.5 能回答 [bbox 问题](/zh-Hans/docs/valen/bbox/)，返回每个字段的框，供代码裁剪。
 - 这里的表单是用手写字体为本教程生成的。
+
+## 接下来读
+
+<Cards>
+<Card title="商品图片筛选" href="/zh-Hans/cookbook/product-screening/" icon="book-open">检查摄影挂画商品的图片与分类是否一致。</Card>
+<Card title="对照引用来源核查论断" href="/zh-Hans/cookbook/citation-check/" icon="book-open">每条论断用两道判断题区分有依据、被反驳和无依据三种情况；来源无法定论的交给编辑。</Card>
+</Cards>

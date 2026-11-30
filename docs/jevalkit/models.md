@@ -1,7 +1,10 @@
 ---
 title: "Model integrations"
 sidebar_label: "Model integrations"
+description: "The registered model families, how each one runs, the dependencies it needs and the runtimes it was tested with."
 ---
+
+# Model integrations
 
 [Project overview](/docs/jevalkit/) · [Running evaluations](/docs/jevalkit/quickstart/) · [Scoring protocols](/docs/jevalkit/benchmarks/)
 

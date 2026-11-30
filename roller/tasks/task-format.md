@@ -1,17 +1,18 @@
 ---
 title: "Task format reference"
+description: "The roller.task/v1 format: how one Task declares its conversation, input files, Context, output directory and runtime settings, and what Roller checks before a run."
 ---
 
 # Task format reference
 
-Roller uses `roller.task/v1` to describe the conversation, files, Context, and runtime settings needed for one rollout. A Task list can be JSONL or JSON:
+A Task list can be JSONL or JSON:
 
 - `.jsonl`: each non-empty line is one task.
 - `.json`: the top level is a task array, or `{"tasks": [...]}`.
 
 The machine-readable constraints are defined in the [Task JSON Schema](https://github.com/Valen-Team/Roller/blob/main/schemas/task.schema.json).
 
-## 1. Complete single-turn example
+## Complete single-turn example
 
 ```json
 {
@@ -60,7 +61,7 @@ examples/tasks/files/product_summary/
 
 During the task, the input remains at `inputs/product-brief.md`. A file that the Agent writes to `outputs/summary.md` is stored in the sample as `results/summary.md`.
 
-## 2. Top-level fields
+## Top-level fields
 
 | Field | Required | Description |
 | --- | --- | --- |
@@ -68,7 +69,7 @@ During the task, the input remains at `inputs/product-brief.md`. A file that the
 | `id` | yes | Unique string or integer identifier within the Task list |
 | `prompt` / `question` / `messages` / `user_simulator` | choose one | Single-turn, compatibility single-turn, predefined multi-turn, or dynamic multi-turn |
 | `file_root` | no | Root of the file pack; defaults to the directory that contains the task list |
-| `harness` (or `agent_harness` / `task_agent.harness`) | no | Harness used by the Task Agent: `openclaw`, `codex`, `claude-code`, `hermes`, `opencode`, `deepseek`, or `pi`; default `openclaw`. CLI `--harness` overrides all of them |
+| `harness` (or `agent_harness` / `task_agent.harness`) | no | Harness used by the Task Agent: `openclaw`, `codex`, `claude-code`, `hermes`, `opencode`, `deepseek`, `pi`, or `stirrup`; default `openclaw`. CLI `--harness` overrides all of them |
 | `model` | conditionally required | The Task's own model; if the CLI provides `--model`, the CLI model is used |
 | `files` | no | Declarations for inputs, Context, and the output directory |
 | `runtime` | no | Required environment variables, setup commands, and thinking settings |
@@ -85,9 +86,9 @@ Task Agent settings can also be grouped in one object:
 
 If a task has no `model`, the run must provide at least one `--model`. When `--model` is repeated, each task runs once per model. When the CLI provides models, the task's own `model` is not part of the combinations of that run.
 
-## 3. Conversation modes
+## Conversation modes
 
-### 3.1 Single-turn input
+### Single-turn input
 
 ```json
 {
@@ -99,7 +100,7 @@ If a task has no `model`, the run must provide at least one `--model`. When `--m
 
 `question` behaves the same as `prompt` and exists mainly for older data. New tasks should use `prompt`.
 
-### 3.2 Predefined multi-turn
+### Predefined multi-turn
 
 Each element in `messages` is one user-message turn. Roller sends the elements in order to the same Agent session:
 
@@ -131,7 +132,7 @@ that message while preserving the same container and workspace.
 
 Roller does not infer turns from Markdown headings, separators, or other text markers. A message that contains `## Round 1` or `---` is still a single turn.
 
-### 3.3 User Simulator dynamic multi-turn
+### User Simulator dynamic multi-turn
 
 ```json
 {
@@ -155,7 +156,7 @@ In this mode, the task does not predefine user messages. In each turn, the Conve
 
 `user_simulator` cannot appear together with `prompt`, `question`, or `messages`. Fields and scheduling details are described in [User Simulator and dynamic conversation](/roller/tasks/user-simulator/).
 
-## 4. `file_root`
+## `file_root`
 
 `file_root` is the file-pack root for the current task. Relative paths are resolved from the directory that contains the task list. `file_root` can also be an absolute path, but portable datasets should use relative paths.
 
@@ -178,7 +179,7 @@ Corresponding declaration:
 
 `files.inputs[].source` and `files.output_dir` are both logical paths relative to this root. Roller does not write Agent output back to the host `file_root`, so parallel models cannot overwrite each other's output. Output files are saved under the `results/` directory of each sample.
 
-## 5. Input files
+## Input files
 
 `files.inputs` accepts files or directories:
 
@@ -238,11 +239,11 @@ An input file reaches the model only when the Agent opens it with a tool. To sen
 
 - Each path must be a `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` file that is declared in `files.inputs`, either directly or inside a declared directory. The images are sent in the listed order.
 - The images accompany the first message of the task only. Later messages, including messages after a `new_session` boundary, are sent as text.
-- OpenClaw, Codex, Claude Code, OpenCode, and Pi support this field. A task that uses it with Hermes or DeepSeek is rejected before the run starts. The selected model and API service must accept image input.
+- OpenClaw, Codex, Claude Code, OpenCode, and Pi support this field. A task that uses it with Hermes, DeepSeek, or Stirrup is rejected before the run starts. The selected model and API service must accept image input.
 - ACTF keeps the images on the first user message, and SFT exports them as `<image>` placeholders with top-level `images` entries.
 - The list is part of the Task Bundle identity; therefore changing it makes `--resume` rerun the task.
 
-## 6. Context and system files
+## Context and system files
 
 `files.context` declares Context files for the Harness to load:
 
@@ -283,9 +284,9 @@ Default targets:
 | `agents` | `AGENTS.md` |
 | `skill` / `skills` | `skills/<source-name>` |
 
-The OpenClaw adapter injects Context into `/root/<target>` and `/tmp_workspace/<target>`. Capture policy and content retention rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#3-context-injection-and-capture).
+The OpenClaw adapter injects Context into `/root/<target>` and `/tmp_workspace/<target>`. Capture policy and content retention rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#context-injection-and-capture).
 
-## 7. Output directory
+## Output directory
 
 ```json
 {
@@ -301,7 +302,7 @@ After the task finishes, every safe file and empty directory in this directory i
 
 `files.output_dir` specifies the directory collected from the Agent workspace. The CLI option `--output` specifies the host root directory where the entire run is saved. For example, with `files.output_dir=outputs` and `--output /data/roller-runs --run-name demo`, the Agent's `outputs/report.md` is saved as `/data/roller-runs/demo/samples/.../results/report.md`.
 
-## 8. Runtime
+## Runtime
 
 ```json
 {
@@ -321,7 +322,7 @@ After the task finishes, every safe file and empty directory in this directory i
 | --- | --- |
 | `env` | Host environment variable names the Task requires; the task fails if any is missing or empty |
 | `setup` | Shell commands run in `/tmp_workspace` before the Agent starts |
-| `thinking` | Overrides this task's Harness reasoning/thinking setting; for OpenClaw see [Thinking configuration](/roller/harnesses/openclaw-configuration/#6-thinking-configuration), for Codex see [Thinking configuration](/roller/harnesses/codex-configuration/#6-thinking-configuration), for Claude Code see [Thinking configuration](/roller/harnesses/claude-code-configuration/#6-thinking-configuration) |
+| `thinking` | Overrides this task's Harness reasoning/thinking setting; for OpenClaw see [Thinking configuration](/roller/harnesses/openclaw-configuration/#thinking), for Codex see [Thinking configuration](/roller/harnesses/codex-configuration/#thinking), for Claude Code see [Thinking configuration](/roller/harnesses/claude-code-configuration/#thinking) |
 | `image` | Overrides the container image for this task; primarily generated by bench adapters |
 | `workspace_path` | Overrides this task's absolute workspace path inside the container |
 | `image_build` | Reproducible task-image build definition; Roller builds a missing image before collection |
@@ -336,9 +337,9 @@ the OpenClaw-only `adaptive` and `off`, which has no shared equivalent; other ef
 and validated by the selected model and endpoint. Claude Code 2.1.332 accepts
 `low/medium/high/xhigh/max/ultracode`; Roller maps `ultra` to `ultracode` and rejects
 `off/minimal/adaptive`. The available levels depend on the Harness version, model, and provider; each of them validates the value.
-The Task Agent can use OpenClaw, Codex, Claude Code, Hermes, OpenCode, DeepSeek, Pi, or Stirrup; the User Simulator can also select any of these eight Harnesses in its own `harness` field. Task Agent harnesses may differ between tasks; an explicit `--harness` overrides all of them. The Simulator Harness is selected independently.
+The Task Agent can use OpenClaw, Codex, Claude Code, Hermes, OpenCode, DeepSeek, Pi, or Stirrup; the User Simulator can select any of the first seven in its own `harness` field (Stirrup runs one prompt per task, so it cannot simulate a user). Task Agent harnesses may differ between tasks; an explicit `--harness` overrides all of them. The Simulator Harness is selected independently.
 
-## 9. Path and format validation
+## Path and format validation
 
 Roller performs the following checks before starting Docker:
 
@@ -353,7 +354,7 @@ Roller performs the following checks before starting Docker:
 
 The Task Bundle stage then also checks that files exist and validates type, size, symlinks, and the actual hash.
 
-## 10. Legacy compatibility
+## Legacy compatibility
 
 Roller can still read some older Interns2_data-style fields:
 

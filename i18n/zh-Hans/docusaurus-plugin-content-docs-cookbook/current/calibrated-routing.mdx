@@ -12,9 +12,11 @@ import request from '@site/static/cookbook/code/calibration_request.json?cookboo
 
 正确类别可能不在候选里？见[候选项都不对: 未知类别处理](../unknown-categories/)，对比显式 none 和人工复核门槛。
 
+<Steps>
+
 ## 准备环境与数据
 
-使用包含校准工具的 Valen 源码环境和已经下载好的原生模型，环境配置见[原生推理](/docs/valen/quickstart/)。下载 <a href="/cookbook/valen-cookbook.zip">Cookbook 源码包</a>，然后解压：
+使用包含校准工具的 Valen 源码环境和已经下载好的原生模型，环境配置见[原生推理](/docs/valen/quickstart/)。下载 <a href="/cookbook/valen-cookbook.zip">教程源码包</a>，然后解压：
 
 ```bash
 # /path/to/Valen 是含 pyproject.toml 的 Valen 源码目录
@@ -60,6 +62,8 @@ python calibrated_ticket_routing.py \
 
 脚本调用 `valen.routing.route_choice`，校验模型、校准参数和规则的关联，再给出分流建议。概率未达条件、推理失败或规则要求全部复核时，转入人工队列，不执行账户操作。本例应使用自己拟合的参数；发布的 BANKING77 参数属于另一套 77 意图任务。
 
+</Steps>
+
 <details>
 <summary>查看完整脚本</summary>
 
@@ -79,3 +83,10 @@ python calibrated_ticket_routing.py \
 请求样本用于说明格式，不是评测数据。页面代码与两个 JSON 均直接引用下载包中的同一份源码。
 
 [发布模型实测](/docs/valen/reliability/) · [校准概览](/docs/valen/calibration/) · [指标与缓存协议](https://github.com/Valen-Team/JevalKit/blob/main/docs/reliability.md)
+
+## 接下来读
+
+<Cards>
+<Card title="工单分流" href="/zh-Hans/cookbook/ticket-routing/" icon="book-open">从客户消息生成处理队列、审核决策和优先级。</Card>
+<Card title="候选项都不对: 未知类别处理" href="/zh-Hans/cookbook/unknown-categories/" icon="book-open">用 Valen 的显式 none 候选和人工复核阈值处理未知工单，对比真实预测、漏检、误报及自动处理覆盖率。</Card>
+</Cards>

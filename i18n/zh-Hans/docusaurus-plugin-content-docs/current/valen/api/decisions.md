@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: Decisions
 sidebar_label: POST Decisions
+description: "POST /v1/decisions 的请求与响应参考：一组问题，共用一个 input。"
 ---
 
 import Tabs from '@theme/Tabs';
@@ -297,7 +298,8 @@ POST /v1/decisions
 
 | 状态 | 说明 |
 |---|---|
-| `400` | 上游拒绝请求。 |
+| `400` | 请求被拒绝：请求体不是 JSON、字段缺失或无效，或超出[限制](#限制)。`detail` 指出具体字段或限制，例如 `questions.0.predicate.instructions: Field required`。 |
+| `403` | 当前凭据无权使用该模型 ID，例如 ID 不存在；`detail` 为 `model is not allowed for this credential`。 |
 | `429` | 触发限流，请稍后重试。 |
 
 协议参考：[OpenAI Decisions](https://developers.openai.com/api/docs/guides/decisions).

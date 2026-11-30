@@ -1,16 +1,17 @@
 ---
 title: "OpenCode Harness guide"
+description: "Pull or build the OpenCode image, connect it to a streaming Chat Completions service with tool calls, run one task, then set context, steps, tools and image input."
+mdx:
+  format: mdx
 ---
 
 # OpenCode Harness guide
 
-The OpenCode Harness runs tasks through OpenCode Agent when they need file editing, shell commands, or local-image inspection. It connects to an OpenAI Chat Completions service with streaming and tool-call support. This guide follows the order needed for a first run: image, API, Harness-specific flags, sessions, and outputs.
+The OpenCode Harness runs tasks through OpenCode Agent when they need file editing, shell commands, or local-image inspection. It connects to an OpenAI Chat Completions service with streaming and tool-call support.
 
 Roller currently pins [OpenCode](https://opencode.ai/docs/cli/) 1.19.6. For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-For a first run, complete sections 1 through 3 and run the example command. Read the later sections on Harness-specific flags, sessions, and trajectories when those features are needed.
-
-## 1. Scope
+## When to use it
 
 Use the OpenCode Harness when a task needs:
 
@@ -21,7 +22,14 @@ Use the OpenCode Harness when a task needs:
 
 Pass first-turn images through `files.attach_images`. Subagents are available with native tools and call capture. Long tasks need a sufficiently large context window because automatic compaction is disabled.
 
-## 2. Image preparation
+## Prerequisites
+
+- Roller installed, and a working Docker daemon or a [remote sandbox](#remote-sandbox).
+- An OpenAI Chat Completions service with streaming and tool-call support, with its API address, an API key, and a model ID.
+
+<Steps>
+
+## Prepare the image
 
 Pull the prebuilt image and give it the name Roller uses by default:
 
@@ -30,19 +38,24 @@ docker pull ghcr.io/valen-team/roller-opencode:1.19.6
 docker tag ghcr.io/valen-team/roller-opencode:1.19.6 roller-opencode:1.19.6
 ```
 
-The prebuilt image is `linux/amd64`. To build the image yourself instead, run this from the Roller repository root:
+The prebuilt image is `linux/amd64`. The image contains the pinned OpenCode release and its runtime dependencies. The host does not need Node.js, Bun, or OpenCode.
+
+<details>
+<summary>Build the image yourself</summary>
+
+Run this from the Roller repository root:
 
 ```bash
 docker build -t roller-opencode:1.19.6 docker/opencode
 ```
 
-The image contains the pinned OpenCode release and its runtime dependencies. The host does not need Node.js, Bun, or OpenCode. After the build, configure the API address, API key, and model ID in section 3.
-
 The default base image is `python:3.12-slim-bookworm`, with Linux x86_64 and aarch64 support. For another base image, npm registry, or Debian mirror, see [Docker builds and package mirrors](/roller/start/docker-builds/).
 
-## 3. Environment variables and API
+</details>
 
-The OpenCode Harness connects to an OpenAI Chat Completions service with streaming and tool-call support. A first run requires an API address, an API key, and a model ID.
+## Configure the model API
+
+The OpenCode Harness reads three settings:
 
 | Setting | Default source | CLI override |
 | --- | --- | --- |
@@ -50,13 +63,17 @@ The OpenCode Harness connects to an OpenAI Chat Completions service with streami
 | API key | `OPENAI_API_KEY` | `--opencode-api-key-env`, or `--api-key-env` for a single-Harness run |
 | Model ID | The task `model` or `--model` | Sent to the API unchanged, with the internal `roller/` provider prefix added by OpenCode |
 
-The value of `--opencode-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to public configuration.
-
-Replace `...`, the API address, and `model-id` with values from the model service. The following command runs a single task so that the configuration can be checked before a larger run:
+The value of `--opencode-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to public configuration. Store it in a host variable:
 
 ```bash
 export ROLLER_OPENCODE_KEY='...'
+```
 
+## Run one task
+
+Replace `...` above, the API address, and `model-id` with values from the model service. The command runs a single task so that the configuration can be checked before a larger run:
+
+```bash
 roller collect \
   --harness opencode \
   --tasks examples/tasks/tasks.jsonl \
@@ -69,9 +86,18 @@ roller collect \
   --run-name opencode-demo
 ```
 
-## 4. OpenCode-specific flags {#opencode-cli-flags}
+After the command finishes, check:
 
-This table lists OpenCode-specific runtime flags only. See section 3 for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
+1. `info.json` in the run directory has `state` set to `finished`.
+2. The sample `info.json` has `status` set to `ok`.
+3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
+4. If the task creates files, the expected files exist under `results/`.
+
+</Steps>
+
+## OpenCode-specific flags {#opencode-cli-flags}
+
+This table lists OpenCode-specific runtime flags only. See [Configure the model API](#configure-the-model-api) for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
 
 | Option | Default / behavior |
 | --- | --- |
@@ -88,13 +114,38 @@ This table lists OpenCode-specific runtime flags only. See section 3 for API add
 
 The same settings apply when OpenCode is the Task Agent or User Simulator. After changing the image, API address, context window, step limit, or tool selection, use a new `--run-name` to avoid a conflict with the previous run configuration.
 
-## 5. Multimodal capabilities
+## Remote sandbox {#remote-sandbox}
+
+A single-agent OpenCode task list can run in a remote sandbox instead of a Docker container. `--sandbox-provider NAME --sandbox-template NAME` select the provider and its prebuilt template; `e2b` ships with Roller behind the `e2b` extra, and other providers register under the `roller.sandbox_providers` entry point.
+
+<Steps>
+
+1. Install the provider. For E2B, run `python -m pip install 'roller-agent[e2b]'` in Python 3.11 or later and set `E2B_API_KEY`.
+2. Prepare the template as the [OpenCode runtime guide](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/README.md) describes: the pinned OpenCode CLI 1.19.6 and its plugin dependencies, and the collector's `roller-agent` version on its Python path.
+3. Set `files.input_mode` to `copy` for tasks with explicit inputs.
+4. Run the task list:
+
+   ```bash
+   roller collect --tasks tasks.jsonl --harness opencode --model "$MODEL" \
+     --opencode-api-base "$MODEL_API_BASE" \
+     --sandbox-provider e2b --sandbox-template "$TEMPLATE"
+   ```
+
+</Steps>
+
+Roller copies the task outputs to `results/`, the native session to `trace.jsonl` and its ACTF conversion to `trace_ACTF.json`, and records the template version under `provenance` in the sample's `info.json`. The sandbox must reach the model endpoint, directly or through the provider's optional `route_http`. `--wire-trace full --capture-calls` also records the model requests and responses. For `--token-ids`, use a Chat Completions endpoint that returns token IDs and that the collector can also reach.
+
+Tasks with a `user_simulator` or their own Docker image, `--bench` and `--keep-container-on-error` are not available in a remote sandbox. The [remote sandbox quickstart](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/remote-sandbox-codex-opencode) runs one task with Codex and with OpenCode, starting from dry runs that need no sandbox credentials.
+
+## Multimodal input
 
 OpenCode can use `bash`, `read`, `write`, `edit`, `apply_patch`, `glob`, and `grep`. Vision-capable models and services can open local images through `read`. For a text-only model, disable the image-input declaration with `--no-opencode-vision`.
 
 Images enter the workspace through `files.inputs`, and `read` produces image attachments. Image results are preserved in the native trace, ACTF, and multimodal SFT. Task `messages[].content` currently accepts strings only and cannot contain image blocks directly. To send an input image with the first user message, list it in [`files.attach_images`](/roller/tasks/task-format/). It requires `--opencode-vision`, which is on by default.
 
-## 6. Sessions and workspace
+## Sessions and trajectories
+
+### Sessions and workspace
 
 Each Agent or Simulator runs in an isolated container and does not read the host OpenCode configuration. Inputs are read-only, Context files are copied to their declared task paths, and output files are collected into the sample `results/` directory.
 
@@ -104,7 +155,9 @@ Collection does not automatically share sessions, update OpenCode, or enable MCP
 
 `--opencode-native-tools` permits the remaining tools of the native registry, including network tools. Subagents stay tied to `--capture-calls`, and the Explore subagent keeps its `bash/read/glob/grep` profile. See [Harness tool availability](/roller/harnesses/tool-availability/).
 
-## 7. Trajectories and request recording
+OpenCode sessions already on a machine, outside a collection, become a run with `roller import --harness opencode`; see [Session import](/roller/traces/import/) and the [OpenCode local import walkthrough](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/opencode-local-import).
+
+### Trajectory files
 
 A run produces three main trajectory files:
 
@@ -118,33 +171,16 @@ Image attachments are preserved in ACTF and multimodal SFT. Tool definitions are
 
 Incomplete sessions, empty replies, API errors, truncated replies, corrupt traces, or tool definitions that change unexpectedly are not marked successful. A timeout stops the container and recovers available trajectories and files. When the journal records a context overflow or a tool that is still running, ACTF keeps the observed turns and marks the trajectory unavailable for SFT.
 
-## 8. First-run check
+## Troubleshooting
 
-For a first run, use one simple task and then check:
+<Symptoms>
 
-1. `info.json` in the run directory has `state` set to `finished`.
-2. The sample `info.json` has `status` set to `ok`.
-3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
-4. If the task creates files, the expected files exist under `results/`.
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| The endpoint does not support streaming or tool calls | The OpenCode Harness requires streaming Chat Completions with tool calls | Use a compatible model service |
+| A trajectory fails | Incomplete sessions, empty replies, API errors, truncated replies, missing or changed tool definitions, and corrupt JSONL all fail | Inspect `trace.jsonl` to locate the cause |
+| Long tasks exceed the context window | Automatic compaction is disabled | Raise `--opencode-context-length` to match the actual capability of the service |
+| Task execution times out | The container is stopped and the available artifacts are recovered | Adjust `--timeout` or `--opencode-max-steps` as needed |
+| `--wire-trace full` fails to start | `full` needs an explicit API address and host networking | Set an explicit API address and keep `--network host` enabled |
 
-## 9. Common issues
-
-**(1) The endpoint does not support streaming or tool calls**
-
-The OpenCode Harness requires streaming Chat Completions with tool calls. Use a compatible model service.
-
-**(2) A trajectory fails**
-
-Incomplete sessions, empty replies, API errors, truncated replies, missing or changed tool definitions, and corrupt JSONL all fail. Inspect `trace.jsonl` to locate the cause.
-
-**(3) Long tasks exceed the context window**
-
-Automatic compaction is disabled. Raise `--opencode-context-length` to match the actual capability of the service.
-
-**(4) Task execution times out**
-
-The container is stopped and the available artifacts are recovered. Adjust `--timeout` or `--opencode-max-steps` as needed.
-
-**(5) `--wire-trace full` fails to start**
-
-Set an explicit API address and keep `--network host` enabled.
+</Symptoms>

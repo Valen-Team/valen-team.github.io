@@ -4,24 +4,60 @@ description: 运行原有文本、图片和视频抽帧示例。
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/api_quickstart.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 本教程迁移旧 API Notebook：发送修改收货地址的文本、识别图片中的动物群体、判断视频中间帧里的酱汁颜色。输出包含命名答案和真实抽帧位置。完整业务流程分别在后面的三个应用教程维护。
 
+## 工作原理
+
 HTTP 客户端使用 **Decisions**。图片以 data URL 传入；视频示例先抽帧再发送图片，不代表托管 API 支持直接视频推理。仅在所选服务需要认证时设置 `VALEN_API_KEY`。
 
-## 安装与输入
+示例输入，取自 `samples.json`：
 
-Python 3.11+。先下载小型源文件包并解压，然后安装所需依赖：
+<CookbookSample id="ticket" />
+
+## 运行
+
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/api_quickstart.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+</TabItem>
+</Tabs>
+
+### 下载媒体文件
 
 明确执行后才获取以下小素材（图片约 58 KB，视频约 395 KB）；也可将有权使用的同名文件放在 `--asset-dir` 指定目录。
 
@@ -30,22 +66,27 @@ curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
 
-<CookbookSample id="ticket" />
-
-## 运行
-
-`caches/api_quickstart.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+### 用录制的回答运行
 
 ```bash
 python api_quickstart.py --asset-dir . --output result.json
+```
+
+输出的答案与[输出](#输出)一节中的录制结果相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)；最后一条命令改用已有的本地 HTTP 部署：
+
+```bash
 python api_quickstart.py --replay off --model valen-2b --asset-dir . --output result.json
 # 改用已有的本地 HTTP 部署：
 python api_quickstart.py --replay off --base-url http://127.0.0.1:8000/v1 --model valen --asset-dir . --output result.json
 ```
 
-本地 ONNX 也可直接运行：把参数改为 `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX`，并先安装 `valen-sdk[onnx,video]==0.5.0`。GGUF 服务通过 `--backend remote` 接入；不能把 GGUF 文件传给 `Valen.local`。
+</Steps>
 
-## 完整可执行代码
+## 代码
 
 <CodeBlock language="python" title="api_quickstart.py">{source}</CodeBlock>
 
@@ -59,14 +100,25 @@ python api_quickstart.py --replay off --base-url http://127.0.0.1:8000/v1 --mode
 
 </details>
 
-## 真实验证结果
+## 输出
 
 <CookbookEvidence id="api-quickstart" />
 
 这里记录的是指定版本与后端的实测，不意味着默认公共服务的模型版本、分数或速度完全相同。业务阈值单元测试使用构造响应，真实模型执行单独记录，二者不互相替代。
+
+## 改成你自己的
+
+- 本地 ONNX 也可直接运行：把参数改为 `--backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX`，并先安装 `valen-sdk[onnx,video]==0.5.0`。GGUF 服务通过 `--backend remote` 接入；不能把 GGUF 文件传给 `Valen.local`。
 
 ## 素材、许可与相关文档
 
 代码与作者编写的 JSON 文本样例采用 <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>。工单为虚构示例。`sheep.jpg` 与 `momos.mp4` 来自 [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench) 的评测样本：`sheep.jpg` 是 A-OKVQA 验证集中的 COCO 图片（`visualdecisionbench_image:000196`），`momos.mp4` 是 LLaVA-Video-178K 收录的 YouTube 视频 `HlDfIuavPjg`（`visualdecisionbench_video:000110`）。二者沿用上游条款：COCO 图片遵循其 Flickr 作者的条款，视频遵循 YouTube 条款。Apache-2.0 代码许可适用于代码与文本样例。
 
 [Decisions API](/zh-Hans/docs/valen/api/decisions/) · [SystemOne API](/zh-Hans/docs/valen/api/systemone/) · [ONNX / SDK](/zh-Hans/docs/valen/onnx/) · [Native deployment](/zh-Hans/docs/valen/quickstart/) · [GGUF deployment](/zh-Hans/docs/valen/gguf/) · [Evaluation](/zh-Hans/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## 接下来读
+
+<Cards>
+<Card title="本地推理基础" href="/zh-Hans/cookbook/local-inference/" icon="book-open">使用离线原版或 ONNX 模型运行两种协议。</Card>
+<Card title="工单分流" href="/zh-Hans/cookbook/ticket-routing/" icon="book-open">从客户消息生成处理队列、审核决策和优先级。</Card>
+</Cards>

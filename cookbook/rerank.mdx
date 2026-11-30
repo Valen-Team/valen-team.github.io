@@ -4,6 +4,8 @@ description: Ask whether each retrieved help-center passage answers the customer
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/rerank.py?cookbook-source';
 import data from '@site/static/cookbook/code/rerank_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/rerank.json?cookbook-source';
@@ -20,15 +22,58 @@ Code sorts by probability and answers from the top passage when it reaches 0.7. 
 
 ## Run it
 
-Download the bundle once. The recorded answers in `caches/rerank.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/rerank.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### Run with the recorded answers
+
+```bash
 python rerank.py
+```
+
+This prints the same output as the [Output](#output) section below.
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers:
+
+```bash
 python rerank.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## Code
 
@@ -51,3 +96,10 @@ Keyword order puts the right passage first for two of three questions; after rer
 
 - Replace `retrieve` with your BM25 or embedding search; keep `k` small, since every passage is one request.
 - Valen ranks only what retrieval returns. When the right passage is missing, no score reaches 0.7, which is the signal to escalate.
+
+## Next recipes
+
+<Cards>
+<Card title="Check claims against their citations" href="/cookbook/citation-check/" icon="book-open">Two predicates per claim separate supported, contradicted and unsupported claims; the ones the source does not settle go to an editor.</Card>
+<Card title="Guardrails for LLM replies" href="/cookbook/llm-guardrails/" icon="book-open">One predicate per policy rule decides whether an LLM's draft reply is sent, blocked, reviewed or regenerated.</Card>
+</Cards>

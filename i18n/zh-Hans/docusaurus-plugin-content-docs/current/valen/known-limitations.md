@@ -2,6 +2,8 @@
 title: 已知弱点
 sidebar_label: 已知弱点
 description: Valen 在哪些情形下回答不可靠（基于公开 benchmark 的测量），以及每种情形该怎么改写。
+mdx:
+  format: mdx
 ---
 
 # 已知弱点
@@ -46,4 +48,9 @@ Valen-Decision-1.5 在各个尺寸上都能以 96–100% 的准确率套用最�
 
 如果问题写得清楚、state 也完整，回答却明显错了，而且置信度很高，请在 [Valen-Team/Valen](https://github.com/Valen-Team/Valen/issues) 提 issue，附上请求内容、得到的回答和你期望的回答。
 
-下一步：[问题写法](./question-design.md) · [Agent skill](./agent-skill.md)
+## 下一步
+
+<Cards>
+<Card title="写好问题" href="/zh-Hans/docs/valen/question-design/" icon="list-checks">从一开始就避开这些情形的写法。</Card>
+<Card title="Agent skill" href="/zh-Hans/docs/valen/agent-skill/" icon="bot">让编程 agent 来设计问题。</Card>
+</Cards>

@@ -1,12 +1,17 @@
 ---
 title: Validation, performance and versions
+description: What each backend was measured on, how fast and how large it ran on one CPU host, and which checks back every release.
 ---
 
 import {PerformanceTable, ServerTimingTable, BackendCapabilities, NumericalTable, RecipeConsistencyTable, GgufTable, VersionSummary} from '@site/src/components/CookbookValidation';
 
 # Measured scope, not a generic speed promise
 
-Validated on **10 November 2026** with **Valen-Decision-1.5**. This page reads the version manifest, performance rows, comparisons and capability matrix directly from their machine-readable sources. The benchmark uses real Valen-Decision-1.5-0.8B weights with a small fixed text case and synthetic diagnostic image/video inputs. These are not representative task-accuracy or production-load benchmarks.
+Validated on **10 November 2026** with **Valen-Decision-1.5**. This page reads the version manifest, performance rows, comparisons and capability matrix directly from their machine-readable sources. The benchmark uses real Valen-Decision-1.5-0.8B weights with a small fixed text case and synthetic diagnostic image/video inputs.
+
+:::note[Scope]
+These are not representative task-accuracy or production-load benchmarks.
+:::
 
 <VersionSummary />
 
@@ -14,7 +19,7 @@ Validated on **10 November 2026** with **Valen-Decision-1.5**. This page reads t
 
 ## Same-host CPU measurements
 
-All rows below came from **one benchmark run in one dedicated cluster allocation**: Intel Xeon Platinum 8558, Linux x86-64, 16 allocated cores with four CPU threads per server, no GPU in use. Native and ONNX use FP32; GGUF uses Q8_0 backbone weights with an F32 vision file, so its memory/latency tradeoff includes a precision difference. The source model revision is `ae8bdf7606c0dbd627301174c9cb800240fb4ec7`.
+All rows below came from **one benchmark run on one dedicated allocation**: a Linux x86-64 server CPU, 16 allocated cores with four CPU threads per server, no GPU in use. Native and ONNX use FP32; GGUF uses Q8_0 backbone weights with an F32 vision file, so its memory/latency tradeoff includes a precision difference. The source model revision is `ae8bdf7606c0dbd627301174c9cb800240fb4ec7`.
 
 Each backend/modality gets a fresh server process, one cold request, two additional warmups and seven measured sequential requests, and every measured answer must equal the cold answer. p50/p95 use linear interpolation on sorted samples. Concurrency is **one**; this is latency, not throughput. Startup includes interpreter/runtime imports, model initialization and health readiness; ONNX initializes its graph sessions during the first request, so its cold requests are slower than its warm ones. OS page caches were **not cleared**: “cold” means process-cold, not disk-cold.
 
@@ -87,7 +92,7 @@ Each request was sent with JPEG and PNG images to the GGUF runtime build for Val
 | Real model, complete tutorials | `local_inference.py` on native and ONNX, four HTTP scripts on the production ONNX service and on the GGUF runtime: 10 successful CLI executions | End-to-end sample workflows and actual business outputs |
 | Publication | Checked separately after deployment | A build or local test alone is not a live-publication pass |
 
-Fast synthetic mapping checks run in the main repository CI. Website CI tests source/output hashes, builds both languages and checks links. Code/sample changes invalidate the stored real-execution hashes until rerun. Before a relevant model/runtime/SDK release, run the real checks on cluster caches and validate the pinned release evidence; CI does not download model weights. See the [release and reproduction procedure](https://github.com/Valen-Team/Valen/blob/main/scripts/validation/README.md).
+Fast synthetic mapping checks run in the main repository CI. Website CI tests source/output hashes, builds both languages and checks links. Code/sample changes invalidate the stored real-execution hashes until rerun. Before a relevant model/runtime/SDK release, run the real checks on cached model weights and validate the pinned release evidence; CI does not download model weights. See the [release and reproduction procedure](https://github.com/Valen-Team/Valen/blob/main/scripts/validation/README.md).
 
 The SDK check scripts count an invalid case as passed only when the service answers with HTTP 4xx. Both SDKs now reject `duplicate-names` and `numeric-choice` before sending, so their reports list those two cases as not passed; the services return HTTP 400 for both in the contract fixture. Three earlier benchmark attempts on a shared login node are preserved: native video failed until torchcodec was installed, the FFmpeg library path was incomplete in the second, and the third was interrupted when the overloaded node was rebooted. The published rows come from the single dedicated run above.
 

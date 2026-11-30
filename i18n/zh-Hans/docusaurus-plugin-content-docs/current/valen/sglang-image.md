@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: SGLang 镜像部署
 sidebar_label: SGLang 镜像
+description: "构建一个包含 SGLang 运行时和 Valen 插件的 Docker 镜像，用一张 GPU 提供 HTTP 服务。"
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,15 +11,19 @@ import TabItem from '@theme/TabItem';
 
 # 使用 SGLang 镜像部署
 
-使用包含 SGLang 运行时和 Valen 插件的 Docker 镜像，启动本地 HTTP 服务。
+镜像基于官方 SGLang 0.5.23 运行环境（`lmsysorg/sglang:v0.5.23`）构建，包含服务运行环境，模型权重在首次启动时下载。想把插件装进已有的 SGLang 环境，见[插件部署](./sglang-plugin.md)。
 
-## 环境要求
+:::info[开始之前]
+- Linux x86-64、支持 FA3 的 NVIDIA GPU和兼容的 CUDA 驱动。
+- 安装了 Buildx 和 NVIDIA Container Toolkit 的 Docker。
+- 用于构建镜像的 [Valen 源码](https://github.com/Valen-Team/Valen)。
+:::
 
-Linux x86-64、支持 FA3 的 NVIDIA GPU（如 H100、H200）、兼容的 CUDA 驱动，以及安装 Buildx 和 NVIDIA Container Toolkit 的 Docker。镜像基于官方 SGLang 0.5.23 运行环境（`lmsysorg/sglang:v0.5.23`）构建。
+<Steps>
 
 ## 构建镜像
 
-获取 [Valen 源码](https://github.com/Valen-Team/Valen)，在仓库根目录构建 `valen-sglang:0.1.0-dev3`。镜像包含服务运行环境，模型权重在首次启动时下载。
+在 Valen 仓库根目录构建 `valen-sglang:0.1.0-dev3`：
 
 ```bash
 docker buildx build --platform linux/amd64 --load \
@@ -30,13 +35,6 @@ docker buildx build --platform linux/amd64 --load \
 
 启动容器后等待模型加载完成。示例将 Hugging Face 缓存挂载到宿主机，后续启动可复用权重。
 
-| 参数 | 默认示例 | 用途 |
-| --- | --- | --- |
-| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub 模型名或完整模型目录 |
-| `--served-model-name` | `valen` | 请求中的模型名 |
-| `--dtype` | `bfloat16` | 以 BF16 加载骨干网络，即发布权重的运行精度。不加时骨干可能按 FP32 加载，显存占用翻倍；Valen-Decision-1.5-27B 的 BF16 权重约 54 GB |
-| 端口映射 | `127.0.0.1:30000:30000` | 从本机访问服务 |
-
 ```bash
 docker run --rm --gpus device=0 --ipc=host \
   -p 127.0.0.1:30000:30000 \
@@ -47,6 +45,13 @@ docker run --rm --gpus device=0 --ipc=host \
   --dtype bfloat16 \
   --host 0.0.0.0 --port 30000
 ```
+
+| 参数 | 默认示例 | 用途 |
+| --- | --- | --- |
+| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub 模型名或完整模型目录 |
+| `--served-model-name` | `valen` | 请求中的模型名 |
+| `--dtype` | `bfloat16` | 以 BF16 加载骨干网络，即发布权重的运行精度。不加时骨干可能按 FP32 加载，显存占用翻倍；Valen-Decision-1.5-27B 的 BF16 权重约 54 GB |
+| 端口映射 | `127.0.0.1:30000:30000` | 从本机访问服务 |
 
 ## 发送请求
 
@@ -225,8 +230,22 @@ print(response.json()["answers"])
 </TabItem>
 </Tabs>
 
+</Steps>
+
 ## 支持范围
 
-完整 Valen Qwen3.5 Mixer 检查点，`shared_state` 执行，单 GPU，TP=PP=1。支持文本和图片判断、选择与评分：Choice 为 1–255 个候选，Score 为 2–255 个有序等级。Valen-Decision-1.5 检查点还支持 bbox 定位题，在一张输入图片中定位所描述的对象。在 Valen-Decision-1.5 0.8B 和 2B 上，服务返回的结果与原生模型的差异不超过 0.02。视频可先提取画面帧，再作为图片输入。
+- **检查点：** 完整 Valen Qwen3.5 Mixer 检查点，`shared_state` 执行，单 GPU，TP=PP=1。
+- **问题类型：** 支持文本和图片的判断、选择与评分：Choice 为 1–255 个候选，Score 为 2–255 个有序等级。Valen-Decision-1.5 检查点还支持 bbox 定位题，在一张输入图片中定位所描述的对象。
+- **视频：** 先提取画面帧，再作为图片输入。
+- **与原生模型一致：** 在 Valen-Decision-1.5 0.8B 和 2B 上，服务返回的结果与原生模型的差异不超过 0.02。
 
 问题与答案结构见 [SystemOne](./api/systemone.md) 和 [Decisions](./api/decisions.md)。
+
+## 下一步
+
+<Cards>
+<Card title="Decisions API" href="/zh-Hans/docs/valen/api/decisions/" icon="file-text">请求使用 input 和问题列表时的问题与答案字段。</Card>
+<Card title="System One API" href="/zh-Hans/docs/valen/api/systemone/" icon="file-text">请求使用 state 和按 ID 索引的问题时的问题与答案字段。</Card>
+<Card title="Bbox 问题" href="/zh-Hans/docs/valen/bbox/" icon="zap">在图片中定位所描述的对象并返回边框。</Card>
+<Card title="使用概率" href="/zh-Hans/docs/valen/probabilities/" icon="chart-column">把服务返回的概率变成阈值和人工复核规则。</Card>
+</Cards>

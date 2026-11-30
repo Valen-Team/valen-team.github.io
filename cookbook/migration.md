@@ -1,5 +1,6 @@
 ---
 title: Migration map
+description: Where each part of the four earlier notebooks now lives, and what was kept, merged or dropped.
 ---
 
 # Ownership and migration map

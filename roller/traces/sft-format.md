@@ -1,5 +1,6 @@
 ---
 title: "SFT data format"
+description: "The SFT record Roller writes for a trajectory: its fields, compaction segments, multimodal records, integrity checks and file locations."
 ---
 
 # SFT data format
@@ -11,7 +12,7 @@ Run-root `sft.jsonl` keeps the original linear-record format and contains one
 line per eligible linear sample. Compaction segments are separate, opt-in
 records; they are never mixed into the legacy run dataset.
 
-## 1. Top-level structure
+## Top-level structure
 
 A text-only linear SFT record has exactly `messages` and `tools` at the top level:
 
@@ -79,9 +80,24 @@ captured root Calls supply the prompt and response used to build and verify each
 record. The two sources can differ; therefore a native hint alone never supplies
 SFT content.
 `info.json` records each segment path, sequential `window_index`,
-`boundary_source` (`initial`,
-`native_boundary`, or `observed_context_change`), optional native
-`boundary_event_id`, and first/last Call IDs.
+`boundary_source` (`initial`, `native_boundary`, `observed_context_change`,
+or `summary_request`), optional native `boundary_event_id`, and first/last
+Call IDs.
+
+A window that starts because the captured prompt stopped continuing the
+previous window, `observed_context_change`, also records `window_break`, the
+continuation condition that failed:
+
+| `window_break.reason` | Meaning |
+| --- | --- |
+| `tools_changed` | The tool definitions differ from those of the previous window |
+| `message_differs` | A message the previous window held is replayed differently. `message_index` and `role` name the first such message, and `difference` says where: `image` (its image parts), `text`, `tool_calls`, `reasoning`, `missing` (the new prompt ends before it) or `other` |
+| `assistant_beyond_prefix` | The new prompt holds an assistant message after the previous window; `message_index` names it |
+| `after_summary_request` | The previous window was a summary request, which is always a window of its own |
+
+A Harness that replays an earlier image differently, dropped, replaced by a
+placeholder, re-encoded, or moved between the tool message and the user message
+after it, shows up as `message_differs` with `difference: image`.
 Root Calls are bound to ACTF main steps in order. Codex and OpenClaw send
 compaction summary requests under the main identity; such a Call is skipped only
 when it does not match the next main step and the following native compaction
@@ -92,7 +108,7 @@ start a new segment; a segment keeps the IDs from its latest prompt.
 Opaque prompt content, such as encrypted reasoning, makes SFT export for the
 compacted sample unavailable rather than silently changing the model input.
 
-### 1.1 Multimodal records
+### Multimodal records
 
 When a user message or tool result carries an image that the ACTF layer captured
 losslessly as base64 bytes, that message uses a standard OpenAI multimodal content
@@ -145,7 +161,7 @@ The following rules apply:
 - `roller export --format sft` and `--format xtuner` still upgrade legacy on-disk
   runs written with `<image>` placeholders and a top-level `images` list.
 
-## 2. Message rules
+## Message rules
 
 - The first message is always `system`. When no system prompt was captured,
   `content` is `""`.
@@ -161,7 +177,7 @@ The following rules apply:
 - `tools` keeps captured tool definitions. Codex preserves the native Responses list (flat functions, namespaces, custom grammars, and built-in tools), including unused tools and all original schema fields; consumers must support this format. Other Harnesses keep the existing nested function representation. Codex requires captured definitions even when no tools were called; a missing capture is never replaced with an empty list.
 - Codex custom calls use `{"id":"...","type":"custom","custom":{"name":"...","input":"original string"}}`. Function/custom call namespace fields are preserved. Changing schemas or programmatic `additional_tools` items retain their exact snapshots in ACTF and make SFT explicitly unavailable.
 
-## 3. ACTF mapping
+## ACTF mapping
 
 | ACTF | SFT |
 | --- | --- |
@@ -177,7 +193,7 @@ and `details` do not enter SFT. The text of a tool error is retained unchanged.
 GPT Responses encrypted reasoning does not enter the training data. Only the
 visible reasoning summary in ACTF enters `reasoning_content`.
 
-## 4. Data integrity
+## Data integrity
 
 The exporter requires:
 
@@ -228,7 +244,7 @@ ACTF but cannot form multimodal SFT, because export never reads files or
 accesses the network. The sample therefore retains raw/ACTF and records SFT as
 unavailable.
 
-## 5. File locations
+## File locations
 
 ```text
 <run>/
@@ -247,7 +263,7 @@ For a User Simulator rollout, the Task Agent SFT is in the root sample. The
 simulated user's own SFT is at `user_simulator/trace_SFT.json`. Run-level
 `sft.jsonl` aggregates only the Task Agent.
 
-## 6. Parallel tool result ordering
+## Parallel tool result ordering
 
 Tools called in one assistant message may finish in any order. SFT export pairs results by `tool_call_id` and emits tool messages in that assistant message's `tool_calls` array order. It does not sort by tool name or lexicographic ID, or move results across steps. Duplicate, missing, unmatched and name-mismatched results still fail conversion.
 

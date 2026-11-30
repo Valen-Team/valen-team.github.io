@@ -1,11 +1,13 @@
 ---
 title: "SkillsBench"
+description: "准备 SkillsBench v1.1，用 OpenCode Harness 运行 with-skill 与 no-skill 两组实验，并查看 verifier 评分。"
+mdx:
+  format: mdx
 ---
 
 # SkillsBench
 
-Roller 支持运行 SkillsBench 的 `with-skill` 和 `no-skill` 两组实验。上游数据位于
-<https://github.com/benchflow-ai/skillsbench>。
+Roller 支持运行 SkillsBench 的 `with-skill` 和 `no-skill` 两组实验。上游数据位于 [benchflow-ai/skillsbench](https://github.com/benchflow-ai/skillsbench)。
 
 v1.1 共 87 题，每题均由仓库内的 `verifier/test.sh` 评分，不调用 LLM judge。上游
 README 中的 GPT-5.5 指被测 Agent。仅当 `collect --model` 指向 GPT-5.5 服务时，结果才能与
@@ -13,16 +15,35 @@ README 中的 GPT-5.5 指被测 Agent。仅当 `collect --model` 指向 GPT-5.5 
 
 ## 准备并运行
 
+<Steps>
+
+### 准备 SkillsBench
+
+下载并校验 SkillsBench v1.1，然后构建 Roller OpenCode 基础镜像：
+
 ```bash
-# 下载并校验 SkillsBench v1.1，然后构建 Roller OpenCode 基础镜像。
 scripts/prepare-skillsbench.sh "$PWD/.benchmarks/skillsbench-v1.1"
 export SKILLSBENCH_ROOT="$PWD/.benchmarks/skillsbench-v1.1"
+```
 
+`prepare-skillsbench.sh` 接受任意持久化目录。目录不存在时，脚本下载 v1.1；目录已存在时，脚本仅校验 commit，不改动数据。脚本还会构建 `roller-opencode:1.19.6`，且不会读取或写入 API key。如需手工准备，请检出 SkillsBench 的 `v1.1` tag，再构建 `docker/opencode`。
+
+正式对比请固定在 `v1.1` tag，对应 commit `b63b7b2850226b6aa4fb5929a8c1ac7bc4d9a6af`。
+
+### 设置模型服务
+
+将示例 API 地址、key 和模型 ID 替换为模型服务商提供的值：
+
+```bash
 export MODEL_API_BASE_URL=https://api.example.com/v1
 export MODEL_API_KEY=replace-with-your-api-key
 export ROLLER_RUN_ROOT="$PWD/runs/skillsbench"
 mkdir -p "$ROLLER_RUN_ROOT"
+```
 
+### 运行两组实验
+
+```bash
 roller collect --bench skillsbench --bench-root "$SKILLSBENCH_ROOT" \
   --bench-variant with-skill --model example-model \
   --opencode-api-base "$MODEL_API_BASE_URL" \
@@ -36,26 +57,14 @@ roller collect --bench skillsbench --bench-root "$SKILLSBENCH_ROOT" \
   --output "$ROLLER_RUN_ROOT" --run-name no-skill
 ```
 
-`prepare-skillsbench.sh` 接受任意持久化目录。目录不存在时，脚本下载 v1.1；目录已存在时，
-脚本仅校验 commit，不改动数据。脚本还会构建 `roller-opencode:1.19.6`，且不会读取或写入
-API key。如需手工准备，请检出 SkillsBench 的 `v1.1` tag，再构建
-`docker/opencode`。
+:::tip[先跑一题]
+建议先添加 `--bench-task-id 3d-scan-calc` 运行一题，确认模型、镜像和输出目录均正常。`--bench-category` 与 `--bench-task-id` 可以重复传入。对于较慢的模型，可用 `--bench-timeout-multiplier 2` 同时延长 Agent 和 verifier 的时间上限。
+:::
 
-运行前，请将示例 API 地址、key 和模型 ID 替换为模型服务商提供的值。
+<details>
+<summary>改用 YAML 描述这两次运行</summary>
 
-两条 `collect` 命令会在各自的 run 目录写入 `tasks.jsonl` 和 `bench-report.json`。
-SkillsBench 默认每题运行 3 次，每个 OpenCode turn 最多 100 步，单次模型响应最多
-32768 tokens。可用 `--samples`、`--opencode-max-steps` 和
-`--opencode-output-tokens` 修改这些值。
-
-正式对比请固定在 `v1.1` tag，对应 commit
-`b63b7b2850226b6aa4fb5929a8c1ac7bc4d9a6af`。建议先添加
-`--bench-task-id 3d-scan-calc` 运行一题，确认模型、镜像和输出目录均正常。
-`--bench-category` 与 `--bench-task-id` 可以重复传入。对于较慢的模型，可用
-`--bench-timeout-multiplier 2` 同时延长 Agent 和 verifier 的时间上限。
-
-这两次运行也可以写成 YAML 文件，并通过 `roller bench run` 启动，见
-[Benchmark 运行配置](/roller/benches/benchmark-standard/)。第二层配置选择 no-skill 运行：
+这两次运行也可以写成 YAML 文件，并通过 `roller bench run` 启动，见 [Benchmark 运行配置](/roller/benches/benchmark-standard/)。第二层配置选择 no-skill 运行：
 
 ```bash
 roller bench run --config examples/benchmarks/base.yaml \
@@ -65,6 +74,14 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/skillsbench.yaml \
   --extra-config examples/benchmarks/skillsbench-no-skill.yaml
 ```
+
+</details>
+
+### 查看报告
+
+两条 `collect` 命令会在各自的 run 目录写入 `tasks.jsonl` 和 `bench-report.json`。SkillsBench 默认每题运行 3 次，每个 OpenCode turn 最多 100 步，单次模型响应最多 32768 tokens。可用 `--samples`、`--opencode-max-steps` 和 `--opencode-output-tokens` 修改这些值。
+
+</Steps>
 
 ## Roller 如何执行任务
 

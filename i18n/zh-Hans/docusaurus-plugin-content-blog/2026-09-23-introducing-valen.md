@@ -3,7 +3,9 @@ slug: introducing-valen
 title: "Valen 开源：探索多模态决策"
 description: "首次开放 Valen 仓库、预览模型与通用训练数据。"
 authors: [valen]
+image: /img/valen-glass-scene.webp
 tags: [models, release]
+release: valen-0.1.0
 ---
 
 我们开放了 Valen 源码仓库，并发布 **Valen-preview-0923** 预览模型与对应训练数据。

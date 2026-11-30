@@ -1,7 +1,12 @@
 ---
 title: 多问题共享计算
 sidebar_label: 多问题共享计算
+description: Shared-state 执行如何把关于同一输入的全部问题放进一条骨干序列，以及这种模式下的批处理、数据整理与训练。
+mdx:
+  format: mdx
 ---
+
+# 多问题共享计算
 
 同一段文本、图片或视频可以同时回答多个问题。Valen 将它们放进一个共享序列，用一次骨干前向计算得到各题的候选评分。
 
@@ -129,5 +134,17 @@ python scripts/smoke/qwen/gpu_smoke.py \
 CPU 测试检查以下内容：四种头在一次前向/反向下的梯度、部分标签时的输入一致性、
 题目数不等时的 batch 加权、带缓存的 RLCD、checkpoint 恢复，以及包含 DeltaNet、full attention
 和合成视频 patch 的微型真实 Qwen3.5。GPU 命令检查预训练模型加载、联合训练梯度、保存/恢复、
-阶段间初始化、RLCD 和所配置的注意力后端。这些检查不衡量独立验证集上的任务质量，
-也不衡量吞吐提升。
+阶段间初始化、RLCD 和所配置的注意力后端。
+
+:::note[这些检查覆盖什么]
+这些检查不衡量独立验证集上的任务质量，也不衡量吞吐提升。
+:::
+
+## 下一步
+
+<Cards>
+<Card title="发布模型架构" href="/zh-Hans/docs/valen/architecture/" icon="book-open">候选评分、分块注意力与定位头。</Card>
+<Card title="问题写法" href="/zh-Hans/docs/valen/question-design/" icon="list-checks">把问题打包发送，并保持已验证的问题组不变。</Card>
+<Card title="训练配置" href="/zh-Hans/docs/valen/configuration/" icon="sliders-horizontal">配方字段、显存与学习率。</Card>
+<Card title="评测检查点" href="/zh-Hans/docs/valen/evaluation/" icon="chart-column">在独立测试集上计算指标。</Card>
+</Cards>

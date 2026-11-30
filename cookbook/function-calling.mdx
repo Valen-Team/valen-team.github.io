@@ -4,6 +4,8 @@ description: One Valen request picks the function and fills every closed-set arg
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/function_calling.py?cookbook-source';
 import data from '@site/static/cookbook/code/function_calling_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/function_calling.json?cookbook-source';
@@ -31,15 +33,58 @@ Asking every function's arguments up front is **speculative fan-out**: questions
 
 ## Run it
 
-Download the bundle once. The recorded answers in `caches/function_calling.json` let the script run without an API key; `--replay off` calls the [free hosted API](/docs/valen/api/) instead.
+:::info[Before you start]
+Python 3.11+ and `curl`. No API key is needed: the recorded answers in `caches/function_calling.json` let the script run offline.
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### Run with the recorded answers
+
+```bash
 python function_calling.py
+```
+
+This prints the same output as the [Output](#output) section below.
+
+### Call the model
+
+`--replay off` calls the [free hosted API](/docs/valen/api/) instead of the recorded answers:
+
+```bash
 python function_calling.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## Code
 
@@ -58,3 +103,10 @@ Five commands become calls, each with `is_command` at 0.87 or above and the chos
 - Add a function by adding an entry to `TOOLS` with a description and one direct question per argument ("Which file format does the user want?"); the request follows automatically. Free text, numbers and dates stay with code (see [pick the right date](../value-extraction/)).
 - Describe each function by what the user wants and the options it covers ("Send this note to other people, or let them read or edit it"), not by its API name.
 - `is_command` asks one plain thing, and the `app` field in the state tells Valen that the text was typed into a command bar. With that context a weather question or a greeting reads as something other than an instruction.
+
+## Next recipes
+
+<Cards>
+<Card title="Route support tickets" href="/cookbook/ticket-routing/" icon="book-open">Produce a queue, review decision and priority from a customer message.</Card>
+<Card title="Pick the right date from an email" href="/cookbook/value-extraction/" icon="book-open">Code finds every date in a supplier email; Valen picks the new delivery date, and a predicate catches emails that have none.</Card>
+</Cards>

@@ -1,6 +1,7 @@
 ---
 title: API calls
 sidebar_label: API calls
+description: "Endpoints, base URLs and authentication for the hosted Valen API."
 ---
 
 # API calls

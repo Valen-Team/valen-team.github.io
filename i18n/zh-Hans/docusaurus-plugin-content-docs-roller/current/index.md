@@ -2,13 +2,26 @@
 title: "Roller"
 slug: /
 description: "在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。"
+mdx:
+  format: mdx
 ---
 
 # Roller 文档
 
-Roller 在一次性 Docker 容器中运行能够调用工具的 AI Agent，并记录完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息。Roller 适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。
+Roller 记录每次 Agent 运行的完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息，适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。它在你的 Task 或 7 个 Benchmark 上运行 8 种 Harness，导入本机已有的 4 种 Harness 会话，并以同一种格式写出每次 run，供 Viewer、SFT 训练数据和数据集导出使用：
 
-初次使用 Roller 时，建议先阅读 [Roller 简介](/roller/start/introduction/)。该页解释核心概念，无需配置环境。然后按照[快速上手](/roller/start/getting-started/)生成第一条轨迹。
+<ThemedImage alt="Roller 的四种用法。训练数据：roller export --format sft 导出保留 reasoning、图片和上下文压缩分段的 SFT 记录。Benchmark 评测：roller collect --bench 用 8 种 Harness 运行 7 个 Benchmark 并完成各 sample 评分。本机会话：roller import 把本机的 Claude Code、Codex、OpenCode 和 Pi 会话导入成一次 run。数据集：roller export --format hf 导出脱敏后的 Hugging Face 数据集目录。四种用法写的是同一个运行目录，用 roller view 打开。" sources={{light: '/img/roller/hero-zh-Hans.svg', dark: '/img/roller/hero-zh-Hans-dark.svg'}}/>
+
+初次使用 Roller 时，建议先阅读 [Roller 简介](/zh-Hans/roller/start/introduction/)。该页解释 Task、Harness、rollout、run 和 trace，无需配置环境。
+
+<Cards>
+<Card title="快速上手" href="/zh-Hans/roller/start/getting-started/" icon="rocket">安装 Roller、执行 dry-run、完成一次采集并打开 Viewer。</Card>
+<Card title="Harness 配置" href="/zh-Hans/roller/harnesses/openclaw-configuration/" icon="bot">OpenClaw 及其余七种 Harness 的镜像、模型 API 和参数。</Card>
+<Card title="Task" href="/zh-Hans/roller/tasks/task-format/" icon="list-checks">用 roller.task/v1 格式编写自定义 Task。</Card>
+<Card title="轨迹与训练数据" href="/zh-Hans/roller/traces/trajectory-outputs/" icon="database">轨迹、SFT、wire trace 与失败保留的确切规则。</Card>
+<Card title="Benchmark" href="/zh-Hans/roller/benches/bench-format/" icon="trophy">把 benchmark 导出为 Task，并在容器销毁前用其自带评分器评分。</Card>
+<Card title="Cookbook" href="/zh-Hans/roller/cookbook/" icon="book-open">完整的采集案例，从采集命令到发布的轨迹。</Card>
+</Cards>
 
 ## Roller 的功能
 
@@ -39,15 +52,15 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 
 ## 选择 Harness
 
-首次运行教程使用 OpenClaw。成功生成第一条轨迹之前，可一直沿用该流程。需要特定 Agent 运行时或 API 协议时，再选择其他 Harness。
+首次运行教程使用 OpenClaw。成功生成第一条轨迹之前，可一直沿用该流程。需要特定 Agent 运行时或 API 协议时，再选择其他 Harness，并阅读对应的 Harness 指南。
 
 | Harness | 模型服务协议 | 常见用途 |
 | --- | --- | --- |
 | OpenClaw（默认） | OpenAI Responses 或 Chat Completions | 自定义/开源模型、多模态输入和动态 User Simulator |
-| Codex | Responses | Codex CLI 工具轨迹 |
+| Codex | Responses | Codex CLI 工具轨迹和远程沙箱 |
 | Claude Code | Anthropic <code>/v1/messages</code> | Claude Code 工具、native thinking 和远程沙箱 |
 | Hermes | OpenAI Chat Completions | 原生请求与工具消息轨迹 |
-| OpenCode | OpenAI Chat Completions | 原生 CLI session 和文件工具 |
+| OpenCode | OpenAI Chat Completions | 原生 CLI session、文件工具和远程沙箱 |
 | DeepSeek Harness | DeepSeek Chat Completions | 原生 SDK session、持久 Bash 和 E2B 沙箱 |
 | Pi Agent | OpenAI Chat Completions | 原生 AgentSession 和编程工具 |
 | Stirrup | OpenAI Chat Completions | 宿主机 Agent 循环（`code_exec`、`view_image`、`finish`），配合离线容器或远程沙箱 |
@@ -59,18 +72,10 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 | Harness | Docker | 远程沙箱 | User Simulator | `--capture-calls` 与 `--token-ids` | `roller import` | 预构建镜像 |
 | --- | --- | --- | --- | --- | --- | --- |
 | OpenClaw | 支持 | — | 支持 | 支持 | — | 上游（`ghcr.io/openclaw/openclaw:2026.11.10`） |
-| Codex | 支持 | — | 支持 | 支持（`--token-ids` 需 `--codex-chat-completions`） | 支持（`~/.codex`） | `ghcr.io/valen-team/roller-codex:0.172.0` |
+| Codex | 支持 | 单智能体任务（`--sandbox-provider`） | 支持 | 支持（`--token-ids` 需 `--codex-chat-completions`） | 支持（`~/.codex`） | `ghcr.io/valen-team/roller-codex:0.172.0` |
 | Claude Code | 支持 | 支持（`--sandbox-provider`） | 支持 | 支持（`--token-ids` 需 `--claude-chat-completions`） | 支持（`~/.claude`） | 本地构建（`docker/claude-code`） |
 | Hermes | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-hermes:8fc037444731` |
-| OpenCode | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-opencode:1.19.6` |
+| OpenCode | 支持 | 单智能体任务（`--sandbox-provider`） | 支持 | 支持 | 支持（`~/.local/share/opencode`） | `ghcr.io/valen-team/roller-opencode:1.19.6` |
 | DeepSeek Harness | 支持 | 仅 WildClawBench（`e2b` / `roller.sandbox_providers`） | 支持 | 支持 | — | `ghcr.io/valen-team/roller-deepseek:0.2.2rc2` |
-| Pi Agent | 支持 | — | 支持 | 支持 | — | `ghcr.io/valen-team/roller-pi:1.6.1` |
+| Pi Agent | 支持 | — | 支持 | 支持 | 支持（`~/.pi/agent/sessions`） | `ghcr.io/valen-team/roller-pi:1.6.1` |
 | Stirrup | 支持 | 支持（`roller.sandbox_providers`） | — | 支持 | — | 基础镜像（`python:3.13-slim`） |
-
-## 入门步骤
-
-1. 阅读 [Roller 简介](/roller/start/introduction/)，理解 Task、Harness、rollout、run 和 trace。
-2. 按照[快速上手](/roller/start/getting-started/)安装 Roller、执行 dry-run、完成一次采集并打开 Viewer。
-3. 编写自定义 Task 时，阅读 [Task 格式](/roller/tasks/task-format/)。
-4. 需要使用 OpenClaw 以外的运行时时，再阅读对应的 Harness 指南。
-5. 需要确认轨迹、SFT、wire trace 或失败保留规则时，阅读[轨迹产出文件](/roller/traces/trajectory-outputs/)。

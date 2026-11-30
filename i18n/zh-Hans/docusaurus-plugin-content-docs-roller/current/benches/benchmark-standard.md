@@ -1,5 +1,8 @@
 ---
 title: "Benchmark 运行配置"
+description: "把 benchmark 运行写成分层的 YAML 或 JSON 文件，先用 dry-run 检查，再启动与 collect --bench 相同的运行。"
+mdx:
+  format: mdx
 ---
 
 # Benchmark 运行配置
@@ -184,6 +187,10 @@ harness:
 
 ## 准备、运行、汇总
 
+<Steps>
+
+### 准备 benchmark
+
 提供示例配置的 benchmark 均有 `scripts/prepare-<id>.sh [ROOT]`，
 `scripts/prepare-benchmark.sh` 按 ID 分发到对应脚本：
 
@@ -197,6 +204,10 @@ scripts/prepare-benchmark.sh skillsbench "$SKILLSBENCH_ROOT"
 准备脚本获取固定 revision 的上游数据和 Harness 镜像。已有 checkout 位于其他 revision 时，
 脚本报错并保持该 checkout 不变。脚本不读写模型或 judge 的密钥。
 
+### 检查运行计划
+
+设置模型相关变量，再检查配置：
+
 ```bash
 export ROLLER_MODEL_ID=example-model
 export ROLLER_MODEL_BASE_URL=https://api.example.com/v1
@@ -207,20 +218,26 @@ roller bench run \
   --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/wildclawbench.yaml \
   --dry-run
-
-roller bench run \
-  --config examples/benchmarks/base.yaml \
-  --extra-config examples/benchmarks/wildclawbench.yaml
 ```
 
 `--dry-run` 加载 adapter、筛选任务，并校验 endpoint、密钥变量、thinking 档位和 Harness 专属
 参数。它输出生效的配置、任务数和轨迹数、镜像以及各任务的超时，不启动容器，也不创建运行目录。
+
+### 运行并汇总
+
+```bash
+roller bench run \
+  --config examples/benchmarks/base.yaml \
+  --extra-config examples/benchmarks/wildclawbench.yaml
+```
 
 运行结束时写入 `bench-report.json`。审查或修复 sample 后可重新生成：
 
 ```bash
 roller bench report runs/<run-name> --output runs/<run-name>/bench-report.json
 ```
+
+</Steps>
 
 ## 示例配置
 

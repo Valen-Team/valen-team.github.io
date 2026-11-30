@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: List Models
 sidebar_label: GET List Models
+description: "GET /v1/models 的请求与响应参考，列出托管服务的模型 ID。"
 ---
 
 import Tabs from '@theme/Tabs';

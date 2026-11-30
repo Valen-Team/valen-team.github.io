@@ -4,6 +4,8 @@ description: 对均匀间隔的帧问同样的判断题，再在代码中把概�
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/event_monitoring.py?cookbook-source';
 import output from '@site/static/cookbook/outputs/event_monitoring.json?cookbook-source';
 
@@ -20,21 +22,66 @@ import output from '@site/static/cookbook/outputs/event_monitoring.json?cookbook
 
 ## 运行
 
-先下载一次示例包。`caches/event_monitoring.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/event_monitoring.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
-python event_monitoring.py --asset-dir .
-python event_monitoring.py --asset-dir . --replay off --base-url https://api.valen-team.workers.dev/v1
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
 ```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 下载视频
 
 视频 `momos.mp4`（约 395 KB）不在示例包中；把它下载到脚本所在目录：
 
 ```bash
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
+
+### 用录制的回答运行
+
+```bash
+python event_monitoring.py --asset-dir .
+```
+
+输出与下方[输出](#输出)一节相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)：
+
+```bash
+python event_monitoring.py --asset-dir . --replay off --base-url https://api.valen-team.workers.dev/v1
+```
+
+</Steps>
 
 ## 代码
 
@@ -50,3 +97,10 @@ curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook
 
 - 片段较长时调大 `count`，或每秒抽一帧；每一帧都是一次请求。
 - 像 Valen 本地后端这样的视频模型也可以直接接收整段视频；逐帧提问得到的是一条时间线，而不是单个回答。
+
+## 接下来读
+
+<Cards>
+<Card title="短视频标注" href="/zh-Hans/cookbook/video-tagging/" icon="book-open">输出带抽帧位置和不确定性处理的视觉属性标签。</Card>
+<Card title="商品图片筛选" href="/zh-Hans/cookbook/product-screening/" icon="book-open">检查摄影挂画商品的图片与分类是否一致。</Card>
+</Cards>

@@ -2,6 +2,8 @@
 title: 写好问题
 sidebar_label: 问题写法
 description: 如何把决策拆成 Valen 问题、组织文本和图像 state、写候选项，以及如何绕开已记录的难点。
+mdx:
+  format: mdx
 ---
 
 # 写好问题
@@ -60,4 +62,11 @@ Valen 在哪些情形下不够可靠、影响多大、各自怎么改写，见[�
 
 按顺序检查：实际发出的请求（图像、模型 ID）；state 能否通过人类测试；正确答案是否在候选项里；问题能否再拆；同一请求里的其他问题；最后才是措辞。为了得到某个数值而写的措辞、在 criteria 里点名测试样本、拿少数几个样本拟合的阈值，换了新输入往往就失效。迭代前先留出一组验证样本，定稿后再写一组新的复查。更好的 state、单独的问题或者代码，才是长期有效的改法。
 
-下一步：[Agent skill](./agent-skill.md) · [API 调用](./api.md) · [Cookbook](/cookbook/)
+## 下一步
+
+<Cards>
+<Card title="已知局限" href="/zh-Hans/docs/valen/known-limitations/" icon="list-checks">实测的难点情形，以及每种情形的改法。</Card>
+<Card title="Agent skill" href="/zh-Hans/docs/valen/agent-skill/" icon="bot">让编程 agent 替你套用这些写法。</Card>
+<Card title="API 调用" href="/zh-Hans/docs/valen/api/" icon="file-text">把问题发给托管 API。</Card>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">基于这些写法的完整工作流。</Card>
+</Cards>

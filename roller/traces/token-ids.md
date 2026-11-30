@@ -1,6 +1,12 @@
 ---
 title: "Token ids and logprobs"
+description: "Save the token ids an endpoint received and generated, with the logprob of each generated token, and export them as training sequences."
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Token ids and logprobs
 
@@ -8,11 +14,24 @@ title: "Token ids and logprobs"
 
 All eight Harnesses are supported. The options on this page are part of Roller 0.6.0 and later (with remote sandbox support and Stirrup added in Roller 0.7.0):
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
 ```bash
-uv tool install roller-agent    # or: python -m pip install roller-agent
+uv tool install roller-agent
 ```
 
-## 1. Endpoint
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+python -m pip install roller-agent
+```
+
+</TabItem>
+</Tabs>
+
+## Endpoint
 
 Use a Chat Completions endpoint that returns token ids on request. vLLM does, through its `return_token_ids` request field; Roller sets the field itself.
 
@@ -29,7 +48,7 @@ vllm serve <model> --logprobs-mode processed_logprobs
 
 Add the tool-call and reasoning parsers your model needs. Before the first rollout, Roller sends the endpoint two one-token requests at different temperatures and records which of the two it reports, as `processed` or `raw`, under `configuration.token_ids.logprobs` in the `info.json` of the run. An endpoint that returns no token ids ends the run there.
 
-## 2. Collect
+## Collect
 
 Add `--capture-calls --token-ids` to a collection that runs in Docker with an explicit API base:
 
@@ -65,7 +84,7 @@ roller collect --tasks tasks.jsonl --harness codex --model my-model \
 
 The Harness does not see the difference. The proxy adds `return_token_ids` and `logprobs` to the request it forwards and removes the token fields from the response before the Harness reads it. The saved calls under `capture/` and `wire_trace.jsonl` hold what the Harness sent and received.
 
-## 3. `token_ids.jsonl`
+## `token_ids.jsonl`
 
 Each sample has a `token_ids.jsonl` with one row per model call that generated tokens:
 
@@ -88,7 +107,7 @@ A later call of a conversation resends the earlier ones. When its prompt starts 
 - the call that writes the summary of a context compaction, and the first call after it, whose prompt starts from that summary;
 - a call of a Harness that sends the history back in another form. Hermes, for example, leaves the reasoning of earlier turns out of later requests.
 
-## 4. Export {#export}
+## Export {#export}
 
 ```bash
 roller export runs/my-run --format tokens
@@ -118,8 +137,8 @@ Each sequence joins a call with the calls that continue it:
 
 A subagent has its own sequences. A conversation that was compacted continues in a new sequence that starts with the summary.
 
-## 5. Scope
+## Scope
 
-- `--token-ids` needs `--capture-calls`. In Roller 0.7.0 and later, `--token-ids` also works in a remote sandbox (`--sandbox-provider`): install Roller 0.7.0+ on the collector (and in the sandbox template when the proxy runs inside the sandbox), and Roller saves `token_ids.jsonl` into the sample.
+- `--token-ids` needs `--capture-calls`. In Roller 0.7.0 and later, `--token-ids` also works in a remote sandbox (`--sandbox-provider`), and for Codex and OpenCode in Roller 0.8.0 and later: install Roller 0.7.0+ on the collector (and in the sandbox template when the proxy runs inside the sandbox), and Roller saves `token_ids.jsonl` into the sample.
 - Token ids are numbers of the tokenizer of the served model. Keep the model name and revision with the data.
 - `roller export --format hf` leaves `token_ids.jsonl` out. With `--include-runs` it copies every file of the samples, token ids included. Text redaction does not reach token ids, so add `"exclude": ["samples/*/token_ids.jsonl"]` to the `--redact-rules` file unless the tokens are meant to be published.

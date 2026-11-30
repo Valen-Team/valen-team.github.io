@@ -1,6 +1,8 @@
 ---
 title: "四个模型、五种 Harness 采集 WildClawBench"
 description: "用 OpenClaw、Codex、Claude Code、DeepSeek Harness 和 OpenCode 采集、评分并浏览四个自部署模型的 WildClawBench 轨迹。"
+mdx:
+  format: mdx
 ---
 
 # 四个模型、五种 Harness 采集 WildClawBench
@@ -29,7 +31,7 @@ Codex、Claude Code、DeepSeek Harness 和 OpenCode，共 1,680 条轨迹。Roll
 20 组模型与 Harness 组合各包含 84 次尝试。数据集卡片记录版本和设置。
 对照图用全部尝试计算均分，缺分计零。轨迹表将缺分保留为 null，并记录运行状态和评分错误。
 
-## 1. 准备环境
+## 准备环境
 
 从 Git 检出并安装 Roller。Docker 采集需要运行中的 Docker，E2B 采集需要 Python 3.11 或更高版本。
 
@@ -60,7 +62,7 @@ Codex 派生镜像增加 CLI、Node.js 和 ripgrep。Claude Code 镜像在新容
 从 npm registry 安装固定版本的 CLI。Roller 从 benchmark 检出目录放入原始题目文件及刻意设置的测试 key。构建方法见
 [镜像说明](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench)。
 
-## 2. 设置 Judge
+## 设置 Judge
 
 评分器使用兼容 OpenAI Chat Completions 的服务：
 
@@ -73,7 +75,7 @@ export JUDGE_MODEL=glm-5.3-flash
 把地址和 key 换成自己的服务。如果配置了代理，将内网服务主机加入 `NO_PROXY`。
 Roller 会为匹配已配置网段的评分端点补上具体主机，使 HTTPX 也能正确绕过代理。
 
-## 3. 使用 Codex 采集
+## 使用 Codex 采集
 
 模型服务需要支持 Responses，包括流式返回、工具调用和图片。模型 ID 使用服务实际提供的名称：
 
@@ -103,7 +105,7 @@ TASK_IDS_FILE="$PWD/one-task.txt" RUNS_PER_TASK=1 PARALLEL=1 \
   RUN_NAME=wildclawbench-codex-check ./collect-codex.sh
 ```
 
-## 4. 使用 OpenClaw 采集
+## 使用 OpenClaw 采集
 
 调整 `models.json` 中的模型 ID 和上下文长度。示例包含同一个 Chat Completions 服务中的四个模型：
 
@@ -126,7 +128,7 @@ export ROLLER_INFER_API_KEY=not-required
 
 Codex 批次保留这些后端默认值，并使用 32,768 token 响应上限。新采集可以使用自己服务支持的设置。
 
-## 5. 使用 Claude Code 采集
+## 使用 Claude Code 采集
 
 模型服务需提供 Anthropic Messages 接口，支持流式返回、工具调用和工具返回的图片。
 模型 ID 使用服务实际提供的名称。
@@ -167,7 +169,7 @@ CLAUDE_CODE_AUTO_COMPACT_WINDOW=100000 ./collect-claude-code.sh \
 后端拒绝 PDF 的样本使用逐页转换补跑，GLM 上下文报错的样本按端点的 98,304 token
 窗口补跑。每道题的每次重复在数据集中各有一行，包括应用这些设置后仍出现的错误和超时。
 
-## 6. 使用 DeepSeek Harness 采集
+## 使用 DeepSeek Harness 采集
 
 模型服务需支持流式 Chat Completions 和工具调用。图像任务还需要支持图像输入的模型。
 
@@ -186,9 +188,9 @@ export MODEL_BASE=https://model.example/v1
 
 使用 E2B 时，按[公开模板配方](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)安装 `.[e2b]` 并构建模板。在采集端设置 `E2B_API_KEY`、`SANDBOX_PROVIDER=e2b` 和 `SANDBOX_TEMPLATE`，再运行同一个脚本。模型端点和评分端点要能从 E2B 沙箱访问。首次试跑可用模板配方里的单题命令跑日历调度题。该题使用本地评分器，从 PyPI 安装预热依赖。
 
-## 7. 使用 OpenCode 采集
+## 使用 OpenCode 采集
 
-使用第 1 节中的 Git 检出，以及支持流式响应、工具调用和图片的 OpenAI Chat Completions
+使用[准备环境](#准备环境)中的 Git 检出，以及支持流式响应、工具调用和图片的 OpenAI Chat Completions
 服务。若服务需要鉴权，请设置 `OPENAI_API_KEY`。在示例目录构建带 OpenCode 1.18.30 的
 WildClawBench 任务镜像，每次运行一个模型。
 
@@ -211,7 +213,7 @@ export MODEL_CONTEXT_WINDOW=98304
 试跑一道题时，设置 `TASK_IDS_FILE`、`RUNS_PER_TASK=1` 和 `PARALLEL=1`。
 更多参数见 [OpenCode Harness 指南](/roller/harnesses/opencode-configuration/)。
 
-## 8. 查看和导出
+## 查看和导出
 
 ```bash
 roller view runs/wildclawbench-codex-glm
@@ -227,7 +229,7 @@ roller export runs/wildclawbench-codex-glm --format hf --output dataset \
 采集端点和宿主机路径。按自己的环境调整 `redact.json`，查看导出内容后再发布。
 详见[轨迹输出](/roller/traces/trajectory-outputs/#hugging-face-export)。
 
-## 9. 追加到 HF 数据集
+## 追加到 HF 数据集
 
 ```bash
 hf upload <owner>/<dataset> dataset . --repo-type dataset
@@ -239,3 +241,10 @@ hf upload <owner>/<dataset> dataset . --repo-type dataset
 
 本案例公开全部尝试及评分，暂不单独制作筛选后的 SFT 子集。
 HF 提供浏览和下载，GitHub 提供代码与使用示例，GHCR 提供任务环境。
+
+## 下一步
+
+<Cards>
+<Card title="WildClawBench 指南" href="/roller/benches/wildclawbench/" icon="trophy">上游选项、超时、搜索与已知问题。</Card>
+<Card title="Hugging Face 导出" href="/roller/traces/trajectory-outputs/#hugging-face-export" icon="database">导出的数据集目录包含哪些内容。</Card>
+</Cards>

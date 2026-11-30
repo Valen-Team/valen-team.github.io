@@ -1,5 +1,6 @@
 ---
 title: "User Simulator 与动态对话"
+description: "让第二个模型扮演用户：如何编写 User Simulator Task、每一轮如何决策，以及轨迹如何保存、重试和续跑。"
 ---
 
 # User Simulator 与动态对话
@@ -8,7 +9,7 @@ User Simulator 在独立的 Harness 中使用模型扮演用户。Task Agent 完
 
 task 需要逐步补充需求或根据 Agent 的回复修改要求时，可使用此模式，例如撰写招聘广告、需求访谈、客服对话、教学辅导和交互式代码评审。
 
-## 1. 与预定义多轮的区别
+## 与预定义多轮的区别
 
 | 模式 | User message 来源 | 适用场景 |
 | --- | --- | --- |
@@ -17,9 +18,9 @@ task 需要逐步补充需求或根据 Agent 的回复修改要求时，可使�
 
 预定义多轮模式下，下一条 message 固定不变，与 Agent 的回复无关。User Simulator 可以检查遗漏、纠正方向，也可以在目标已完成时提前结束。
 
-两种模式不能同时出现在一条 task 中。单轮和预定义多轮的格式见 [Task 格式参考](/roller/tasks/task-format/#3-对话模式)。
+两种模式不能同时出现在一条 task 中。单轮和预定义多轮的格式见 [Task 格式参考](/roller/tasks/task-format/#对话模式)。
 
-## 2. 一条完整 Task
+## 一条完整 Task
 
 ```json
 {
@@ -43,14 +44,14 @@ task 需要逐步补充需求或根据 Agent 的回复修改要求时，可使�
 | 字段 | 必需 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `instruction` | 是 | 无 | 固定身份、目标、交互策略和完成标准 |
-| `harness` | 否 | `openclaw` | Simulator 使用的 Harness：`openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek` 或 `pi` |
+| `harness` | 否 | `openclaw` | Simulator 使用的 Harness：`openclaw`、`codex`、`claude-code`、`hermes`、`opencode`、`deepseek` 或 `pi`。Stirrup 每个 task 只运行一条 prompt，不能作为 Simulator |
 | `model` | 否 | Task Agent 模型 | Simulator 使用的 model ref |
 | `max_turns` | 否 | `6` | 发送给 Task Agent 的最大指令数，范围 `1–100` |
-| `thinking` | 否 | CLI 默认值 | 只覆盖 Simulator；使用与 [`--thinking`](/roller/harnesses/openclaw-configuration/#6-thinking-配置) 相同的逻辑档位和校验 |
+| `thinking` | 否 | CLI 默认值 | 只覆盖 Simulator；使用与 [`--thinking`](/roller/harnesses/openclaw-configuration/#thinking) 相同的逻辑档位和校验 |
 
 命令行 `--model` 仅覆盖 Task Agent 的模型；`user_simulator.model` 仍以 task 配置为准。省略 Simulator model 时，Simulator 使用本次运行实际采用的 Task Agent 模型。
 
-## 3. Conversation Manager
+## Conversation Manager
 
 动态 rollout 有三个参与者：
 
@@ -71,7 +72,7 @@ task 需要逐步补充需求或根据 Agent 的回复修改要求时，可使�
 
 两个 session 在整个 rollout 中持续存在，不会每轮重启。Task Agent 拥有 task 的输入、Context 和 `output_dir`；Simulator 使用独立工作区，只能通过 Manager 提供的对话了解任务进展。Codex 和 Claude Code 也支持该交互接口，并分别使用各自的 native resume/continue session。
 
-## 4. Simulator 决策协议
+## Simulator 决策协议
 
 每次调用时，Manager 都会提供：
 
@@ -97,7 +98,7 @@ Roller 使用 JSON parser 读取决策，不从 Markdown 标题、分隔线或�
 
 Simulator 须向 Task Agent 发送至少一条指令后才能结束。
 
-## 5. 编写 instruction
+## 编写 instruction
 
 Instruction 是 Simulator 每轮遵循的固定策略，用于指导 Simulator 生成 user message，不作为第一轮消息发送。建议写明以下信息：
 
@@ -121,7 +122,7 @@ Instruction 是 Simulator 每轮遵循的固定策略，用于指导 Simulator �
 
 仓库中的可运行版本见 [`examples/tasks/user-simulator.jsonl`](https://github.com/Valen-Team/Roller/blob/main/examples/tasks/user-simulator.jsonl)。
 
-## 6. 终止与失败
+## 终止与失败
 
 `conversation.json` 的 `termination.reason` 记录终止类型：
 
@@ -139,7 +140,7 @@ Instruction 是 Simulator 每轮遵循的固定策略，用于指导 Simulator �
 
 `--timeout` 是整个动态 rollout 的总时限，包含两个容器启动、所有 Simulator 调用、所有 Task Agent 回合和轨迹收尾。长对话应设置比普通单轮 task 更长的时限。
 
-## 7. 模型、并行与成本
+## 模型、并行与成本
 
 Task Agent 与 Simulator 可以分别设定 Harness 和 model。例如，由 Codex 执行任务，由 OpenClaw 或 Claude Code 扮演用户；同一 Harness 下也可以设置不同 model。OpenClaw 的 model ref 仍从 `--model-config` 读取，Codex/Claude Code/Hermes/OpenCode/DeepSeek/Pi 使用各自的 API 参数。
 
@@ -154,9 +155,11 @@ roller collect \
   --run-name user_simulator_hr
 ```
 
-`--parallel N` 仍表示同时执行 N 条 rollout。每条动态 rollout 会同时占用两个容器，并产生两组模型调用和两份轨迹。如果 OpenClaw 报告端口冲突，参见 [OpenClaw 指南](/roller/harnesses/openclaw-configuration/)中的常见问题。
+:::note[每条 rollout 有两个参与者]
+`--parallel N` 仍表示同时执行 N 条 rollout。每条动态 rollout 会同时占用两个容器，并产生两组模型调用和两份轨迹。如果 OpenClaw 报告端口冲突，参见 [OpenClaw 指南](/roller/harnesses/openclaw-configuration/#gateway-ports)中的常见问题。
+:::
 
-## 8. 保存与使用轨迹
+## 保存与使用轨迹
 
 动态 sample 还会保存双方可见的对话，并增加 Simulator 子目录：
 
@@ -183,9 +186,9 @@ samples/<task-agent-model>/<index>_<task>/
 - 统计成本：根 `info.json` 的 `usage` 是双方总量；根 `info.json` 的 `conversation.participants` 保存双方各自的 usage 和轨迹位置。
 - 检查任务交付：使用 `results/`，该目录只回收 Task Agent 的输出。
 
-`conversation.json` 不复制隐藏 reasoning、tool call 或 tool result；这些事件仍留在各自 raw/ACTF/SFT 轨迹中。详细产出条件见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/)，sample 字段和结果安全规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#6-run-与-sample)。
+`conversation.json` 不复制隐藏 reasoning、tool call 或 tool result；这些事件仍留在各自 raw/ACTF/SFT 轨迹中。详细产出条件见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/)，sample 字段和结果安全规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#run-与-sample)。
 
-## 9. Retry 与 Resume
+## Retry 与 Resume
 
 `--retries N` 重新执行整条动态 rollout，而非仅重试失败的一轮，以避免复用对话状态已不一致的 session。
 
@@ -199,9 +202,9 @@ Task Bundle digest 会变化，run lock 检查会拒绝把新配置混入旧 run
 - 与当前 task 和文件一致的 digest。
 
 `conversation.json` 和双方 participant `info.json` 也必须具有正确 schema 与成功状态。
-完整规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#9-retry-与-resume)。
+完整规则见 [文件、Task Bundle 与结果存储](/roller/tasks/task-bundle-and-storage/#retry-与-resume)。
 
-## 10. 当前边界
+## 当前边界
 
 - Task Agent harness 可按 task 设置；显式 `--harness` 会统一覆盖所有 Task Agent。Simulator harness 可按 task 独立设置；
 - Simulator 只通过 transcript 获取对话信息，不共享 Task Agent 的文件系统与工具状态；

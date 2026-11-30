@@ -2,19 +2,16 @@
 title: ONNX 推理与 SDK
 sidebar_label: ONNX 与 SDK
 description: 通过 Python、Node.js、浏览器 WebGPU 或原生 C++ 文本集成运行 Valen。
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # ONNX 推理与 SDK
 
-Python SDK 0.5.1 已发布到 [PyPI](https://pypi.org/project/valen-sdk/0.5.1/)；JavaScript SDK 0.4.0 已发布到 [npm，包名 @valen-team/sdk](https://www.npmjs.com/package/@valen-team/sdk/v/0.4.0)：`npm install @valen-team/sdk@0.4.0`。首次体验与格式选择见[版本选择](https://valen-team.github.io/zh-Hans/docs/valen/choosing/)。
-
-本页示例运行 Valen-Decision-1.5 ONNX 模型包：[0.8B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-0.8B-ONNX) · [2B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-2B-ONNX) · [4B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-4B-ONNX) · [9B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-9B-ONNX) · [27B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-27B-ONNX)。Python SDK 0.5.1 与 JavaScript SDK 0.4.0 的 `Valen.local(...)` 会构建这些模型使用的分块注意力掩码，本地结果与原生模型一致。同一版本的 SDK 也运行 Valen-Decision-1.0 ONNX 模型包。
-
-通过 ONNX Runtime 将 Valen 决策接入自己的应用。SDK 使用已发布的 Valen ONNX 组件，包含训练后的视觉主干、决策头和 Valen-Decision-1.5 的定位头；本地 SDK 推理无需安装 PyTorch 或 Transformers。
-
-原生 Python 模型可使用 [Transformers](./quickstart.md)，本地 ONNX 推理可选择下方 SDK。两条路径均支持 SystemOne 和 Decisions；C++ 当前提供 SystemOne 文本集成示例。
-
-第一次在本地体验时，可从下方 Python CPU 示例开始：选择 0.8B、`fp32` 和 Decisions 协议。ONNX 是模型的运行格式，SDK 负责加载模型、处理输入并返回结果；使用已发布模型时无需自己导出。Transformers 与 ONNX 是两条独立的推理路径，按自己的运行环境选择一条即可。
+SDK 通过 ONNX Runtime 把 Valen 决策接入你自己的应用。它们使用已发布的 Valen ONNX 组件，包含训练后的视觉主干、决策头和 Valen-Decision-1.5 的定位头，本地推理无需安装 PyTorch 或 Transformers。ONNX 是模型的运行格式，SDK 负责加载模型、处理输入并返回结果；使用已发布模型时无需自己导出。
 
 | 接入方式 | 本地推理 | 仓库 |
 | --- | --- | --- |
@@ -22,20 +19,61 @@ Python SDK 0.5.1 已发布到 [PyPI](https://pypi.org/project/valen-sdk/0.5.1/)�
 | JavaScript / TypeScript | Node.js CPU 或浏览器 WebGPU 上的文本、图片与视频；HTTP 客户端 | [JavaScript SDK](https://github.com/Valen-Team/valen-sdk-js) |
 | C++ | SystemOne 文本、FP32 CPU、每个进程处理一次请求 | [C++ 文本集成](https://github.com/Valen-Team/valen-sdk-cpp) |
 
+Python SDK 0.5.1 已发布到 [PyPI](https://pypi.org/project/valen-sdk/0.5.1/)；JavaScript SDK 0.4.0 已发布到 [npm，包名 @valen-team/sdk](https://www.npmjs.com/package/@valen-team/sdk/v/0.4.0)：`npm install @valen-team/sdk@0.4.0`。本页示例运行 Valen-Decision-1.5 ONNX 模型包：[0.8B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-0.8B-ONNX) · [2B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-2B-ONNX) · [4B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-4B-ONNX) · [9B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-9B-ONNX) · [27B](https://huggingface.co/Valen-Team/Valen-Decision-1.5-27B-ONNX)。这两个版本 SDK 的 `Valen.local(...)` 会构建这些模型使用的分块注意力掩码，本地结果与原生模型一致。同一版本的 SDK 也运行 Valen-Decision-1.0 ONNX 模型包。
+
+:::tip[选哪条路径？]
+Transformers 与 ONNX 是两条独立的推理路径，按自己的运行环境选择一条即可。原生 Python 模型使用 [Transformers](./quickstart.md)。两条路径均支持 SystemOne 和 Decisions；C++ 当前提供 SystemOne 文本集成示例。首次体验与格式选择见[版本选择](./choosing.md)。
+:::
+
 ## Python CPU 快速开始
 
-需要 Python 3.11+ 和 Git。
+第一次在本地体验时，在 CPU 上选择 0.8B、`fp32` 和 Decisions 协议。需要 Python 3.11+ 和 Git。
 
-首次使用会下载并缓存所选模型组件。Python SDK 会下载所选变体的完整文件，包含视觉权重；0.8B FP32 约为 3.518 GB。Node 的纯文本请求仅下载需要的组件。离线使用时可指定本地目录或已有缓存。
+<Steps>
 
-在新终端中执行：
+### 安装 SDK
+
+在新终端中克隆已发布标签的 Python SDK，并安装 ONNX 依赖：
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 git clone --branch v0.5.1 --depth 1 https://github.com/Valen-Team/valen-sdk-python.git
 cd valen-sdk-python
-python -m pip install ".[onnx]"
-python examples/local_decisions.py
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install ".[onnx]"
 ```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+git clone --branch v0.5.1 --depth 1 https://github.com/Valen-Team/valen-sdk-python.git
+cd valen-sdk-python
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install ".[onnx]"
+```
+
+</TabItem>
+</Tabs>
+
+### 运行示例
+
+```console
+$ python examples/local_decisions.py
+Intent: address
+Address change probability: 0.999
+Explicitness score (0–2): 1.994
+```
+
+脚本对一条修改地址的消息提出一道选择题、一道判断题和一道评分题。上面的输出来自 macOS ARM 上的 CPU 运行。
+
+首次使用会下载并缓存所选模型组件。Python SDK 会下载所选变体的完整文件，包含视觉权重；0.8B FP32 约为 3.518 GB。Node 的纯文本请求仅下载需要的组件。离线使用时可指定本地目录或已有缓存。
+
+### 在自己的代码中调用
 
 使用 Valen-Decision-1.5 的最短通路检查（`examples/` 中的脚本使用同一个 0.8B 模型包）：
 
@@ -49,7 +87,11 @@ with Valen.local("Valen-Team/Valen-Decision-1.5-0.8B-ONNX", variant="fp32") as c
     print(result.by_name("cat").probability)
 ```
 
-完整工单分流、图片筛选、视频标注与真实输出只在[官网 Cookbook](https://valen-team.github.io/zh-Hans/cookbook/)维护。本页维护安装、后端选项和最短调用。`Valen.local` 是 ONNX 路径；GGUF 服务须通过 `Valen.remote` 接入。
+它输出判断题的概率，在同一次运行中为 `0.9956035411822464`。
+
+</Steps>
+
+完整工单分流、图片筛选、视频标注与真实输出只在[官网教程](https://valen-team.github.io/zh-Hans/cookbook/)维护。本页维护安装、后端选项和最短调用。`Valen.local` 是 ONNX 路径；GGUF 服务须通过 `Valen.remote` 接入。
 
 ## 模型与变体
 
@@ -65,7 +107,7 @@ with Valen.local("Valen-Team/Valen-Decision-1.5-0.8B-ONNX", variant="fp32") as c
 
 每个模型包包含 `valen_onnx.json` 清单以及 `embedding`、`vision`、`decision`、`grounding` 四张图：与 Valen-Decision-1.0 模型包结构相同，另有回答 [bbox 问题](#bbox-问题)的 grounding 图。CPU 建议从 `fp32` 开始。`q8-mlp` 将主干 MLP 权重量化为 8 位，决策头、定位头和视觉图保持 FP32。`cuda-fp16` 通过 Python SDK 在 NVIDIA GPU 上以 FP16 运行主干和嵌入，视觉图、决策头和定位头保持 FP32。`web-portable` 是供 JavaScript SDK 在浏览器 WebGPU 中运行的 0.8B 图，使用相同的 Valen 权重。四个变体都能回答 bbox 问题。
 
-每个模型包附带 `validation.json`。0.8B 在 CPU 上与原生 PyTorch 模型对比，覆盖 13 个 Cookbook 应用（216 个对比值）：
+每个模型包附带 `validation.json`。0.8B 在 CPU 上与原生 PyTorch 模型对比，覆盖 13 个教程应用（216 个对比值）：
 
 | 变体 | 决策一致率 | 概率平均绝对差 | 最大差 |
 | --- | --- | --- | --- |
@@ -78,11 +120,11 @@ with Valen.local("Valen-Team/Valen-Decision-1.5-0.8B-ONNX", variant="fp32") as c
 
 | 变体 | 设备 | 最大概率差 | bbox 坐标最大差 |
 | --- | --- | --- | --- |
-| `cuda-fp16` 0.8B | NVIDIA H200 | 0.00032 | 0.0002 |
-| `cuda-fp16` 2B | NVIDIA H200 | 0.0010 | 0.0002 |
-| `cuda-fp16` 4B | NVIDIA H200 | 0.00023 | 0.0002 |
-| `cuda-fp16` 9B | NVIDIA H200 | 0.00098 | 0.0002 |
-| `cuda-fp16` 27B | NVIDIA H200 | 0.00016 | 0.0001 |
+| `cuda-fp16` 0.8B | NVIDIA GPU | 0.00032 | 0.0002 |
+| `cuda-fp16` 2B | NVIDIA GPU | 0.0010 | 0.0002 |
+| `cuda-fp16` 4B | NVIDIA GPU | 0.00023 | 0.0002 |
+| `cuda-fp16` 9B | NVIDIA GPU | 0.00098 | 0.0002 |
+| `cuda-fp16` 27B | NVIDIA GPU | 0.00016 | 0.0001 |
 | `web-portable` 0.8B | CPU（ONNX Runtime） | 0.0010 | 0.0002 |
 
 ### Valen-Decision-1.0 变体
@@ -97,13 +139,26 @@ Valen-Decision-1.0 ONNX 仓库提供 `fp32`、`q8-mlp`、`cuda-fp16`，0.8B 另�
 
 表中为发布清单中的十进制 GB 下载体积，包含视觉组件。实测内存、延迟与质量对比见模型卡片。在 Valen-Decision-1.0 的 CPU 实测中，`q8-mlp` 缩小 MLP 权重并降低文本内存占用，速度比 FP32 慢。CPU/CUDA 图使用 ONNX Runtime contrib 算子，不能直接替代浏览器图。
 
-### CUDA
+## CUDA
 
 每个 Valen-Decision-1.5 模型包都包含 `cuda-fp16` 变体。在独立 Python 环境中，从 Python SDK 仓库根目录安装 GPU 依赖：
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install ".[cuda]"
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 python -m pip install ".[cuda]"
 ```
+
+</TabItem>
+</Tabs>
 
 ```python
 from valen_sdk import Valen
@@ -120,7 +175,7 @@ with Valen.local(
     print(result.by_name("change_address").probability)
 ```
 
-### 缓存与离线使用
+## 缓存与离线使用
 
 所选变体已缓存后，可以禁止网络下载：
 
@@ -241,7 +296,13 @@ node examples/local.mjs
 
 ## 浏览器 WebGPU
 
-浏览器示例可以独立使用。在新终端中克隆 JavaScript SDK 并进入示例目录；如果已经克隆，可直接进入 `valen-sdk-js/examples/browser`：
+浏览器示例可以独立使用。
+
+<Steps>
+
+### 启动示例
+
+在新终端中克隆 JavaScript SDK 并进入示例目录；如果已经克隆，可直接进入 `valen-sdk-js/examples/browser`：
 
 ```bash
 git clone --branch npm-v0.4.0 --depth 1 https://github.com/Valen-Team/valen-sdk-js.git
@@ -250,9 +311,15 @@ npm install
 npm run dev
 ```
 
+### 运行模型
+
 打开终端显示的 localhost 地址，点击 **Run locally**。示例加载 Valen-Decision-1.5 0.8B 的 `web-portable` 变体（约 2.456 GB），包含运行时资源、加载反馈与错误提示。在自己的页面中，用 `await Valen.local('Valen-Team/Valen-Decision-1.5-0.8B-ONNX', { variant: 'web-portable', device: 'webgpu' })` 加载。首次使用会下载并缓存模型组件。
 
+### 构建生产版本
+
 在 `examples/browser` 中运行 `npm run build` 和 `npm run preview` 可预览生产构建。部署需要 HTTPS 或 localhost、支持 WebGPU 的浏览器，以及示例中的 COOP/COEP 响应头。详见[浏览器示例](https://github.com/Valen-Team/valen-sdk-js/tree/main/examples/browser)。
+
+</Steps>
 
 ## 协议与本地 HTTP 服务
 
@@ -267,8 +334,9 @@ valen serve --model Valen-Team/Valen-Decision-1.5-0.8B-ONNX --model-name valen -
 
 服务监听 `http://127.0.0.1:8000`，提供 `/v1/decisions` 与 `/v1/systemone`。在另一个终端运行 `python examples/http_client.py` 即可调用。应用中使用 `Valen.remote("http://127.0.0.1:8000/v1", model="valen")` 接入；仅 HTTP 客户端无需本地模型权重或 ONNX Runtime，Python HTTP 客户端支持 Python 3.10+。
 
-
+:::note[通过 HTTP 发送媒体]
 HTTP 图片/视频需使用内嵌的 base64 data URL；SDK 直接推理示例中的本地路径不能作为 HTTP 媒体地址。视频解码还需安装 `python -m pip install ".[video]"`。先用上方纯文本 HTTP 示例确认服务可用，再加入媒体输入。
+:::
 
 SDK 默认 `execution="shared_state"`，在同一请求中共享一次前向计算；`execution="question"` 分别编译各问题。`temperature` 默认为 1。端点结构见 [API 文档](./api.md)；缓存、线程、媒体与鉴权选项见 SDK README。
 
@@ -276,4 +344,13 @@ SDK 默认 `execution="shared_state"`，在同一请求中共享一次前向计�
 
 [C++ 仓库](https://github.com/Valen-Team/valen-sdk-cpp) 提供模型下载脚本、Rust tokenizer/模板组件、CMake 构建步骤及完整的 SystemOne JSON 请求。它在 C++ 进程内直接运行 FP32 CPU 文本推理，每个进程处理一次请求，可加载 Valen-Decision-1.5 和 Valen-Decision-1.0 模型包。真实模型验证覆盖 macOS ARM 上的 Valen-Decision-1.5 0.8B，结果与 Python SDK 一致。图片、视频、Decisions 或 HTTP 请使用 Python 或 JavaScript。
 
-[原生 Transformers 推理](./quickstart.md) · [模型下载](/zh-Hans/docs/resources/) · [Valen 源码](https://github.com/Valen-Team/Valen)
+## 下一步
+
+<Cards>
+<Card title="教程" href="/zh-Hans/cookbook/" icon="book-open">完整的工单分流、图片筛选与视频标注，附实测输出。</Card>
+<Card title="GGUF 本地服务" href="/zh-Hans/docs/valen/gguf/" icon="terminal">用定制运行时在 Linux CPU 上提供 HTTP 服务。</Card>
+<Card title="Transformers 推理" href="/zh-Hans/docs/valen/quickstart/" icon="laptop">用 PyTorch 运行原生 Python 模型。</Card>
+<Card title="模型下载" href="/zh-Hans/docs/resources/" icon="database">权重、ONNX 模型包、数据集与在线体验。</Card>
+</Cards>
+
+[Valen 源码](https://github.com/Valen-Team/Valen)

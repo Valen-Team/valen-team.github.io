@@ -1,7 +1,12 @@
 ---
 title: Multi-question inference
 sidebar_label: Multi-question inference
+description: How shared-state execution packs every question about one input into a single backbone sequence, and how to batch, prepare data for and train in that mode.
+mdx:
+  format: mdx
 ---
+
+# Multi-question inference
 
 Ask several questions about the same text, image or video. Valen puts them in one shared sequence and scores their candidates with one backbone forward pass.
 
@@ -147,5 +152,16 @@ CPU tests check one-forward/backward gradients for all four heads, partial-label
 input parity, unequal-question batch weighting, cached RLCD, checkpoint resume,
 and tiny real Qwen3.5 with DeltaNet, full attention and synthetic video patches.
 The GPU command checks pretrained loading, joint gradients, saving/restoring,
-stage initialization, RLCD and the configured attention backend. These checks do
-not measure held-out task quality or a throughput gain.
+stage initialization, RLCD and the configured attention backend. 
+:::note[What these checks cover]
+These checks do not measure held-out task quality or a throughput gain.
+:::
+
+## Next steps
+
+<Cards>
+<Card title="Released architecture" href="/docs/valen/architecture/" icon="book-open">Candidate scoring, block attention and the grounding head.</Card>
+<Card title="Writing questions" href="/docs/valen/question-design/" icon="list-checks">Bundle questions and keep the validated set stable.</Card>
+<Card title="Training configuration" href="/docs/valen/configuration/" icon="sliders-horizontal">Recipe fields, memory and learning rates.</Card>
+<Card title="Evaluate a checkpoint" href="/docs/valen/evaluation/" icon="chart-column">Metrics on an independent test set.</Card>
+</Cards>

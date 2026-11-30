@@ -1,6 +1,10 @@
 ---
 title: "VIALS"
+description: "Install the VIALS extras and tools image, collect the 161 scientific image questions with Stirrup, and read the judge-based pass^k, avg@k and pass@k."
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # VIALS
 
@@ -8,13 +12,28 @@ The VIALS bench adapter runs the 161 scientific image questions of the `tasks` t
 
 The runnable cookbook recipe is in [`examples/cookbook/vials-stirrup`](https://github.com/Valen-Team/Roller/tree/main/examples/cookbook/vials-stirrup).
 
-## 1. Setup
+<Steps>
+
+## Setup
 
 Install Roller with the `vials` extra (and `stirrup` when running with the default Stirrup Harness, Python 3.12+):
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'roller-agent[stirrup,vials]'
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 pip install 'roller-agent[stirrup,vials]'
 ```
+
+</TabItem>
+</Tabs>
 
 Build the tools container image from `docker/vials` in the Roller repository (Python 3.13, the eleven scientific Python libraries referenced by the prompt, and Tesseract OCR). If you installed `roller-agent` from PyPI without a local checkout, clone the repository first to get `docker/vials`:
 
@@ -26,7 +45,7 @@ docker build -t roller-vials docker/vials
 
 Roller downloads the dataset at a pinned Hugging Face revision into `--bench-root` and records the revision in each task. Set `VIALS_REVISION` to select another revision.
 
-## 2. Protocol and execution
+## Protocol and execution
 
 - **Default Harness**: `stirrup`.
 - **Workspace**: Each question's images are placed under `/task`. The agent writes its final answer to `/task/answer.txt` with an `ANSWER:` line.
@@ -55,7 +74,7 @@ roller collect \
 roller bench report runs/vials-run
 ```
 
-## 3. Grading and metrics
+## Grading and metrics
 
 The judge compares the extracted answer against the reference answer (and the acceptable numeric range on counting questions). If the judge starts its reasoning with `UNVERIFIABLE:`, Roller asks the judge again with the question images attached. A missing `answer.txt` or a file without an `ANSWER:` line scores `0` without calling the judge.
 
@@ -66,3 +85,5 @@ Over `k` samples per question (3 by default in the cookbook), `roller bench repo
 - `pass^k`: share of questions answered correctly in all `k` samples
 - `avg@k`: share of correct samples
 - `pass@k`: share of questions answered correctly in at least one sample
+
+</Steps>

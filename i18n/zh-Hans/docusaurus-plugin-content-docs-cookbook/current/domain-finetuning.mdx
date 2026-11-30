@@ -1,5 +1,6 @@
 ---
 title: 领域微调
+description: 在一个小型客服请求数据集上用 LoRA 微调 Valen-Decision-1.5-0.8B，并在同一测试集上与原模型比较。
 ---
 
 import CodeBlock from '@theme/CodeBlock';
@@ -9,32 +10,55 @@ import source from '@site/static/cookbook/code/domain_finetuning.py?cookbook-sou
 
 这个小例子把请求分为“修改地址”“取消订单”“其他”，跑通数据检查、LoRA 训练、恢复和前后评测。
 
-需要已有 Valen 训练环境和缓存的**完整 Valen-Decision-1.5-0.8B**。18 条原创合成数据采用 CC0-1.0：训练 12 条、validation 3 条、test 3 条。按独立情境划分；检查脚本会拒绝跨划分重复 group_id 或规范化文本。真实数据还需按客户、会话和近重复来源检查泄漏。
+## 运行
+
+:::info[开始之前]
+需要已有 Valen 训练环境，在已有的 Valen 代码目录中运行，并在计算机器上缓存**完整 Valen-Decision-1.5-0.8B**。默认使用 rank 8 的 LoRA、SDPA/BF16 和单卡，仍需容纳完整骨干。
+:::
+
+<Steps>
+
+### 准备并检查数据
+
+下载这个小脚本，再写出数据和配置：
 
 ```bash
-# Run from the existing Valen code checkout and prepared training environment.
-# Download this small script; use a complete model already cached on compute.
 curl -fLo domain_finetuning.py https://valen-team.github.io/cookbook/code/domain_finetuning.py
 python domain_finetuning.py prepare --model /existing/cache/Valen-Decision-1.5-0.8B --output output/domain
 python domain_finetuning.py check --output output/domain
+```
+
+18 条原创合成数据采用 CC0-1.0：训练 12 条、validation 3 条、test 3 条。按独立情境划分；检查脚本会拒绝跨划分重复 group_id 或规范化文本。真实数据还需按客户、会话和近重复来源检查泄漏。
+
+### 评测原模型
+
+```bash
 python domain_finetuning.py baseline --config output/domain/config.json --output output/domain/baseline
 python -m valen.evaluate --checkpoint output/domain/baseline --data output/domain/test.jsonl --output output/domain/before
+```
+
+### 训练并恢复
+
+```bash
 python -m valen.train --config output/domain/config.json
 python -m valen.train --config output/domain/resume.json --resume output/domain/run/latest
+```
+
+:::warning[`latest/` 会被覆盖]
+`latest/` 会覆盖旧保存；恢复时保留原模型、数据和进程数。
+:::
+
+### 评测并比较
+
+```bash
 python -m valen.evaluate --checkpoint output/domain/run/latest --data output/domain/test.jsonl --output output/domain/after
 python -m valen.inference --checkpoint output/domain/run/latest --data output/domain/test.jsonl --output output/domain/predictions.jsonl
 python domain_finetuning.py compare --before output/domain/before/metrics.json --after output/domain/after/metrics.json --output output/domain/comparison.json
 ```
 
-## 看结果
+</Steps>
 
-`comparison.json` 包含同一 test 上的前后指标；逐题结果在 `predictions.jsonl`。这个两步 smoke 只证明流程可运行，三条合成测试不能证明领域效果提升。
-
-默认使用 rank 8 的 LoRA、SDPA/BF16 和单卡，仍需容纳完整骨干。实际项目请换成授权领域数据，用 validation 调参，固定后再比较独立 test。
-
-`latest/` 会覆盖旧保存；恢复时保留原模型、数据和进程数。部署导出另见[保存、恢复与导出](/zh-Hans/docs/valen/checkpoints/)。本例未验证自定义导出。
-
-[执行结果](https://valen-team.github.io/cookbook/validation/p2-finetuning.json) · [训练配置](/zh-Hans/docs/valen/configuration/) · [概率与阈值](/zh-Hans/docs/valen/probabilities/)
+## 代码
 
 <details>
 <summary>查看完整代码（Apache-2.0）</summary>
@@ -42,3 +66,20 @@ python domain_finetuning.py compare --before output/domain/before/metrics.json -
 <CodeBlock language="python" title="domain_finetuning.py">{source}</CodeBlock>
 
 </details>
+
+## 输出
+
+`comparison.json` 包含同一 test 上的前后指标；逐题结果在 `predictions.jsonl`。这个两步 smoke 只证明流程可运行，三条合成测试不能证明领域效果提升。录制的运行结果见[执行结果](https://valen-team.github.io/cookbook/validation/p2-finetuning.json)。
+
+## 改成你自己的
+
+- 实际项目请换成授权领域数据，用 validation 调参，固定后再比较独立 test。
+- 部署导出另见[保存、恢复与导出](/zh-Hans/docs/valen/checkpoints/)。本例未验证自定义导出。
+- [训练配置](/zh-Hans/docs/valen/configuration/) · [概率与阈值](/zh-Hans/docs/valen/probabilities/)
+
+## 接下来读
+
+<Cards>
+<Card title="本地推理基础" href="/zh-Hans/cookbook/local-inference/" icon="book-open">使用离线原版或 ONNX 模型运行两种协议。</Card>
+<Card title="校准工单分流" href="/zh-Hans/cookbook/calibrated-routing/" icon="book-open">用自己的工单拟合可复用的分流规则，将未达条件的请求交给人工。</Card>
+</Cards>

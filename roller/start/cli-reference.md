@@ -1,17 +1,18 @@
 ---
 title: "CLI reference"
+description: "Every Roller command and flag: collection, Harness runtime, thinking, Resume, the Viewer, benchmarks, export and import."
 ---
 
 # CLI reference
 
-This page lists the Roller command-line flags. Before the first run, complete [Getting started](/roller/start/getting-started/). Return to this page to change tasks, concurrency, output paths, or Harness behavior.
+Before the first run, complete [Getting started](/roller/start/getting-started/). Return to this page to change tasks, concurrency, output paths, or Harness behavior.
 
-On a first reading, note the following four points:
-
+:::tip[On a first reading]
 - `--tasks` selects what Roller will run.
 - `--model` and `--harness` select the model and Agent runtime.
 - `--output` and `--run-name` determine where results are saved.
 - `--dry-run` checks the configuration without starting containers.
+:::
 
 The command output from the Roller version currently in use is always authoritative:
 
@@ -21,7 +22,7 @@ roller collect --help
 roller view --help
 ```
 
-## 1. Command structure
+## Command structure
 
 Choose the command for the job first, then add that command's flags.
 
@@ -30,9 +31,10 @@ Choose the command for the job first, then add that command's flags.
 | `roller collect [OPTIONS]` | Reads tasks, runs a Harness, and collects trajectories |
 | `roller init [DIRECTORY]` | Writes the example tasks, configuration templates, and benchmark run configurations to `DIRECTORY/examples` (default: the current directory); existing files are kept |
 | `roller view RUN_DIR` | Opens an existing run in the Viewer |
-| `roller import [PATH ...]` | Imports the local Claude Code and Codex sessions as a run, with flags in section 10 |
-| `roller export RUN_DIR` | Exports an existing run as ATIF, the trajectory format Harbor reads, or as a Hugging Face dataset folder, with flags in section 9 |
-| `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in section 8 |
+| `roller import [PATH ...]` | Imports the local Claude Code, Codex, OpenCode and Pi sessions as a run, with flags in [Import flags](#import-flags) |
+| `roller export RUN_DIR` | Exports an existing run as ATIF, the trajectory format Harbor reads, or as a Hugging Face dataset folder, with flags in [Export flags](#export-flags) |
+| `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in [Bench flags](#bench-flags) |
+| `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check |
 | `roller clean [PATH]` | Removes the containers and bundle directories that stopped collectors left behind; `--dry-run` lists them first |
 | `roller --version` | Shows the installed Roller version |
 
@@ -42,7 +44,7 @@ A minimal collect command requires a task list. Set the model with `--model` or 
 roller collect --tasks tasks.jsonl --model provider/model
 ```
 
-## 2. Configuration precedence
+## Configuration precedence
 
 The same setting can appear in both a task and the command line. Roller uses the following rules to choose the final value.
 
@@ -55,11 +57,11 @@ The same setting can appear in both a task and the command line. Roller uses the
 
 Roller removes duplicate `--model` values. When multiple models are specified, every selected task runs once for each model. `--start-index` and `--limit` select tasks before Roller expands those model combinations.
 
-## 3. Shared collection flags
+## Shared collection flags
 
 These flags determine which tasks run, how many runs are created, and where the results are saved. They apply to every Harness.
 
-### 3.1 Inputs and runtime selection
+### Inputs and runtime selection
 
 These flags specify where Roller reads tasks and which model and Harness execute them.
 
@@ -70,7 +72,7 @@ These flags specify where Roller reads tasks and which model and Harness execute
 | `--model-label LABEL` | Actual service model ID | Sets a safe local name for sample directories and containers without changing the upstream model ID, only for runs with one final model |
 | `--harness NAME` | task `harness` or `openclaw` | Selects `openclaw`, `codex`, `claude-code`, `hermes`, `opencode`, `deepseek`, `pi`, or `stirrup` |
 
-### 3.2 Execution scale and task range
+### Execution scale and task range
 
 These flags control concurrency, repetitions, retries, and which part of the task list runs.
 
@@ -109,7 +111,7 @@ roller collect ... --retries 3 --retry-backoff 30
 - On interruption, the wait ends at once and the pending retry is cancelled.
 - The value is recorded in `info.json` and not in `lock.json`; therefore it can be changed on `--resume`.
 
-### 3.3 Output, validation, and continuation
+### Output, validation, and continuation
 
 These flags control the result directory and whether Roller validates, starts, or continues a run.
 
@@ -118,10 +120,10 @@ These flags control the result directory and whether Roller validates, starts, o
 | `--output DIR` | `runs` | Sets the parent directory for all run roots |
 | `--run-name NAME` | UTC timestamp | Sets the directory name for this run |
 | `--dry-run` | Off | Checks tasks, files, and the run plan without starting Docker or writing files. Each planned rollout lists the bundle digests a real run would record |
-| `--resume` | Off | Continues the same run and skips complete successful samples, see section 6 |
+| `--resume` | Off | Continues the same run and skips complete successful samples, see [Resume flags](#resume-flags) |
 | `--resume-verify-outputs` | Off | With `--resume`, rereads every recorded output file and reruns a sample whose content no longer matches its SHA-256. Without it Resume compares path and size only |
 
-### 3.4 Compatibility and debugging
+### Compatibility and debugging
 
 These flags mainly support legacy data or logging. New task files usually do not need the first three.
 
@@ -132,7 +134,7 @@ These flags mainly support legacy data or logging. New task files usually do not
 | `--id-key NAME` | `id` | Selects the ID field in legacy data |
 | `--log-level LEVEL` | `INFO` | Sets `DEBUG`, `INFO`, `WARNING`, or `ERROR` logging |
 
-### 3.5 Input file limits
+### Input file limits
 
 These flags limit the files that one task can bring into a container and help prevent unexpectedly large inputs.
 
@@ -141,18 +143,18 @@ These flags limit the files that one task can bring into a container and help pr
 | `--max-input-file-bytes` | 10 GiB | Limits one input or context file |
 | `--max-task-input-bytes` | 50 GiB | Limits the total input size for one task |
 
-## 4. Common Harness runtime flags
+## Common Harness runtime flags
 
 These flags control how a Harness container starts, connects to a model service, and records trajectory data. The selected Harness still determines the supported values.
 
-### 4.1 Container and connection
+### Container and connection
 
 These flags select the image, Docker runtime settings, and model-service connection.
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
 | `--docker-image IMAGE` | Pinned image for the Harness | Overrides the Harness image for this run |
-| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed `roller.sandbox_providers` provider; a remote provider runs a single Stirrup or Claude Code agent, or DeepSeek in WildClawBench |
+| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed provider; remote sandboxes run Claude Code and Stirrup, single-agent Codex and OpenCode task lists, and DeepSeek on WildClawBench |
 | `--sandbox-template TEMPLATE` | — | Template to use when a remote provider is selected |
 | `--container-user USER` | `0` | Sets the disposable container user, `image` keeps the image default |
 | `--docker-binary PATH` | `docker` | Selects the Docker CLI name or path |
@@ -162,7 +164,7 @@ These flags select the image, Docker runtime settings, and model-service connect
 | `--pass-env NAME` | None | Passes one additional non-empty environment variable into the Harness container and can be repeated |
 | `--keep-container-on-error` | Off | Keeps the stopped container after failure for inspection |
 
-### 4.2 Reasoning and traces
+### Reasoning and traces
 
 `--thinking` sets the model's reasoning or thinking effort. The same setting can appear in a task as `runtime.thinking`. The task value takes precedence over the CLI. If both are omitted, Roller uses the Harness or model default.
 
@@ -183,8 +185,7 @@ off | minimal | low | medium | high | xhigh | adaptive | max | ultra
 
 Input `none` is normalized to `off`. Unsupported values fail before the rollout starts.
 
-For all eight Harnesses, provider/model support can be declared
-without adding model-name rules to Roller:
+For all eight Harnesses, provider/model support can be declared without adding model-name rules to Roller:
 
 ```json
 {
@@ -200,22 +201,11 @@ without adding model-name rules to Roller:
 }
 ```
 
-Pass this file with `--thinking-capabilities`. Matching is exact on Harness and
-served model ID; `api_base` is optional, and an endpoint-specific entry takes
-precedence over a generic entry. A matched unsupported effort fails before any
-container or model request starts. Unmatched models retain provider-side
-validation, and Roller never silently substitutes another effort. The file's
-SHA-256 is included in the run lock.
+Pass this file with `--thinking-capabilities`. Matching is exact on Harness and served model ID; `api_base` is optional, and an endpoint-specific entry takes precedence over a generic entry. A matched unsupported effort fails before any container or model request starts. Unmatched models retain provider-side validation, and Roller never silently substitutes another effort. The file's SHA-256 is included in the run lock.
 
-Profiles support all eight registered harnesses and validate both agent and
-simulator. Unknown harnesses/fields and surrounding whitespace are rejected.
-Use logical Roller effort names (Claude `ultra`, not its wire value `ultracode`).
-OpenClaw matches the full `provider/model` name and resolves the endpoint from
-that provider's model-config `baseUrl`. If the endpoint is unavailable, only
-generic profiles match. Declarations never override native effort restrictions
-or rewrite requests.
+Profiles support all eight registered harnesses and validate both agent and simulator. Unknown harnesses/fields and surrounding whitespace are rejected. Use logical Roller effort names (Claude `ultra`, not its wire value `ultracode`). OpenClaw matches the full `provider/model` name and resolves the endpoint from that provider's model-config `baseUrl`. If the endpoint is unavailable, only generic profiles match. Declarations never override native effort restrictions or rewrite requests.
 
-### 4.3 Wire trace modes
+### Wire trace modes
 
 Wire trace controls whether Roller records the actual HTTP requests sent to the model service. The default `actf` mode is sufficient for normal collection.
 
@@ -227,11 +217,11 @@ Wire trace controls whether Roller records the actual HTTP requests sent to the 
 
 `full` can retain complete request text including prompts, reasoning, tool arguments, and results. This makes the output larger and more sensitive. See the matching Harness guide for support and network requirements, and see [Trajectory outputs](/roller/traces/trajectory-outputs/#wire-trace-jsonl) for the file format.
 
-### 4.4 Compatibility note
+:::note[`--external-thinking` has been removed]
+Replace it with `--thinking` and delete obsolete arguments from old commands.
+:::
 
-`--external-thinking` has been removed. Replace it with `--thinking` and delete obsolete arguments from old commands.
-
-## 5. Harness-specific flag index
+## Harness-specific flag index
 
 Flags that belong to one Harness are documented in that Harness guide. Each guide documents its image, API, key, execution limit, and native configuration flags.
 
@@ -256,7 +246,7 @@ To inspect the complete flag set supported by the Roller version currently in us
 roller collect --help
 ```
 
-## 6. Resume flags
+## Resume flags
 
 Use `--resume` to continue the same run after interruption or partial failure while reusing complete successful samples.
 
@@ -268,7 +258,7 @@ Resume first compares the execution settings and input digests in `lock.json`, t
 
 Use `--resume` only for the same experiment. Start a new `--run-name` after changing existing model settings, image, thinking, wire, or other execution settings. Adding new models and tasks is supported when existing requests remain unchanged.
 
-## 7. Viewer flags
+## Viewer flags
 
 Viewer flags select the run to open and configure the local web server's listen address and port.
 
@@ -282,9 +272,11 @@ roller view RUN_DIR [--host HOST] [--port PORT]
 | `--host` | `127.0.0.1` | Sets the listen address |
 | `--port` | `17865` | Sets the listen port; when omitted and the default is busy, a free port is used |
 
+:::warning[Do not listen on `0.0.0.0`]
 Listening on `0.0.0.0` exposes trajectory contents to the network. For remote access, keep the default address and use SSH port forwarding.
+:::
 
-## 8. Bench flags
+## Bench flags
 
 Bench flags convert an external benchmark into Roller tasks, run collection, grade the results, and produce a summary.
 
@@ -294,7 +286,7 @@ Bench flags convert an external benchmark into Roller tasks, run collection, gra
 | `roller collect --bench ...` | Converts, runs, grades, and summarizes a benchmark, recommended for most users |
 | `roller bench run --config FILE` | Starts the same `collect --bench` run from layered YAML or JSON files |
 | `roller bench export ...` | Converts a benchmark to task JSONL without running tasks |
-| `roller bench report RUN_DIR` | Regenerates a grading summary for an existing run |
+| `roller bench report RUN_DIR` | Regenerates a grading summary for an existing run; `--json` or `--format json` prints the report JSON to stdout instead of the summary |
 
 Common command forms:
 
@@ -302,7 +294,7 @@ Common command forms:
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
 ```
 
 Prefer `collect --bench`. It converts tasks, runs containers, grades results, and aggregates them in one command, then saves `tasks.jsonl` and `bench-report.json` in the run directory.
@@ -334,7 +326,7 @@ See [Benchmark run configuration](/roller/benches/benchmark-standard/) for the f
 
 See [Bench integration and scoring](/roller/benches/bench-format/) for field semantics, scoring order, `stage` leak prevention, and aggregation rules.
 
-## 9. Export flags
+## Export flags
 
 Export flags select the run to convert, the target format, and the directory that receives the result.
 
@@ -353,18 +345,18 @@ roller export RUN_DIR [--format atif|hf|sft|tokens] [--output DIR] [--min-score 
 
 The command does not modify the run. `--format atif` writes one `trajectory.json` per sample; see [ATIF export](/roller/traces/trajectory-outputs/#atif-export) for the file layout and the field mapping. `--format hf` writes a dataset card, the agent session of every sample for the trace viewer of the Hub, and a table with one row per sample, as one part per Harness and model named `<harness>-<model>`, so that one folder can hold several runs; see [Hugging Face export](/roller/traces/trajectory-outputs/#hugging-face-export). `--format tokens` writes `tokens.jsonl`; see [Token ids and logprobs](/roller/traces/token-ids/#export).
 
-## 10. Import flags
+## Import flags
 
 Import flags select the local sessions to turn into a run and where to write it.
 
 ```bash
-roller import [PATH ...] [--harness claude-code|codex] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
+roller import [PATH ...] [--harness claude-code|codex|opencode|pi] [--output DIR] [--run-name NAME] [--since YYYY-MM-DD] [--project GLOB]... [--parallel N] [--dry-run]
 ```
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
-| `PATH ...` | `~/.claude/projects`, `~/.codex/sessions`, `~/.codex/archived_sessions` | Selects session files or directories; `CLAUDE_CONFIG_DIR` and `CODEX_HOME` move the defaults |
-| `--harness` | Both | Imports only `claude-code` or `codex` sessions |
+| `PATH ...` | `~/.claude/projects`, `~/.codex/sessions`, `~/.codex/archived_sessions`, `~/.local/share/opencode`, `~/.pi/agent/sessions` | Selects session files or directories; `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME` and `OPENCODE_DATA_DIR` move the defaults |
+| `--harness` | All four | Imports only `claude-code`, `codex`, `opencode` or `pi` sessions |
 | `--output` | `runs` | Sets the output root |
 | `--run-name` | `imported` | Sets the run directory name |
 | `--since` | All | Imports the sessions that started on or after this date |

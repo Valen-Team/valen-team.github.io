@@ -1,5 +1,6 @@
 ---
 title: "User Simulator and dynamic conversation"
+description: "Let a second model play the user: how a User Simulator Task is written, how each turn is decided, and how its traces are saved, retried and resumed."
 ---
 
 # User Simulator and dynamic conversation
@@ -8,7 +9,7 @@ The User Simulator is a model that runs in a separate Harness and acts as the us
 
 Use this mode for tasks that introduce requirements gradually or revise them in response to the Agent, such as drafting recruitment ads, requirements interviews, customer support, tutoring, and interactive code review.
 
-## 1. Difference from predefined multi-turn
+## Difference from predefined multi-turn
 
 | Mode | Source of user messages | Typical use |
 | --- | --- | --- |
@@ -17,9 +18,9 @@ Use this mode for tasks that introduce requirements gradually or revise them in 
 
 In predefined multi-turn mode, the next message is fixed regardless of the Agent's reply. The User Simulator can check for omissions, correct the direction, or finish early when the goal has been met.
 
-The two modes cannot appear in the same task. Single-turn and predefined multi-turn syntax is described in the [Task format reference](/roller/tasks/task-format/#3-conversation-modes).
+The two modes cannot appear in the same task. Single-turn and predefined multi-turn syntax is described in the [Task format reference](/roller/tasks/task-format/#conversation-modes).
 
-## 2. A complete Task
+## A complete Task
 
 ```json
 {
@@ -43,14 +44,14 @@ The two modes cannot appear in the same task. Single-turn and predefined multi-t
 | Field | Required | Default | Description |
 | --- | --- | --- | --- |
 | `instruction` | yes | none | Fixed identity, goal, interaction strategy, and completion criteria |
-| `harness` | no | `openclaw` | Harness used by the Simulator: `openclaw`, `codex`, `claude-code`, `hermes`, `opencode`, `deepseek`, or `pi` |
+| `harness` | no | `openclaw` | Harness used by the Simulator: `openclaw`, `codex`, `claude-code`, `hermes`, `opencode`, `deepseek`, or `pi`. Stirrup runs one prompt per task and cannot act as the Simulator |
 | `model` | no | Task Agent model | Model ref used by the Simulator |
 | `max_turns` | no | `6` | Maximum number of instructions sent to the Task Agent, range `1–100` |
-| `thinking` | no | CLI default | Overrides the Simulator only; uses the same logical levels and validation as [`--thinking`](/roller/harnesses/openclaw-configuration/#6-thinking-configuration) |
+| `thinking` | no | CLI default | Overrides the Simulator only; uses the same logical levels and validation as [`--thinking`](/roller/harnesses/openclaw-configuration/#thinking) |
 
 The CLI option `--model` overrides only the Task Agent model; `user_simulator.model` is still taken from the task configuration. When the Simulator model is omitted, the Simulator uses the Task Agent model in effect for this run.
 
-## 3. Conversation Manager
+## Conversation Manager
 
 A dynamic rollout has three participants:
 
@@ -71,7 +72,7 @@ Execution order:
 
 Both sessions persist for the entire rollout and are not restarted in each turn. The Task Agent owns the task inputs, Context, and `output_dir`; the Simulator uses an isolated workspace and obtains task progress only from the conversation that the Manager provides. Codex and Claude Code also support this interaction interface; each uses its own native resume/continue session.
 
-## 4. Simulator decision protocol
+## Simulator decision protocol
 
 On every call, the Manager provides:
 
@@ -97,7 +98,7 @@ Roller reads the decision with a JSON parser and does not infer turns or end mar
 
 The Simulator must send at least one instruction to the Task Agent before it can finish.
 
-## 5. Writing the instruction
+## Writing the instruction
 
 The instruction guides the Simulator in every turn. It specifies how the Simulator generates user messages and is not sent as the first message. An instruction should include the following:
 
@@ -121,7 +122,7 @@ Do not combine “reveal requirements gradually” with a first-turn script that
 
 The repository contains a runnable version of this example: [`examples/tasks/user-simulator.jsonl`](https://github.com/Valen-Team/Roller/blob/main/examples/tasks/user-simulator.jsonl).
 
-## 6. Termination and failure
+## Termination and failure
 
 `conversation.json` records the termination type in `termination.reason`:
 
@@ -139,7 +140,7 @@ After the `max_turns`-th Agent turn, the Manager requests one more Simulator dec
 
 `--timeout` is the total limit for the entire dynamic rollout, including both container starts, every Simulator call, every Task Agent turn, and trace finalization. Long conversations should be allowed more time than an ordinary single-turn task.
 
-## 7. Models, parallelism, and cost
+## Models, parallelism, and cost
 
 The Task Agent and the Simulator can each use their own Harness and model. For example, Codex can execute the task while OpenClaw or Claude Code acts as the user; both participants can also use the same Harness with different models. OpenClaw model refs are still read from `--model-config`; Codex/Claude Code/Hermes/OpenCode/DeepSeek/Pi use their own API parameters.
 
@@ -154,9 +155,11 @@ roller collect \
   --run-name user_simulator_hr
 ```
 
-`--parallel N` still sets the number of concurrent rollouts to N. Each dynamic rollout occupies two containers at the same time and produces two sets of model calls and two traces. If OpenClaw reports a port conflict, see the common issues in the [OpenClaw guide](/roller/harnesses/openclaw-configuration/).
+:::note[Two participants per rollout]
+`--parallel N` still sets the number of concurrent rollouts to N. Each dynamic rollout occupies two containers at the same time and produces two sets of model calls and two traces. If OpenClaw reports a port conflict, see the common issues in the [OpenClaw guide](/roller/harnesses/openclaw-configuration/#gateway-ports).
+:::
 
-## 8. Saving and using traces
+## Saving and using traces
 
 A dynamic sample also saves the conversation visible to both participants and adds a Simulator subdirectory:
 
@@ -183,9 +186,9 @@ Intended use of each file:
 - Measure cost: `usage` in the root `info.json` is the combined total; `conversation.participants` in the root `info.json` stores the usage and trace locations of each participant.
 - Check task delivery: use `results/`, which only collects Task Agent output.
 
-`conversation.json` does not copy hidden reasoning, tool calls, or tool results; these events remain in the raw/ACTF/SFT traces of each participant. Output conditions are described in the [Trajectory output file guide](/roller/traces/trajectory-outputs/); sample fields and result-safety rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#6-run-and-sample).
+`conversation.json` does not copy hidden reasoning, tool calls, or tool results; these events remain in the raw/ACTF/SFT traces of each participant. Output conditions are described in the [Trajectory output file guide](/roller/traces/trajectory-outputs/); sample fields and result-safety rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#run-and-sample).
 
-## 9. Retry and Resume
+## Retry and Resume
 
 `--retries N` reruns the entire dynamic rollout, not only the failed turn. This avoids reusing a session whose conversation state no longer matches.
 
@@ -199,9 +202,9 @@ the Task Bundle digest changes and the run-lock check refuses to mix the new con
 - digests that match the current task and files.
 
 `conversation.json` and both participants' `info.json` must also have the correct schema and a successful status.
-The full rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#9-retry-and-resume).
+The full rules are described in [Files, Task Bundles, and result storage](/roller/tasks/task-bundle-and-storage/#retry-and-resume).
 
-## 10. Current boundaries
+## Current boundaries
 
 - The Task Agent harness can be set per task; an explicit `--harness` overrides every Task Agent. The Simulator harness can be set independently per task;
 - The Simulator receives conversation information only through the transcript and does not share the Task Agent's filesystem or tool state;

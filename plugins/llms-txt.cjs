@@ -1,4 +1,4 @@
-// Markdown copies of every docs, cookbook and Roller page, plus llms.txt indexes, for coding agents.
+// Markdown copies of every docs, cookbook, Roller, news and release page, plus llms.txt indexes, for coding agents.
 const {mkdirSync, readFileSync, writeFileSync} = require('node:fs');
 const {dirname, extname, join} = require('node:path');
 
@@ -12,6 +12,7 @@ function toMarkdown(raw, {title, url, siteDir}) {
     return '';
   });
   body = body.replace(/^import\s[^\n]*\n/gm, '');
+  body = body.replace(/^[ \t]*(?:<!--\s*truncate\s*-->|\{\/\*\s*truncate\s*\*\/\})[ \t]*\n/gm, '');
   body = body.replace(/<CodeBlock\b([^>]*)>\{(\w+)\}<\/CodeBlock>/g, (match, attrs, name) => {
     const source = sources[name];
     if (!source) return match;
@@ -19,9 +20,17 @@ function toMarkdown(raw, {title, url, siteDir}) {
     return `${titleAttr ? `\`${titleAttr[1]}\`:\n\n` : ''}\`\`\`${source.language}\n${source.code}\n\`\`\``;
   });
   body = body.replace(/^[ \t]*<TabItem\b[^>]*label="([^"]+)"[^>]*>[ \t]*$/gm, '\n**$1**\n');
-  body = body.replace(/^[ \t]*<\/?(Tabs|TabItem)\b[^>]*>[ \t]*$/gm, '');
+  body = body.replace(/^[ \t]*<\/?(Tabs|TabItem|Steps|Cards|Symptoms)\b[^>]*>[ \t]*$/gm, '');
+  // Cards become a link list, a themed image its light variant.
+  body = body.replace(/^[ \t]*<Card\b([^>]*?)\s*(?:\/>|>(.*?)<\/Card>)[ \t]*$/gm, (_, attrs, text) =>
+    `- [${/title="([^"]+)"/.exec(attrs)[1]}](${/href="([^"]+)"/.exec(attrs)[1]})${text ? `: ${text}` : ''}`);
+  // Callouts become GitHub alerts.
+  const alerts = {note: 'NOTE', info: 'NOTE', tip: 'TIP', warning: 'WARNING', danger: 'CAUTION', caution: 'CAUTION'};
+  body = body.replace(/^:::(\w+)(?:\[([^\]]*)\])?[ \t]*\n([\s\S]*?)\n:::[ \t]*$/gm, (_, type, title, text) =>
+    [`> [!${alerts[type]}]`, ...(title ? [`> **${title}**`] : []), ...text.split('\n').map(line => line ? `> ${line}` : '>')].join('\n'));
+  body = body.replace(/^[ \t]*<ThemedImage\b[^>]*?alt="([^"]*)"[^>]*?light:\s*'([^']+)'[^>]*\/>[ \t]*$/gm, '![$1]($2)');
   body = body.replace(/^[ \t]*<[A-Z]\w*\b[^>]*\/>[ \t]*$/gm, `\nInteractive content: [open the web page](${url}).`);
-  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller)\/[^)#\s]*?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
+  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller|(?:news|release)\/[^)#\s/]+)(?:\/[^)#\s]*?)?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
   body = body.replace(/\]\(\.\.\/([\w-]+)\/(#[^)\s]*)?\)/g, (_, slug, hash = '') => `](./${slug}.md${hash})`);
   body = body.replace(/\]\(pathname:\/\//g, '](');
   body = body.replace(/\n{3,}/g, '\n\n').trim();
@@ -45,6 +54,10 @@ module.exports = function llmsTxt(context) {
             source: doc.source.replace(/^@site/, siteDir), url: `${site}${doc.permalink.replace(/\/?$/, '/')}`, mdPath: `${route}.md`});
         }
       }
+      for (const [pluginId, blog] of Object.entries(allContent['docusaurus-plugin-content-blog'])) for (const {metadata: post} of blog.blogPosts) {
+        pages.push({section: pluginId === 'release' ? 'release' : 'news', title: post.title, description: post.description, source: post.source.replace(/^@site/, siteDir),
+          url: `${site}${post.permalink}`, mdPath: `${post.permalink.slice(baseUrl.length).replace(/\/$/, '')}.md`});
+      }
       pages.sort((a, b) => a.mdPath.localeCompare(b.mdPath));
     },
     async postBuild({outDir}) {
@@ -60,19 +73,21 @@ module.exports = function llmsTxt(context) {
       const index = zh ? [
         '# Valen', '',
         '> Valen（万澜）是多模态 System One 决策模型：输入文本、图像和视频，对你提供的候选项返回结构化概率。', '',
-        '每个页面都有 Markdown 版本：在文档、Cookbook 或 Roller 路径后加 `.md`。', '',
+        '每个页面都有 Markdown 版本：在文档、教程、Roller、动态文章或发布说明路径后加 `.md`。', '',
         '## API', '',
         `- [OpenAPI 规格](${site}/openapi.json)：System One、Decisions 和 List Models 的请求与响应结构`,
         `- [Agent skill](https://github.com/Valen-Team/skills)：给编程 agent 用的 Valen 集成方法`, '',
         '## 文档', '', ...pages.filter(page => page.section === 'docs').map(entry), '',
-        '## Cookbook', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
+        '## 教程', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
         '## Roller', '', '> Roller 在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
+        '## 动态', '', ...pages.filter(page => page.section === 'news').map(entry), '',
+        '## 发布', '', ...pages.filter(page => page.section === 'release').map(entry), '',
         '## 可选', '', `- [全部页面合集](${site}${baseUrl}llms-full.txt)`, '',
       ] : [
         '# Valen', '',
         '> Valen is a multimodal System One decision model. Text, images and video in; structured probabilities over the candidates you supply out.', '',
-        'Every page has a Markdown version: append `.md` to a docs, cookbook or roller path.', '',
+        'Every page has a Markdown version: append `.md` to a docs, cookbook, roller, news post or release path.', '',
         '## API', '',
         `- [OpenAPI spec](${site}/openapi.json): request and response schemas for System One, Decisions and List Models`,
         `- [Agent skill](https://github.com/Valen-Team/skills): integration craft for coding agents`, '',
@@ -80,6 +95,8 @@ module.exports = function llmsTxt(context) {
         '## Cookbook', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
         '## Roller', '', '> Roller runs tool-using agents in disposable Docker containers, collects their trajectories, grades benchmark tasks and exports SFT data.', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
+        '## News', '', ...pages.filter(page => page.section === 'news').map(entry), '',
+        '## Releases', '', ...pages.filter(page => page.section === 'release').map(entry), '',
         '## Optional', '', `- [All pages in one file](${site}${baseUrl}llms-full.txt)`, '',
         '简体中文版本：https://valen-team.github.io/zh-Hans/llms.txt', '',
       ];

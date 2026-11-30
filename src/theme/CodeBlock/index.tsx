@@ -1,9 +1,9 @@
 import React from 'react';
 import OriginalCodeBlock from '@theme-original/CodeBlock';
 import type {Props} from '@theme/CodeBlock';
+import {useChinese} from '../../components/Content';
 
 const languageLabels: Record<string, string> = {
-  bash: 'Bash', sh: 'Shell', shell: 'Shell', shellscript: 'Shell',
   python: 'Python', py: 'Python', json: 'JSON', jsonc: 'JSONC',
   javascript: 'JavaScript', js: 'JavaScript', typescript: 'TypeScript', ts: 'TypeScript',
   jsx: 'JSX', tsx: 'TSX', yaml: 'YAML', yml: 'YAML',
@@ -11,12 +11,14 @@ const languageLabels: Record<string, string> = {
   text: 'Text', plaintext: 'Text', http: 'HTTP', toml: 'TOML',
 };
 
+const terminal = new Set(['bash', 'sh', 'shell', 'shellscript', 'console']);
+
 export default function CodeBlock(props: Props) {
-  const parts = React.Children.toArray(props.children);
-  const text = parts.every(part => typeof part === 'string') ? parts.join('') : '';
-  const multiline = text.trimEnd().includes('\n');
+  const zh = useChinese();
   const language = (props.language || props.className?.match(/(?:^|\s)language-([\w-]+)/)?.[1])?.toLowerCase();
   const hasMetadataTitle = /(?:^|\s)title\s*=/.test(props.metastring || '');
-  const title = props.title ?? (hasMetadataTitle ? undefined : language && (languageLabels[language] || language));
-  return <OriginalCodeBlock {...props} title={title} showLineNumbers={props.showLineNumbers ?? multiline}/>;
+  // A one-line block of plain text gets no title bar.
+  const plainLine = (!language || language === 'text' || language === 'plaintext') && typeof props.children === 'string' && !props.children.trim().includes('\n');
+  const label = language && !plainLine && (terminal.has(language) ? (zh ? '终端' : 'Terminal') : languageLabels[language] || language);
+  return <OriginalCodeBlock {...props} title={props.title ?? (hasMetadataTitle ? undefined : label || undefined)}/>;
 }

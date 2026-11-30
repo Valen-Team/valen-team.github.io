@@ -1,5 +1,6 @@
 ---
 title: "Bench 接入与评分"
+description: "Roller 如何把 benchmark 导出为 Task、在容器销毁前逐个评分、把答案挡在 Agent 工作区之外并汇总分数，以及如何接入新的 bench。"
 ---
 
 # Bench 接入与评分
@@ -13,13 +14,13 @@ Roller 在 task 结束后销毁容器。Bench 层为采集流程增加任务导�
 如需检查或修改中间 task JSONL，仍可使用
 `bench export` / 普通 `collect` / `bench report` 三步接口。已注册的 adapter 见 `roller bench list`。
 
-## 1. 为什么 grader 必须在容器内运行
+## 为什么 grader 必须在容器内运行
 
 Bench 评分几乎总是需要读取 Agent 在任务中写入的文件（生成的脚本、渲染的图、下载的数据），
 而 `session.finish()` 会执行 `rm -f <container>`。因此 grader 无法在 `collect` 返回之后运行，
 grader 必须在以下时点执行：
 
-```
+```text
 session.start() → 逐轮 send() → [grader 在这里] → session.finish()（销毁容器）
 ```
 
@@ -29,7 +30,7 @@ session.start() → 逐轮 send() → [grader 在这里] → session.finish()（
 只有 `InteractiveHarness` 能在评分时提供仍在运行的容器。使用非交互 harness 运行 bench
 会在启动时抛出 `TypeError`，避免完成整批任务后才发现无法评分。
 
-## 2. 三个接缝：为何现有代码几乎无需修改
+## 三个接缝：为何现有代码几乎无需修改
 
 Bench 层复用以下三个接口：
 
@@ -42,7 +43,7 @@ Bench 层复用以下三个接口：
 这些机制是加法式扩展：普通 `--tasks` 采集仍保持原语义；bench 模式额外启用逐题 timeout、
 容器内评分、任务快照和自动报告。
 
-## 3. `bench` 块（`roller.bench/v1`）
+## `bench` 块（`roller.bench/v1`）
 
 `bench export` 生成的每一行任务，除标准 task 字段外还包含一个 `bench` 块：
 
@@ -78,7 +79,7 @@ Bench 层复用以下三个接口：
 }
 ```
 
-### 3.1 `bench.grade` 字段
+### `bench.grade` 字段
 
 | 字段 | 默认 | 说明 |
 | --- | --- | --- |
@@ -92,7 +93,7 @@ Bench 层复用以下三个接口：
 | `transcript_path` | 自动推导 | 仅在 harness 无法自行报告会话文件位置时需要显式指定 |
 | `score_key` | `overall_score` | grader 返回值中用作总分的键 |
 | `grade_on_agent_failure` | `false` | Agent 超时或报错退出后仍对存活的 workspace 评分；默认将此类样本记为未评分 |
-| `stage` | `[]` | 仅在评分前复制到容器的 host 路径，见 §4 |
+| `stage` | `[]` | 仅在评分前复制到容器的 host 路径，见 [`stage`](#stage) |
 
 grader 的调用约定：
 
@@ -106,7 +107,7 @@ def grade(transcript, workspace_path):  # transcript 仅在 needs_transcript 时
 runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 中的分数。
 该前缀用于将评分结果与 grader 输出的进度和 judge 请求日志区分开。
 
-### 3.2 grading 失败 ≠ 0 分
+### grading 失败 ≠ 0 分 {#grading-failure}
 
 评分失败和有效的 0 分分别记录：
 
@@ -114,7 +115,7 @@ runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 
 - 若 grader 崩溃、超时或输出无法解析，或 `stage` 的源在 host 上不存在，则 `score.json`
   中除 0 分外还包含 `error` 字段。聚合时该样本计入 `unscored_count`，并在报告中单独列出。
 
-## 4. `stage`：答案不能放在 Agent 的工作目录里
+## `stage`：答案不能放在 Agent 的工作目录里 {#stage}
 
 很多 bench 将 ground truth 和种子文件放在同一目录。若将整个目录挂载到容器中，Agent 即可
 读取答案，导致评测信息泄漏。
@@ -128,7 +129,7 @@ runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 
 若 `source` 在 host 上不存在，将报告 grading error，以区分缺少评分文件
 和 Agent 答错导致的 0 分。
 
-## 5. 聚合口径
+## 聚合口径
 
 `roller bench report <run_dir>` 扫描 run 下的样本，读取 `info.json["runtime"]["bench"]`，
 按 bench 各自的 `aggregate()` 汇总（默认为 `mean_aggregate`）。
@@ -147,12 +148,11 @@ runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 
 > `status: "error"` 常常仅表示 SFT 导出失败（例如观察中包含图片，纯文本导出会丢失数据），
 > 这类样本的分数仍然有效，因此不能仅用 `status` 统计评测失败率。
 
-## 6. 加一个新 bench
+## 加一个新 bench {#6-加一个新-bench}
 
 实现一个 adapter 子类并注册。`load()` 只转换任务定义，不执行任务：
 
-```python
-# src/roller/benches/mybench.py
+```python title="src/roller/benches/mybench.py"
 from roller.benches.base import BenchAdapter, BenchBinding, GradeSpec
 
 
@@ -196,7 +196,7 @@ class MyBenchAdapter(BenchAdapter):
   不直接访问 Brave。未配置时，搜索会返回 `fetch failed`，但 Agent 仍会继续执行并
   产生分数。检查这类错误后，才能判断搜索失败对评测结果的影响。
 
-### 6.1 每个 bench 须附带 README
+### 每个 bench 须附带 README {#bench-readme}
 
 接入 adapter 时，须在本文档中新增该 bench 的中英文页面：位于[官网仓库](https://github.com/Valen-Team/valen-team.github.io)的 `roller/benches/<name>.md` 及其 `i18n/zh-Hans/` 下的对应页。该页说明此 bench 的配置，
 通用机制引用本页即可。该页应包含：
@@ -211,7 +211,7 @@ class MyBenchAdapter(BenchAdapter):
 
 参数对应表应明确标出未支持的配置，以便使用者判断 Roller 与上游运行条件是否一致。
 
-## 7. CLI
+## CLI
 
 ```bash
 # 列出 adapter
@@ -255,9 +255,9 @@ grader 所需的环境变量须通过 `--pass-env` 透传（所需变量由 benc
 缺少变量时，Roller 发出警告并继续运行。正式采集前，请确认日志中没有
 `grading environment variable ... is unset`。
 
-## 8. 已支持的 bench
+## 已支持的 bench
 
-各 bench 的配置见对应 README（见 §6.1）：
+各 bench 的配置见对应 README（见[每个 bench 须附带 README](#bench-readme)）：
 
 | Bench | `--harness` | README | 概要 |
 | --- | --- | --- | --- |
@@ -266,9 +266,12 @@ grader 所需的环境变量须通过 `--pass-env` 透传（所需变量由 benc
 | `pinchbench` | `openclaw` | [PinchBench](/roller/benches/pinchbench/) | 从 manifest 导出，支持自动、LLM judge、hybrid 与多 session |
 | `qwenclawbench` | `openclaw` | [QwenClawBench](/roller/benches/qwenclawbench/) | 8 个领域的 100 个任务；支持 automated/hybrid、惩罚式评分和每题重复运行 |
 | `swebench-pro` | `openclaw` | [SWE-Bench Pro](/roller/benches/swebench-pro/) | 11 个仓库的 731 个软件工程任务；使用官方实例镜像、隐藏测试和 resolved 评分 |
+| `vials` | `stirrup` | [VIALS](/roller/benches/vials/) | 161 道科学图像题；代码在离线容器中执行，由采集端调用 LLM judge 评分，报告 `pass^k` / `avg@k` / `pass@k` |
+| `zerobench` | `claude-code` | [ZeroBench](/roller/benches/zerobench/) | 100 道主题目或 334 道视觉子题；按官方严格答案规则确定性评分 |
 
-运行前请核对对应 README 中的参数映射和未支持项。配置缺失不一定触发错误，
-却可能改变评测条件，使分数无法直接比较。
+:::warning[比较分数前先核对 bench 页面]
+运行前请核对对应 README 中的参数映射和未支持项。配置缺失不一定触发错误，却可能改变评测条件，使分数无法直接比较。
+:::
 
 ## 报告与评分失败
 

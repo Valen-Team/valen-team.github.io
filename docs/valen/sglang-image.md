@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: SGLang image deployment
 sidebar_label: SGLang image
+description: "Build one Docker image with the SGLang runtime and the Valen plugin, then serve Valen over HTTP from one GPU."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,15 +11,19 @@ import TabItem from '@theme/TabItem';
 
 # Deploy with the SGLang image
 
-Run a local HTTP service with a Docker image containing the SGLang runtime and Valen plugin.
+The image builds on the official SGLang 0.5.23 runtime (`lmsysorg/sglang:v0.5.23`) and contains the serving runtime; model weights download on first startup. To install the plugin into an existing SGLang environment instead, see [plugin deployment](./sglang-plugin.md).
 
-## Requirements
+:::info[Before you start]
+- Linux x86-64 with an NVIDIA GPU that supports FA3 and a compatible CUDA driver.
+- Docker with Buildx and NVIDIA Container Toolkit.
+- The [Valen source](https://github.com/Valen-Team/Valen) to build the image.
+:::
 
-Linux x86-64, an NVIDIA GPU supporting FA3 (such as H100 or H200), a compatible CUDA driver, and Docker with Buildx and NVIDIA Container Toolkit. The image builds on the official SGLang 0.5.23 runtime (`lmsysorg/sglang:v0.5.23`).
+<Steps>
 
 ## Build the image
 
-Get the [Valen source](https://github.com/Valen-Team/Valen) and build `valen-sglang:0.1.0-dev3` from the repository root. The image contains the serving runtime; model weights download on first startup.
+Build `valen-sglang:0.1.0-dev3` from the root of the Valen repository:
 
 ```bash
 docker buildx build --platform linux/amd64 --load \
@@ -30,13 +35,6 @@ docker buildx build --platform linux/amd64 --load \
 
 Start the container and wait for the model to load. The example mounts the Hugging Face cache on the host so later launches can reuse the weights.
 
-| Setting | Example default | Purpose |
-| --- | --- | --- |
-| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub model name or complete checkpoint directory |
-| `--served-model-name` | `valen` | Model name sent in requests |
-| `--dtype` | `bfloat16` | Load the backbone in BF16, the precision the released weights run in. Without it the backbone can load in FP32 and take twice the GPU memory; Valen-Decision-1.5-27B has about 54 GB of weights in BF16 |
-| Port mapping | `127.0.0.1:30000:30000` | Access from the local host |
-
 ```bash
 docker run --rm --gpus device=0 --ipc=host \
   -p 127.0.0.1:30000:30000 \
@@ -47,6 +45,13 @@ docker run --rm --gpus device=0 --ipc=host \
   --dtype bfloat16 \
   --host 0.0.0.0 --port 30000
 ```
+
+| Setting | Example default | Purpose |
+| --- | --- | --- |
+| `--model-path` | `Valen-Team/Valen-Decision-1.5-2B` | Hub model name or complete checkpoint directory |
+| `--served-model-name` | `valen` | Model name sent in requests |
+| `--dtype` | `bfloat16` | Load the backbone in BF16, the precision the released weights run in. Without it the backbone can load in FP32 and take twice the GPU memory; Valen-Decision-1.5-27B has about 54 GB of weights in BF16 |
+| Port mapping | `127.0.0.1:30000:30000` | Access from the local host |
 
 ## Send a request
 
@@ -225,8 +230,22 @@ print(response.json()["answers"])
 </TabItem>
 </Tabs>
 
+</Steps>
+
 ## Supported scope
 
-Full Valen Qwen3.5 Mixer checkpoints, `shared_state` execution, one GPU, TP=PP=1. Text and images support predicate, choice, and score questions: choice has 1–255 candidates; score has 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image. On Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02. For video, extract frames and submit them as image inputs.
+- **Checkpoints:** full Valen Qwen3.5 Mixer checkpoints with `shared_state` execution, on one GPU with TP=PP=1.
+- **Questions:** predicate, choice and score over text and images. Choice takes 1–255 candidates; score takes 2–255 ordered levels. Valen-Decision-1.5 checkpoints also answer bbox questions, which locate a described object in one input image.
+- **Video:** extract frames and submit them as image inputs.
+- **Agreement with the native model:** on Valen-Decision-1.5 0.8B and 2B, served answers match the native model within 0.02.
 
 See [SystemOne](./api/systemone.md) and [Decisions](./api/decisions.md) for question and answer structures.
+
+## Next steps
+
+<Cards>
+<Card title="Decisions API" href="/docs/valen/api/decisions/" icon="file-text">Question and answer fields when the request sends input and a question list.</Card>
+<Card title="System One API" href="/docs/valen/api/systemone/" icon="file-text">Question and answer fields when the request sends state and questions keyed by ID.</Card>
+<Card title="Bbox questions" href="/docs/valen/bbox/" icon="zap">Locate a described object in an image and get a box back.</Card>
+<Card title="Use probabilities" href="/docs/valen/probabilities/" icon="chart-column">Turn served probabilities into thresholds and review rules.</Card>
+</Cards>

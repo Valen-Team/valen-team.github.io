@@ -1,5 +1,6 @@
 ---
 title: "Bench integration and scoring"
+description: "How Roller exports a benchmark as Tasks, grades each sample in its container before teardown, keeps answers out of the Agent workspace, and aggregates scores; and how to add a bench."
 ---
 
 # Bench integration and scoring
@@ -19,14 +20,14 @@ export` / ordinary `collect` / `bench report` interface remains available for
 inspecting or editing the intermediate task JSONL. Registered adapters
 are listed by `roller bench list`.
 
-## 1. Why the grader must run inside the container
+## Why the grader must run inside the container
 
 Bench scoring almost always requires files written by the Agent during the task (generated scripts,
 rendered figures, downloaded data), and `session.finish()` runs
 `rm -f <container>`. Therefore the grader cannot run after `collect` returns. The grader
 must run at this point:
 
-```
+```text
 session.start() → per-turn send() → [grader runs here] → session.finish() (destroy the container)
 ```
 
@@ -37,7 +38,7 @@ Only `InteractiveHarness` can provide a live container. Running a bench on a
 non-interactive harness therefore raises `TypeError` at startup. The error reports the
 missing scoring support before a batch of tasks runs.
 
-## 2. Three seams: why existing code requires few changes
+## Three seams: why existing code requires few changes
 
 The bench layer uses three existing interfaces:
 
@@ -51,7 +52,7 @@ These mechanisms are additive: ordinary `--tasks` collection retains its
 semantics, while bench mode adds per-task timeouts, in-container grading, a
 task snapshot, and an automatic report.
 
-## 3. The `bench` block (`roller.bench/v1`)
+## The `bench` block (`roller.bench/v1`)
 
 Every task row produced by `bench export` has a `bench` block in addition to the
 standard task fields:
@@ -88,7 +89,7 @@ standard task fields:
 }
 ```
 
-### 3.1 `bench.grade` fields
+### `bench.grade` fields
 
 | Field | Default | Description |
 | --- | --- | --- |
@@ -102,7 +103,7 @@ standard task fields:
 | `transcript_path` | derived automatically | Set only when the harness cannot report the session file location itself |
 | `score_key` | `overall_score` | Key in the grader return value that is used as the total score |
 | `grade_on_agent_failure` | `false` | Grade the live workspace when the Agent timed out or exited with an error; by default such a sample is recorded as unscored |
-| `stage` | `[]` | Host paths copied into the container only before grading; see §4 |
+| `stage` | `[]` | Host paths copied into the container only before grading; see [`stage`](#stage) |
 
 Grader calling convention:
 
@@ -119,7 +120,7 @@ it into the container with `docker cp`, and marks the score on stdout with a
 `__ROLLER_SCORE__` prefix. The prefix separates the result from progress output
 and judge request logs.
 
-### 3.2 A grading failure is not a 0 score
+### A grading failure is not a 0 score {#grading-failure}
 
 Grading failures are recorded separately from valid zero scores:
 
@@ -129,7 +130,7 @@ Grading failures are recorded separately from valid zero scores:
   field. Aggregation counts the sample in `unscored_count` and lists it separately in
   the report.
 
-## 4. `stage`: do not put answers in the Agent workspace
+## `stage`: do not put answers in the Agent workspace {#stage}
 
 Many benches keep ground truth and seed files in the same directory. If the
 whole directory is mounted into the container, the Agent can read the answers.
@@ -147,7 +148,7 @@ anywhere in the container.
 A missing host `source` produces a grading error. This distinguishes missing
 scoring files from a zero score caused by an incorrect answer.
 
-## 5. Aggregation
+## Aggregation
 
 `roller bench report <run_dir>` scans samples under the run, reads
 `info.json["runtime"]["bench"]`, and aggregates with each bench's
@@ -171,13 +172,12 @@ failures contributed to a low score.
 > score on that sample is still valid. Do not use `status` to measure "run
 > failure rate."
 
-## 6. Adding a new bench
+## Adding a new bench {#6-adding-a-new-bench}
 
 Implement and register an adapter subclass. Its `load()` method converts task
 definitions without executing tasks:
 
-```python
-# src/roller/benches/mybench.py
+```python title="src/roller/benches/mybench.py"
 from roller.benches.base import BenchAdapter, BenchBinding, GradeSpec
 
 
@@ -227,7 +227,7 @@ Account for the following when implementing an adapter:
   and the run produces scores. Check for these errors before interpreting
   search behavior or evaluation results.
 
-### 6.1 Every bench needs a README
+### Every bench needs a README {#bench-readme}
 
 When an adapter is added, add a page for the bench to this documentation in English and Chinese:
 `roller/benches/<name>.md` and its counterpart under `i18n/zh-Hans/` in the [website repository](https://github.com/Valen-Team/valen-team.github.io).
@@ -247,7 +247,7 @@ behavior. It should include:
 Mark unsupported settings in the mapping table so users can check whether
 Roller and upstream runs use the same evaluation conditions.
 
-## 7. CLI
+## CLI
 
 ```bash
 # List adapters
@@ -295,9 +295,9 @@ bench's task definition declares which variables are required. When a variable i
 missing, Roller issues a warning and continues. Before a real run, confirm that the logs do not contain
 `grading environment variable ... is unset`.
 
-## 8. Supported benches
+## Supported benches
 
-See each bench's README for its configuration (see §6.1):
+See each bench's README for its configuration (see [Every bench needs a README](#bench-readme)):
 
 | Bench | `--harness` | README | Summary |
 | --- | --- | --- | --- |
@@ -306,10 +306,12 @@ See each bench's README for its configuration (see §6.1):
 | `pinchbench` | `openclaw` | [PinchBench](/roller/benches/pinchbench/) | Manifest-driven export with automated, LLM-judge, hybrid, and multi-session tasks |
 | `qwenclawbench` | `openclaw` | [QwenClawBench](/roller/benches/qwenclawbench/) | 100 tasks in 8 domains; automated/hybrid grading, penalized scores, and repeated runs |
 | `swebench-pro` | `openclaw` | [SWE-Bench Pro](/roller/benches/swebench-pro/) | 731 software-engineering tasks across 11 repositories; official instance images, hidden tests, and resolved scoring |
+| `vials` | `stirrup` | [VIALS](/roller/benches/vials/) | 161 scientific image questions; offline code execution, an LLM judge called from the collector, and `pass^k` / `avg@k` / `pass@k` |
+| `zerobench` | `claude-code` | [ZeroBench](/roller/benches/zerobench/) | 100 main questions or 334 visual sub-questions; deterministic grading with the official strict answer rule |
 
-Before running, check the README's parameter mappings and unsupported options.
-Missing configuration may change evaluation conditions without raising an
-error, making scores unsuitable for direct comparison.
+:::warning[Check the bench page before comparing scores]
+Before running, check the README's parameter mappings and unsupported options. Missing configuration may change evaluation conditions without raising an error, making scores unsuitable for direct comparison.
+:::
 
 ## Reports and failed grading
 

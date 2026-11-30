@@ -4,6 +4,8 @@ description: 逐条询问检索到的帮助中心段落能否回答客户的问�
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/rerank.py?cookbook-source';
 import data from '@site/static/cookbook/code/rerank_data.json?cookbook-source';
 import output from '@site/static/cookbook/outputs/rerank.json?cookbook-source';
@@ -22,15 +24,58 @@ import output from '@site/static/cookbook/outputs/rerank.json?cookbook-source';
 
 ## 运行
 
-先下载一次示例包。`caches/rerank.json` 中录制的回答让脚本无需 API key 即可运行；加 `--replay off` 则改为调用[免费托管 API](/zh-Hans/docs/valen/api/)。
+:::info[开始之前]
+需要 Python 3.11+ 和 `curl`。无需 API key：`caches/rerank.json` 中录制的回答让脚本可以离线运行。
+:::
+
+<Steps>
+
+### 下载示例包
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
-cd valen-cookbook && python -m pip install -r requirements.txt
+cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+</TabItem>
+</Tabs>
+
+### 用录制的回答运行
+
+```bash
 python rerank.py
+```
+
+输出与下方[输出](#输出)一节相同。
+
+### 调用模型
+
+加 `--replay off` 则不用录制的回答，改为调用[免费托管 API](/zh-Hans/docs/valen/api/)：
+
+```bash
 python rerank.py --replay off --base-url https://api.valen-team.workers.dev/v1
 ```
+
+</Steps>
 
 ## 代码
 
@@ -53,3 +98,10 @@ python rerank.py --replay off --base-url https://api.valen-team.workers.dev/v1
 
 - 把 `retrieve` 换成你的 BM25 或向量检索；`k` 保持较小，因为每个段落都是一次请求。
 - Valen 只对检索返回的内容排序。正确段落没被检索到时，没有任何得分会达到 0.7，这正是转人工的信号。
+
+## 接下来读
+
+<Cards>
+<Card title="对照引用来源核查论断" href="/zh-Hans/cookbook/citation-check/" icon="book-open">每条论断用两道判断题区分有依据、被反驳和无依据三种情况；来源无法定论的交给编辑。</Card>
+<Card title="为 LLM 回复加防护" href="/zh-Hans/cookbook/llm-guardrails/" icon="book-open">每条政策规则一道判断题，决定 LLM 起草的回复是发送、拦截、复核还是重新生成。</Card>
+</Cards>

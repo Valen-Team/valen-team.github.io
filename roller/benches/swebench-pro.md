@@ -1,15 +1,22 @@
 ---
 title: "SWE-Bench Pro"
+description: "Prepare SWE-Bench Pro with its official instance images, check one instance, then run the 731 tasks and score them with the resolved criterion."
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # SWE-Bench Pro
 
 Roller runs the 731 tasks from 11 repositories in the public SWE-Bench Pro test split. It reuses
 the official instance images, `run_script.sh`, `parser.py`, the fail-to-pass and pass-to-pass
-test sets, and the resolved criterion. The upstream repository is
-<https://github.com/scaleapi/SWE-bench_Pro-os>.
+test sets, and the resolved criterion. The upstream repository is [scaleapi/SWE-bench_Pro-os](https://github.com/scaleapi/SWE-bench_Pro-os).
 
 ## Prepare the environment
+
+<Steps>
+
+### Fetch the benchmark and data
 
 ```bash
 git clone https://github.com/scaleapi/SWE-bench_Pro-os.git "$PWD/.benchmarks/swebench-pro"
@@ -26,14 +33,29 @@ The bench root needs the upstream `run_scripts/` directory and the test split of
 as `test.jsonl`, `data.jsonl`, `test.parquet`, or `data/test.parquet`. Roller reads the first of
 these that exists. Reading Parquet requires the optional extra:
 
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'roller-agent[swebench-pro]'
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
 ```bash
 pip install 'roller-agent[swebench-pro]'
 ```
+
+</TabItem>
+</Tabs>
 
 The instance images are published for `linux/amd64` as `jefzda/sweap-images:<dockerhub_tag>`.
 The Harness image must have the same architecture as the instance image; Roller stops before
 building when they differ. For OpenClaw, use the official `linux/amd64` image, which provides
 Node at `/usr/local/bin/node` and OpenClaw under `/app`.
+
+### Run one instance
 
 Before starting a larger job, run one instance:
 
@@ -47,11 +69,13 @@ roller collect --bench swebench-pro --bench-root "$SWEBENCH_PRO_ROOT" \
 
 The command writes `smoke/tasks.jsonl` and `smoke/bench-report.json`. `--bench-category` takes a
 repository name such as `flipt-io/flipt`. The model configuration has the same format as in the
-[PinchBench guide](/roller/benches/pinchbench/#prepare-the-environment).
+[PinchBench guide](/roller/benches/pinchbench/#configure-the-model).
 
-The first run of an instance pulls its image and builds a derived image, which takes
-considerable network traffic and disk space. Later runs reuse the local images. A full run
-pulls one image per instance, so monitor Docker disk usage.
+:::warning[One image per instance]
+The first run of an instance pulls its image and builds a derived image, which takes considerable network traffic and disk space. Later runs reuse the local images. A full run pulls one image per instance, so monitor Docker disk usage.
+:::
+
+</Steps>
 
 ## Runner script
 

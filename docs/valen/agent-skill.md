@@ -2,7 +2,12 @@
 title: Build with a coding agent
 sidebar_label: Agent skill
 description: Install the Valen skill so Claude Code, Cursor, Codex and other coding agents design Valen integrations well.
+mdx:
+  format: mdx
 ---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Build with a coding agent
 
@@ -10,27 +15,37 @@ The [Valen skill](https://github.com/Valen-Team/skills) teaches a coding agent h
 
 ## Install
 
-Claude Code:
+<Tabs groupId="coding-agent">
+<TabItem value="claude-code" label="Claude Code">
 
 ```bash
 claude plugin marketplace add Valen-Team/skills
 claude plugin install valen@valen-team
 ```
 
-Codex:
+</TabItem>
+<TabItem value="codex" label="Codex">
 
 ```bash
 codex plugin marketplace add Valen-Team/skills
 codex plugin add valen@valen-team
 ```
 
-Cursor, Gemini CLI and other agents through [skills.sh](https://skills.sh):
+</TabItem>
+<TabItem value="skills-sh" label="Cursor, Gemini CLI and others">
+
+Cursor, Gemini CLI and other agents install through [skills.sh](https://skills.sh):
 
 ```bash
 npx skills add Valen-Team/skills --skill valen
 ```
 
-Installation is project-local by default; add `-g` to install globally. To install by hand, copy [`skills/valen/`](https://github.com/Valen-Team/skills/tree/main/skills/valen) into the agent's skills directory, such as `.claude/skills/valen/` for Claude Code or `.agents/skills/valen/` for Codex.
+Installation is project-local by default; add `-g` to install globally.
+
+</TabItem>
+</Tabs>
+
+To install by hand, copy [`skills/valen/`](https://github.com/Valen-Team/skills/tree/main/skills/valen) into the agent's skills directory, such as `.claude/skills/valen/` for Claude Code or `.agents/skills/valen/` for Codex.
 
 ## Ask
 
@@ -57,4 +72,11 @@ Agents without the skill can read the same material directly:
 | Any page as Markdown | Append `.md` to its path, for example [`/docs/valen/api/systemone.md`](https://valen-team.github.io/docs/valen/api/systemone.md) |
 | Request and response schemas | [`/openapi.json`](https://valen-team.github.io/openapi.json) |
 
-Next: [Write questions that work](./question-design.md) · [API calls](./api.md) · [Cookbook](/cookbook/)
+## Next steps
+
+<Cards>
+<Card title="Write questions that work" href="/docs/valen/question-design/" icon="list-checks">The patterns the skill teaches, with recorded hard cases.</Card>
+<Card title="Support router recipe" href="/cookbook/skill-support-router/" icon="bot">What an agent built from a one-page brief, and how it scored.</Card>
+<Card title="API calls" href="/docs/valen/api/" icon="file-text">Protocols, base URLs and the model list.</Card>
+<Card title="Cookbook" href="/cookbook/" icon="book-open">Complete workflows from input to business output.</Card>
+</Cards>

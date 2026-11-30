@@ -1,16 +1,17 @@
 ---
 title: "DeepSeek Harness guide"
+description: "Pull or build the DeepSeek Harness image, connect it to a Chat Completions service with DeepSeek thinking fields, run one task, then choose a profile, permissions, limits and E2B sandboxes."
+mdx:
+  format: mdx
 ---
 
 # DeepSeek Harness guide
 
-The DeepSeek Harness runs text and file tasks through the official DeepSeek Harness. It connects to a Chat Completions service with streaming, tool calls, and DeepSeek thinking fields. This guide follows the order needed for a first run: image, API, Harness-specific flags, sessions, and outputs.
+The DeepSeek Harness runs text and file tasks through the official DeepSeek Harness. It connects to a Chat Completions service with streaming, tool calls, and DeepSeek thinking fields.
 
 Roller currently pins the official [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 0.2.2rc2 and uses the `sdk-minimal` tool configuration, which provides Bash only. For Task fields, see [Task format reference](/roller/tasks/task-format/). For shared outputs, see [Trajectory output file guide](/roller/traces/trajectory-outputs/).
 
-For a first run, complete sections 1 through 3 and run the example command. Read the later sections on Harness-specific flags, tool limits, and trajectories when those features are needed.
-
-## 1. Scope
+## When to use it
 
 Use the DeepSeek Harness when a task needs:
 
@@ -21,7 +22,14 @@ Use the DeepSeek Harness when a task needs:
 
 This tool configuration has no image viewer, so it is not suitable for tasks that require visual understanding. Interactive login, custom plugins, and memory across tasks are also not supported.
 
-## 2. Image preparation
+## Prerequisites
+
+- Roller installed, and a working Docker daemon.
+- A Chat Completions service that supports streaming, tool calls, and DeepSeek thinking fields, with its API address, an API key, and a model ID.
+
+<Steps>
+
+## Prepare the image
 
 Pull the prebuilt image and give it the name Roller uses by default:
 
@@ -30,30 +38,24 @@ docker pull ghcr.io/valen-team/roller-deepseek:0.2.2rc2
 docker tag ghcr.io/valen-team/roller-deepseek:0.2.2rc2 roller-deepseek:0.2.2rc2
 ```
 
-The prebuilt image is `linux/amd64`. To build the image yourself instead, run this from the Roller repository root:
+The prebuilt image is `linux/amd64`. The image contains the official SDK and runtime. The host does not need a separate DeepSeek Harness installation.
+
+<details>
+<summary>Build the image yourself</summary>
+
+Run this from the Roller repository root:
 
 ```bash
 docker build -t roller-deepseek:0.2.2rc2 docker/deepseek
 ```
 
-The image contains the official SDK and runtime. The host does not need a separate DeepSeek Harness installation. After the build, configure the API address, API key, and model ID in section 3.
-
 The default base image is `python:3.12-slim`, with Linux x86_64 and aarch64 support. For another base image or Debian mirror, see [Docker builds and package mirrors](/roller/start/docker-builds/).
 
+</details>
 
-### E2B for WildClawBench
+## Configure the model API
 
-Use Python 3.11 or later on the collector and install the `e2b` extra from the
-Roller checkout. The [template recipe](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)
-uses the same pinned Harness runtime. With the template built, set `E2B_API_KEY`
-on the collector and pass `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"`
-to a single-agent WildClawBench collection. Configure actor and judge endpoints
-that the sandbox can reach. Roller records the template build in the run and
-releases the instance after collecting the outputs and grader result.
-
-## 3. Environment variables and API
-
-The DeepSeek Harness connects to a Chat Completions service that supports streaming, tool calls, and DeepSeek thinking fields. A first run requires an API address, an API key, and a model ID.
+The DeepSeek Harness reads three settings:
 
 | Setting | Default source | CLI override |
 | --- | --- | --- |
@@ -61,13 +63,17 @@ The DeepSeek Harness connects to a Chat Completions service that supports stream
 | API key | `DEEPSEEK_API_KEY` | `--deepseek-api-key-env`, or `--api-key-env` for a single-Harness run |
 | Model ID | The task `model` or `--model` | Sent to the service unchanged |
 
-The value of `--deepseek-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to the task, run configuration, or public outputs.
-
-Replace `...`, the API address, and `model-id` with values from the model service. The following command runs a single task so that the configuration can be checked before a larger run:
+The value of `--deepseek-api-key-env` or `--api-key-env` is the name of a host environment variable, not the key itself. The key is read at execution time and is not written to the task, run configuration, or public outputs. Store it in a host variable:
 
 ```bash
 export ROLLER_DEEPSEEK_KEY='...'
+```
 
+## Run one task
+
+Replace `...` above, the API address, and `model-id` with values from the model service. The command runs a single task so that the configuration can be checked before a larger run:
+
+```bash
 roller collect \
   --harness deepseek \
   --tasks examples/tasks/tasks.jsonl \
@@ -80,9 +86,18 @@ roller collect \
   --run-name deepseek-demo
 ```
 
-## 4. DeepSeek-specific flags {#deepseek-cli-flags}
+After the command finishes, check:
 
-This table lists DeepSeek-specific runtime flags only. See section 3 for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
+1. `info.json` in the run directory has `state` set to `finished`.
+2. The sample `info.json` has `status` set to `ok`.
+3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
+4. If the task creates files, the expected files exist under `results/`.
+
+</Steps>
+
+## DeepSeek-specific flags {#deepseek-cli-flags}
+
+This table lists DeepSeek-specific runtime flags only. See [Configure the model API](#configure-the-model-api) for API addresses and keys. See the [CLI reference](/roller/start/cli-reference/) for flags shared by all Harnesses.
 
 | Option | Default / behavior |
 | --- | --- |
@@ -99,19 +114,17 @@ This table lists DeepSeek-specific runtime flags only. See section 3 for API add
 
 The same settings apply when DeepSeek is the Task Agent or User Simulator. After changing the image, API address, profile, permission mode, step limit, or token limits, use a new `--run-name` to avoid a conflict with the previous run configuration.
 
-## 5. Multimodal capabilities
+### E2B for WildClawBench
+
+Use Python 3.11 or later on the collector and install the `e2b` extra from the Roller checkout. The [template recipe](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template) uses the same pinned Harness runtime. With the template built, set `E2B_API_KEY` on the collector and pass `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"` to a single-agent WildClawBench collection. Configure actor and judge endpoints that the sandbox can reach. Roller records the template build in the run and releases the instance after collecting the outputs and grader result.
+
+## Multimodal input
 
 The default `sdk-minimal` configuration provides one persistent `bash` tool and no image viewer, so it supports text and ordinary file tasks only.
 
 To let the model see images, select `--deepseek-profile sdk` and add `--deepseek-input-modalities text,image`. Image files enter the workspace through `files.inputs`, and the model opens them with the `read_image` tool. The images it reads are kept in ACTF and SFT with the tool result that returned them. Task `messages[].content` accepts strings only, and `files.attach_images` is not supported.
 
-## 6. Sessions and workspace
-
-Each Agent or Simulator runs in an isolated container. Inputs are read-only, Context files are copied to their declared task paths, and output files are collected into the sample `results/` directory.
-
-Multi-turn messages for the same participant reuse one DeepSeek session and Bash environment. Conversation history, workspace files, shell variables, and the current working directory persist, so later turns can continue from earlier state.
-
-## 7. Tools and capability limits
+## Tools and capability limits
 
 The current `sdk-minimal` configuration provides one persistent `bash` tool. File operations and content search also use Bash commands. Separate image, Web, MCP, and subagent tools are not available.
 
@@ -119,7 +132,15 @@ The current `sdk-minimal` configuration provides one persistent `bash` tool. Fil
 
 Automatic compaction is disabled. Long tasks need a sufficiently large `--deepseek-context-length`, and the selected endpoint must support the DeepSeek request format and thinking fields.
 
-## 8. Trajectories and request recording
+## Sessions and trajectories
+
+### Sessions and workspace
+
+Each Agent or Simulator runs in an isolated container. Inputs are read-only, Context files are copied to their declared task paths, and output files are collected into the sample `results/` directory.
+
+Multi-turn messages for the same participant reuse one DeepSeek session and Bash environment. Conversation history, workspace files, shell variables, and the current working directory persist, so later turns can continue from earlier state.
+
+### Trajectory files
 
 A run produces three main trajectory files:
 
@@ -131,33 +152,16 @@ A run produces three main trajectory files:
 
 Errors, truncation, empty replies, incomplete tool calls, or content that cannot be preserved completely are not marked successful. A timeout stops the container and preserves available trajectories and result files when possible.
 
-## 9. First-run check
+## Troubleshooting
 
-For a first run, use one simple task and then check:
+<Symptoms>
 
-1. `info.json` in the run directory has `state` set to `finished`.
-2. The sample `info.json` has `status` set to `ok`.
-3. The sample contains `trace.jsonl`, `trace_ACTF.json`, and `trace_SFT.json`.
-4. If the task creates files, the expected files exist under `results/`.
+| Symptom | Cause | What to do |
+| --- | --- | --- |
+| A trajectory is rejected | Errors, truncated or empty replies, incomplete tool calls, and content that cannot be represented losslessly as text are all rejected | Inspect `trace.jsonl` to locate the cause |
+| Long tasks exceed the context window | Automatic compaction is disabled | Raise `--deepseek-context-length` to match the actual service |
+| Task execution times out | The container is stopped and the available artifacts are recovered | Adjust `--timeout` or `--deepseek-max-steps` as needed |
+| An existing run cannot be resumed | An old run cannot be resumed safely after the image, API address, or runtime settings change | Use a new `--run-name` |
+| `--wire-trace full` fails to start | `full` needs an explicit API address and host networking | Set an explicit API address and keep `--network host` enabled |
 
-## 10. Common issues
-
-**(1) A trajectory is rejected**
-
-Errors, truncated or empty replies, incomplete tool calls, and content that cannot be represented losslessly as text are all rejected. Inspect `trace.jsonl` to locate the cause.
-
-**(2) Long tasks exceed the context window**
-
-Automatic compaction is disabled. Raise `--deepseek-context-length` to match the actual service.
-
-**(3) Task execution times out**
-
-The container is stopped and the available artifacts are recovered. Adjust `--timeout` or `--deepseek-max-steps` as needed.
-
-**(4) An existing run cannot be resumed**
-
-An old run cannot be resumed safely after the image, API address, or runtime settings change. Use a new `--run-name`.
-
-**(5) `--wire-trace full` fails to start**
-
-Set an explicit API address and keep `--network host` enabled.
+</Symptoms>

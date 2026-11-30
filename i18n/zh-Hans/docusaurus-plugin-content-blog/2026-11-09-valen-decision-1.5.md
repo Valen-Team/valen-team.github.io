@@ -4,6 +4,7 @@ title: "Valen-Decision-1.5：五个尺寸，支持画框，一次前向完成"
 description: "0.8B 到 27B 的开放决策模型，采用块结构注意力和定位头，提供原生权重、ONNX 和 GGUF 三种格式。"
 authors: [valen]
 tags: [models, release]
+release: valen-0.4.0
 ---
 
 Valen-Decision-1.5 发布，覆盖 0.8B 到 27B 五个尺寸。它回答关于文本、图片和视频的判断、选择和打分问题，现在还能在图片中框出你描述的目标。
@@ -51,6 +52,6 @@ Valen-Decision-1.5 发布，覆盖 0.8B 到 27B 五个尺寸。它回答关于�
 
 - [Valen-Decision-1.5 合集](https://huggingface.co/collections/Valen-Team/valen-decision-15)
 - [源码仓库](https://github.com/Valen-Team/Valen)
-- [Cookbook](/zh-Hans/cookbook/)
+- [教程](/zh-Hans/cookbook/)
 
 来源：[Valen 发布记录](https://github.com/Valen-Team/Valen#news)。

@@ -1,6 +1,7 @@
 ---
 title: Build with us
 sidebar_label: Contributing
+description: Where to send model, evaluation, data and documentation contributions, and what to include in an issue.
 ---
 
 # Build with us
@@ -24,5 +25,5 @@ Suggest a benchmark or a released decision model by linking its source and descr
 
 ## Improve documentation
 
-Report unclear instructions and broken examples in the relevant project's repository. Technical reference pages on this site are synchronized snapshots of those source documents.
+This site is the documentation source: report unclear instructions and broken examples in [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io/issues), or in the relevant project's repository when the problem is in its code.
 

@@ -1,16 +1,17 @@
 ---
 title: "Hermes Harness 指南"
+description: "拉取或构建 Hermes 镜像，接入支持工具调用的 Chat Completions 服务，先跑通一个 task，再按需选择工具集、图片输入和请求记录。"
+mdx:
+  format: mdx
 ---
 
 # Hermes Harness 指南
 
-Hermes Harness 用于通过 Hermes Agent 执行需要终端、文件或图片工具的 task。该 Harness 连接支持工具调用的 OpenAI Chat Completions 服务，无需单独部署 Hermes gateway。本页按照镜像、API、专属参数、session 和轨迹的顺序介绍首次使用所需内容。
+Hermes Harness 通过 Hermes Agent 执行需要终端、文件或图片工具的 task。该 Harness 连接支持工具调用的 OpenAI Chat Completions 服务，无需单独部署 Hermes gateway。
 
 Roller 使用 [NousResearch/hermes-agent](https://github.com/NousResearch/hermes-agent) 的 Python 接口，当前固定为 0.21.1。Task 字段见 [Task 格式参考](/roller/tasks/task-format/)，通用产物见 [轨迹产出文件指南](/roller/traces/trajectory-outputs/)。
 
-首次使用时，请先完成第 1 至第 3 节并运行示例命令。后续章节介绍专属参数、session和轨迹，可在需要相应功能时查阅。
-
-## 1. 适用范围
+## 适用场景
 
 Hermes Harness 适合以下场景：
 
@@ -21,7 +22,15 @@ Hermes Harness 适合以下场景：
 
 当前不适合在 task 消息中直接放入图片或视频，也不支持远程终端、持久记忆和 skill 自动学习。
 
-## 2. 镜像准备
+## 准备条件
+
+- 已安装 Roller，Docker daemon 可用。
+- 支持工具调用的 OpenAI Chat Completions 服务，以及它的 API 地址、API Key 和模型 ID。
+- 模型上下文窗口至少为 64,000 tokens。若服务报告的窗口大小不正确，可通过 `--hermes-context-length` 设置模型实际支持的值。
+
+<Steps>
+
+## 准备镜像
 
 拉取预构建镜像，并标记为 Roller 默认使用的名称：
 
@@ -30,21 +39,24 @@ docker pull ghcr.io/valen-team/roller-hermes:8fc037444731
 docker tag ghcr.io/valen-team/roller-hermes:8fc037444731 roller-hermes:8fc037444731
 ```
 
-预构建镜像的平台为 `linux/amd64`。如需自行构建，在 Roller 仓库根目录执行：
+预构建镜像的平台为 `linux/amd64`。镜像包含 Hermes 及其 Python 依赖。宿主机无需另外安装 Hermes，也无需启动 Hermes gateway。
+
+<details>
+<summary>自行构建镜像</summary>
+
+在 Roller 仓库根目录执行：
 
 ```bash
 docker build -t roller-hermes:8fc037444731 docker/hermes
 ```
 
-镜像包含 Hermes 及其 Python 依赖。宿主机无需另外安装 Hermes，也无需启动 Hermes gateway。构建完成后，在第 3 节配置 API 地址、API Key 和模型 ID。
-
-该版本要求模型上下文窗口至少为 64,000 tokens。若服务报告的窗口大小不正确，可通过 `--hermes-context-length` 设置模型实际支持的值。
-
 默认基础镜像使用 Python 3.11。如需更换基础镜像或软件源，请参见 [Docker 构建与镜像源](/roller/start/docker-builds/)。`PIP_INDEX_URL` 和 `PYPI_DOWNLOAD_BASE` 仅用于网络受限时替换依赖下载源。
 
-## 3. 环境变量与 API
+</details>
 
-Hermes Harness 连接支持工具调用的 OpenAI Chat Completions 服务，无需单独部署 Hermes gateway。首次运行需要准备 API 地址、API Key 和模型 ID。
+## 配置模型 API
+
+Hermes Harness 读取以下三项配置：
 
 | 配置项 | 默认读取 | CLI 覆盖 |
 | --- | --- | --- |
@@ -52,13 +64,17 @@ Hermes Harness 连接支持工具调用的 OpenAI Chat Completions 服务，无�
 | API Key | `OPENAI_API_KEY` | `--hermes-api-key-env`，单一 Harness 运行也可用 `--api-key-env` |
 | 模型 ID | task 的 `model` 或 `--model` | 原样发送给服务 |
 
-`--hermes-api-key-env` 和 `--api-key-env` 的值是宿主机环境变量名，不是 Key 本身。Key 仅在执行时读取，不写入公开样例或运行配置。
-
-将以下命令中的 `...`、API 地址和 `model-id` 替换为模型服务提供的实际值。首次运行仅执行一个 task，以便在大规模运行前确认配置是否正确：
+`--hermes-api-key-env` 和 `--api-key-env` 的值是宿主机环境变量名，不是 Key 本身。Key 仅在执行时读取，不写入公开样例或运行配置。将 Key 保存在宿主机变量中：
 
 ```bash
 export ROLLER_HERMES_KEY='...'
+```
 
+## 运行一个 task
+
+将上面的 `...`、以下命令中的 API 地址和 `model-id` 替换为模型服务提供的实际值。该命令仅执行一个 task，以便在大规模运行前确认配置是否正确：
+
+```bash
 roller collect \
   --harness hermes \
   --tasks examples/tasks/tasks.jsonl \
@@ -71,9 +87,18 @@ roller collect \
   --run-name hermes-demo
 ```
 
-## 4. Hermes 专属参数 {#hermes-cli-flags}
+命令结束后依次检查：
 
-下表仅列出 Hermes 专属运行参数。API 地址和 Key 的配置方式见第 3 节。所有 Harness 共用的参数见 [CLI 参数参考](/roller/start/cli-reference/)。
+1. run 目录的 `info.json` 中 `state` 为 `finished`。
+2. sample 的 `info.json` 中 `status` 为 `ok`。
+3. sample 中存在 `trace.jsonl`、`trace_ACTF.json` 和 `trace_SFT.json`。
+4. task 要求生成文件时，`results/` 中存在对应文件。
+
+</Steps>
+
+## Hermes 专属参数 {#hermes-cli-flags}
+
+下表仅列出 Hermes 专属运行参数。API 地址和 Key 的配置方式见[配置模型 API](#配置模型-api)。所有 Harness 共用的参数见 [CLI 参数参考](/roller/start/cli-reference/)。
 
 | 参数 | 默认值与行为 |
 | --- | --- |
@@ -88,13 +113,15 @@ roller collect \
 
 Hermes 作为 Task Agent 或 User Simulator 时均使用这些参数。修改镜像、API 地址、迭代上限或工具集后，建议使用新的 `--run-name`，以免与原有运行配置冲突。
 
-## 5. 多模态能力
+## 多模态输入
 
 Hermes 提供终端、文件和可选的图片工具。模型和 API 服务均支持图片输入时，可通过 `vision_analyze` 打开本地图片。使用纯文本模型时，可通过 `--no-hermes-vision` 关闭图片工具。
 
 图片通过 `files.inputs` 进入工作区，图片工具结果保留在原始轨迹、ACTF 和多模态 SFT 中。Task 的 `messages[].content` 当前只支持字符串，不能直接写入图片内容块。不支持 `files.attach_images`。视频和远程终端暂不支持。
 
-## 6. Session 与工作区
+## Session 与轨迹
+
+### Session 与工作区
 
 每个 Agent 或 Simulator 均在独立的一次性容器中运行。输入文件只读，Context 文件复制到 task 声明的位置，输出文件在结束后回收至 sample 的 `results/`。
 
@@ -104,7 +131,7 @@ Hermes 提供终端、文件和可选的图片工具。模型和 API 服务均�
 
 通过 `--hermes-toolset` 选择的工具集在同一容器内运行。调用外部服务的工具集需要镜像中已安装相应依赖，凭据通过 `--pass-env` 或 task 的 `runtime.env` 传入。详见 [Harness 工具开放情况](/roller/harnesses/tool-availability/)。
 
-## 7. 轨迹与请求记录
+### 轨迹文件
 
 一次运行生成三类主要轨迹文件：
 
@@ -118,33 +145,16 @@ Hermes 提供终端、文件和可选的图片工具。模型和 API 服务均�
 
 未完成的轮次、空回复、损坏的工具参数或无效 JSONL 不会被标记为成功。超时后停止执行，并尽量保留已生成的轨迹和结果文件。
 
-## 8. 首次运行检查
+## 常见问题
 
-首次运行建议只使用一个简单 task。完成后依次检查：
+<Symptoms>
 
-1. run 目录的 `info.json` 中 `state` 为 `finished`。
-2. sample 的 `info.json` 中 `status` 为 `ok`。
-3. sample 中存在 `trace.jsonl`、`trace_ACTF.json` 和 `trace_SFT.json`。
-4. task 要求生成文件时，`results/` 中存在对应文件。
+| 现象 | 原因 | 处理方法 |
+| --- | --- | --- |
+| 服务报告上下文窗口错误 | 该版本要求至少 64,000 tokens | 通过 `--hermes-context-length` 指定模型实际支持的窗口大小 |
+| 轨迹未被判定为成功 | 未完成的轮次、空回复、损坏的工具参数、工具定义或 JSONL 均判定为失败 | 检查 `trace.jsonl` 定位原因 |
+| task 执行超时 | 执行被停止，已有轨迹被回收 | 按需调整 `--timeout` 或 `--hermes-max-iterations` |
+| 无法继续旧的 run | 镜像、API 地址或运行参数变化后，旧 run 无法安全地继续执行 | 使用新的 `--run-name` |
+| `--wire-trace full` 无法启动 | `full` 需要显式 API 地址和 host 网络 | 设置显式 API 地址，并保持启用 `--network host` |
 
-## 9. 常见问题
-
-**(1) 服务报告上下文窗口错误**
-
-该版本要求至少 64,000 tokens。请通过 `--hermes-context-length` 指定模型实际支持的窗口大小。
-
-**(2) 轨迹未被判定为成功**
-
-未完成的轮次、空回复、损坏的工具参数、工具定义或 JSONL 均判定为失败。请检查 `trace.jsonl` 定位原因。
-
-**(3) task 执行超时**
-
-执行将被停止，已有轨迹会被回收。可按需调整 `--timeout` 或 `--hermes-max-iterations`。
-
-**(4) 无法继续旧的 run**
-
-镜像、API 地址或运行参数发生变化后，旧 run 无法安全地继续执行。请使用新的 `--run-name`。
-
-**(5) `--wire-trace full` 无法启动**
-
-请设置显式 API 地址，并保持启用 `--network host`。
+</Symptoms>

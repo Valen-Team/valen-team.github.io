@@ -1,17 +1,37 @@
 ---
 title: Documentation
 slug: /
+description: Provide text, images or video, define a question, and get probabilities over your candidates.
 ---
 
 # Build decision applications with Valen
 
-Provide text, images or video, define a question, and get probabilities over your candidates.
+Valen is a multimodal model for classification, yes/no decisions and ratings. It answers typed questions (predicate, choice and score), and your code turns the answers into a decision. Start with the hosted API, which needs no model download; run Valen locally or fine-tune it when you need to.
 
-1. [First call](/docs/valen/getting-started/): try the API without downloading a model.
-2. [Choose a version](/docs/valen/choosing/): pick online or local inference.
-3. [Cookbook](/cookbook/): build from complete routing and screening examples.
+<Cards>
+<Card title="First call" href="/docs/valen/getting-started/" icon="zap">Try the hosted API with one request, no model download.</Card>
+<Card title="Choose a version" href="/docs/valen/choosing/" icon="scale">Pick online or local inference, a model size and a backend.</Card>
+<Card title="Local inference" href="/docs/valen/quickstart/" icon="laptop">Load Valen in Python with Transformers and run it over text, images and video.</Card>
+<Card title="Fine-tuning" href="/docs/valen/training/" icon="sliders-horizontal">Adapt a model to your own labeled examples, starting with LoRA.</Card>
+<Card title="Evaluation with JevalKit" href="/docs/jevalkit/" icon="chart-column">A toolkit for evaluating Jev-like decision models: benchmark protocols and model integrations.</Card>
+<Card title="Cookbook" href="/cookbook/" icon="book-open">Build from complete routing and screening examples.</Card>
+</Cards>
 
-[Using probabilities](/docs/valen/probabilities/) · [Fine-tuning](/docs/valen/training/) · [JevalKit evaluation](/docs/jevalkit/)
+## Make a request now
+
+The hosted API answers this request as it is. It asks whether a cat is present in a sentence:
+
+```bash
+curl https://api.valen-team.workers.dev/v1/decisions \
+  -H 'Content-Type: application/json' \
+  -d '{"model":"valen-2b","input":"A cat is on the sofa.","questions":[{"name":"cat","type":"predicate","instructions":"A cat is present."}]}'
+```
+
+`answers[0].probability` in the response is the model's probability of the statement. [First call](/docs/valen/getting-started/) walks through the response; [Using probabilities](/docs/valen/probabilities/) explains how to turn it into a decision.
+
+## Roller
+
+[Roller](/roller/), also from Valen Team, runs tool-using agents in disposable Docker containers, collects their trajectories, grades benchmark tasks and exports SFT data.
 
 <a id="build-with-valen-team"></a>
 <a id="find-your-starting-point"></a>

@@ -2,6 +2,8 @@
 title: Valen
 slug: /valen/
 description: An open multimodal System One decision model.
+mdx:
+  format: mdx
 ---
 
 # What is Valen?
@@ -36,6 +38,10 @@ Released formats and earlier checkpoints are listed in the [Hugging Face organiz
 
 The same state can be shared by multiple questions. Read the [data format](/docs/valen/data-format/) and [shared-state execution guide](/docs/valen/qwen-shared-state/) for the full semantics.
 
+:::note[Two protocols]
+SystemOne names true/false questions `noul` and returns the same field; Decisions uses `predicate` and returns `probability`. Both Transformers and ONNX SDKs support these protocols. See the [API reference](/docs/valen/api/) for HTTP endpoint schemas.
+:::
+
 ## Choose a runtime
 
 | Goal | Integration |
@@ -47,22 +53,21 @@ The same state can be shared by multiple questions. Read the [data format](/docs
 | Serve a GPU HTTP API | [SGLang](/docs/valen/sglang/) · [vLLM](/docs/valen/vllm/) |
 | Call an existing service without local weights | [HTTP API](/docs/valen/api/) |
 
+Not sure which one fits? [Version selection](/docs/valen/choosing/) starts from your device and task.
+
 ## Get started
 
-1. Serve with [SGLang](/docs/valen/sglang/) or [vLLM](/docs/valen/vllm/), use [Transformers locally](/docs/valen/quickstart/) or the [ONNX SDKs](/docs/valen/onnx/), or follow the [hosted API quickstart](/docs/valen/api/).
-2. Explore [image and video inputs](/docs/valen/data-format/#images-and-video).
-3. Read the [architecture](/docs/valen/architecture/) and [configuration reference](/docs/valen/configuration/).
-4. [Evaluate a checkpoint](/docs/valen/evaluation/) or compare models with [JevalKit](/docs/jevalkit/).
+<Cards>
+<Card title="First call" href="/docs/valen/getting-started/" icon="zap">Send one request to the hosted API without downloading a model.</Card>
+<Card title="Choose a version" href="/docs/valen/choosing/" icon="scale">Pick a size, format and backend for your device and task.</Card>
+<Card title="Run locally" href="/docs/valen/quickstart/" icon="laptop">Load the native weights with Transformers, or use the ONNX SDKs.</Card>
+<Card title="Image and video inputs" href="/docs/valen/data-format/#images-and-video" icon="file-text">Put media into a request or a training record.</Card>
+<Card title="Architecture" href="/docs/valen/architecture/" icon="book-open">How the model scores candidates, with the configuration reference.</Card>
+<Card title="Evaluate" href="/docs/valen/evaluation/" icon="chart-column">Evaluate a checkpoint, or compare models with JevalKit.</Card>
+</Cards>
 
-[Source repository](https://github.com/Valen-Team/Valen) · [Cookbook](https://valen-team.github.io/cookbook/) · [Try the demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
+More paths: serve with [SGLang](/docs/valen/sglang/) or [vLLM](/docs/valen/vllm/), run the [ONNX SDKs](/docs/valen/onnx/) or [GGUF](/docs/valen/gguf/), follow the [hosted API quickstart](/docs/valen/api/), read the [configuration reference](/docs/valen/configuration/), or compare models with [JevalKit](/docs/jevalkit/).
 
-
-SystemOne names true/false questions `noul` and returns the same field; Decisions uses `predicate` and returns `probability`. Both Transformers and ONNX SDKs support these protocols. See the [API reference](/docs/valen/api/) for HTTP endpoint schemas.
-
-## Choose a version
-
-[Version selection](/docs/valen/choosing/) · [GGUF](/docs/valen/gguf/)
-
-[First call](./getting-started.md) · [Cookbook](/cookbook/)
+[Source repository](https://github.com/Valen-Team/Valen) · [Cookbook](/cookbook/) · [Try the demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
 
 <a id="news"></a>

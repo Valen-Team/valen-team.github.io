@@ -1,5 +1,8 @@
 ---
 title: "Released model architecture"
+description: How the released models turn an input and its candidates into probabilities, share one backbone pass across questions, and what Valen-Decision-1.5 adds.
+mdx:
+  format: mdx
 ---
 
 # How the model makes decisions
@@ -36,9 +39,13 @@ Released Valen-Decision-1.5 configs set `valen_decision_version="1.5"`, `valen_f
 
 The `question` path repeats the state for each branch: Choice/Noul use one branch; Score uses one branch per grade. If state length is B and suffix lengths are Sᵢ, logical tokens are `B + sum(Sᵢ)` and compute tokens are `sum(B + Sᵢ)`; no cross-branch backbone KV reuse is provided. This differs from the released shared-state format.
 
-Bilinear uses two projections and a scaled dot product; MLP, role-MLP and dual-encoder implementations remain research options. The bilinear formula does **not** describe Mixer. Switching execution/head changes inputs or architecture and requires suitable training and held-out validation.
+Bilinear uses two projections and a scaled dot product; MLP, role-MLP and dual-encoder implementations remain research options. The bilinear formula does **not** describe Mixer.
 
-Implementation: [heads.py](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/heads.py), [compiler](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py), [published loader](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/pretrained.py). [Shared-state reference](./qwen-shared-state.md) · [training](./training.md)
+:::warning[Changing the execution or head]
+Switching execution/head changes inputs or architecture and requires suitable training and held-out validation.
+:::
+
+Implementation: [heads.py](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/heads.py), [compiler](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py), [published loader](https://github.com/Valen-Team/Valen/blob/main/valen/modeling/qwen/pretrained.py).
 
 <a id="from-jsonl-to-a-decision"></a>
 <a id="what-the-compiler-does"></a>
@@ -56,3 +63,12 @@ The released native Valen-Decision-1.0 models (Valen-0.8B, Valen-2B and Valen-4B
 These are release settings, not the generic builder's fallback `bilinear` / `question` settings. Complete-model loading inherits the saved architecture and rejects incompatible head dimensions; it must preserve the trained head.
 
 </details>
+
+## Next steps
+
+<Cards>
+<Card title="Multi-question inference" href="/docs/valen/qwen-shared-state/" icon="list-checks">The shared sequence, batching, losses and two-stage training.</Card>
+<Card title="Using probabilities" href="/docs/valen/probabilities/" icon="chart-column">What the three output kinds and confidence mean.</Card>
+<Card title="Bbox questions" href="/docs/valen/bbox/" icon="zap">Ask the grounding head where something is.</Card>
+<Card title="Fine-tuning" href="/docs/valen/training/" icon="sliders-horizontal">Adapt the released architecture to your data.</Card>
+</Cards>

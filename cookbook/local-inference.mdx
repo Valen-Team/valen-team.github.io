@@ -4,36 +4,89 @@ description: Use both protocols with offline native or ONNX models.
 ---
 
 import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 import source from '@site/static/cookbook/code/local_inference.py?cookbook-source';
 import shared from '@site/static/cookbook/code/common.py?cookbook-source';
 import CookbookEvidence, {CookbookSample} from '@site/src/components/CookbookEvidence';
 
 This migrates the original local notebook: load one cached model, run the same text questions in **Decisions** and **SystemOne**, then run image and direct video inference. It preserves the original video's separate color and action questions.
 
-`Valen.local` loads an **ONNX bundle**. Native Transformers inference is a separate branch in the shared runner. Both branches require an existing local directory, use CPU FP32, and disable implicit model downloads. Download the pinned model on your intended compute machine using the deployment guide before running. Native loading executes the model repository's Python code (`trust_remote_code=True`); use the revision recorded with the results.
+## How it works
+
+`Valen.local` loads an **ONNX bundle**. Native Transformers inference is a separate branch in the shared runner. Both branches require an existing local directory, use CPU FP32, and disable implicit model downloads. Download the pinned model on your intended compute machine using the deployment guide before running.
 
 Decisions returns an ordered answer list, a `predicate` probability, and labeled score levels. SystemOne returns an answer mapping, `noul`, and ordered score criteria. String candidate keys and their order are preserved. Scores are probability-weighted **zero-based indices**, not the text of the level label. The adapter call and both raw responses are visible below.
 
 The direct video path uses the model's media configuration (16 uniform frames in the qualified 0.8B bundle); it differs from the one-frame HTTP recipe. It can answer an action question, but one curated clip is not a video accuracy benchmark.
 
-## Install and prepare inputs
+:::warning[Remote code]
+Native loading executes the model repository's Python code (`trust_remote_code=True`); use the revision recorded with the results.
+:::
 
-Use Python 3.11+. Download the small source bundle, extract it, then install its dependencies:
+## Run it
+
+:::info[Before you start]
+Python 3.11+, `curl`, and a model already downloaded on this machine (see the [deployment guide](/docs/valen/choosing/)).
+:::
+
+<Steps>
+
+### Download the bundle
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
 
 ```bash
 curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
 python -m zipfile -e valen-cookbook.zip .
 cd valen-cookbook
+uv venv --python 3.11
+source .venv/bin/activate
+uv pip install -r requirements.txt
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
+
+```bash
+curl -fLO https://valen-team.github.io/cookbook/valen-cookbook.zip
+python -m zipfile -e valen-cookbook.zip .
+cd valen-cookbook
+python3 -m venv .venv
+source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
+</TabItem>
+</Tabs>
+
+### Install a local backend
+
 For ONNX CPU, also install the local extra. The native branch separately needs Torch/Transformers. These commands run only when you execute them, not when viewing this page.
+
+<Tabs groupId="python-installer">
+<TabItem value="uv" label="uv">
+
+```bash
+uv pip install 'valen-sdk[onnx,video]==0.5.0'
+# Only for --backend native:
+uv pip install torch torchvision transformers
+```
+
+</TabItem>
+<TabItem value="pip" label="pip">
 
 ```bash
 python -m pip install 'valen-sdk[onnx,video]==0.5.0'
 # Only for --backend native:
 python -m pip install torch torchvision transformers
 ```
+
+</TabItem>
+</Tabs>
+
+### Fetch the media
 
 Fetch only these small assets when you choose to run (image ≈58 KB, clip ≈395 KB), or provide authorized files with the same names through `--asset-dir`.
 
@@ -42,7 +95,7 @@ curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook
 curl -fL https://raw.githubusercontent.com/Valen-Team/Valen/main/assets/cookbook/momos.mp4 -o momos.mp4
 ```
 
-## Run
+### Run
 
 ```bash
 python local_inference.py --backend onnx --model /path/to/Valen-Decision-1.5-0.8B-ONNX --asset-dir . --output local.json
@@ -50,7 +103,9 @@ python local_inference.py --backend onnx --model /path/to/Valen-Decision-1.5-0.8
 python local_inference.py --backend native --model /path/to/Valen-Decision-1.5-0.8B --asset-dir . --output native.json
 ```
 
-## Complete executable code
+</Steps>
+
+## Code
 
 <CodeBlock language="python" title="local_inference.py">{source}</CodeBlock>
 
@@ -64,7 +119,7 @@ The shared runner and `samples.json` are included in the download bundle, from t
 
 </details>
 
-## Real validation results
+## Output
 
 <CookbookEvidence id="local-inference" />
 
@@ -75,3 +130,10 @@ Results belong to the recorded model and backend; they do not imply identical ve
 Code and authored JSON text samples use <a href="/cookbook/code/LICENSE.txt">Apache-2.0</a>. The ticket is fictional. `sheep.jpg` and `momos.mp4` are evaluation cases from [VisualDecisionBench](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench). `sheep.jpg` is a COCO image from the A-OKVQA validation set (`visualdecisionbench_image:000196`); `momos.mp4` is YouTube video `HlDfIuavPjg` from LLaVA-Video-178K (`visualdecisionbench_video:000110`). They keep their upstream terms: COCO images follow the Flickr terms of their owners, and the clip follows YouTube's terms. The Apache-2.0 code licence covers the code and text samples.
 
 [Decisions API](/docs/valen/api/decisions/) · [SystemOne API](/docs/valen/api/systemone/) · [ONNX / SDK](/docs/valen/onnx/) · [Native deployment](/docs/valen/quickstart/) · [GGUF deployment](/docs/valen/gguf/) · [Evaluation](/docs/valen/evaluation/) · [Validation and performance](../validation/)
+
+## Next recipes
+
+<Cards>
+<Card title="API basics" href="/cookbook/api-quickstart/" icon="book-open">Run the original text, image and sampled video-frame examples.</Card>
+<Card title="Domain fine-tuning" href="/cookbook/domain-finetuning/" icon="book-open">Fine-tune Valen-Decision-1.5-0.8B with LoRA on a small support-request set and compare it with the starting model on the same test.</Card>
+</Cards>

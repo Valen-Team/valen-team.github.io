@@ -1,7 +1,12 @@
 ---
 title: "Data format"
 sidebar_label: "Data format"
+description: "The JSONL record format for training and evaluation: questions, labels and missing values, images and video, splitting, and a structure check."
+mdx:
+  format: mdx
 ---
+
+# Data format
 
 Training and evaluation datasets use UTF-8 JSONL: one JSON record per line, with blank lines ignored. The reader loads the whole file into memory at once, and an empty file raises an error. The examples below are expanded for readability; collapse each record onto a single line when writing `.jsonl`. Ready-to-use files are in [data/smoke](https://github.com/Valen-Team/Valen/tree/main/data/smoke).
 
@@ -91,7 +96,10 @@ Replace `state` with a message object:
 
 Video entries use `{"type": "video_url", "video_url": {"url": "assets/clip.mp4"}}`. A message can hold multiple media entries. Supported roles are `user`, `assistant` and `system`; `content` can also be a plain text string.
 
-Media paths are relative to **the directory containing the JSONL file**; local absolute paths also work. For example, `assets/light.png` in `data/train.jsonl` resolves to `data/assets/light.png`. Paths containing `://` are rejected, including HTTP URLs and `file://`; save the material locally first.
+Media paths are relative to **the directory containing the JSONL file**; local absolute paths also work. For example, `assets/light.png` in `data/train.jsonl` resolves to `data/assets/light.png`. 
+:::note[Remote URLs are rejected]
+Paths containing `://` are rejected, including HTTP URLs and `file://`; save the material locally first.
+:::
 
 Compilation computes a SHA-256 digest for every media file actually used. Digests are compared only when `assets` has an entry with a matching path. The manifest can be omitted, and media that is not listed is still read and its digest recorded. The current code neither requires the manifest to cover all media nor checks for unused manifest entries. See [Compiler._messages / compile](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py) for the logic.
 
@@ -111,6 +119,6 @@ print(f"{len(records)} records")
 CHECK
 ```
 
-Read errors include the file name and line number. Media existence, message roles, control tokens and length limits are checked later in `Compiler.compile`, so passing the check above does not mean the media is usable.
+For the smoke set it prints `6 records`. Read errors include the file name and line number. Media existence, message roles, control tokens and length limits are checked later in `Compiler.compile`, so passing the check above does not mean the media is usable.
 
 The synthetic set has 6 records and 15 questions, 13 of which are labeled. `text.jsonl` is the text-only subset of `train.jsonl`. See the [synthetic data notes](https://github.com/Valen-Team/Valen/blob/main/data/smoke/README.md) for how it is generated and where the material comes from.

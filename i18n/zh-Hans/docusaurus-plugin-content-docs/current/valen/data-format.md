@@ -1,7 +1,12 @@
 ---
 title: "数据格式"
 sidebar_label: "数据格式"
+description: "训练与评测使用的 JSONL 记录格式：问题、标签与缺失值、图片和视频、数据划分，以及结构检查。"
+mdx:
+  format: mdx
 ---
+
+# 数据格式
 
 训练与评估数据使用 UTF-8 JSONL：每行一条 JSON 记录，空行忽略。读取器一次将文件读入内存，空文件会报错。以下示例为方便阅读展开显示，写入 `.jsonl` 时需压成一行。可直接使用的文件见 [data/smoke](https://github.com/Valen-Team/Valen/tree/main/data/smoke)。
 
@@ -47,7 +52,7 @@ sidebar_label: "数据格式"
 | `request.state` | 文本字符串，或 `{"messages": [...]}` 对象 | 是 |
 | `request.questions` | 非空映射；键是返回答案时使用的问题 ID | ID 不进入，问题内容进入 |
 | `targets` | 可选的问题 ID → 标签映射；不能包含未知问题 ID | 否 |
-| `assets` | 可选 media 清单，每项包含 `path`、`sha256` | 否 |
+| `assets` | 可选媒体清单，每项包含 `path`、`sha256` | 否 |
 | `meta` | 可选元信息；评估读取 `record_id`、`domain`、`modality`、`language_bucket` | 否 |
 
 每道题都需要小写的 `type` 和非空字符串 `instructions`。`criteria` 的格式由任务决定：
@@ -67,7 +72,7 @@ Choice 的候选名也会作为输入文本，问题 ID 不会。默认的 `ques
 
 以下写法都表示该题无标签：省略对应的 target、target 为 `null`、省略 `probabilities`、`probabilities` 为 `null`。若完全没有标签，省略 `targets` 或使用 `{}`，不要把整个 `targets` 写成 `null`。
 
-- 训练、评估：无标签问题不计入 loss 和指标。`question` 模式下直接跳过这些问题；`shared_state` 模式下它们仍作为上下文保留在输入序列中。整条记录无标签时不读取其 media。
+- 训练、评估：无标签问题不计入 loss 和指标。`question` 模式下直接跳过这些问题；`shared_state` 模式下它们仍作为上下文保留在输入序列中。整条记录无标签时不读取其 媒体。
 - 推理：返回所有问题的答案，即使没有标签。若提供了标签，读取器仍会校验它们。
 - 软标签：参与交叉熵、Brier、RPS 等分布指标，不计入硬标签准确率和 Noul 混淆矩阵。
 
@@ -89,19 +94,22 @@ Choice 的候选名也会作为输入文本，问题 ID 不会。默认的 `ques
 }
 ```
 
-视频条目使用 `{"type": "video_url", "video_url": {"url": "assets/clip.mp4"}}`。可以在消息中放多个media条目。角色支持 `user`、`assistant`、`system`；`content` 也可以直接是文本字符串。
+视频条目使用 `{"type": "video_url", "video_url": {"url": "assets/clip.mp4"}}`。可以在消息中放多个媒体条目。角色支持 `user`、`assistant`、`system`；`content` 也可以直接是文本字符串。
 
-media路径相对于 **JSONL 文件所在目录**，也可使用本地绝对路径。例如 `data/train.jsonl` 中的 `assets/light.png` 对应 `data/assets/light.png`。包含 `://` 的路径会被拒绝，包括 HTTP URL 和 `file://`；需要先将素材保存到本地。
+媒体路径相对于 **JSONL 文件所在目录**，也可使用本地绝对路径。例如 `data/train.jsonl` 中的 `assets/light.png` 对应 `data/assets/light.png`。
+:::note[不接受远程地址]
+包含 `://` 的路径会被拒绝，包括 HTTP URL 和 `file://`；需要先将素材保存到本地。
+:::
 
-编译时会为实际使用的media计算 SHA-256。`assets` 中有路径匹配的条目时才比对摘要；清单可省略，未列出的media仍会被读取并记录摘要。当前代码不强制清单覆盖全部media，也不检查未使用的清单条目。相关逻辑见 [Compiler._messages / compile](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py)。
+编译时会为实际使用的媒体计算 SHA-256。`assets` 中有路径匹配的条目时才比对摘要；清单可省略，未列出的媒体仍会被读取并记录摘要。当前代码不强制清单覆盖全部媒体，也不检查未使用的清单条目。相关逻辑见 [Compiler._messages / compile](https://github.com/Valen-Team/Valen/blob/main/valen/data/compilers/qwen.py)。
 
-`media_kwargs` 从训练配置传给处理器，随后保存在 checkpoint 中供推理和评估使用。默认读取基础模型的处理器设置；当前没有独立实现图片缩放或视频采样。media日志记录路径、摘要、视觉网格、视觉 token 数，以及处理器返回的帧索引、时间戳等信息。
+`media_kwargs` 从训练配置传给处理器，随后保存在 checkpoint 中供推理和评估使用。默认读取基础模型的处理器设置；当前没有独立实现图片缩放或视频采样。媒体日志记录路径、摘要、视觉网格、视觉 token 数，以及处理器返回的帧索引、时间戳等信息。
 
 ## 划分与检查
 
-`group_id` 用来支持按素材分组划分，但读取器只检查它存在，不会自动生成训练/验证/测试集，也不会检查跨文件重复。准备正式数据时，按组隔离同一素材、连续片段和改写样本，并检查跨划分的media重叠。
+`group_id` 用来支持按素材分组划分，但读取器只检查它存在，不会自动生成训练/验证/测试集，也不会检查跨文件重复。准备正式数据时，按组隔离同一素材、连续片段和改写样本，并检查跨划分的媒体重叠。
 
-只检查 JSONL 结构和标签、不加载模型或解码media，可在仓库根目录运行：
+只检查 JSONL 结构和标签、不加载模型或解码媒体，可在仓库根目录运行：
 
 ```bash
 python - <<'CHECK'
@@ -111,6 +119,6 @@ print(f"{len(records)} records")
 CHECK
 ```
 
-读取错误会带文件名和行号。media存在性、消息角色、控制 token 和长度限制在之后的 `Compiler.compile` 中检查，因此通过上述校验不代表media已可用。
+对 smoke 数据集，它会输出 `6 records`。读取错误会带文件名和行号。媒体存在性、消息角色、控制 token 和长度限制在之后的 `Compiler.compile` 中检查，因此通过上述校验不代表媒体已可用。
 
 合成集包含 6 条记录、15 道题，其中 13 道有标签。`text.jsonl` 是 `train.jsonl` 的纯文本子集。生成方法及素材说明见[合成数据说明](https://github.com/Valen-Team/Valen/blob/main/data/smoke/README.md)。

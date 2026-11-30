@@ -1,10 +1,9 @@
 ---
 title: "Docker 构建与镜像源"
+description: "在本地构建 Roller Harness 镜像时，如何选择构建参数、软件源、基础镜像和代理。"
 ---
 
 # Docker 构建与镜像源
-
-本页说明在本地构建 Roller 提供的 Harness 镜像时，如何选择软件源、基础镜像和代理。
 
 按照快速上手使用 OpenClaw 时，通常无需使用下文的构建参数。Roller 直接使用固定版本的 OpenClaw 官方镜像，镜像准备和替换方法见 [OpenClaw Harness 指南](/roller/harnesses/openclaw-configuration/)。
 
@@ -12,7 +11,7 @@ Codex、Hermes、OpenCode、DeepSeek 和 Pi 的 `linux/amd64` 预构建镜像发
 
 Codex、Claude Code、Hermes、OpenCode、DeepSeek 和 Pi 使用本仓库中的 Dockerfile 构建镜像。可正常访问公共软件源时，按照各 Harness 指南中的默认命令构建即可。仅在下载缓慢、需要使用内部软件源、更换基础镜像或配置代理时，才需继续阅读本页。
 
-## 1. 先确认镜像来源
+## 先确认镜像来源
 
 | Harness | 镜像准备方式 | 本页适用内容 |
 | --- | --- | --- |
@@ -23,10 +22,11 @@ Codex、Claude Code、Hermes、OpenCode、DeepSeek 和 Pi 使用本仓库中的 
 | [OpenCode](/roller/harnesses/opencode-configuration/) | 使用 [`docker/opencode/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/Dockerfile) 本地构建 | Debian 软件源、npm registry、基础镜像和代理 |
 | [DeepSeek](/roller/harnesses/deepseek-configuration/) | 使用 [`docker/deepseek/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/deepseek/Dockerfile) 本地构建 | Debian 软件源、基础镜像和代理 |
 | [Pi](/roller/harnesses/pi-configuration/) | 使用 [`docker/pi/Dockerfile`](https://github.com/Valen-Team/Roller/blob/main/docker/pi/Dockerfile) 本地构建 | Debian 软件源、npm registry、基础镜像和代理 |
+| [Stirrup](/roller/harnesses/stirrup-configuration/) | 使用 `python:3.13-slim`，或任何包含 `bash`、GNU coreutils 及任务所需软件的镜像 | 不适用下文的 Roller Dockerfile 参数 |
 
 默认镜像名称、版本和完整构建命令见上表链接的对应 Harness 指南。本页仅说明构建时的下载源设置。这些设置通过 `docker build --build-arg` 传入，不是 `roller collect` 参数。
 
-## 2. 根据下载步骤选择配置
+## 根据下载步骤选择配置
 
 下文的参数适用范围不同，请勿将所有参数同时传给每个 Harness。
 
@@ -39,7 +39,7 @@ Codex、Claude Code、Hermes、OpenCode、DeepSeek 和 Pi 使用本仓库中的 
 | 使用已经准备好的基础镜像 | Hermes、OpenCode、DeepSeek、Pi | `BASE_IMAGE` |
 | 拉取基础镜像、访问 GitHub 或其他下载 | 涉及对应下载的 Harness | Docker 代理和 Docker daemon 网络配置 |
 
-## 3. Debian 软件源
+## Debian 软件源
 
 六个本地 Dockerfile 均支持以下两个参数：
 
@@ -66,7 +66,7 @@ docker build \
 
 Pi、Codex 和 Claude Code 使用的 Node slim 基础镜像可能没有系统 CA 证书包。构建会在首次访问 HTTPS apt 软件源前检查 `/etc/ssl/certs/ca-certificates.crt`。文件缺失或为空时，构建将使用 [Node 内置的 Mozilla 根证书](https://nodejs.org/docs/latest-v22.x/api/tls.html#tlsrootcertificates) 初始化。已有的非空证书文件不会被覆盖，HTTPS 证书验证和 apt 仓库签名校验也不会被关闭。
 
-## 4. npm registry
+## npm registry
 
 只有需要从 npm 下载内容的四个 Harness 使用 `NPM_REGISTRY`：
 
@@ -81,7 +81,7 @@ Codex、Claude Code 和 Pi 只在安装步骤中使用非空的 `NPM_REGISTRY`�
 
 OpenCode 使用的软件源须同时提供 npm 包元数据和 tarball。Pi 使用的 `fd` 仍从 GitHub Releases 下载，修改 npm registry 不会改变该下载地址。
 
-## 5. Hermes 的 Python 软件源
+## Hermes 的 Python 软件源
 
 本节仅适用于 Hermes。Hermes 镜像的 Python 依赖分为两个下载步骤，因此提供两组配置：
 
@@ -110,7 +110,7 @@ docker build \
 
 DeepSeek 和 OpenCode 的 Dockerfile 也会安装 Python 组件，但当前没有提供这四个 Hermes 专属构建参数。它们使用常规的网络和代理设置，不应将本节参数用于这些构建。镜像要求和默认构建命令见各自的 Harness 指南。
 
-## 6. 基础镜像、代理和私有 CA
+## 基础镜像、代理和私有 CA
 
 以上参数只控制 apt、npm 或 Hermes 的 Python 下载步骤，不能使整个构建离线完成。基础镜像、GitHub 下载和其他依赖仍需要可用的网络或内部代理。
 
@@ -123,7 +123,7 @@ DeepSeek 和 OpenCode 的 Dockerfile 也会安装 Python 组件，但当前没�
 
 若内部 HTTPS 软件源使用私有 CA，请先将该 CA 安装到基础镜像的系统信任库中。Node 内置根证书不包含企业私有 CA。
 
-## 7. 维护者构建测试
+## 维护者构建测试
 
 本节用于修改 Dockerfile 或软件源逻辑后的回归检查。仅需构建 Harness 镜像时可跳过本节。
 

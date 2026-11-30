@@ -1,0 +1,24 @@
+roller:
+  permalink: /roller
+  label: Roller
+  description: Agent 轨迹采集、Benchmark 评分与 SFT 导出
+valen:
+  permalink: /valen
+  label: Valen
+  description: 模型代码、训练、部署与发布的权重
+gguf-runtime:
+  permalink: /gguf-runtime
+  label: GGUF runtime
+  description: 适用于 Linux x86-64 CPU 的 Valen 修改版 llama.cpp 服务端
+python-sdk:
+  permalink: /python-sdk
+  label: Python SDK
+  description: PyPI 上的 valen-sdk，支持 HTTP 和本地 ONNX 推理
+javascript-sdk:
+  permalink: /javascript-sdk
+  label: JavaScript SDK
+  description: npm 上的 @valen-team/sdk，支持 HTTP 和本地 ONNX 推理
+dify:
+  permalink: /dify
+  label: Valen for Dify
+  description: 用于 Dify 的 Valen 工具和入门工作流

@@ -1,10 +1,13 @@
 ---
 title: GGUF local service
+description: Serve Valen GGUF models over HTTP on a Linux x86-64 CPU with the Valen custom llama.cpp runtime.
+mdx:
+  format: mdx
 ---
 
 # GGUF local service
 
-Valen GGUF models run on the Valen custom llama.cpp runtime, a local HTTP server that returns candidate probabilities and boxes. Runtime **0.2.0** serves Valen-Decision-1.5 with text and image input, including `bbox` questions, and also loads the Valen-Decision-1.0 files. For the quickest online trial, see [version selection](/docs/valen/choosing/).
+The runtime is a local HTTP server that returns candidate probabilities and boxes. Runtime **0.2.0** serves Valen-Decision-1.5 with text and image input, including `bbox` questions, and also loads the Valen-Decision-1.0 files. For the quickest online trial, see [version selection](/docs/valen/choosing/). The steps below run the prebuilt package and serve the 0.8B model.
 
 ## Valen-Decision-1.5 models
 
@@ -18,20 +21,22 @@ Each repository provides a Q8_0 text file and the matching vision file `vision-n
 | 9B | [Valen-Decision-1.5-9B-GGUF](https://huggingface.co/Valen-Team/Valen-Decision-1.5-9B-GGUF) | [`1a2e9236acf7`](https://huggingface.co/Valen-Team/Valen-Decision-1.5-9B-GGUF/tree/1a2e9236acf7501596bdd71ca2fde1ada6e991aa) | 7.91 GiB | 29.62 GiB | 1.70 GiB |
 | 27B | [Valen-Decision-1.5-27B-GGUF](https://huggingface.co/Valen-Team/Valen-Decision-1.5-27B-GGUF) | [`106a90310976`](https://huggingface.co/Valen-Team/Valen-Decision-1.5-27B-GGUF/tree/106a90310976a8601f6ebf801c8a568538582ce5) | 25.43 GiB | — | 1.72 GiB |
 
-## Linux x86-64 CPU prebuilt package
+<Steps>
+
+## Install the prebuilt runtime
 
 Runtime version **0.2.0** targets Ubuntu 22.04+, glibc 2.35+ and AVX2/FMA/F16C/BMI2 CPUs; it runs as is, with no compilation. The [release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0) lists the validation scope and SHA256.
 
 System prerequisites are `curl`, `tar`, `sha256sum`, `libstdc++6` and `libgomp1`. On a minimal Ubuntu installation, install them first:
 
-```sh
+```bash
 sudo apt-get update
 sudo apt-get install -y curl ca-certificates coreutils tar libstdc++6 libgomp1
 ```
 
 Download the runtime and its checksum file:
 
-```sh
+```bash
 base=https://github.com/Valen-Team/Valen/releases/download/gguf-runtime-v0.2.0
 curl -fLO "$base/valen-gguf-runtime-0.2.0-linux-x86_64.tar.gz"
 curl -fLO "$base/SHA256SUMS"
@@ -44,7 +49,7 @@ cd valen-gguf-runtime-0.2.0-linux-x86_64
 
 Reuse model files you already have. The 0.8B Q8_0 text file is about 0.77 GiB and its vision file about 0.37 GiB on disk. Download both from the pinned commit, verify them, and start the server:
 
-```sh
+```bash
 repo=https://huggingface.co/Valen-Team/Valen-Decision-1.5-0.8B-GGUF/resolve/248de9a2fe91ec2ce9794f7f88ca1194c75c1872
 curl -fL "$repo/Valen-Decision-1.5-0.8B-Q8_0.gguf" -o Valen-Decision-1.5-0.8B-Q8_0.gguf
 curl -fL "$repo/vision-native-limits-F32.gguf" -o vision-native-limits-F32.gguf
@@ -58,14 +63,23 @@ echo '67d27406dcb68f035952e3f93710492759d3fafaa07cf763cad7dd877dee3945  vision-n
 
 Text-only serving needs just `-m`. For another size, substitute that size's text and vision files from the tables on this page.
 
-## Text request
+## Send a text request
 
 In another terminal:
 
-```sh
+```bash
 curl --fail http://127.0.0.1:8080/v1/systemone \
   -H 'Content-Type: application/json' \
-  -d '{"state":{"messages":[{"role":"user","content":"The film was excellent."}]},"questions":{"sentiment":{"type":"choice","instructions":"Classify the sentiment.","criteria":{"positive":"Positive","negative":"Negative"}}}}'
+  -d '{
+    "state": {"messages": [{"role": "user", "content": "The film was excellent."}]},
+    "questions": {
+      "sentiment": {
+        "type": "choice",
+        "instructions": "Classify the sentiment.",
+        "criteria": {"positive": "Positive", "negative": "Negative"}
+      }
+    }
+  }'
 ```
 
 The response contains structured candidate probabilities for each question. The whole request is evaluated in one pass, so it must fit the context and batch capacities; raise `-c`, `-b` and `-ub` together for larger requests. `/v1/decisions` accepts the native Decisions schema and returns the same numbers.
@@ -74,7 +88,7 @@ The response contains structured candidate probabilities for each question. The 
 
 Send images as data URLs in `state.messages`. A `bbox` question locates what its instructions describe; `image` is the zero-based position of the image in the request and defaults to the first image. Python only prepares the request file:
 
-```sh
+```bash
 python3 - <<'PYMEDIA' > bbox-request.json
 import base64, json
 from pathlib import Path
@@ -96,13 +110,15 @@ curl --fail http://127.0.0.1:8080/v1/systemone \
 
 The answer holds a box and a point normalized to the image width and height, `bbox` as `[x1, y1, x2, y2]` and `point` as `[x, y]`, with a confidence. This is the 0.8B Q8_0 answer for a photo of a blue mug on a counter:
 
-```json
+```json title="Response"
 {"answers": {"mug": {"type": "bbox", "bbox": [0.2605, 0.3101, 0.8244, 0.8232], "point": [0.5425, 0.5667], "confidence": 0.9519},
              "full": {"type": "noul", "noul": 0.9713351087170098}},
  "usage": {"input_tokens": 672, "output_tokens": 0}}
 ```
 
 Bbox questions can be mixed with `choice`, `score` and `noul` questions in one request, and a request can carry several images. For PNG input use the `data:image/png;base64,` prefix.
+
+</Steps>
 
 ## File checksums
 
@@ -156,13 +172,13 @@ The per-request numbers are in each repository's `MANIFEST.json` and runtime gui
 | Compiler | GCC 11.4 / Ubuntu 22.04 |
 | License | llama.cpp MIT + Valen patches Apache-2.0; notices and source included |
 
-The final archive was extracted on the cluster, checked file by file, and served a Valen-Decision-1.5-0.8B Q8_0 text request twice with identical answers, the bbox request above, and a Valen-0.8B Q8_0 text request. The source change from runtime 0.1.0 is [`valen-decision-1.5-runtime.patch`](https://github.com/Valen-Team/Valen/tree/main/serving/gguf); the package includes the complete patched source.
+The final archive was extracted, checked file by file, and served a Valen-Decision-1.5-0.8B Q8_0 text request twice with identical answers, the bbox request above, and a Valen-0.8B Q8_0 text request. The source change from runtime 0.1.0 is [`valen-decision-1.5-runtime.patch`](https://github.com/Valen-Team/Valen/tree/main/serving/gguf); the package includes the complete patched source.
 
 ## Valen-Decision-1.0
 
 Runtime 0.2.0 also loads the Valen-Decision-1.0 GGUF files. All three sizes provide F32 and Q8_0; each model repository records its [quality report](https://huggingface.co/Valen-Team/Valen-0.8B-GGUF/blob/main/validation/quality-summary.json). The 0.8B Q8_0 text file is about 0.761 GiB:
 
-```sh
+```bash
 curl -fL https://huggingface.co/Valen-Team/Valen-0.8B-GGUF/resolve/e24c6ad38a83d300ae7fc83917a1a54a0e416455/Valen-0.8B-Q8_0.gguf -o Valen-0.8B-Q8_0.gguf
 echo '930d29c39c7104bb69a028a0605fad5eba0949e1f3ad4a3a3bbca13716c4b9d6  Valen-0.8B-Q8_0.gguf' | sha256sum -c -
 ./serve -m "$PWD/Valen-0.8B-Q8_0.gguf" --load-mode none --device none -ngl 0 \
@@ -179,3 +195,12 @@ Source pins, patches, licenses and source-build/Ollama instructions for Valen-De
 - [4B GGUF](https://huggingface.co/Valen-Team/Valen-4B-GGUF) · [runtime guide](https://huggingface.co/Valen-Team/Valen-4B-GGUF/blob/main/RUNTIME_GUIDE.md) · [custom Ollama](https://huggingface.co/Valen-Team/Valen-4B-GGUF/blob/main/OLLAMA_USAGE.md)
 
 The [runtime 0.1.0 release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.1.0) remains available.
+
+## Next steps
+
+<Cards>
+<Card title="Bbox questions" href="/docs/valen/bbox/" icon="zap">Question and answer fields for boxes, in every runtime.</Card>
+<Card title="Connect from the SDK" href="/docs/valen/onnx/" icon="laptop">Call a GGUF server from Python or JavaScript with Valen.remote.</Card>
+<Card title="System One API" href="/docs/valen/api/systemone/" icon="file-text">The request and response schema the server accepts.</Card>
+<Card title="Validation scope" href="/cookbook/validation/" icon="list-checks">Measured CPU latency, memory and backend comparisons.</Card>
+</Cards>

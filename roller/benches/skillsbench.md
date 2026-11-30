@@ -1,11 +1,13 @@
 ---
 title: "SkillsBench"
+description: "Prepare SkillsBench v1.1, run its with-skill and no-skill conditions with the OpenCode Harness, and read the verifier scores."
+mdx:
+  format: mdx
 ---
 
 # SkillsBench
 
-Roller runs both SkillsBench conditions, `with-skill` and `no-skill`. The upstream data is at
-<https://github.com/benchflow-ai/skillsbench>.
+Roller runs both SkillsBench conditions, `with-skill` and `no-skill`. The upstream data is at [benchflow-ai/skillsbench](https://github.com/benchflow-ai/skillsbench).
 
 All 87 tasks in v1.1 use their repository's `verifier/test.sh`; SkillsBench does not use an LLM
 judge. GPT-5.5 in the upstream README is the agent under test. To compare against that result,
@@ -14,16 +16,35 @@ verifiers but produces a score for that model.
 
 ## Set up and run
 
+<Steps>
+
+### Prepare SkillsBench
+
+Fetch and verify SkillsBench v1.1, then build Roller's OpenCode base image:
+
 ```bash
-# Fetch and verify SkillsBench v1.1, then build Roller's OpenCode base image.
 scripts/prepare-skillsbench.sh "$PWD/.benchmarks/skillsbench-v1.1"
 export SKILLSBENCH_ROOT="$PWD/.benchmarks/skillsbench-v1.1"
+```
 
+`prepare-skillsbench.sh` accepts any persistent directory. It clones v1.1 when the directory is missing. For an existing checkout, it verifies the commit without changing the data. It also builds `roller-opencode:1.19.6` and does not read or write an API key. To prepare the environment manually, check out the `v1.1` tag and build `docker/opencode`.
+
+For comparable runs, use the `v1.1` tag at commit `b63b7b2850226b6aa4fb5929a8c1ac7bc4d9a6af`.
+
+### Set the model endpoint
+
+Replace the example API URL, key, and model ID with the values from the model provider:
+
+```bash
 export MODEL_API_BASE_URL=https://api.example.com/v1
 export MODEL_API_KEY=replace-with-your-api-key
 export ROLLER_RUN_ROOT="$PWD/runs/skillsbench"
 mkdir -p "$ROLLER_RUN_ROOT"
+```
 
+### Run both conditions
+
+```bash
 roller collect --bench skillsbench --bench-root "$SKILLSBENCH_ROOT" \
   --bench-variant with-skill --model example-model \
   --opencode-api-base "$MODEL_API_BASE_URL" \
@@ -37,27 +58,14 @@ roller collect --bench skillsbench --bench-root "$SKILLSBENCH_ROOT" \
   --output "$ROLLER_RUN_ROOT" --run-name no-skill
 ```
 
-`prepare-skillsbench.sh` accepts any persistent directory. It clones v1.1 when the directory is
-missing. For an existing checkout, it verifies the commit without changing the data. It also builds
-`roller-opencode:1.19.6` and does not read or write an API key. To prepare the environment manually,
-check out the `v1.1` tag and build `docker/opencode`.
+:::tip[Check one task first]
+Start with `--bench-task-id 3d-scan-calc` to check the model endpoint, image, and output directory. `--bench-category` and `--bench-task-id` may be repeated. For a slow model, `--bench-timeout-multiplier 2` increases both the agent and verifier time limits.
+:::
 
-Before running the commands, replace the example API URL, key, and model ID with the values from
-the model provider.
+<details>
+<summary>Describe the runs in YAML instead</summary>
 
-Each `collect` command writes `tasks.jsonl` and `bench-report.json` to its run directory.
-SkillsBench defaults to three samples per task, 100 OpenCode steps per turn, and 32768 output tokens
-per model response. These values can be changed with `--samples`, `--opencode-max-steps`, and
-`--opencode-output-tokens`.
-
-For comparable runs, use the `v1.1` tag at commit
-`b63b7b2850226b6aa4fb5929a8c1ac7bc4d9a6af`. Start with
-`--bench-task-id 3d-scan-calc` to check the model endpoint, image, and output directory.
-`--bench-category` and `--bench-task-id` may be repeated. For a slow model,
-`--bench-timeout-multiplier 2` increases both the agent and verifier time limits.
-
-The same runs can be described in YAML files and started with `roller bench run`; see
-[Benchmark run configuration](/roller/benches/benchmark-standard/). The second layer selects the no-skill run:
+The same runs can be described in YAML files and started with `roller bench run`; see [Benchmark run configuration](/roller/benches/benchmark-standard/). The second layer selects the no-skill run:
 
 ```bash
 roller bench run --config examples/benchmarks/base.yaml \
@@ -67,6 +75,14 @@ roller bench run --config examples/benchmarks/base.yaml \
   --extra-config examples/benchmarks/skillsbench.yaml \
   --extra-config examples/benchmarks/skillsbench-no-skill.yaml
 ```
+
+</details>
+
+### Read the reports
+
+Each `collect` command writes `tasks.jsonl` and `bench-report.json` to its run directory. SkillsBench defaults to three samples per task, 100 OpenCode steps per turn, and 32768 output tokens per model response. These values can be changed with `--samples`, `--opencode-max-steps`, and `--opencode-output-tokens`.
+
+</Steps>
 
 ## How Roller runs a task
 

@@ -3,6 +3,7 @@ mdx:
   format: mdx
 title: vLLM 插件部署
 sidebar_label: vLLM 插件
+description: "在官方 vLLM 0.33.0 镜像中安装 Valen 插件，用一张 GPU 提供 SystemOne 和 Decisions 服务。"
 ---
 
 import Tabs from '@theme/Tabs';
@@ -10,15 +11,19 @@ import TabItem from '@theme/TabItem';
 
 # 使用 vLLM 插件部署
 
-在官方 vLLM 环境中安装 Valen 插件，启动本地 HTTP 推理服务。
+已经在用 vLLM 时选这条路线：插件直接装进官方环境。想用一个预先构建好的容器，见[镜像部署](./vllm-image.md)。
 
-## 环境要求
+:::info[开始之前]
+- Linux x86-64、NVIDIA GPU和兼容的 CUDA 驱动。
+- 安装了 NVIDIA Container Toolkit 的 Docker。已有 vLLM Python 环境时，也可以直接在该环境中安装插件。
+- 用于构建部署包的 [Valen 源码](https://github.com/Valen-Team/Valen)，以及一个完整模型目录，例如 Valen-Decision-1.5-2B。
+:::
 
-Linux x86-64、NVIDIA GPU、兼容的 CUDA 驱动，以及安装 NVIDIA Container Toolkit 的 Docker。已有 vLLM Python 环境时，也可以直接在该环境中安装插件。
+<Steps>
 
 ## 构建部署包
 
-获取 [Valen 源码](https://github.com/Valen-Team/Valen)，在仓库根目录构建 wheel 和部署包。将 `serving-kit/vllm/` 与完整模型目录复制到 GPU 服务器。
+在 Valen 仓库根目录构建 wheel 和部署包，再将 `serving-kit/vllm/` 与完整模型目录复制到 GPU 服务器。
 
 ```bash
 python -m pip install build
@@ -30,7 +35,7 @@ python serving/vllm/build_kit.py \
 
 ## 准备运行环境
 
-使用官方 vLLM 0.33.0 镜像。替换下面的部署包和模型目录路径：
+启动官方 vLLM 0.33.0 镜像，并挂载部署包和模型目录。替换两处宿主机路径：
 
 ```bash
 docker run --rm -it --gpus device=0 --ipc=host \
@@ -41,7 +46,7 @@ docker run --rm -it --gpus device=0 --ipc=host \
   docker.io/vllm/vllm-openai:v0.33.0
 ```
 
-容器内的 `/opt/valen-kit` 和 `/models/Valen-Decision-1.5-2B` 对应这两个挂载目录。使用已有 Python 环境时，将下文路径替换为实际目录。
+容器内的 `/opt/valen-kit` 和 `/models/Valen-Decision-1.5-2B` 对应这两个挂载目录。使用已有 Python 环境时，将下一步中的路径替换为实际目录。
 
 ## 安装并启动
 
@@ -238,10 +243,25 @@ print(response.json()["answers"])
 </TabItem>
 </Tabs>
 
+</Steps>
+
 ## 支持范围
 
-完整 Valen Qwen3.5 Mixer 检查点，`shared_state` 执行，单 GPU，TP=PP=1。默认最大输入长度为 8192，可通过 `--max-model-len` 调整。支持文本和图片判断、选择与评分：Choice 为 1–255 个候选，Score 为 2–255 个有序等级。Valen-Decision-1.5 检查点还支持 bbox 定位题，在一张输入图片中定位所描述的对象。在 Valen-Decision-1.5 0.8B 和 2B 上，服务返回的结果与原生模型的差异不超过 0.02。启动脚本默认设置 `--gdn-prefill-backend triton`，该 GDN prefill 内核与原生模型一致，结果不随批次组成变化。视频可先提取画面帧，再作为图片输入。
-
-每请求最多 16 张图片，每张编码后不超过 24 MiB、3200 万像素。
+- **检查点：** 完整 Valen Qwen3.5 Mixer 检查点，`shared_state` 执行，单 GPU，TP=PP=1。
+- **输入长度：** 默认最大 8192，可通过 `--max-model-len` 调整。
+- **问题类型：** 支持文本和图片的判断、选择与评分：Choice 为 1–255 个候选，Score 为 2–255 个有序等级。Valen-Decision-1.5 检查点还支持 bbox 定位题，在一张输入图片中定位所描述的对象。
+- **图片：** 每个请求最多 16 张，每张编码后不超过 24 MiB、3200 万像素。
+- **视频：** 先提取画面帧，再作为图片输入。
+- **与原生模型一致：** 在 Valen-Decision-1.5 0.8B 和 2B 上，服务返回的结果与原生模型的差异不超过 0.02。
+- **Prefill 内核：** 启动脚本默认设置 `--gdn-prefill-backend triton`，该 GDN prefill 内核与原生模型一致，结果不随批次组成变化。
 
 问题与答案结构见 [SystemOne](./api/systemone.md) 和 [Decisions](./api/decisions.md)。
+
+## 下一步
+
+<Cards>
+<Card title="Decisions API" href="/zh-Hans/docs/valen/api/decisions/" icon="file-text">请求使用 input 和问题列表时的问题与答案字段。</Card>
+<Card title="System One API" href="/zh-Hans/docs/valen/api/systemone/" icon="file-text">请求使用 state 和按 ID 索引的问题时的问题与答案字段。</Card>
+<Card title="Bbox 问题" href="/zh-Hans/docs/valen/bbox/" icon="zap">在图片中定位所描述的对象并返回边框。</Card>
+<Card title="使用概率" href="/zh-Hans/docs/valen/probabilities/" icon="chart-column">把服务返回的概率变成阈值和人工复核规则。</Card>
+</Cards>
