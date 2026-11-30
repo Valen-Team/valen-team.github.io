@@ -160,7 +160,8 @@ reuse. Even when auxiliary log retention is turned off, the formal capture evide
 Common acceptance covers a single subtask, parallelism, identical prompts, file sharing, tool errors, different tool configurations, and ordinary conversation.
 Cross-process resume, all nested/background combinations of the eight Harnesses, and compaction segment reconstruction have not yet been fully verified.
 
-Shared acceptance entry point: `scripts/test_subagents_e2e.py --harness HARNESS ...` (all eight Harnesses can be selected).
+The shared acceptance script `scripts/test_subagents_e2e.py` covers Claude Code, OpenCode, Codex,
+Hermes, OpenClaw, Pi, and DeepSeek. Select the Harness with `--harness`.
 Test credentials are read only from the specified environment variables.
 
 Basis for the OpenCode native interface: [plugin hook definitions of the pinned version](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/plugin/src/index.ts),

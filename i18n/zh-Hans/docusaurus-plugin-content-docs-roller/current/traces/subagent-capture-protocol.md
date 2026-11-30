@@ -158,7 +158,8 @@ Roller 在关闭 recorder 后发布文件哈希；文件缺失、被修改或引
 共同验收覆盖单子任务、并行、相同 prompt、文件共享、工具错误、不同工具配置和普通对话。
 跨进程恢复、八个 Harness 的全部嵌套/后台组合和 compaction 分段重建仍未完成完整验证。
 
-共享验收入口：`scripts/test_subagents_e2e.py --harness HARNESS ...`（八个 Harness 均可选择）。
+共享验收脚本 `scripts/test_subagents_e2e.py` 覆盖 Claude Code、OpenCode、Codex、Hermes、
+OpenClaw、Pi 和 DeepSeek。用 `--harness` 选择 Harness。
 测试凭据仅从指定环境变量读取。
 
 OpenCode 原生接口依据：[固定版本的插件 hook 定义](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/plugin/src/index.ts)、
