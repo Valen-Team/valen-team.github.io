@@ -286,7 +286,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 | `roller collect --bench ...` | 转换、运行、评分并汇总 benchmark，推荐大多数用户使用 |
 | `roller bench run --config FILE` | 根据分层的 YAML 或 JSON 文件启动同一个 `collect --bench` 运行 |
 | `roller bench export ...` | 仅将 benchmark 转换为 task JSONL，不运行 task |
-| `roller bench report RUN_DIR` | 为已有 run 重新生成评分汇总；`--json` 或 `--format json` 把报告 JSON 直接输出到 stdout，不打印摘要 |
+| `roller bench report RUN_DIR` | 输出已有 run 的评分汇总。使用 `--json` 或 `--format json` 可输出完整报告。开发版也支持 Markdown 和 CSV 表格。 |
 
 常用命令形式如下：
 
@@ -294,7 +294,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json|markdown|csv]
 ```
 
 推荐使用 `collect --bench`。它会在一条命令中完成任务转换、容器执行、评分和聚合，并在 run 目录保存 `tasks.jsonl` 与 `bench-report.json`。

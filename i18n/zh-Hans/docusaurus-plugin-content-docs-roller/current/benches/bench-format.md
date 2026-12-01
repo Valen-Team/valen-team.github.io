@@ -144,6 +144,17 @@ runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 
 全部样本均值包含评分失败的影响；成功评分均值排除了这些样本。报告同时提供两者，
 便于判断低分是否与 grader 故障有关。
 
+要把成绩贴进 PR 或导入电子表格，先在 Roller 源码目录用 `python -m pip install -e .` 安装开发版，再选择表格格式。
+
+```bash
+roller bench report runs/demo --format markdown > report.md
+roller bench report runs/demo --format csv --output report.json > report.csv
+```
+
+Markdown 表格中，每个模型与 Harness 组合占一行。CSV 按类别展开，每行都包含对应模型的汇总成绩，`category_*` 列存放该类别的结果。
+没有类别的模型占一行，`category` 留空。两种格式的分数均显示四位小数。若 bench 提供 `avg@k` 或 `pass@k`，其值介于 0 和 1 之间。
+空单元格表示该值不可用。`--output` 可同时保存完整的 JSON 报告。
+
 > `bench report` 根据 `score.json` 统计分数，不使用 `info.json` 的 `status`。
 > `status: "error"` 常常仅表示 SFT 导出失败（例如观察中包含图片，纯文本导出会丢失数据），
 > 这类样本的分数仍然有效，因此不能仅用 `status` 统计评测失败率。

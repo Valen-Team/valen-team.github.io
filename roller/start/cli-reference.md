@@ -286,7 +286,7 @@ Bench flags convert an external benchmark into Roller tasks, run collection, gra
 | `roller collect --bench ...` | Converts, runs, grades, and summarizes a benchmark, recommended for most users |
 | `roller bench run --config FILE` | Starts the same `collect --bench` run from layered YAML or JSON files |
 | `roller bench export ...` | Converts a benchmark to task JSONL without running tasks |
-| `roller bench report RUN_DIR` | Regenerates a grading summary for an existing run; `--json` or `--format json` prints the report JSON to stdout instead of the summary |
+| `roller bench report RUN_DIR` | Prints a grading summary for an existing run. Use `--json` or `--format json` for the full report. The development version also offers Markdown and CSV tables. |
 
 Common command forms:
 
@@ -294,7 +294,7 @@ Common command forms:
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json|markdown|csv]
 ```
 
 Prefer `collect --bench`. It converts tasks, runs containers, grades results, and aggregates them in one command, then saves `tasks.jsonl` and `bench-report.json` in the run directory.

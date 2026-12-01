@@ -166,6 +166,21 @@ The full-sample mean includes the effect of grading failures; the scored-only
 mean excludes those samples. Reporting both helps identify whether grader
 failures contributed to a low score.
 
+To share results in a pull request or spreadsheet, install the development version
+from the Roller checkout with `python -m pip install -e .` and select a table format.
+
+```bash
+roller bench report runs/demo --format markdown > report.md
+roller bench report runs/demo --format csv --output report.json > report.csv
+```
+
+Markdown gives each model and Harness combination one row. CSV repeats the model
+totals for each category and puts category results in the `category_*` columns.
+A model with no categories gets one row with an empty `category`. Both tables
+show scores to four decimal places. When the bench reports `avg@k` or `pass@k`,
+the values range from 0 to 1. An empty cell means the value is unavailable.
+`--output` saves the full JSON report alongside the table.
+
 > `bench report` computes scores from `score.json`, without using `info.json`
 > `status`. `status: "error"` is often only an SFT export failure (for example
 > an image in an observation, where a text-only export would drop data). The
