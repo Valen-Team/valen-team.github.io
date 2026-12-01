@@ -166,20 +166,29 @@ The full-sample mean includes the effect of grading failures; the scored-only
 mean excludes those samples. Reporting both helps identify whether grader
 failures contributed to a low score.
 
-To share results in a pull request or spreadsheet, install the development version
-from the Roller checkout with `python -m pip install -e .` and select a table format.
+Markdown and CSV are available on Roller's `main` branch. Until a release includes
+them, follow the [source installation instructions](../start/getting-started.md#install-roller)
+to install the current `main`, then export the report:
 
 ```bash
 roller bench report runs/demo --format markdown > report.md
 roller bench report runs/demo --format csv --output report.json > report.csv
 ```
 
-Markdown gives each model and Harness combination one row. CSV repeats the model
+Markdown gives each model and Harness combination one row. CSV repeats that pair's
 totals for each category and puts category results in the `category_*` columns.
-A model with no categories gets one row with an empty `category`. Both tables
+A pair with no categories gets one row with an empty `category`. Both tables
 show scores to four decimal places. When the bench reports `avg@k` or `pass@k`,
 the values range from 0 to 1. An empty cell means the value is unavailable.
 `--output` saves the full JSON report alongside the table.
+
+Planned rollouts with no sample yet are excluded from the averages. When the
+recorded plan exceeds the sample count, Markdown adds a note below the table
+and each CSV row shows the run-wide `run_planned_count` and `run_missing_count`.
+Otherwise, both CSV count fields are empty.
+
+Use your spreadsheet's CSV import dialog and set `model`, `harness`, and
+`category` to **Text** to preserve labels such as `=baseline` literally.
 
 > `bench report` computes scores from `score.json`, without using `info.json`
 > `status`. `status: "error"` is often only an SFT export failure (for example
