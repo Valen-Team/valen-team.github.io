@@ -286,7 +286,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 | `roller collect --bench ...` | 转换、运行、评分并汇总 benchmark，推荐大多数用户使用 |
 | `roller bench run --config FILE` | 根据分层的 YAML 或 JSON 文件启动同一个 `collect --bench` 运行 |
 | `roller bench export ...` | 仅将 benchmark 转换为 task JSONL，不运行 task |
-| `roller bench report RUN_DIR` | 为已有 run 重新生成评分汇总；`--json` 或 `--format json` 把报告 JSON 直接输出到 stdout，不打印摘要 |
+| `roller bench report RUN_DIR` | 输出已有 run 的评分汇总。使用 `--json` 或 `--format json` 可输出完整报告。如需 Markdown 和 CSV 表格，请[从源码安装当前 `main` 分支](./getting-started.md#安装-roller)。 |
 
 常用命令形式如下：
 
@@ -294,7 +294,7 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 roller collect --bench NAME --bench-root ROOT [--bench-category CAT]... [--bench-task-id ID]... [--bench-variant NAME] [--bench-timeout-multiplier N] [--bench-runs-per-task N] ...
 roller bench run --config FILE [--extra-config FILE_OR_JSON]... [--dry-run]
 roller bench export NAME ROOT --output TASKS.jsonl [--category CAT]... [--task-id ID]... [--variant NAME] [--timeout-multiplier N] [--runs-per-task N]
-roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
+roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json|markdown|csv]
 ```
 
 推荐使用 `collect --bench`。它会在一条命令中完成任务转换、容器执行、评分和聚合，并在 run 目录保存 `tasks.jsonl` 与 `bench-report.json`。
@@ -309,7 +309,7 @@ roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json]
 | `--bench-timeout-multiplier N` / `--timeout-multiplier N` | adapter 默认值 | 按有限正数倍数缩放每条 benchmark task 的超时 |
 | `--bench-runs-per-task N` / `--runs-per-task N` | `1` | 将每个选中的 task 复制 N 份，并在 bench metadata 中记录运行序号 |
 | `--output` / `-o` | export 时必填 | 设置 export 的 task JSONL 或 report 的报告 JSON |
-| `RUN_DIR` | report 时必填 | 指定已完成的 run，属于位置参数 |
+| `RUN_DIR` | report 时必填 | 指定包含 bench 样本的 run 目录 |
 | `--rebuild-task-images` | 关闭 | 即使 task-specific benchmark 镜像已经存在也重新构建 |
 
 `collect --bench` 会自动使用每条 benchmark task 的 timeout。采用先 export 再 collect 的手动流程时，须为 collect 添加 `--task-timeouts`。两种流程均可使用 `--pass-env` 传入 grader 所需的环境变量。
