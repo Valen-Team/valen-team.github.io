@@ -7,7 +7,7 @@ description: "三步完成首次体验，查看跨窗口桌面实录，并了解
 
 ## 三步体验
 
-1. **试一下。** 在 GitHub 下载[单文件练习画布](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html)，用浏览器打开后点 **运行示例**。海报会切换到日落配色、将标题改为 *Golden Hour*，并圈出收藏按钮。全程离线，无需账号、密钥或桌面权限。
+1. **一键试玩。** 直接打开[在线交互画布](pathname:///open-skydive/demo/)（或从 GitHub 下载[离线单文件 HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html)），点 **运行示例**。海报会切换到日落配色、将标题改为 *Golden Hour*，并圈出收藏按钮。全程离线，无需账号、密钥或桌面权限。
 2. **标注自己的窗口。** 在桌面版点 **试试桌面标注**，框选主屏工作区，确认「只标注，不操作」已开启。输入 `圈出 500,500 中心`，只在屏幕上画圈不触发输入。
 3. **试着操作浏览器。** 在浏览器打开[演示用徒步手册](https://github.com/Valen-Team/open-skydive/blob/main/docs/field-guide-zh.html)，选择 **控制电脑**、使用「本地指令」并关闭只标注。输入 `查找，然后输入“日落山脊”`，分别核对查找快捷键和输入文本。演示中的 `圈出“17:40”` 需开启「本地文字定位」并确保 PATH 上有 Tesseract。
 

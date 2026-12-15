@@ -7,7 +7,7 @@ description: "Try Open Skydive in three steps, watch desktop workflow recordings
 
 ## Try it in three steps
 
-1. **Run a local demo.** Download the [single-file practice canvas](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) from GitHub, open it in a browser and click **Run demo**. The poster switches to sunset, changes its title to *Golden Hour* and circles Favorite. No account, API key or desktop permission is required.
+1. **Run a browser demo.** Open the [online interactive canvas](pathname:///open-skydive/demo/) directly (or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html)) and click **Run demo**. The poster switches to sunset, changes its title to *Golden Hour* and circles Favorite. No account, API key or desktop permission is required.
 2. **Point something out.** In the desktop app, choose **Annotate desktop**, select part of your primary display and confirm **Guide only**. Try `mark 500,500 Center` to circle the middle of the selection.
 3. **Control a browser.** Open the [illustrated field guide](https://github.com/Valen-Team/open-skydive/blob/main/docs/field-guide.html) in your browser. Choose **Control desktop** with **Local commands** and turn off **Guide only**. Try `find then type "Sunset Ridge"`, reviewing the shortcut and text separately. The final `circle "17:40"` step also needs **Find labels with local OCR** and Tesseract on your PATH.
 
