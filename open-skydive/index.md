@@ -24,18 +24,18 @@ Open Skydive is an interruptible desktop agent with local speech recognition, lo
 <Card title="Evidence & design" href="/open-skydive/reference/observations/" icon="book-open">Observable behavior targets, REA artifact inspection records and implementation scope.</Card>
 </Cards>
 
-## Download v0.3.0
+## Download v0.4.0
 
-The offline browser canvas and source tree preview **0.4.0** (adding **Run demo** and two new provider options). Published **v0.3.0** desktop installers include the Electron runtime, native input driver and speech runtime; local text commands need no account or API key.
+**v0.4.0** adds Moon Beat interactive studio scenes, guided offline speech pack installation and a model connection test (with built-in keyless **Valen-Decision** mode and **MCP** server on `main`).
 
-| Platform | Get v0.3.0 | What to expect |
+| Platform | Get v0.4.0 | What to expect |
 | --- | --- | --- |
-| macOS · Apple silicon | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-mac-arm64.pkg) | Drag the app into Applications or use the package installer. Ad hoc app signature only; no Apple notarization. |
-| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-windows-x64.exe) | Installs for the current user. Unsigned. Archive and simulated input checked; live installation and control remain untested. |
-| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/open-skydive_0.3.0_amd64.deb) · [Portable](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/open-skydive-linux-x64.tar.gz) | Unsigned. Use X11 for desktop control. On Wayland, use the practice canvas. |
-| Browser | [Try online](pathname:///open-skydive/demo/) · [Offline HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) | Run directly in your browser (or download the standalone HTML) to try commands on a practice poster without desktop permissions. |
+| macOS · Apple silicon | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.pkg) | Drag the app into Applications or use the package installer. Ad hoc app signature only; no Apple notarization. |
+| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-windows-x64.exe) | Installs for the current user. Unsigned. Archive and x64 binaries checked. |
+| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive_0.4.0_amd64.deb) · [Portable](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive-linux-x64.tar.gz) | Unsigned. Use X11 for desktop control. On Wayland, use the practice canvas. |
+| Browser | [Try online](pathname:///open-skydive/demo/) · [Offline HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) | Run Moon Beat & the practice canvas directly in your browser (or download the standalone HTML) with no desktop permissions. |
 
-[SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/SHA256SUMS.txt) · [All releases](https://github.com/Valen-Team/open-skydive/releases) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
+[SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/SHA256SUMS.txt) · [All releases](https://github.com/Valen-Team/open-skydive/releases) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
 
 ## Highlights
 

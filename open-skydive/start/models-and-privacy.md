@@ -16,6 +16,7 @@ description: "Connect Gemini Live, DeepSeek or OpenAI-compatible providers, insp
 | Mode | Data sent to the provider |
 | --- | --- |
 | Local commands | None. Optional OCR and local speech run on your computer. |
+| Valen-Decision (`valen-2b`, free default) | Sends screenshots and the current instruction to `https://api.valen-team.workers.dev` (or your `VALEN_API_URL`) for single-pass `bbox` grounding, gesture selection and risk scoring. No API key required on the default endpoint; high-risk clicks always require approval. |
 | Gemini Live (experimental) | Sends task context and images to Google. With the mic enabled, local speech detection shares speech and brief surrounding audio. Desktop clicks require approval; optional OCR verifies the label locally. |
 | DeepSeek Vision (`deepseek-flash`) | Sends screenshots, instructions and recent actions to DeepSeek. Speech is transcribed locally. |
 | DeepSeek Flash (`deepseek-v4.1-flash`) | Sends instructions, recent history and text with positions from local OCR (or canvas controls and text). Desktop use requires Tesseract. |
@@ -25,6 +26,16 @@ description: "Connect Gemini Live, DeepSeek or OpenAI-compatible providers, insp
 OCR text can contain sensitive information. Use a trusted provider and test data. Providers may retain or bill requests. On Linux X11, typing temporarily uses the clipboard and restores plain text when possible.
 
 Expand the task summary to view elapsed time, action counts and provider-reported token usage where available. The [in-memory activity report](https://github.com/Valen-Team/open-skydive/blob/main/src/activity.mjs) is kept separate from recent conversation history. **Forget history** clears recent conversation history; **Clear connection** removes the saved connection and restores the launch configuration (which may include environment variables).
+
+## Use from coding agents (MCP)
+
+Open Skydive ships a zero-dependency stdio MCP server (`desktop/mcp.mjs`) so **Claude Code**, **Codex** and **Cursor** can observe the screen, locate UI elements via keyless Valen-Decision `bbox`, ask typed screen questions, draw live annotations, and trigger approved desktop actions:
+
+```sh
+claude mcp add open-skydive -- node /path/to/open-skydive/desktop/mcp.mjs
+```
+
+See [`docs/mcp.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/mcp.md) for the 6-tool reference and loopback bridge (`SKYDIVE_MCP_PORT` / `SKYDIVE_MCP_TOKEN`) setup.
 
 ## Run from source
 

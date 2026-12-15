@@ -24,18 +24,18 @@ Open Skydive 是支持本地语音识别、本地 OCR 与视觉引导的可打�
 <Card title="分析证据与实现边界" href="/zh-Hans/open-skydive/reference/observations/" icon="book-open">公开行为对照、REA 静态检查记录与独立实现边界。</Card>
 </Cards>
 
-## 下载 v0.3.0
+## 下载 v0.4.0
 
-单文件练习画布与仓库源码为 **0.4.0 预览版**（新增一键运行示例和两个新模型入口）。已发布的 **v0.3.0** 桌面安装包内置 Electron 运行时、原生输入驱动与语音识别运行时，本地文字指令无需账号或 API Key。
+**v0.4.0** 内置「夜航现场」交互式练习场景、语音包安装引导与模型连接测试（`main` 分支已新增免 Key 的 **Valen-Decision** 模式与 **MCP** 服务）。
 
-| 平台 | 下载 v0.3.0 | 安装和验证范围 |
+| 平台 | 下载 v0.4.0 | 安装和验证范围 |
 | --- | --- | --- |
-| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-mac-arm64.pkg) | 将应用拖入「应用程序」或运行安装器，任选一种。应用只有临时签名，未经 Apple 公证。 |
-| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/Open-Skydive-0.3.0-windows-x64.exe) | 安装到当前用户目录。未签名，已检查包内容和模拟输入，尚未在 Windows 真机验证。 |
-| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/open-skydive_0.3.0_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/open-skydive-linux-x64.tar.gz) | 未签名。控制桌面需要 X11；Wayland 下可使用练习画布。 |
-| 浏览器 | [一键在线试玩](pathname:///open-skydive/demo/) · [离线单文件 HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) | 直接在浏览器打开体验（或下载单文件本地打开），无需授予桌面权限即可体验海报指令。 |
+| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.pkg) | 将应用拖入「应用程序」或运行安装器，任选一种。应用只有临时签名，未经 Apple 公证。 |
+| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-windows-x64.exe) | 安装到当前用户目录，未签名，已核对包内容与 x64 组件。 |
+| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive_0.4.0_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive-linux-x64.tar.gz) | 未签名。控制桌面需要 X11；Wayland 下可使用练习画布。 |
+| 浏览器 | [一键在线试玩](pathname:///open-skydive/demo/) · [离线单文件 HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) | 直接在浏览器体验夜航现场与练习画布（或下载单文件本地打开），无需授予桌面权限。 |
 
-[SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/SHA256SUMS.txt) · [所有版本](https://github.com/Valen-Team/open-skydive/releases) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
+[SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/SHA256SUMS.txt) · [所有版本](https://github.com/Valen-Team/open-skydive/releases) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
 
 ## 核心特性与实测
 
