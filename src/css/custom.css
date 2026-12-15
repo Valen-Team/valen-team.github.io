@@ -177,16 +177,17 @@ button {font:inherit;}
 }
 
 /* Roller pages carry Roller's own mark in the header. */
-.modern-brand img.roller-mark {width:30px;height:30px;flex-shrink:0;}
+.modern-brand img.roller-mark,.modern-brand img.skydive-mark {width:30px;height:30px;flex-shrink:0;}
+img.skydive-mark {border-radius:6px;}
 img.roller-mark--dark,[data-theme='dark'] img.roller-mark--light {display:none;}
 [data-theme='dark'] img.roller-mark--dark {display:block;}
-@media(max-width:360px){.modern-nav--docs .modern-brand img.roller-mark{width:25px;height:25px}}
+@media(max-width:360px){.modern-nav--docs .modern-brand img.roller-mark,.modern-nav--docs .modern-brand img.skydive-mark{width:25px;height:25px}}
 /* Documentation covers more than one project. The header switches between them; on narrow screens the drawer does. */
 .modern-nav-projects {display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--border);border-radius:var(--r-sm);background:var(--bg-sidebar);}
 .modern-nav-projects a.modern-project-card {display:flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 8px;border-radius:6px;color:var(--text-muted);white-space:nowrap;text-decoration:none;}
 .modern-nav-projects a.modern-project-card small {display:none;}
 .modern-nav-projects a.modern-project-card strong {font-weight:500;color:inherit;}
-.modern-nav-projects a.modern-project-card svg,.modern-nav-projects a.modern-project-card img.roller-mark {width:18px;height:18px;flex-shrink:0;}
+.modern-nav-projects a.modern-project-card svg,.modern-nav-projects a.modern-project-card img.roller-mark,.modern-nav-projects a.modern-project-card img.skydive-mark {width:18px;height:18px;flex-shrink:0;}
 .modern-nav-projects a.modern-project-card:hover {color:var(--heading);text-decoration:none;}
 .modern-nav-projects a.modern-project-card.selected {background:var(--surface-raised);color:var(--heading);box-shadow:0 1px 2px rgba(9,45,78,.08),0 0 0 1px var(--border);}
 .modern-nav-projects a.modern-project-card.selected strong {font-weight:600;}
@@ -194,7 +195,7 @@ img.roller-mark--dark,[data-theme='dark'] img.roller-mark--light {display:none;}
 .modern-doc-sidebar .modern-sidebar-projects {display:none;}
 .modern-sidebar-nav a.modern-project-card {gap:12px;padding:10px 12px;margin-block:6px;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text);background:var(--surface-raised);}
 .modern-sidebar-nav a.modern-project-card>span {display:flex;flex-direction:column;gap:1px;min-width:0;line-height:1.35;}
-.modern-sidebar-nav a.modern-project-card svg,.modern-sidebar-nav a.modern-project-card img.roller-mark {width:28px;height:28px;flex-shrink:0;}
+.modern-sidebar-nav a.modern-project-card svg,.modern-sidebar-nav a.modern-project-card img.roller-mark,.modern-sidebar-nav a.modern-project-card img.skydive-mark {width:28px;height:28px;flex-shrink:0;}
 a.modern-project-card svg {color:var(--primary);}
 a.modern-project-card strong {font:600 14px var(--font-doc);color:var(--heading);}
 a.modern-project-card small {font:12px var(--font-doc);color:var(--text-muted);}

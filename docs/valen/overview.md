@@ -12,7 +12,7 @@ Valen is a multimodal model for classification, yes/no decisions and ratings. Gi
 
 For example, classify a customer message as an address change or cancellation, or check whether a product image meets your requirements.
 
-[Try your first call](./getting-started.md) without downloading a model, or build from a complete [Cookbook example](/cookbook/).
+[Try your first call](./getting-started.md) without downloading a model, read the [Valen-Decision-1.5 Technical Report](https://arxiv.org/abs/2612.19976) ([HF Daily Paper](https://huggingface.co/papers/2612.19976)), or build from a complete [Cookbook example](/cookbook/).
 
 ## Choose a model
 

@@ -14,4 +14,12 @@ data:
   permalink: /data
   label: Data
   description: Benchmarks and datasets
+agents:
+  permalink: /agents
+  label: Agents
+  description: Desktop and tool-using agents
+papers:
+  permalink: /papers
+  label: Papers
+  description: Technical reports and research publications
 

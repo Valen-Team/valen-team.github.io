@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {ChevronRight, Rss} from 'lucide-react';
 import {useChinese} from '../Content';
-import {ModernMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
+import {ModernMark, RollerMark, OpenSkydiveMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
 import JevalKitLight from '../../design-system/assets/brand/jevalkit-light.svg';
 import JevalKitDark from '../../design-system/assets/brand/jevalkit-dark.svg';
 
@@ -23,13 +23,17 @@ export function TagChips({tags, links}: {tags: Tag[]; links?: boolean}) {
 }
 
 // A post without an image gets its product's mark on the paper tint of its first tag.
-const papers: Record<string, string> = {release: 'select', models: 'evidence', tooling: 'route', data: 'data'};
+const papers: Record<string, string> = {release: 'select', models: 'evidence', tooling: 'route', data: 'data', agents: 'select', papers: 'evidence'};
 function Cover({post}: {post: NewsPost}) {
   if (post.cover) return <span className="news-cover"><img src={post.cover} alt="" loading="lazy"/></span>;
   const paper = papers[post.tags[0]?.permalink.split('/').pop() ?? ''] ?? 'foundations';
   return <span className="news-cover" style={{'--cover': `var(--paper-${paper})`} as CSSProperties}>
     {post.title.includes('JevalKit')
       ? <span className="news-cover-logo"><JevalKitLight aria-hidden/><JevalKitDark aria-hidden/></span>
+      : post.title.includes('Open Skydive')
+      ? <span className="modern-brand"><OpenSkydiveMark/><span>open skydive</span></span>
+      : post.title.includes('Roller')
+      ? <span className="modern-brand"><RollerMark/><span>roller</span></span>
       : <span className="modern-brand"><ModernMark/><span>valen</span></span>}
   </span>;
 }

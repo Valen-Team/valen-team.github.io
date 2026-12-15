@@ -1,6 +1,6 @@
 # Valen website
 
-Website and documentation for Valen, JevalKit and Roller: [valen-team.github.io](https://valen-team.github.io/).
+Website and documentation for Valen, JevalKit, Roller and Open Skydive: [valen-team.github.io](https://valen-team.github.io/).
 
 ## Local development
 

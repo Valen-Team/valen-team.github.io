@@ -30,7 +30,7 @@ function toMarkdown(raw, {title, url, siteDir}) {
     [`> [!${alerts[type]}]`, ...(title ? [`> **${title}**`] : []), ...text.split('\n').map(line => line ? `> ${line}` : '>')].join('\n'));
   body = body.replace(/^[ \t]*<ThemedImage\b[^>]*?alt="([^"]*)"[^>]*?light:\s*'([^']+)'[^>]*\/>[ \t]*$/gm, '![$1]($2)');
   body = body.replace(/^[ \t]*<[A-Z]\w*\b[^>]*\/>[ \t]*$/gm, `\nInteractive content: [open the web page](${url}).`);
-  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller|(?:news|release)\/[^)#\s/]+)(?:\/[^)#\s]*?)?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
+  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller|open-skydive|(?:news|release)\/[^)#\s/]+)(?:\/[^)#\s]*?)?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
   body = body.replace(/\]\(\.\.\/([\w-]+)\/(#[^)\s]*)?\)/g, (_, slug, hash = '') => `](./${slug}.md${hash})`);
   body = body.replace(/\]\(pathname:\/\//g, '](');
   body = body.replace(/\n{3,}/g, '\n\n').trim();
@@ -50,7 +50,7 @@ module.exports = function llmsTxt(context) {
       for (const [pluginId, content] of Object.entries(allContent['docusaurus-plugin-content-docs'] || {})) {
         for (const doc of content.loadedVersions.flatMap(version => version.docs)) {
           const route = doc.permalink.slice(baseUrl.length).replace(/\/$/, '');
-          pages.push({section: pluginId === 'cookbook' || pluginId === 'roller' ? pluginId : 'docs', title: doc.title, description: doc.description,
+          pages.push({section: pluginId === 'cookbook' || pluginId === 'roller' || pluginId === 'open-skydive' ? pluginId : 'docs', title: doc.title, description: doc.description,
             source: doc.source.replace(/^@site/, siteDir), url: `${site}${doc.permalink.replace(/\/?$/, '/')}`, mdPath: `${route}.md`});
         }
       }
@@ -81,6 +81,8 @@ module.exports = function llmsTxt(context) {
         '## 教程', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
         '## Roller', '', '> Roller 在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
+        '## Open Skydive', '', '> Open Skydive 是支持本地语音识别、OCR 与视觉引导的可打断桌面 Agent，可用语音或文字指挥桌面操作。', '',
+        ...pages.filter(page => page.section === 'open-skydive').map(entry), '',
         '## 动态', '', ...pages.filter(page => page.section === 'news').map(entry), '',
         '## 发布', '', ...pages.filter(page => page.section === 'release').map(entry), '',
         '## 可选', '', `- [全部页面合集](${site}${baseUrl}llms-full.txt)`, '',
@@ -95,6 +97,8 @@ module.exports = function llmsTxt(context) {
         '## Cookbook', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
         '## Roller', '', '> Roller runs tool-using agents in disposable Docker containers, collects their trajectories, grades benchmark tasks and exports SFT data.', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
+        '## Open Skydive', '', '> Open Skydive is an interruptible desktop agent with local speech recognition, OCR and visual guidance.', '',
+        ...pages.filter(page => page.section === 'open-skydive').map(entry), '',
         '## News', '', ...pages.filter(page => page.section === 'news').map(entry), '',
         '## Releases', '', ...pages.filter(page => page.section === 'release').map(entry), '',
         '## Optional', '', `- [All pages in one file](${site}${baseUrl}llms-full.txt)`, '',

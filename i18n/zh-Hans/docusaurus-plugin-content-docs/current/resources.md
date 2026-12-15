@@ -48,7 +48,12 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 - [API 教程](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/)
 - [本地推理教程](https://valen-team.github.io/zh-Hans/cookbook/local-inference/)
 
+## 技术报告
+
+- **Valen-Decision-1.5 Technical Report** — [arXiv:2612.19976](https://arxiv.org/abs/2612.19976) · [PDF](https://arxiv.org/pdf/2612.19976) · [Hugging Face Daily Paper](https://huggingface.co/papers/2612.19976)
+- **Roller: Agent Trajectory Collection Across Models and Harnesses** — [arXiv:2611.40591](https://arxiv.org/abs/2611.40591) · [PDF](https://arxiv.org/pdf/2611.40591) · [Hugging Face Daily Paper](https://huggingface.co/papers/2611.40591)
+
 ## 源码仓库
 
-[Valen](https://github.com/Valen-Team/Valen) · [JevalKit](https://github.com/Valen-Team/JevalKit)
+[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit)
 

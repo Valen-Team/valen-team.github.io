@@ -2,6 +2,10 @@ roller:
   permalink: /roller
   label: Roller
   description: Agent 轨迹采集、Benchmark 评分与 SFT 导出
+open-skydive:
+  permalink: /open-skydive
+  label: Open Skydive
+  description: 支持本地语音识别、OCR 与视觉引导的可打断桌面 Agent
 valen:
   permalink: /valen
   label: Valen

@@ -50,6 +50,9 @@ const config: Config = {
   }], ['@docusaurus/plugin-content-docs', {
     id: 'roller', path: 'roller', routeBasePath: 'roller',
     sidebarPath: './roller-sidebars.ts', ...docSource,
+  }], ['@docusaurus/plugin-content-docs', {
+    id: 'open-skydive', path: 'open-skydive', routeBasePath: 'open-skydive',
+    sidebarPath: './open-skydive-sidebars.ts', ...docSource,
   }]],
   themeConfig: {
     image: 'img/social-card.png',

@@ -9,12 +9,13 @@ export const isLanding = (path: string) => /^\/(?:zh-Hans\/)?(?:minimal\/?)?$/.t
 export const isCookbook = (path: string) => /^\/(?:zh-Hans\/)?cookbook(?:\/|$)/.test(path);
 export const isRoller = (path: string) => /^\/(?:zh-Hans\/)?roller(?:\/|$)/.test(path);
 export const isRollerCookbook = (path: string) => /^\/(?:zh-Hans\/)?roller\/cookbook(?:\/|$)/.test(path);
+export const isOpenSkydive = (path: string) => /^\/(?:zh-Hans\/)?open-skydive(?:\/|$)/.test(path);
 export const isNews = (path: string) => /^\/(?:zh-Hans\/)?news(?:\/|$)/.test(path);
 export const isRelease = (path: string) => /^\/(?:zh-Hans\/)?release(?:\/|$)/.test(path);
-export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller|news|release)(?:\/|$)/.test(path);
+export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller|open-skydive|news|release)(?:\/|$)/.test(path);
 // A doc page's explicit frontmatter description, rendered under its H1 by the Heading wrapper.
 export const LedeContext = createContext<string | undefined>(undefined);
-export const docSection = (path: string) => isCookbook(path) ? 'cookbook' : isRoller(path) ? 'roller' : isNews(path) ? 'news' : isRelease(path) ? 'release' : 'docs';
+export const docSection = (path: string) => isCookbook(path) ? 'cookbook' : isRoller(path) ? 'roller' : isOpenSkydive(path) ? 'open-skydive' : isNews(path) ? 'news' : isRelease(path) ? 'release' : 'docs';
 // Listed news posts, newest first, from plugins/news.cjs.
 export type NewsPost = {title: string; permalink: string; date: string; description: string; readingTime?: number; authors: string[]; tags: {label: string; permalink: string}[]; cover?: string};
 export const useNewsPosts = () => (usePluginData('news') as {posts: NewsPost[]}).posts;
@@ -26,21 +27,24 @@ export function ModernMark(){const id=useId().replaceAll(':','');return <svg wid
 export function ModernBrand(){return <Link className="modern-brand" to="/" aria-label="Valen"><ModernMark/><span>valen</span></Link>;}
 export function RollerMark(){return <><img className="roller-mark roller-mark--light" src="/img/roller/roller-logo.png" width="30" height="30" alt=""/><img className="roller-mark roller-mark--dark" src="/img/roller/roller-logo-dark.png" width="30" height="30" alt=""/></>;}
 export function RollerBrand(){return <Link className="modern-brand" to="/roller/" aria-label="Roller"><RollerMark/><span>roller</span></Link>;}
+export function OpenSkydiveMark(){return <img className="skydive-mark" src="/img/open-skydive/icon.svg" width="30" height="30" alt=""/>;}
+export function OpenSkydiveBrand(){return <Link className="modern-brand" to="/open-skydive/" aria-label="Open Skydive"><OpenSkydiveMark/><span>open skydive</span></Link>;}
 const projects = [
  {key:'docs',to:'/docs/',name:'Valen',about:['Decision models','决策模型']},
  {key:'roller',to:'/roller/',name:'Roller',about:['Agent trajectories','Agent 轨迹采集']},
+ {key:'open-skydive',to:'/open-skydive/',name:'Open Skydive',about:['Desktop agent','桌面 Agent']},
 ];
 export function ProjectCards({onNavigate}: {onNavigate?:()=>void}) {
   const zh = useChinese();
   const {pathname} = useLocation();
-  const current = isRoller(pathname) ? 'roller' : isModernDoc(pathname) && !isNews(pathname) && !isRelease(pathname) ? 'docs' : undefined;
+  const current = isRoller(pathname) ? 'roller' : isOpenSkydive(pathname) ? 'open-skydive' : isModernDoc(pathname) && !isNews(pathname) && !isRelease(pathname) ? 'docs' : undefined;
   return <>{projects.map(project => <Link key={project.key} to={project.to} onClick={onNavigate}
     className={`modern-project-card${current === project.key ? ' selected' : ''}`} aria-current={current === project.key ? 'true' : undefined}>
-    {project.key === 'roller' ? <RollerMark/> : <ModernMark/>}
+    {project.key === 'roller' ? <RollerMark/> : project.key === 'open-skydive' ? <OpenSkydiveMark/> : <ModernMark/>}
     <span><strong>{project.name}</strong><small>{project.about[zh ? 1 : 0]}</small></span>
   </Link>)}</>;
 }
-export function ModernFooter(){const zh=useChinese();const footer=useRef<HTMLElement>(null);useEffect(()=>{const el=footer.current;if(!el||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.classList.add('will-reveal');const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){el.classList.add('in-view');observer.disconnect();}},{threshold:.08});observer.observe(el);return()=>observer.disconnect();},[]);return <footer className="modern-footer" ref={footer}><div className="modern-footer-brand"><ModernBrand/><p>© 2026 Valen Team / 万澜</p><p>{zh?'快速决策，持续进化。':'Fast decisions. Continuous evolution.'}</p><div className="modern-social"><a aria-label="GitHub" href="https://github.com/Valen-Team"><GitBranch size={17}/></a><a aria-label="Hugging Face" href="https://huggingface.co/Valen-Team"><ArrowUpRight size={18}/></a><a aria-label="Discord" href="https://discord.gg/TcVX8ks7bw"><MessageCircle size={17}/></a></div></div>{[[zh?'构建':'Build',[[zh?'文档':'Documentation','/docs/'],[zh?'教程':'Cookbook','/cookbook/'],['Valen API','/docs/valen/api/'],[zh?'API 数据处理':'API data handling','/docs/valen/api/data-handling/'],[zh?'Transformers 推理':'Transformers inference','/docs/valen/quickstart/'],[zh?'ONNX 与 SDK':'ONNX & SDKs','/docs/valen/onnx/']]],[zh?'探索':'Explore',[[zh?'动态':'News','/news/'],[zh?'发布':'Releases','/release/'],[zh?'在线体验':'Playground','https://huggingface.co/spaces/Valen-Team/Valen-API'],['JevalKit','/docs/jevalkit/'],['Roller','/roller/'],[zh?'模型与数据':'Models & datasets','https://huggingface.co/Valen-Team'],[zh?'排行榜':'Leaderboard','https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard'],['Discord','https://discord.gg/TcVX8ks7bw']]]].map(([title,items])=><div className="modern-footer-column" key={title as string}><h2>{title as string}</h2>{(items as string[][]).map(([label,to])=><Link key={label} to={to}>{label}</Link>)}</div>)}</footer>;}
+export function ModernFooter(){const zh=useChinese();const footer=useRef<HTMLElement>(null);useEffect(()=>{const el=footer.current;if(!el||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;el.classList.add('will-reveal');const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){el.classList.add('in-view');observer.disconnect();}},{threshold:.08});observer.observe(el);return()=>observer.disconnect();},[]);return <footer className="modern-footer" ref={footer}><div className="modern-footer-brand"><ModernBrand/><p>© 2026 Valen Team / 万澜</p><p>{zh?'快速决策，持续进化。':'Fast decisions. Continuous evolution.'}</p><div className="modern-social"><a aria-label="GitHub" href="https://github.com/Valen-Team"><GitBranch size={17}/></a><a aria-label="Hugging Face" href="https://huggingface.co/Valen-Team"><ArrowUpRight size={18}/></a><a aria-label="Discord" href="https://discord.gg/TcVX8ks7bw"><MessageCircle size={17}/></a></div></div>{[[zh?'构建':'Build',[[zh?'文档':'Documentation','/docs/'],[zh?'教程':'Cookbook','/cookbook/'],['Valen API','/docs/valen/api/'],[zh?'API 数据处理':'API data handling','/docs/valen/api/data-handling/'],[zh?'Transformers 推理':'Transformers inference','/docs/valen/quickstart/'],[zh?'ONNX 与 SDK':'ONNX & SDKs','/docs/valen/onnx/']]],[zh?'探索':'Explore',[[zh?'动态':'News','/news/'],[zh?'发布':'Releases','/release/'],[zh?'在线体验':'Playground','https://huggingface.co/spaces/Valen-Team/Valen-API'],['JevalKit','/docs/jevalkit/'],['Roller','/roller/'],['Open Skydive','/open-skydive/'],[zh?'模型与数据':'Models & datasets','https://huggingface.co/Valen-Team'],[zh?'排行榜':'Leaderboard','https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard'],['Discord','https://discord.gg/TcVX8ks7bw']]]].map(([title,items])=><div className="modern-footer-column" key={title as string}><h2>{title as string}</h2>{(items as string[][]).map(([label,to])=><Link key={label} to={to}>{label}</Link>)}</div>)}</footer>;}
 export const docGroups = [
  {icon:Rocket,title:['Getting started','开始使用'],items:[['valen','What is Valen?','Valen 是什么'],['valen/getting-started','First call','第一次调用'],['valen/choosing','Choose a version','版本选择'],['valen/agent-skill','Build with an agent','用 agent 构建']]},
  {icon:Server,title:['Run and deploy','运行与部署'],items:[['valen/quickstart','Transformers inference','Transformers 推理'],['valen/onnx','ONNX & SDKs','ONNX 与 SDK'],['valen/gguf','GGUF local service','GGUF 本地服务'],['valen/sglang','SGLang deployment','SGLang 部署'],['valen/vllm','vLLM deployment','vLLM 部署']]},
@@ -67,6 +71,10 @@ export const rollerGroups = [
 export const rollerCookbookGroups = [
  {icon:Rocket,title:['Get started','开始使用'],items:[['cookbook','Cookbook overview','教程概览']]},
  {icon:Upload,title:['Collect & publish','采集与发布'],items:[['cookbook/wildclawbench-open-models','WildClawBench with two self-hosted models','用两个自部署模型采集 WildClawBench']]},
+];
+export const openSkydiveGroups = [
+ {icon:Rocket,title:['Getting started','开始使用'],items:[['','Overview','概览'],['start/quickstart','Quick start & shortcuts','快速上手与快捷指令'],['start/models-and-privacy','Models, privacy & build','模型、隐私与源码构建'],['start/packaging','Packages & permissions','安装包与系统权限']]},
+ {icon:Trophy,title:['Benchmarks & verification','性能与核验'],items:[['reference/performance','Performance checks','性能测试'],['reference/benchmark','Action latency','动作耗时对比'],['reference/testing','Testing & demos','测试与实录复现'],['reference/observations','Evidence & design','分析证据与实现边界']]},
 ];
 // News: all posts and tags, then each year's posts, newest first.
 const newsGroups = (posts: NewsPost[]) => [
@@ -99,7 +107,7 @@ export function ModernSidebar({onNavigate}: {onNavigate?:()=>void}) {
   const section = docSection(pathname);
   const posts = useNewsPosts();
   const releases = useReleases();
-  const groups = section === 'cookbook' ? cookbookGroups : section === 'roller' ? (isRollerCookbook(pathname) ? rollerCookbookGroups : rollerGroups) : section === 'news' ? newsGroups(posts) : section === 'release' ? releaseGroups(releases) : docGroups;
+  const groups = section === 'cookbook' ? cookbookGroups : section === 'roller' ? (isRollerCookbook(pathname) ? rollerCookbookGroups : rollerGroups) : section === 'open-skydive' ? openSkydiveGroups : section === 'news' ? newsGroups(posts) : section === 'release' ? releaseGroups(releases) : docGroups;
   const renderLink = ([id, en, cn, badge, trailingBadge]: string[]) => {
     const path = id.startsWith('/') ? id : `/${section}/${id ? `${id}/` : ''}`;
     return <Link to={path} className={currentPath === path ? 'active' : ''}

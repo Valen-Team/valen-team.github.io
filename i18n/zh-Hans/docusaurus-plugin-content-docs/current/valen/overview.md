@@ -12,7 +12,7 @@ Valen 是一个用于分类、判断和评分的多模态模型。你提供文�
 
 例如：给一条客户消息，判断它是在修改地址还是取消订单；给一张商品图片，判断它是否符合要求。
 
-[第一次调用](./getting-started.md)无需下载模型。[教程](/zh-Hans/cookbook/)提供完整应用示例。
+[第一次调用](./getting-started.md)无需下载模型；阅读 [Valen-Decision-1.5 技术报告](https://arxiv.org/abs/2612.19976)（[HF Daily Paper](https://huggingface.co/papers/2612.19976)），或从[教程](/zh-Hans/cookbook/)的完整应用示例开始。
 
 ## 选择模型
 

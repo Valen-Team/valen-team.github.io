@@ -14,4 +14,12 @@ data:
   permalink: /data
   label: 数据
   description: Benchmark 与数据集
+agents:
+  permalink: /agents
+  label: Agent
+  description: 桌面与工具调用智能体
+papers:
+  permalink: /papers
+  label: 论文
+  description: 技术报告与研究论文
 
