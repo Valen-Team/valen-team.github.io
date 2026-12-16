@@ -1,77 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="528" viewBox="0 0 960 528" role="img" aria-labelledby="title desc" lang="zh-Hans">
-<title id="title">Open Skydive 边听边操作</title>
-<desc id="desc">语音指令还没说完，助手就开始准备点击 Sunset。经用户确认并复查目标后，助手点击按钮，再看屏幕。</desc>
-<rect width="960" height="528" fill="#f8f1e3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="zh-Hans">
+<title id="title">从客户端静态证据推断 Skydive 的并行通路</title>
+<desc id="desc">macOS 客户端可以在接收动作更新时发送语音和屏幕画面。客户端执行动作后重新观察屏幕。远端内部不可见。图示依据静态分析推断。</desc>
+<defs>
+  <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
+    <rect width="14" height="14" fill="#e4ecf7"/>
+    <path d="M0 14L14 0" stroke="#d4e0f2" stroke-width="3"/>
+  </pattern>
+</defs>
+<rect width="960" height="540" fill="#f8f1e3"/>
 <g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
 
-  <g transform="rotate(-9 81 73)">
-    <path d="M62 52C62 22 102 23 102 53L102 81C102 108 62 107 62 81Z" fill="#edc25e" stroke="#22201c" stroke-width="4"/>
-    <path d="M63 55L74 55 M62 66L74 66 M102 55L91 55 M102 66L91 66" fill="none" stroke="#22201c" stroke-width="3"/>
-    <path d="M50 78C49 126 115 124 114 78M81 114V130M63 130Q81 129 99 130" fill="none" stroke="#22201c" stroke-width="5"/>
-  </g>
-  <path d="M140 74l-.4 6" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M148 72l-.4 10" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M156 64l-.4 26" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M164 68l-.4 18" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M172 55l-.4 44" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M180 47l-.4 60" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M188 64l-.4 26" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M196 61l-.4 32" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M204 71l-.4 12" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M212 74l-.4 6" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M220 66l-.4 22" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M228 51l-.4 52" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M236 42l-.4 70" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M244 55l-.4 44" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M252 66l-.4 22" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M260 73l-.4 8" fill="none" stroke="#b54b25" stroke-width="5.5"/><path d="M268 74l-.4 6" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M276 71l-.4 12" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M284 62l-.4 30" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M292 56l-.4 42" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M300 65l-.4 24" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M308 50l-.4 54" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M316 63l-.4 28" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M324 71l-.4 12" fill="none" stroke="#3d63a8" stroke-width="5.5"/><path d="M332 75l-.4 4" fill="none" stroke="#3d63a8" stroke-width="5.5"/>
-  <path d="M394 38Q598 36 849 38C880 38 895 54 895 78Q896 116 851 117Q608 118 391 116C360 116 342 89 359 66L337 43L375 46Q382 38 394 38Z" fill="#22201c" stroke="#22201c" stroke-width="4"/>
-  <path d="M388 32Q586 30 844 32C875 32 889 48 889 72Q890 110 845 111Q597 112 385 110C354 110 337 83 353 60L331 37L369 40Q376 32 388 32Z" fill="#fff" stroke="#22201c" stroke-width="4"/>
-  <text x="616" y="84" fill="#22201c" font-size="35" font-weight="650" stroke="none">“点一下 Sunset，然后……”</text>
-  <path d="M76 153Q78 208 114 224" fill="none" stroke="#22201c" stroke-width="4.5"/>
-  <path d="M117 226L94 225L104 206Z" fill="#22201c" stroke="#22201c" stroke-width="2"/>
-  <path d="M914 55L927 44M917 74L935 73M914 91L929 103" fill="none" stroke="#22201c" stroke-width="4"/>
+  <g transform="translate(5 5)"><path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
+  <path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
+  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">macOS 客户端</text>
+  <path d="M52 88Q181 87 302 88" fill="none" stroke="#cfc9bc" stroke-width="2.5"/>
 
+  <path d="M82 125C82 99 116 100 116 126L116 147C115 170 82 170 82 147Z" fill="#edc25e" stroke="#22201c" stroke-width="3.5"/>
+  <path d="M83 127H92M82 137H92M115 127H106M116 137H106" fill="none" stroke="#22201c" stroke-width="2.7"/>
+  <path d="M72 144C71 184 127 184 126 144M99 174V186M83 186Q100 185 115 186" fill="none" stroke="#22201c" stroke-width="4"/>
+  <path d="M148 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M154.25 140l-.2 12" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M160.5 134l-.2 24" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M166.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M173 129l-.2 34" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M179.25 120l-.2 52" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M185.5 131l-.2 30" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M191.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M198 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M204.25 140l-.2 12" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M210.5 134l-.2 24" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M216.75 120l-.2 52" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M223 114l-.2 64" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M229.25 123l-.2 46" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M235.5 131l-.2 30" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M241.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M248 142l-.2 8" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M254.25 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M260.5 135l-.2 22" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M266.75 127l-.2 38" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M273 134l-.2 24" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M279.25 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M285.5 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/>
 
-  <circle cx="232" cy="299" r="132" fill="#efdfbc" stroke-width="0"/>
-  <circle cx="232" cy="299" r="113" fill="#f8f1e3" stroke-width="0"/>
-  <path d="M87 327Q77 338 83 353M66 326Q54 341 61 357M363 175L370 157M378 189L396 179" fill="none" stroke="#22201c" stroke-width="4"/>
-  <g transform="rotate(-5 233 278)">
-    <!-- Torso and arms -->
-    <path d="M186 349Q156 346 144 374L125 407Q117 422 136 427Q150 430 158 411L181 380L186 349Z" fill="#8fb0de" stroke="#22201c" stroke-width="4"/>
-    <path d="M272 354Q298 358 317 367Q330 370 340 355L351 338Q369 330 378 350Q367 389 339 399C316 406 285 395 271 383Z" fill="#8fb0de" stroke="#22201c" stroke-width="4"/>
-    <circle cx="323" cy="385" r="11" fill="#e39a5b" stroke-width="4"/>
-    <path d="M341 348L349 327L352 308Q356 297 366 303L394 317Q407 324 393 334L380 335Q388 353 369 363Z" fill="#edc25e" stroke="#22201c" stroke-width="4"/>
-    <path d="M169 369Q169 353 189 353L263 352Q285 352 286 371L279 414Q277 429 258 429L190 428Q173 426 173 408Z" fill="#8fb0de" stroke="#22201c" stroke-width="4"/>
-    <path d="M198 361L257 360Q268 361 268 374L266 401Q266 412 252 412L202 412Q190 412 190 401V371Q190 362 198 361Z" fill="#fff" stroke="#22201c" stroke-width="3"/>
-    <path d="M204 385L213 385L218 375L227 398L235 379L240 385L252 385" fill="none" stroke="#3d63a8" stroke-width="4.5"/>
-    <path d="M205 329L205 356Q227 365 250 355L250 332Z" fill="#e39a5b" stroke="#22201c" stroke-width="4"/>
-    <!-- Over-ear headset -->
-    <path d="M134 262Q134 166 228 166C296 165 329 200 329 264L309 263C307 219 289 186 231 186Q156 187 153 263Z" fill="#edc25e" stroke="#22201c" stroke-width="4"/>
-    <path d="M212 215L205 150" fill="none" stroke="#22201c" stroke-width="5"/>
-    <circle cx="204" cy="148" r="13" fill="#dc7045" stroke-width="4"/>
-    <path d="M167 208Q230 201 285 208Q317 211 318 242L317 303Q316 342 278 343L174 344Q132 343 132 306L131 248Q131 213 167 208Z" fill="#8fb0de" stroke="#22201c" stroke-width="5"/>
-    <path d="M179 226Q232 221 280 226Q303 228 302 250L301 290Q300 316 271 317L179 316Q154 314 154 293L154 249Q154 229 179 226Z" fill="#22201c" stroke="#22201c" stroke-width="4"/>
-    <path d="M192 259Q194 249 204 250Q215 251 214 262L213 275Q213 286 202 285Q191 284 191 273Z M258 260Q259 248 270 250Q281 251 280 262V275Q279 286 269 285Q257 285 258 273Z" fill="#a6e8d6" stroke="#22201c" stroke-width="0"/>
-    <path d="M226 286Q235 297 245 286" fill="none" stroke="#fff" stroke-width="4"/>
-    <path d="M170 259Q167 241 186 240" fill="none" stroke="#75716b" stroke-width="4"/>
-    <path d="M122 244Q110 244 110 258L110 295Q110 306 122 306L141 306Q148 305 147 295V254Q147 244 138 244Z" fill="#e39a5b" stroke="#22201c" stroke-width="4"/>
-    <path d="M322 242Q313 242 313 251V294Q313 304 324 304L336 304Q346 304 346 292L345 254Q345 242 335 242Z" fill="#e39a5b" stroke="#22201c" stroke-width="4"/>
-    <path d="M123 259V291M334 257V289M186 330L205 330M215 330L219 330" fill="none" stroke="#22201c" stroke-width="3"/>
-  </g>
+  <g transform="translate(36 26)"><path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#8fb0de" stroke="#22201c" stroke-width="3"/></g>
+  <g transform="translate(18 13)"><path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#e4ecf7" stroke="#22201c" stroke-width="3"/></g>
+  <path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#fff" stroke="#22201c" stroke-width="3"/>
+  <path d="M110 236L110 225Q110 214 122 214Q180 213 232 214Q243 214 243 225L243 236Z" fill="#8fb0de" stroke="#22201c" stroke-width="3"/>
+  <circle cx="123" cy="225" r="3.4" fill="#e18b75" stroke-width="1.7"/><circle cx="135" cy="225" r="3.4" fill="#edc25e" stroke-width="1.7"/><circle cx="147" cy="225" r="3.4" fill="#8fc2a0" stroke-width="1.7"/>
+  <path d="M124 248H150L150 282H124Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2"/>
+  <path d="M164 250H221M164 259H199" fill="none" stroke="#22201c" stroke-width="3"/>
+  <path d="M166 270L225 270L224 283H166Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/>
 
-  <g transform="translate(7 7)"><path d="M625 159Q753 157 882 159Q905 159 905 182Q907 285 905 396Q904 417 883 417Q759 419 622 417Q600 417 600 393Q599 296 600 183Q600 159 625 159Z" fill="#22201c" stroke="#22201c" stroke-width="4"/></g>
-  <path d="M625 159Q753 157 882 159Q905 159 905 182Q907 285 905 396Q904 417 883 417Q759 419 622 417Q600 417 600 393Q599 296 600 183Q600 159 625 159Z" fill="#fff" stroke="#22201c" stroke-width="4"/>
-  <path d="M600 206L600 181Q600 159 624 159Q759 157 882 159Q905 159 905 181L905 205Q746 206 600 206Z" fill="#8fb0de" stroke="#22201c" stroke-width="4"/>
-  <circle cx="624" cy="183" r="6" fill="#e18b75" stroke-width="3"/><circle cx="645" cy="183" r="6" fill="#edc25e" stroke-width="3"/><circle cx="666" cy="183" r="6" fill="#8fc2a0" stroke-width="3"/>
-  <path d="M718 183Q792 182 881 183" fill="none" stroke="#fff" stroke-width="6"/>
-  <path d="M628 231Q741 230 871 231L871 284L628 284Z" fill="#fff2c6" stroke="#22201c" stroke-width="0"/>
-  <path d="M644 266C645 243 677 243 679 266Z" fill="#e39a5b" stroke="#22201c" stroke-width="3"/>
-  <path d="M638 266H684M661 238V243M641 247L645 251M681 247L677 251M648 273H675" fill="none" stroke="#22201c" stroke-width="3"/>
-  <text x="758" y="267" fill="#22201c" font-size="29" font-weight="700" stroke="none">Sunset</text>
-  <path d="M661 297L640 326L650 326L642 337H680L672 326H681Z" fill="#8fc2a0" stroke="#22201c" stroke-width="3"/>
-  <path d="M661 337L661 343" fill="none" stroke="#22201c" stroke-width="3"/>
-  <text x="754" y="331" fill="#22201c" font-size="29" font-weight="570" stroke="none">Forest</text>
-  <path d="M641 364Q664 363 681 364L681 393L641 393Z" fill="#e4ecf7" stroke="#22201c" stroke-width="3"/>
-  <path d="M642 365L661 380L680 365" fill="none" stroke="#22201c" stroke-width="3"/>
-  <text x="750" y="389" fill="#22201c" font-size="29" font-weight="570" stroke="none">Inbox</text>
-  <path d="M801 223C713 214 612 222 612 256C611 296 725 298 819 291C911 284 901 230 818 224L765 221" fill="none" stroke="#b3361f" stroke-width="4.5"/>
-  <path d="M831 264L854 358L872 333L897 373L919 359L891 320L925 315Z" fill="#22201c" stroke="#22201c" stroke-width="4"/>
-  <path d="M826 257L849 351L867 326L892 366L914 352L886 313L920 308Z" fill="#edc25e" stroke="#22201c" stroke-width="4.5"/>
-  <path d="M833 245L841 233M849 257L865 254M816 282L820 273" fill="none" stroke="#22201c" stroke-width="4"/>
+  <path d="M123 383C47 384 50 271 93 268" fill="none" stroke="#22201c" stroke-width="4"/>
+  <path d="M99 267L80 262L85 278Z" fill="#22201c" stroke="#22201c" stroke-width="2"/>
+  <path d="M167 374Q217 373 269 374Q284 374 284 390Q284 407 269 407Q217 408 167 407Q151 407 151 390Q151 374 167 374Z" fill="#8fc2a0" stroke="#22201c" stroke-width="3.5"/>
+  <path d="M244 390Q257 390 266 390" fill="none" stroke="#22201c" stroke-width="3"/>
+  <path d="M188 388L201 446L212 431L226 453L241 443L225 422L246 419Z" fill="#22201c" stroke="#22201c" stroke-width="3"/>
+  <path d="M184 383L197 441L208 426L222 448L237 438L221 417L242 414Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
+  <path d="M168 372L160 365M184 363L182 351M201 369L209 361" fill="none" stroke="#22201c" stroke-width="3.5"/>
+  <g transform="translate(0 142)">
+    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">语音</text>
+    <g transform="translate(0 0)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#edc25e" stroke="#22201c" stroke-width="3.2"/></g>
+    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">audioSender</text></g>
+  <g transform="translate(0 267)">
+    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">屏幕画面</text>
+    <g transform="translate(0 0)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#8fb0de" stroke="#22201c" stroke-width="3.2"/></g>
+    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">videoSender</text></g>
+  <g transform="translate(0 391)">
+    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">动作更新</text>
+    <g transform="translate(1040 0) scale(-1 1)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#8fc2a0" stroke="#22201c" stroke-width="3.2"/></g>
+    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">Update</text></g>
 
-  <text x="228" y="475" fill="#22201c" font-size="30" font-weight="700" stroke="none">边听边准备</text>
-  <text x="489" y="210" fill="#22201c" font-size="28" font-weight="700" stroke="none">用户确认</text>
-  <text x="489" y="245" fill="#22201c" font-size="27" font-weight="700" stroke="none">复查目标</text>
-  <path d="M417 299L550 299L550 284L584 310L550 336L550 321L417 321Z" fill="#edc25e" stroke="#22201c" stroke-width="4"/>
-  <circle cx="486" cy="310" r="33" fill="#8fc2a0" stroke-width="4"/>
-  <path d="M471 309L482 320L503 298" fill="none" stroke="#22201c" stroke-width="7"/>
-  <path d="M757 440C750 524 478 524 430 374" fill="none" stroke="#22201c" stroke-width="4.2"/>
-  <path d="M425 366L447 385L424 393Z" fill="#22201c" stroke="#22201c" stroke-width="2"/>
-  <text x="593" y="462" fill="#22201c" font-size="28" font-weight="650" stroke="none">再看屏幕</text>
+  <path d="M739 29Q829 28 909 29Q930 29 930 50Q932 252 930 445Q930 467 907 467Q825 468 739 467Q717 467 717 447Q715 245 717 50Q717 29 739 29Z"
+    fill="url(#hatch)" stroke-width="3.5" stroke-dasharray="9 9"/>
+  <text x="824" y="73" fill="#22201c" font-size="31" font-weight="700" stroke="none">远端模型</text>
+
+  <g transform="translate(4 5)"><path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
+  <path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
+  <circle cx="799" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="822" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="845" cy="247" r="5.5" fill="#22201c" stroke-width="0"/>
+  <text x="824" y="396" fill="#635e58" font-size="26" font-weight="550" stroke="none">内部不可见</text>
+
+  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">依据客户端静态元数据推断 · 未采集网络流量</text>
 </g></svg>

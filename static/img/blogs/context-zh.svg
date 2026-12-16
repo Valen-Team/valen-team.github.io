@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="656" viewBox="0 0 960 656" role="img" aria-labelledby="title">
+<title id="title">画面变化和指令修订可以独立发生</title>
+<rect width="960" height="656" fill="#f8f1e3"/>
+<g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+
+  <circle cx="55" cy="50" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="59" fill="#22201c" font-size="26" font-weight="700" stroke="none">A</text><text x="488" y="60" fill="#22201c" font-size="31" font-weight="700" stroke="none">指令不变，按钮移位</text>
+  <g transform="translate(65 92)">
+  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
+  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
+  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
+  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
+
+  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
+  <g transform="translate(434 152)"><path d="M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z" fill="#8fb0de" stroke="#22201c" stroke-width="2.5"/></g>
+  <g transform="translate(562 92)">
+  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
+  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
+  <g transform="translate(169 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
+  <text x="240" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
+  <rect x="18" y="46" width="142" height="53" rx="12" fill="none" stroke="#98431d" stroke-width="3" stroke-dasharray="7 7"/>
+  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
+  <text x="230" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">“点击导出。”</text>
+  <text x="727" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">“点击导出。”</text>
+  <path d="M34 312 Q480 313 926 312" fill="none" stroke="#a09889" stroke-width="2"/>
+  <circle cx="55" cy="363" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="372" fill="#22201c" font-size="26" font-weight="700" stroke="none">B</text><text x="488" y="373" fill="#22201c" font-size="31" font-weight="700" stroke="none">画面不变，用户改口</text>
+  <g transform="translate(65 405)">
+  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
+  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
+  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
+  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
+
+  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
+  <g transform="translate(434 465)"><path d="M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z" fill="#8fb0de" stroke="#22201c" stroke-width="2.5"/></g>
+  <g transform="translate(562 405)">
+  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
+  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
+  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
+  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
+
+  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
+  <text x="230" y="588" fill="#22201c" font-size="28" font-weight="650" stroke="none">“点击导出。”</text>
+  <text x="727" y="588" fill="#98431d" font-size="28" font-weight="650" stroke="none">“等等，只圈出来。”</text>
+  <text x="480" y="636" fill="#635e58" font-size="23" font-weight="550" stroke="none">假设场景 · 光标指向原来的位置</text>
+</g></svg>

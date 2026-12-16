@@ -1,0 +1,138 @@
+{
+  "sample": {
+    "version": "Skydive 26.1213.1002518",
+    "parent": "ChatGPT 26.1212.21740",
+    "platform": "macOS",
+    "architecture": "arm64",
+    "main_executable_sha256": "c6dfa0abf5501b8c53484a120be7c5f487249180c50e381c9316dc7205dcf172"
+  },
+  "scope": "Static excerpts from one client build. No client session, traffic, user media or server measurements. The evidence IDs identify local records.",
+  "rea": {
+    "version": "7.1.0",
+    "evidence_ids": {
+      "inspect_macho": "ev_921a5db5bb085464402e4226eaf6f7497583d72d4aa47c3804912e6e945998e5",
+      "inspect_native_dispatch_metadata": "ev_606bc83bf3f47d80b1c2e653634e7c318b56634d62fe6ec36f98a6f8b348e2c9",
+      "inspect_macho_function_starts": "ev_0582c2e3b2b7a04b08e51c0b2cd8139ac0950af8940e11dd7cf4c7b59e690fef",
+      "demangle_swift": "ev_d589a47cddc124c79d0bd80bd272036c8db8deaf1d5df4cc302ea26e385e3b94"
+    },
+    "coverage": {
+      "inspect_macho": {
+        "dependencies_returned": 80,
+        "dependencies_exhaustive": true,
+        "imports_exhaustive": false,
+        "exports_exhaustive": false
+      },
+      "inspect_native_dispatch_metadata": {
+        "objc_class_method_ivar_metadata": "partial",
+        "objc_ivars": 2436,
+        "objc_dispatch_implementations": 757,
+        "swift_declarations": "partial",
+        "swift_declarations_returned": 0
+      },
+      "inspect_macho_function_starts": {
+        "table": "complete",
+        "entries": 77221,
+        "entries_on_returned_page": 64
+      },
+      "demangle_swift": {
+        "selected": 4,
+        "demangled": ["SkydiveTransceiver.DirectAudioDevice", "Skydive.TransceiverAudioSubmission", "Skydive.UserInputInterruption", "Skydive.DesktopModelAudio"]
+      }
+    },
+    "selected_dependencies": ["LiveKitWebRTC", "ScreenCaptureKit"]
+  },
+  "provenance": {
+    "rea_ivars": "Selected Objective-C instance variable names from inspect_native_dispatch_metadata. Class names are abbreviated.",
+    "swift_members": "Independent Swift metadata review, separate from REA. Selected field names and enum cases from a survey of 2204 descriptor records and a follow-up type check.",
+    "swift_optionality": "The follow-up review checked the Swift field types for the capture timestamp.",
+    "local_constants": "Separate static checks of device getters and selected initialization constants.",
+    "diagnostics": "Paraphrases of embedded client messages. They do not record events from a running session."
+  },
+  "topics": {
+    "connection_reservation": {
+      "swift_members": {
+        "SkydiveTransceiver.WebRTCReservation": ["slot", "preparing"],
+        "SkydiveTransceiver.ReservedOffer": ["expires", "save"]
+      },
+      "diagnostics": "A reserved WebRTC answer can be used. A failed channel can trigger a fresh offer.",
+      "limit": "The reservation schedule, hit rate and time saved are unknown."
+    },
+    "audio_video": {
+      "rea_ivars": {
+        "LocalPeer": ["audioSender", "videoSender", "capturer", "peerConnection", "dataChannel"],
+        "DesktopAudio": ["microphoneMeter", "audioSendingChanged", "audioCleared", "pendingAudioClear", "audioWindowSeconds", "modelMicrophone", "microphoneMuted", "submission"],
+        "DirectAudioDevice": ["deviceInputSampleRate", "inputIOBufferDuration"],
+        "TransceiverAudioSubmission": ["steering", "send", "active", "updates"],
+        "TransceiverPeer": ["audioQueue", "eventDecoder", "bufferChanges", "audioState", "rttState"]
+      },
+      "swift_members": {
+        "DesktopCapture.ScreenAudioEncoding": ["opusPacketMilliseconds", "sampleRate"],
+        "Skydive.ModelVideoCadence": ["interval", "earlyAllowance", "nextTime"],
+        "Skydive.SkydiveStatsig": ["fpsCap"]
+      },
+      "local_constants": {
+        "device_input_hz": 48000,
+        "device_input_buffer_seconds": 0.01,
+        "encoding_initialization_ms": 10,
+        "encoding_initialization_hz": 24000
+      },
+      "diagnostics": "Video can accumulate faster than the model queue accepts it.",
+      "limit": "These values do not measure live packet timing, model frame rate, inference cadence or simultaneous speech playback."
+    },
+    "incremental_actions": {
+      "swift_members": {
+        "SkydiveTransceiver.SkydiveAppEvent.Update": ["op", "id", "command", "preview", "beginsTyping", "append", "inkPreview", "points"],
+        "SkydiveTransceiver.SkydiveAppEvent.Update.Operation": ["begin", "delta", "ready", "cancelled"],
+        "Skydive.AppEventQueues.Action": ["update", "receivedAt", "display", "steering", "observation", "stopGate", "timingEntry"],
+        "LiveTyping": ["begin", "isCurrent", "progress", "literal", "sentBytes", "firstAction", "interrupted"]
+      },
+      "limit": "The four cases identify possible updates. They do not specify a fixed order or when a click takes effect."
+    },
+    "frame_association": {
+      "rea_ivars": {
+        "SkydiveAppSession": ["latestCapture", "frameSubmissionFence", "recentPictures", "retiredPictureNTP", "captureAfter"],
+        "ReplyProgress": ["displayGeneration"]
+      },
+      "swift_members": {
+        "SkydiveTransceiver.SkydiveAppEvent.Update": ["inputVideoCaptureNTPMilliseconds"],
+        "SkydiveTransceiver.SkydiveAppEvent.FrameTelemetry": ["frameID", "inputVideoCaptureNTPMilliseconds"],
+        "SkydiveTransceiver.ExternalScreenFrame": ["displayGeneration", "sei"]
+      },
+      "swift_optionality": {
+        "field": "inputVideoCaptureNTPMilliseconds",
+        "optional_by_type": {
+          "SkydiveTransceiver.SkydiveAppEvent.Update": true,
+          "SkydiveTransceiver.SkydiveAppEvent.FrameTelemetry": false
+        },
+        "type_encoding_suffix_by_type": {
+          "SkydiveTransceiver.SkydiveAppEvent.Update": "Sg",
+          "SkydiveTransceiver.SkydiveAppEvent.FrameTelemetry": ""
+        }
+      },
+      "limit": "The Update type permits an absent timestamp. Neither the field frequency on the wire nor the video metadata payload was observed."
+    },
+    "task_revision_and_interruption": {
+      "rea_ivars": {
+        "SkydiveAppSession": ["steeringRevision", "taskRevision", "stateEpoch", "pendingReview"],
+        "ReplyProgress": ["steeringRevision", "isCurrentSubmission", "inputGuard"],
+        "SkydiveSessionUsage": ["_escapeInterruptionCount", "_steeringInterruptionCount"]
+      },
+      "swift_members": {
+        "DesktopControl.SpokenTaskAlias": ["number"]
+      },
+      "diagnostics": "A change of direction can interrupt commands. Stale input can be dropped. Earlier actions may have taken effect.",
+      "limit": "The exact revision triggers, interruption latency and effects on issued input cannot be determined here."
+    },
+    "stage_timing": {
+      "rea_ivars": {
+        "SkydiveSessionLifecycle": ["_microphoneSetupMs", "_speechToFirstFrameMs", "_speechToFirstActionMs", "_firstActionDispatchMs"],
+        "SkydiveSessionUsage": ["_timeToFirstTokenMsSum", "_frameSubmissionToReplyMsSum"]
+      },
+      "swift_members": {
+        "Skydive.AVASTiming.Stage": ["submitToReady", "submitToAccepted", "acceptedToReady", "captureToReady", "readyToStart", "execution", "videoQueueToSend", "sendToFirstToken", "inputPreparation", "waitToInject", "firstToken", "betweenTokens"],
+        "CommandTiming": ["capture_to_ready_ms", "ready_to_start_ms", "execution_ms"]
+      },
+      "limit": "Metric names identify intervals the client can track. No elapsed times or latency distributions were observed."
+    }
+  }
+}

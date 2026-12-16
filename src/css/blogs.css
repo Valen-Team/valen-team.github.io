@@ -2,6 +2,13 @@
 .modern-doc-root.blogs-shell {display:block;flex:1;}
 .blogs-shell .news-post-body {font-size:17px;line-height:1.8;text-wrap:pretty;}
 .blogs-shell .news-post-body img {display:block;width:100%;margin:30px auto;border-radius:12px;}
+.blogs-shell .news-post-body :is(code,a) {overflow-wrap:anywhere;}
+.blogs-shell .news-post-body p:has(>img:only-child) {margin:32px 0 10px;}
+.blogs-shell .news-post-body p>img:only-child {margin:0 auto;}
+.blogs-shell .news-post-body p:has(>img:only-child)+p:has(>em:only-child) {
+  margin:0 0 28px;color:var(--text-muted);font-size:14px;line-height:1.65;
+}
+.blogs-shell .news-post-body p:has(>img:only-child)+p>em:only-child {font-style:normal;}
 .blogs-shell .news-post-header h1 {text-wrap:balance;line-height:1.22;}
 .blogs-shell .news-post-body blockquote {
   margin:1.6em 0;padding:4px 0 4px 20px;border-left:3px solid var(--paper-select);
@@ -56,6 +63,7 @@ html[lang='zh-CN'] .blogs-index :is(h1,h2) {letter-spacing:0;line-height:1.35;}
   .modern-nav:not(.modern-nav--docs) .modern-nav-actions>a.modern-nav-link[href$="/blogs/"] {display:flex;}
 }
 @media(max-width:430px){
+  .blogs-shell .news-post-header h1 {font-size:clamp(23px,7.4vw,32px);}
   .modern-nav:not(.modern-nav--docs) .modern-nav-actions {gap:10px;}
   .modern-nav:not(.modern-nav--docs) .modern-brand>span {display:none;}
 }

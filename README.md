@@ -34,7 +34,10 @@ Register new topics in both `tags.yml` files with matching permalinks. Place
 `{/* truncate */}` after the introduction. Search, feeds, topic listings and Markdown
 exports are generated on build. Keep the key result in prose so it survives without JavaScript.
 
-Run `node scripts/draw-duplex.mjs` to regenerate the bilingual Open Skydive illustration.
+Run `node scripts/draw-duplex.mjs` to regenerate the five Skydive figures in both languages.
+The static evidence index in `static/blogs/open-skydive-duplex/research-evidence.json` records
+the client build and sources for the figures. The interactive timeline uses separate Open Skydive
+trials, identified by revision and record in `src/components/blogs/DuplexTimeline.tsx`.
 
 ## Releases
 

@@ -6,3 +6,7 @@ open-skydive:
   permalink: /open-skydive
   label: Open Skydive
   description: Voice, vision and control in a desktop agent.
+research:
+  permalink: /research
+  label: Research
+  description: Evidence, methods and experiments from Valen Team.

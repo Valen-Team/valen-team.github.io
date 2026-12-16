@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="en">
+<title id="title">Which intervals could overlap across three groups of timings?</title>
+<desc id="desc">The field names suggest submitToReady may overlap with submitToAccepted and acceptedToReady. Screen and action measures are listed separately, as are six other timing fields. No durations or execution sequence were measured.</desc>
+<rect width="960" height="632" fill="#f8f1e3"/>
+<g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+  <g transform="translate(5 5)"><path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
+  <path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
+  <path d="M45 214Q463 215 912 214M45 351Q445 350 912 351" fill="none" stroke="#c9c5bc" stroke-width="2.7"/>
+
+    <circle cx="129" cy="103" r="34" fill="#edc25e" stroke-width="3"/>
+    <path d="M128 81Q129 95 129 104L144 112M128 74V79M101 103H106M151 103H157M129 126V131" fill="none" stroke="#22201c" stroke-width="3.5"/>
+    <circle cx="129" cy="103" r="3" fill="#22201c" stroke-width="0"/>
+    <text x="129" y="177" fill="#22201c" font-size="26" font-weight="700" stroke="none">Submission</text>
+    <text x="563" y="63" fill="#22201c" font-size="26" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">submitToReady</text>
+    <path d="M251 121V104Q251 89 269 89Q410 90 536 89Q557 89 563 78Q569 89 590 89Q744 90 856 89Q875 89 875 105L875 121" fill="none" stroke="#22201c" stroke-width="3.8"/>
+    <path d="M251 121V133Q251 148 268 148L385 148Q400 148 407 159Q414 148 429 148L545 148Q563 148 563 133V121M563 133Q563 148 581 148L697 148Q712 148 719 159Q726 148 741 148Q799 149 856 148Q875 148 875 133V121" fill="none" stroke="#22201c" stroke-width="3.8"/>
+    <circle cx="251" cy="121" r="7" fill="#edc25e" stroke-width="3"/><circle cx="563" cy="121" r="7" fill="#edc25e" stroke-width="3"/><circle cx="875" cy="121" r="7" fill="#edc25e" stroke-width="3"/>
+    <text x="304" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">Submit</text>
+    <text x="632" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">Accepted</text>
+    <text x="826" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">Ready</text>
+    <text x="407" y="191" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">submitToAccepted</text>
+    <text x="719" y="191" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">acceptedToReady</text>
+
+    <path d="M101 238L151 238Q163 238 163 249V278Q163 286 154 286L105 286Q95 286 95 276L95 246Q95 238 101 238Z" fill="#8fb0de" stroke="#22201c" stroke-width="3.5"/>
+    <path d="M95 251H162M103 245H105M113 245H115" fill="none" stroke="#22201c" stroke-width="2.5"/>
+    <path d="M128 261L135 292L142 283L150 296L159 290L150 278L162 277Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
+    <text x="129" y="331" fill="#22201c" font-size="24" font-weight="700" stroke="none">Frame &amp; action</text>
+
+      <text x="328" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">Capture to ready</text>
+      <text x="328" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">captureToReady</text>
+      <text x="579" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">Ready to start</text>
+      <text x="579" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">readyToStart</text>
+      <text x="799" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">Execution</text>
+      <text x="799" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">execution</text>
+    <path d="M460 245L460 328M696 245L696 328" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
+
+    <path d="M100 417H159M99 438H160M99 459H160" fill="none" stroke="#22201c" stroke-width="3.8"/>
+    <circle cx="113" cy="417" r="8" fill="#8fc2a0" stroke-width="3"/><circle cx="146" cy="438" r="8" fill="#8fc2a0" stroke-width="3"/><circle cx="126" cy="459" r="8" fill="#8fc2a0" stroke-width="3"/>
+    <text x="129" y="500" fill="#22201c" font-size="26" font-weight="700" stroke="none">Other fields</text>
+
+      <text x="382" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">Input and video</text>
+      <text x="382" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">inputPreparation</text><text x="382" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">videoQueueToSend</text><text x="382" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">waitToInject</text>
+      <text x="724" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">Tokens</text>
+      <text x="724" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">betweenTokens</text><text x="724" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">firstToken</text><text x="724" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">sendToFirstToken</text>
+    <path d="M551 375L551 510" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
+  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">Field names suggest these groups. No timing or sequence was measured.</text>
+  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">The brackets suggest overlap. Nesting and additivity remain unverified.</text>
+</g></svg>

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="508" viewBox="0 0 960 508" role="img" aria-labelledby="title">
+<title id="title">Two independent 10 ms windows</title>
+<rect width="960" height="508" fill="#f8f1e3"/>
+<g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+
+    <text x="480" y="48" fill="#22201c" font-size="32" font-weight="700" stroke="none">Sample count = rate × duration</text>
+
+    <g transform="translate(28 75)"><g transform="translate(4 4)"><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+    <text x="170" y="120" fill="#22201c" font-size="22" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">DirectAudioDevice</text>
+    <text x="170" y="159" fill="#22201c" font-size="25" font-weight="600" stroke="none">Input buffer</text>
+    <text x="170" y="196" fill="#635e58" font-size="28" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">48 kHz</text>
+    <path d="M304 93v109" fill="none" stroke="#c9c5bc" stroke-width="2"/>
+    <text x="584" y="118" fill="#22201c" font-size="30" font-weight="700" stroke="none" font-family="Menlo, Consolas, monospace">10 ms</text>
+    <rect x="326" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="352" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="378" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="404" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="430" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="456" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="482" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="508" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="534" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="560" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="586" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="612" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="638" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="664" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="690" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="716" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="742" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="768" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="794" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <rect x="820" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
+    <text x="584" y="207" fill="#22201c" font-size="24" font-weight="650" stroke="none">480 samples per channel</text>
+
+    <g transform="translate(28 243)"><g transform="translate(4 4)"><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
+    <text x="170" y="288" fill="#22201c" font-size="22" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">ScreenAudioEncoding</text>
+    <text x="170" y="327" fill="#22201c" font-size="25" font-weight="600" stroke="none">Initialization</text>
+    <text x="170" y="364" fill="#635e58" font-size="28" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">24 kHz</text>
+    <path d="M304 261v109" fill="none" stroke="#c9c5bc" stroke-width="2"/>
+    <text x="584" y="286" fill="#22201c" font-size="30" font-weight="700" stroke="none" font-family="Menlo, Consolas, monospace">10 ms</text>
+    <rect x="326" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="378" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="430" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="482" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="534" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="586" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="638" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="690" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="742" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <rect x="794" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
+    <text x="584" y="375" fill="#22201c" font-size="24" font-weight="650" stroke="none">240 samples per channel</text>
+    <text x="480" y="443" fill="#635e58" font-size="25" font-weight="550" stroke="none">Each block represents 24 samples per channel.</text>
+    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">Packet and inference intervals are unknown.</text>
+</g></svg>

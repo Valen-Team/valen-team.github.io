@@ -1,111 +1,278 @@
-// Draw the Open Skydive cover in both languages. Requires only Node.
-import {writeFileSync} from 'node:fs';
+// Rebuild both language versions with node scripts/draw-duplex.mjs.
+// The paths depict inferred data flow, not transport, packet sizes or timing.
+import {readFileSync, writeFileSync} from 'node:fs';
 
+const {topics} = JSON.parse(readFileSync(new URL('../static/blogs/open-skydive-duplex/research-evidence.json', import.meta.url)));
 const ink = '#22201c', paper = '#f8f1e3', white = '#fff', blue = '#8fb0de';
-const pale = '#e4ecf7', gold = '#edc25e', orange = '#e39a5b', green = '#8fc2a0';
-const path = (d, fill='none', w=4, stroke=ink) =>
-  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`;
-const circle = (x,y,r,fill,w=4) =>
+const sky = '#e4ecf7', gold = '#edc25e', green = '#8fc2a0', subtle = '#635e58';
+const path = (d,fill='none',width=3.5,stroke=ink) =>
+  `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+const dot = (x,y,r,fill,w=3) =>
   `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke-width="${w}"/>`;
-const group = (transform, body) => `<g transform="${transform}">${body}</g>`;
-const label = (x,y,s,size=28,weight=650,color=ink) =>
-  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" stroke="none">${s}</text>`;
+const group = (transform,body) => `<g transform="${transform}">${body}</g>`;
+const label = (x,y,s,size=28,weight=650,color=ink,mono=false) =>
+  `<text x="${x}" y="${y}" fill="${color}" font-size="${size}" font-weight="${weight}" stroke="none"${mono?' font-family="Menlo, Consolas, monospace"':''}>${s}</text>`;
 
-// The sound bars are illustrative and do not encode measured timing.
-function voice(phrase) {
-  const bars = [3,5,13,9,22,30,13,16,6,3,11,26,35,22,11,4,3,6,15,21,12,27,14,6,2];
+// Illustrative waveform. The peaks do not represent a recording.
+function mic() {
+  const bars = [3,6,12,8,17,26,15,8,3,6,12,26,32,23,15,8,4,8,11,19,12,8,3];
   return `
-  <g transform="rotate(-9 81 73)">
-    ${path('M62 52C62 22 102 23 102 53L102 81C102 108 62 107 62 81Z',gold)}
-    ${path('M63 55L74 55 M62 66L74 66 M102 55L91 55 M102 66L91 66', 'none',3)}
-    ${path('M50 78C49 126 115 124 114 78M81 114V130M63 130Q81 129 99 130','none',5)}
-  </g>
-  ${bars.map((a,i)=>path(`M${140+i*8} ${77-a}l-.4 ${2*a}`,'none',5.5,
-    i>=10 && i<=15?'#b54b25':'#3d63a8')).join('')}
-  ${path('M394 38Q598 36 849 38C880 38 895 54 895 78Q896 116 851 117Q608 118 391 116C360 116 342 89 359 66L337 43L375 46Q382 38 394 38Z',ink)}
-  ${path('M388 32Q586 30 844 32C875 32 889 48 889 72Q890 110 845 111Q597 112 385 110C354 110 337 83 353 60L331 37L369 40Q376 32 388 32Z',white)}
-  ${label(616,84,phrase,35,650)}
-  ${path('M76 153Q78 208 114 224','none',4.5)}
-  ${path('M117 226L94 225L104 206Z',ink,2)}
-  ${path('M914 55L927 44M917 74L935 73M914 91L929 103','none',4)}
-  `;
-}
-
-function listener() {
-  return `
-  ${circle(232,299,132,'#efdfbc',0)}
-  ${circle(232,299,113,paper,0)}
-  ${path('M87 327Q77 338 83 353M66 326Q54 341 61 357M363 175L370 157M378 189L396 179')}
-  <g transform="rotate(-5 233 278)">
-    <!-- Torso and arms -->
-    ${path('M186 349Q156 346 144 374L125 407Q117 422 136 427Q150 430 158 411L181 380L186 349Z',blue)}
-    ${path('M272 354Q298 358 317 367Q330 370 340 355L351 338Q369 330 378 350Q367 389 339 399C316 406 285 395 271 383Z',blue)}
-    ${circle(323,385,11,orange)}
-    ${path('M341 348L349 327L352 308Q356 297 366 303L394 317Q407 324 393 334L380 335Q388 353 369 363Z',gold)}
-    ${path('M169 369Q169 353 189 353L263 352Q285 352 286 371L279 414Q277 429 258 429L190 428Q173 426 173 408Z',blue)}
-    ${path('M198 361L257 360Q268 361 268 374L266 401Q266 412 252 412L202 412Q190 412 190 401V371Q190 362 198 361Z',white,3)}
-    ${path('M204 385L213 385L218 375L227 398L235 379L240 385L252 385','none',4.5,'#3d63a8')}
-    ${path('M205 329L205 356Q227 365 250 355L250 332Z',orange)}
-    <!-- Over-ear headset -->
-    ${path('M134 262Q134 166 228 166C296 165 329 200 329 264L309 263C307 219 289 186 231 186Q156 187 153 263Z',gold)}
-    ${path('M212 215L205 150','none',5)}
-    ${circle(204,148,13,'#dc7045')}
-    ${path('M167 208Q230 201 285 208Q317 211 318 242L317 303Q316 342 278 343L174 344Q132 343 132 306L131 248Q131 213 167 208Z',blue,5)}
-    ${path('M179 226Q232 221 280 226Q303 228 302 250L301 290Q300 316 271 317L179 316Q154 314 154 293L154 249Q154 229 179 226Z',ink)}
-    ${path('M192 259Q194 249 204 250Q215 251 214 262L213 275Q213 286 202 285Q191 284 191 273Z M258 260Q259 248 270 250Q281 251 280 262V275Q279 286 269 285Q257 285 258 273Z','#a6e8d6',0)}
-    ${path('M226 286Q235 297 245 286','none',4,white)}
-    ${path('M170 259Q167 241 186 240','none',4,'#75716b')}
-    ${path('M122 244Q110 244 110 258L110 295Q110 306 122 306L141 306Q148 305 147 295V254Q147 244 138 244Z',orange)}
-    ${path('M322 242Q313 242 313 251V294Q313 304 324 304L336 304Q346 304 346 292L345 254Q345 242 335 242Z',orange)}
-    ${path('M123 259V291M334 257V289M186 330L205 330M215 330L219 330','none',3)}
-  </g>`;
+  ${path('M82 125C82 99 116 100 116 126L116 147C115 170 82 170 82 147Z',gold)}
+  ${path('M83 127H92M82 137H92M115 127H106M116 137H106','none',2.7)}
+  ${path('M72 144C71 184 127 184 126 144M99 174V186M83 186Q100 185 115 186','none',4)}
+  ${bars.map((a,i)=>path(`M${148+i*6.25} ${146-a}l-.2 ${a*2}`,'none',4.5,
+    i>=10&&i<=14?'#a94c24':'#333330')).join('')}`;
 }
 
 function desktop() {
-  const frame = 'M625 159Q753 157 882 159Q905 159 905 182Q907 285 905 396Q904 417 883 417Q759 419 622 417Q600 417 600 393Q599 296 600 183Q600 159 625 159Z';
+  const frame = 'M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z';
   return `
-  ${group('translate(7 7)',path(frame,ink))}
-  ${path(frame,white)}
-  ${path('M600 206L600 181Q600 159 624 159Q759 157 882 159Q905 159 905 181L905 205Q746 206 600 206Z',blue)}
-  ${circle(624,183,6,'#e18b75',3)}${circle(645,183,6,gold,3)}${circle(666,183,6,green,3)}
-  ${path('M718 183Q792 182 881 183','none',6,white)}
-  ${path('M628 231Q741 230 871 231L871 284L628 284Z','#fff2c6',0)}
-  ${path('M644 266C645 243 677 243 679 266Z',orange,3)}
-  ${path('M638 266H684M661 238V243M641 247L645 251M681 247L677 251M648 273H675','none',3)}
-  ${label(758,267,'Sunset',29,700)}
-  ${path('M661 297L640 326L650 326L642 337H680L672 326H681Z',green,3)}
-  ${path('M661 337L661 343','none',3)}
-  ${label(754,331,'Forest',29,570)}
-  ${path('M641 364Q664 363 681 364L681 393L641 393Z',pale,3)}
-  ${path('M642 365L661 380L680 365','none',3)}
-  ${label(750,389,'Inbox',29,570)}
-  ${path('M801 223C713 214 612 222 612 256C611 296 725 298 819 291C911 284 901 230 818 224L765 221','none',4.5,'#b3361f')}
-  ${path('M831 264L854 358L872 333L897 373L919 359L891 320L925 315Z',ink)}
-  ${path('M826 257L849 351L867 326L892 366L914 352L886 313L920 308Z',gold,4.5)}
-  ${path('M833 245L841 233M849 257L865 254M816 282L820 273','none',4)}
-  `;
+  ${group('translate(36 26)',path(frame,blue,3))}
+  ${group('translate(18 13)',path(frame,sky,3))}
+  ${path(frame,white,3)}
+  ${path('M110 236L110 225Q110 214 122 214Q180 213 232 214Q243 214 243 225L243 236Z',blue,3)}
+  ${dot(123,225,3.4,'#e18b75',1.7)}${dot(135,225,3.4,gold,1.7)}${dot(147,225,3.4,green,1.7)}
+  ${path('M124 248H150L150 282H124Z',sky,2)}
+  ${path('M164 250H221M164 259H199','none',3)}
+  ${path('M166 270L225 270L224 283H166Z',green,2.5)}`;
+}
+
+function action() {
+  return `
+  ${path('M123 383C47 384 50 271 93 268','none',4)}
+  ${path('M99 267L80 262L85 278Z',ink,2)}
+  ${path('M167 374Q217 373 269 374Q284 374 284 390Q284 407 269 407Q217 408 167 407Q151 407 151 390Q151 374 167 374Z',green)}
+  ${path('M244 390Q257 390 266 390','none',3)}
+  ${path('M188 388L201 446L212 431L226 453L241 443L225 422L246 419Z',ink,3)}
+  ${path('M184 383L197 441L208 426L222 448L237 438L221 417L242 414Z',white)}
+  ${path('M168 372L160 365M184 363L182 351M201 369L209 361','none',3.5)}`;
+}
+
+function client(t) {
+  const outline='M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z';
+  return `
+  ${group('translate(5 5)',path(outline,ink))}
+  ${path(outline,white)}
+  ${label(177,73,t('macOS client','macOS 客户端'),32,700)}
+  ${path('M52 88Q181 87 302 88','none',2.5,'#cfc9bc')}
+  ${mic()}
+  ${desktop()}
+  ${action()}`;
+}
+
+function remote(t) {
+  const silhouette = 'M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z';
+  return `
+  <path d="M739 29Q829 28 909 29Q930 29 930 50Q932 252 930 445Q930 467 907 467Q825 468 739 467Q717 467 717 447Q715 245 717 50Q717 29 739 29Z"
+    fill="url(#hatch)" stroke-width="3.5" stroke-dasharray="9 9"/>
+  ${label(824,t(69,73),t('Remote','远端模型'),31,700)}
+  ${t(label(824,114,'model',31,700),'')}
+  ${group('translate(4 5)',path(silhouette,ink))}
+  ${path(silhouette,white)}
+  ${[799,822,845].map(x=>dot(x,247,5.5,ink,0)).join('')}
+  ${label(824,t(374,396),t('Internals','内部不可见'),26,550,subtle)}
+  ${t(label(824,416,'unobserved',26,550,subtle),'')}`;
+}
+
+// A common arrow shape keeps the three paths comparable without implying rates.
+function lane(y,caption,field,fill,back=false) {
+  const d='M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z';
+  return group(`translate(0 ${y})`,`
+    ${label(520,-25,caption,30,700)}
+    ${group(back?'translate(1040 0) scale(-1 1)':'translate(0 0)',path(d,fill,3.2))}
+    ${label(520,46,field,24,550,subtle,true)}`);
 }
 
 function draw(zh) {
   const t = (en,cn)=>zh?cn:en;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="528" viewBox="0 0 960 528" role="img" aria-labelledby="title desc" lang="${t('en','zh-Hans')}">
-<title id="title">${t('Open Skydive listens while acting','Open Skydive 边听边操作')}</title>
-<desc id="desc">${t('A voice command continues as the agent prepares a click on Sunset. Approval and a target recheck precede the click. The agent observes the screen again.','语音指令还没说完，助手就开始准备点击 Sunset。经用户确认并复查目标后，助手点击按钮，再看屏幕。')}</desc>
-<rect width="960" height="528" fill="${paper}"/>
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="${t('en','zh-Hans')}">
+<title id="title">${t('Inferred parallel streams in Skydive','从客户端静态证据推断 Skydive 的并行通路')}</title>
+<desc id="desc">${t('The macOS client can send speech and screen frames as it receives action updates. Local actions change the next screen capture. The remote model is opaque. This schematic is based on static analysis.','macOS 客户端可以在接收动作更新时发送语音和屏幕画面。客户端执行动作后重新观察屏幕。远端内部不可见。图示依据静态分析推断。')}</desc>
+<defs>
+  <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
+    <rect width="14" height="14" fill="#e4ecf7"/>
+    <path d="M0 14L14 0" stroke="#d4e0f2" stroke-width="3"/>
+  </pattern>
+</defs>
+<rect width="960" height="540" fill="${paper}"/>
 <g stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
-  ${voice(t('“Click Sunset, then…”','“点一下 Sunset，然后……”'))}
-  ${listener()}
-  ${desktop()}
-  ${label(228,475,t('Listen and plan','边听边准备'),30,700)}
-  ${label(489,210,t('Approve','用户确认'),28,700)}
-  ${label(489,245,t('and recheck','复查目标'),27,700)}
-  ${path('M417 299L550 299L550 284L584 310L550 336L550 321L417 321Z',gold)}
-  ${circle(486,310,33,green)}
-  ${path('M471 309L482 320L503 298','none',7)}
-  ${path('M757 440C750 524 478 524 430 374','none',4.2)}
-  ${path('M425 366L447 385L424 393Z',ink,2)}
-  ${label(593,462,t('Look again','再看屏幕'),28,650)}
-</g></svg>`;}
+  ${client(t)}
+  ${lane(142,t('Speech','语音'), 'audioSender',gold)}
+  ${lane(267,t('Screen frames','屏幕画面'), 'videoSender',blue)}
+  ${lane(391,t('Action updates','动作更新'), 'Update',green,true)}
+  ${remote(t)}
+  ${label(480,517,t('Inferred from static client metadata · No traffic captured','依据客户端静态元数据推断 · 未采集网络流量'),24,550,subtle)}
+</g></svg>`;
+}
+
+function panel(x,y,w,h,fill,shadow=0) {
+  const p=`M13 0 Q${w/2} -1 ${w-13} 0 Q${w} 0 ${w} 13 L${w} ${h-13} Q${w+1} ${h} ${w-13} ${h} Q${w/2} ${h+1} 13 ${h} Q0 ${h} 0 ${h-13} L0 13 Q0 0 13 0 Z`;
+  return group(`translate(${x} ${y})`, (shadow?group(`translate(${shadow} ${shadow})`,path(p,ink,2.5)):'')+path(p,fill,2.5));
+}
+function plate(height,title,body) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="${height}" viewBox="0 0 960 ${height}" role="img" aria-labelledby="title">
+<title id="title">${title}</title>
+<rect width="960" height="${height}" fill="${paper}"/>
+<g stroke="${ink}" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+${body}
+</g></svg>`;
+}
+
+// The two configurations are independent. Each mark represents 24 samples per channel.
+function audio(t) {
+  const c=topics.audio_video.local_constants;
+  const row=(y,name,kind,rate,ms,fill)=>{
+    const samples=rate*ms/1000;
+    const blocks=samples/24;
+    const width=520/blocks;
+    const positions=Array.from({length:blocks},(_,i)=>`<rect x="${326+i*width}" y="${y+60}" width="${width-4}" height="42" rx="5" fill="${fill}" stroke-width="2.6"/>`);
+    return `
+    ${panel(28,y,900,145,white,4)}
+    ${label(170,y+45,name,22,650,ink,true)}
+    ${label(170,y+84,kind,25,600)}
+    ${label(170,y+121,rate/1000+' kHz',28,650,subtle,true)}
+    ${path(`M304 ${y+18}v109`,'none',2,rule)}
+    ${label(584,y+43,ms+' ms',30,700,ink,true)}
+    ${positions.join('\n    ')}
+    ${label(584,y+132,t(samples+' samples per channel','每声道 '+samples+' 个样本'),24,650)}`;
+  };
+  return plate(508,t('Two independent 10 ms windows','两处 10 毫秒的样本数换算'),`
+    ${label(480,48,t('Sample count = rate × duration','样本数 = 采样率 × 时长'),32,700)}
+    ${row(75,'DirectAudioDevice',t('Input buffer','输入缓冲'),c.device_input_hz,1000*c.device_input_buffer_seconds,gold)}
+    ${row(243,'ScreenAudioEncoding',t('Initialization','编码初始化'),c.encoding_initialization_hz,c.encoding_initialization_ms,blue)}
+    ${label(480,443,t('Each block represents 24 samples per channel.','每格代表每声道 24 个样本。'),25,550,subtle)}
+    ${label(480,481,t('Packet and inference intervals are unknown.','发包间隔与模型推理周期未知。'),26,650)}`);
+}
+
+// Type metadata establishes membership, not transition order.
+function schema(t) {
+  const {incremental_actions:actions,frame_association:frames}=topics;
+  const operations=actions.swift_members['SkydiveTransceiver.SkydiveAppEvent.Update.Operation'];
+  const {field,optional_by_type:optional}=frames.swift_optionality;
+  const typeRow=(y,name)=>{
+    const nullable=optional['SkydiveTransceiver.SkydiveAppEvent.'+name];
+    return `${panel(40,y,880,68,white)}
+${label(237,y+44,name,30,650,ink,true)}
+${path(`M416 ${y+1}v66`,'none',2)}
+${label(675,y+44,nullable?t('Optional   ·   Sg','可选类型   ·   Sg'):t('Non-optional','非可选类型'),28,650,nullable?'#98431d':'#2f5597')}`;
+  };
+  return plate(520,t('Operation cases and capture timestamp types','操作枚举与采集时间戳的类型差异'),`
+${label(480,55,'Update.Operation',33,700,ink,true)}
+${operations.map((op,i)=>panel(40+224*i,82,204,72,sky,4)+label(142+224*i,128,op,28,600,ink,true)).join('\n  ')}
+${label(480,206,t('Four alternatives. Order is unknown.','四种操作，转换顺序未知'),26,550,subtle)}
+${path('M40 236 Q480 234 920 236','none',2,'#a09889')}
+${label(480,293,field,30,600,ink,true)}
+${typeRow(325,'FrameTelemetry')}
+${typeRow(413,'Update')}`);
+}
+
+// Two independent counterexamples. No inferred wire format or runtime timestamps.
+function context(t) {
+  const cursor=(x,y)=>group(`translate(${x} ${y})`,path('M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z',gold,3));
+  const screen=(x,y,moved=false)=>group(`translate(${x} ${y})`,`
+  ${panel(0,0,330,118,white,4)}
+  ${path('M1 30Q166 29 329 30','none',2.5)}
+  ${[0,1,2].map(i=>dot(19+20*i,15,5,[blue,gold,green][i],1.8)).join('')}
+  ${panel(moved?169:18,46,142,53,green)}
+  ${label(moved?240:89,82,t('Export','导出'),28,650)}
+  ${moved?'<rect x="18" y="46" width="142" height="53" rx="12" fill="none" stroke="#98431d" stroke-width="3" stroke-dasharray="7 7"/>':''}
+  ${cursor(138,87)}`);
+  const arrow=y=>group(`translate(434 ${y})`,path('M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z',blue,2.5));
+  const title=(y,k,s)=>dot(55,y-10,21,gold,2.5)+label(55,y-1,k,26,700)+label(488,y,s,31,700);
+  return plate(656,t('A changed screen and a revised instruction','画面变化和指令修订可以独立发生'),`
+  ${title(60,'A',t('Same request, different screen','指令不变，按钮移位'))}
+  ${screen(65,92)}
+  ${arrow(152)}
+  ${screen(562,92,true)}
+  ${label(230,275,t('“Click Export.”','“点击导出。”'),28)}
+  ${label(727,275,t('“Click Export.”','“点击导出。”'),28)}
+  ${path('M34 312 Q480 313 926 312','none',2,'#a09889')}
+  ${title(373,'B',t('Same screen, revised request','画面不变，用户改口'))}
+  ${screen(65,405)}
+  ${arrow(465)}
+  ${screen(562,405)}
+  ${label(230,588,t('“Click Export.”','“点击导出。”'),28)}
+  ${label(727,588,t('“Wait. Just highlight it.”','“等等，只圈出来。”'),28,650,'#98431d')}
+  ${label(480,636,t('Illustrative cases · Cursor marks the original target','假设场景 · 光标指向原来的位置'),23,550,subtle)}`);
+}
+
+const rule='#c9c5bc';
+const field=(x,y,name,size=24)=>label(x,y,name,size,550,ink,true);
+const timingPanel='M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z';
+
+// Braces share their end points at submit, accepted and ready.
+function submission(t) {
+  return `
+    ${dot(129,103,34,gold)}
+    ${path('M128 81Q129 95 129 104L144 112M128 74V79M101 103H106M151 103H157M129 126V131')}
+    ${dot(129,103,3,ink,0)}
+    ${label(129,177,t('Submission','提交与接收'),26,700)}
+    ${field(563,63,'submitToReady',26)}
+    ${path('M251 121V104Q251 89 269 89Q410 90 536 89Q557 89 563 78Q569 89 590 89Q744 90 856 89Q875 89 875 105L875 121','none',3.8)}
+    ${path('M251 121V133Q251 148 268 148L385 148Q400 148 407 159Q414 148 429 148L545 148Q563 148 563 133V121M563 133Q563 148 581 148L697 148Q712 148 719 159Q726 148 741 148Q799 149 856 148Q875 148 875 133V121','none',3.8)}
+    ${[251,563,875].map(x=>dot(x,121,7,gold)).join('')}
+    ${label(304,126,t('Submit','提交'),20,650,subtle)}
+    ${label(632,126,t('Accepted','已接收'),20,650,subtle)}
+    ${label(826,126,t('Ready','就绪'),20,650,subtle)}
+    ${field(407,191,'submitToAccepted')}
+    ${field(719,191,'acceptedToReady')}`;
+}
+
+function frame(t) {
+  const entries = [[328,'Capture to ready','采集到就绪','captureToReady'],
+                   [579,'Ready to start','就绪到开始','readyToStart'],
+                   [799,'Execution','动作执行','execution']];
+  return `
+    ${path('M101 238L151 238Q163 238 163 249V278Q163 286 154 286L105 286Q95 286 95 276L95 246Q95 238 101 238Z',blue)}
+    ${path('M95 251H162M103 245H105M113 245H115','none',2.5)}
+    ${path('M128 261L135 292L142 283L150 296L159 290L150 278L162 277Z',white)}
+    ${label(129,331,t('Frame &amp; action','画面与动作'),24,700)}
+    ${entries.map(([x,en,zh,id])=>`
+      ${label(x,272,t(en,zh),24,650,'#2f5597')}
+      ${field(x,315,id,23)}`).join('')}
+    <path d="M460 245L460 328M696 245L696 328" stroke="${rule}" stroke-width="2.2" stroke-dasharray="6 7"/>`;
+}
+
+function other(t) {
+  const columns = [[382,'Input and video','输入与画面',['inputPreparation','videoQueueToSend','waitToInject']],
+                   [724,'Tokens','词元',['betweenTokens','firstToken','sendToFirstToken']]];
+  return `
+    ${path('M100 417H159M99 438H160M99 459H160','none',3.8)}
+    ${dot(113,417,8,green)}${dot(146,438,8,green)}${dot(126,459,8,green)}
+    ${label(129,500,t('Other fields','其他观测项'),26,700)}
+    ${columns.map(([x,en,zh,ids])=>`
+      ${label(x,392,t(en,zh),25,650,'#2f6e48')}
+      ${ids.map((id,i)=>field(x,433+i*36,id,24)).join('')}`).join('')}
+    <path d="M551 375L551 510" stroke="${rule}" stroke-width="2.2" stroke-dasharray="6 7"/>`;
+}
+
+function timing(zh) {
+  const t=(en,cn)=>zh?cn:en;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="${t('en','zh-Hans')}">
+<title id="title">${t('Which intervals could overlap across three groups of timings?','三组计时，哪些区间会重叠？')}</title>
+<desc id="desc">${t('The field names suggest submitToReady may overlap with submitToAccepted and acceptedToReady. Screen and action measures are listed separately, as are six other timing fields. No durations or execution sequence were measured.','从名称看，submitToReady 与 submitToAccepted、acceptedToReady 可能重叠。图中另列三项画面与动作计时，以及其余六个观测项。没有测量各项时长和执行顺序。')}</desc>
+<rect width="960" height="632" fill="${paper}"/>
+<g stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+  <g transform="translate(5 5)">${path(timingPanel,ink)}</g>
+  ${path(timingPanel,white)}
+  ${path('M45 214Q463 215 912 214M45 351Q445 350 912 351','none',2.7,rule)}
+  ${submission(t)}
+  ${frame(t)}
+  ${other(t)}
+  ${label(480,578,t('Field names suggest these groups. No timing or sequence was measured.','分组依据字段名推断，未实测时长或事件顺序。'),23,550,subtle)}
+  ${label(480,610,t('The brackets suggest overlap. Nesting and additivity remain unverified.','括号提示可能重叠的区间，实际嵌套关系和可加性尚未验证。'),23,550,subtle)}
+</g></svg>`;
+}
+
 for (const lang of ['en','zh']) {
-  writeFileSync(new URL(`../static/img/blogs/duplex-${lang}.svg`,import.meta.url),draw(lang==='zh').replace(/^ +$/gm,'')+'\n');
+  const t = (en,zh)=>lang==='zh'?zh:en;
+  for (const [name,svg] of Object.entries({duplex:draw(lang==='zh'),audio:audio(t),schema:schema(t),context:context(t),timing:timing(lang==='zh')})) {
+    if (name==='timing') {
+      const stages=topics.stage_timing.swift_members['Skydive.AVASTiming.Stage'];
+      for (const stage of stages) {
+        if (!svg.includes('>'+stage+'</text>')) throw new Error('Missing timing label '+stage);
+      }
+    }
+    writeFileSync(new URL(`../static/img/blogs/${name}-${lang}.svg`,import.meta.url),svg.replace(/^ +$/gm,'')+'\n');
+  }
 }

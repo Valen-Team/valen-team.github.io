@@ -1,99 +1,116 @@
 ---
 slug: open-skydive-duplex
-title: "How can Skydive act before you finish speaking?"
-description: "We built full-duplex streaming into Open Skydive. The hard part was deciding which part of a sentence was safe to act on while the speaker could still change their mind."
+title: "Reverse engineering Skydive’s full-duplex interaction with REA"
+description: "Can a correction still stop a click? We trace media streams, incremental actions and interruptions in Skydive’s client metadata, then measure the overlap between speech and clicks in Open Skydive."
 authors: [valen]
-tags: [engineering, open-skydive]
+tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-en.svg
 ---
 
 import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
-> Click on the Sunset button then click on the Forest button then click on the Inbox button.
+> Click Export… Wait, just highlight it.
 
-By the time the voice stopped, the test window had already received two clicks. The first landed **1.848 seconds before the end of speech**. The second landed 248 milliseconds before it. The last click, on Inbox, arrived 662 milliseconds after it.
+The cursor is already over Export when you say “wait.” Can the second half of your sentence still change what happens?
+
+[OpenAI describes Skydive](https://openai.com/index/meet-skydive/) as often starting the first step while the user is still describing the rest. Desktop video continues to reach the model during an action, and speech reaches it as a stream of audio tokens. We use **full duplex** here to mean that incoming observations and outgoing actions can progress at the same time. We did not test simultaneous speech playback and recording.
 
 {/* truncate */}
 
-That was one replay of a synthetic English recording through the DeepSeek Vision route in [Open Skydive](/open-skydive/). A script approved each click. A person would need time to look at the target and approve it.
+We used REA to study the macOS client statically. The most revealing clue came from the action queue. A single queued action has fields for the screen observation, user direction and a condition for stopping. **A button can move without a change in intent. Intent can change without a single pixel moving.** Starting an action early means dealing with both possibilities.
 
-![Open Skydive listens while preparing the first action, rechecks the target after approval, clicks and looks again. The waveform is illustrative.](/img/blogs/duplex-en.svg)
+![Separate audio and video senders face the remote model. Action updates return to the client, where a changed screen can feed the next observation. The model internals are hidden.](/img/blogs/duplex-en.svg)
 
-We wanted to understand a moment in [OpenAI’s introduction to Skydive](https://openai.com/index/meet-skydive/) that’s easy to miss. While you’re describing the later steps, the computer can already start the first one. What happens if you change your mind halfway through the sentence?
+*Figure 1. A proposed flow based on client metadata and public descriptions. The arrows convey direction only. We observed neither packets nor server scheduling.*
 
-OpenAI describes a live desktop video feed that continues during actions, with audio tokens streamed directly to the model. It doesn’t say which word gives the model enough evidence to click. We set out to reproduce the interaction in our own desktop agent. The decisions and measurements below come from our implementation.
+## What we could inspect
 
-We let audio, screen capture and execution run concurrently. The recognizer can revise what it just heard. The screen sampler keeps the newest frame. The executor takes one step at a time. While a click is up for review, a new word or a change on screen can still stop it.
+We examined one macOS arm64 build, Skydive 26.1213.1002518 bundled with ChatGPT 26.1212.21740. Our [evidence index](pathname:///blogs/open-skydive-duplex/research-evidence.json) includes the executable’s SHA-256, identifiers for four local REA records, selected fields and summaries of embedded diagnostics.
 
-## Put zero at the end of speech
+[REA 7.1.0](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) identified Mach-O dependencies, returned partial Objective-C metadata and demangled selected Swift symbols. Its native dispatch query returned 2,436 instance variables and zero Swift declarations. We separately examined 2,204 Swift descriptor records, checked selected field types and used LLVM tools to verify local constants.
 
-Total task time can hide the difference between acting during speech and clicking three times in quick succession afterwards. We instrumented the test window and set zero to the moment the main process received the last voiced PCM packet. Anything to the left of zero happened while the recording was still playing speech.
+Field names and enum cases below come from these static records. Embedded messages tell us which cases developers anticipated, with no indication of their frequency. We did not run an official client session, capture traffic or observe the server. All measurements at the end of this article come from a separate project, [Open Skydive](/open-skydive/).
 
-Select **Review** to see when each correct proposal appeared for approval. Switch to **Click** to see when the operating system delivered the event to the test window.
+## How fast do audio and video travel?
+
+The dependency list includes `LiveKitWebRTC` and `ScreenCaptureKit`. More specifically, `LocalPeer` holds `audioSender`, `videoSender`, `capturer`, `peerConnection` and `dataChannel`. A separate `TransceiverPeer` has an audio queue and an event decoder. Figure 1 connects these clues. Which channel carries action updates and how the server schedules the streams remain open questions.
+
+Some connection setup might happen before the user speaks. `WebRTCReservation` has a `slot` and a `preparing` field. A `ReservedOffer` has an `expires` field. Diagnostics mention reusing a reserved answer and negotiating a fresh offer if a channel fails. How often a reservation succeeds and how much time it saves would require measurement.
+
+**Ten milliseconds appears twice in different contexts.** The device interface reports 48 kHz input with a 0.01-second buffer. Separate initialization code for `ScreenAudioEncoding` includes 24 kHz and 10 ms. Over 10 ms those rates correspond to 480 and 240 samples per channel, respectively.
+
+![At 48 kHz a 10 ms input buffer spans 480 samples per channel. At 24 kHz the encoder configuration spans 240 samples per channel.](/img/blogs/audio-en.svg)
+
+*Figure 2. Two calculations from independent constants. The equal widths represent equal duration. No resampling path between the two was observed.*
+
+Even with a known frame size, [Opus allows several frames in one RTP packet](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2). Neither pair establishes a 10 ms packet interval or 100 model inferences per second.
+
+Video has its own pacing. `ModelVideoCadence` records an interval, an early allowance and a next time. The configuration includes `fpsCap`. An embedded diagnostic describes video accumulating faster than a model queue accepts it. To estimate the frame rate the model actually sees, we would need to distinguish capture, submission and acceptance.
+
+## How many updates make up an action?
+
+`SkydiveAppEvent.Update` includes `id` and `command` alongside `preview`, `append`, `inkPreview` and `points`. For typing, `LiveTyping` tracks `sentBytes` and `interrupted`. This suggests a client that can receive additions while keeping track of how much text it has already sent if an interruption occurs.
+
+![Four operation cases appear side by side. The capture timestamp is non-optional in frame telemetry and optional in an action update.](/img/blogs/schema-en.svg)
+
+*Figure 3. The operation cases above give no transition order. The two types below differ in how they represent the same timestamp.*
+
+`begin`, `delta`, `ready` and `cancelled` are four operations the client can represent. The declaration leaves open whether every action goes through a `delta`. It also gives no reason to equate `ready` with a click reaching the operating system. A model of this stream needs to distinguish a preview, a pending action and an effect on the desktop.
+
+A small difference in the Swift types changed our interpretation. Both `FrameTelemetry` and `Update` have an `inputVideoCaptureNTPMilliseconds` field. It is non-optional in the former. The latter carries [Swift’s `Sg` suffix for an optional value](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst).
+
+The timestamp provides a way to associate an update with a source frame, **yet an update can represent an absent timestamp**. Session data would be needed to establish how often the value is present and how the client handles its absence. Even a non-optional in-memory field in frame telemetry tells us little about which keys a network message must contain.
+
+## What went stale, the screen or the request?
+
+`AppEventQueues.Action` brings together `update`, `receivedAt`, `display`, `observation`, `steering`, `stopGate` and `timingEntry`. Consider two variations on “Click Export.” Each changes one condition.
+
+![In A the button moves right, leaving an empty spot under the cursor. In B the button stays put but the user changes the request to highlighting it.](/img/blogs/context-en.svg)
+
+*Figure 4. Two hypothetical cases. Keeping the cursor in the same place exposes the limits of checking only the instruction or only the pixels.*
+
+**A. The request holds, but the button moves.** After a layout change, the old coordinates no longer point at Export. The session has `latestCapture`, `recentPictures` and `frameSubmissionFence`, and a screen frame carries `displayGeneration`. These can help distinguish an earlier observation from the current screen. A frame whose capture began before a click and whose encoding finished afterwards cannot establish the result of that click from its completion time alone. Knowing that the user still wants to export tells us nothing about the validity of the coordinates.
+
+**B. The button stays put, but the user changes course.** Two screenshots can be identical even though the user now wants only a highlight. The session has `steeringRevision`, `taskRevision` and `stateEpoch`. Reply progress also carries `steeringRevision` and `isCurrentSubmission`. This gives the client information it could use to check whether a reply still belongs to the current request. The rules for advancing each revision are unknown. A spoken task alias with a `number` field alone cannot establish that each correction creates a new task.
+
+On the audio side, `TransceiverAudioSubmission` has `steering`, `active` and `updates`, while `DesktopAudio` has `pendingAudioClear` and `audioCleared`. Diagnostics mention interruption after a change of direction and discarding stale input. They also warn that some actions may already have taken effect.
+
+Clearing buffered audio, stopping a queued action and undoing a completed click affect three different things. If Export already ran, `cancelled` alone gives no guarantee that a file was never created.
+
+## Measuring a click before speech ends
+
+`AVASTiming.Stage` contains 12 cases. Adding them as if they formed a sequence could double-count time.
+
+![Submission to readiness may include submission to acceptance and acceptance to readiness. Screen, action, input, video and token measurements are grouped separately.](/img/blogs/timing-en.svg)
+
+*Figure 5. A grouping of all 12 timing names. Brackets suggest potential overlap. Lengths have no time scale.*
+
+For example, if the measurements refer to the same submission and share a clock and event boundaries, `submitToReady` already includes `submitToAccepted` and `acceptedToReady`. Adding all three would count the same span twice. The client also names `captureToReady`, `readyToStart` and `execution` separately. Even a precise readiness time would leave open when the target window saw an effect.
+
+We can test the opening observation from outside the system by timestamping two events on a shared clock. Define **Δclick = time the target window receives a click − arrival time of the last voiced packet**. A negative value places the click before this speech endpoint. It cannot identify the word that prompted the decision or tell us whether a later correction would have worked.
+
+## An independent experiment in Open Skydive
+
+We selected three pairs of [desktop replays](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/benchmarks/continuous-voice.json) from [a pinned Open Skydive revision](https://github.com/Valen-Team/open-skydive/tree/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3). An isolated 1440 × 900 Linux X11 desktop displayed six large buttons. Synthetic English speech started after 5.8 seconds of silence, allowing time for loading and locating targets in advance. Both routes called live models. A script checked the target position and order before approving each step. The last step had to wait for endpoint detection. The times include scripted approval and exclude human reaction time.
+
+Zero marks arrival at the main process of the last PCM packet with a root mean square amplitude of at least 0.01. Switch between **Review** and **Click** to compare the first correct proposal for each step with the click received by the test window.
 
 <DuplexTimeline/>
 
-On the same long command, all three Gemini Live clicks landed to the right of zero. In that replay, the server supplied the formal transcript only after the end of the utterance. A local recognizer could already have a good guess at the button name. We let that hint veto a questionable action, but only the formal transcript could authorize a step on this route.
+The long utterance asks for Sunset, Forest and Inbox in order. With local speech recognition and DeepSeek Vision, the first step reached review at **−1,975 ms**. The window received its click at **−1,848 ms**, followed by the other two at **−248 ms** and **+662 ms**. In the Gemini Live replay the first click came at **+791 ms**. Continuous input was compatible with both outcomes. One selected replay per condition cannot establish a speed ranking.
 
-DeepSeek Vision used local speech recognition and a vision model for the screen. In the long replay, the first candidate target was located at **−3,071 ms**. The first proposal reached review at **−1,975 ms**. The click arrived at **−1,848 ms**. More than a second separated finding a button from proposing a click.
+Why did the first click land early? When the Sunset proposal appeared, 1,975 ms of speech remained. Only **127 ms** elapsed between the proposal and the click arriving at the window, including scripted approval and dispatch. The difference gives the observed lead of 1,848 ms. How much of that lead would remain with a human reviewer is an open question.
 
-Each trace is a single replay. It tells us whether a click overlapped speech on that run. Ranking models would require more samples and controls for transcription and approval.
+Select **Correction**. The speaker asks for Sunset and Search, then changes Search to Help. Both replays clicked only Sunset and Help. [Open Skydive’s speech controller](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/voice-flow.mjs#L166-L235) has a specific rule for early execution when enabled. A supported prefix must remain stable for at least 140 ms, with a separator and a recognizable next instruction, before the earlier step can go to review. This threshold belongs to our implementation.
 
-## Halving the audio block saved 5 ms
+We also isolated audio buffering in an offline test. We fed 16 kHz synthetic audio through an in-memory connection and varied the end of the signal by 1 ms across 40 positions from 1,000 to 1,039 ms. Fast mode requires 400 ms of silence. Halving the block size from 20 to 10 ms reduced the mean wait for the local endpoint callback from **409.5 to 404.5 ms**. Shorter blocks let the controller notice the end of its 400 ms wait a little sooner.
 
-How much earlier could we start if we handed the client a fresh block of audio every 10 milliseconds?
+With 20 ms blocks and a 440 ms pause between two bursts, Fast mode reported two endpoints and Normal mode reported one. These intervals use synthetic audio time. The test involved no network or model.
 
-We connected the Gemini Live client to an in-memory socket and fed it a synthetic 16 kHz signal. We moved the end of the sound from 1,000 to 1,039 ms in one-millisecond increments so it would fall at different positions within a block. With 20 ms blocks, Fast mode took an average of 409.5 ms to report the end of speech. With 10 ms blocks, it still took 404.5 ms.
+The [test notes](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/testing.md#continuous-voice-on-a-private-x11-desktop) describe the desktop setup. To reproduce just the endpoint test, download the [offline script](pathname:///blogs/open-skydive-duplex/probe-voice-boundaries.mjs) and [recorded output](pathname:///blogs/open-skydive-duplex/voice-boundaries.json). Install dependencies at the pinned revision and run `node probe-voice-boundaries.mjs /path/to/open-skydive`.
 
-The time went into waiting for quiet. Fast mode required 400 ms of silence. Smaller blocks let the client notice a little sooner that it had waited long enough. This offline test measured the local callback alone.
+## How late can you say “wait”?
 
-Why not shorten the silence threshold? We inserted a 440 ms pause into the signal. Fast mode reported two utterances. Normal mode reported one. Imagine that pause falling between “select the invoice” and “don’t download it yet.” Treating a pause as permission to act could make the second half arrive too late.
+The static evidence supports a client that can process incremental actions while input continues and retain information about whether the screen or the request has changed. It leaves the last effective moment for a correction unresolved.
 
-## Wait for the verb after “then”
-
-Our [speech controller](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/voice-flow.mjs#L166-L235) treats a sentence as a set of steps we’ve heard clearly and a tail the speaker can still revise. Here’s a simplified example of a transcript arriving in pieces.
-
-| Words so far | What the controller can do |
-| --- | --- |
-| Click Sunset | Locate a candidate and highlight it |
-| Click Sunset then | Wait for a recognizable next instruction |
-| Click Sunset then click… | Offer Sunset for approval once the first step has been stable for 140 ms |
-| …then click Inbox | Wait for the end of speech to resolve Inbox |
-
-This rule applies when the user enables step-by-step execution. The default mode allows an early preview. To act early, the previous clause has to describe a supported operation, followed by an explicit separator and a recognizable next instruction. Each desktop click still needs approval. The 140 ms window checks whether the earlier words are still changing.
-
-Three letters tripped us up. Halfway through *button*, the recognizer emitted *but*. The controller interpreted it as a change of direction and stopped after the first click. Now, if no action is being planned or awaiting approval, we hold the unfinished tail until we see the next fragment. If an approval is pending, the ambiguity revokes it.
-
-## Look at the screen while the speaker talks
-
-The Sunset button could have been on screen for minutes before anyone mentioned it. Why wait for its name to start looking?
-
-With separate permission, Open Skydive sends a screenshot to the vision model when the microphone opens and asks for a list of visible controls. When a name arrives, the agent reuses a result only if the label is unique and the window and target pixels still match. The index expires after 30 seconds. A miss sends the same model back to look again.
-
-We ran the same six single-click commands once in each configuration. The table shows median time from the last voiced packet to the first correct proposal.
-
-| Route | Step by step | With advance lookup |
-| --- | ---: | ---: |
-| DeepSeek Vision | 1,018.5 ms | 637.5 ms |
-| Gemini Live | 1,417.5 ms | 711 ms |
-
-Where did the time go? The recording started with **5.8 seconds of silence** for loading speech and looking at the screen. The table excludes that time. Speaking immediately can erase the advantage, and sending the screenshot can incur charges before you speak.
-
-We still take a fresh look before clicking. In two early trials, the target looked different after approval. Our own highlight could linger in a cached frame. Starting a fresh capture after clearing the marker fixed those failures. When we deliberately hid the button before approval, both routes blocked the click.
-
-The [screen sampler](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/visual-stream.mjs) keeps one recent frame. To decide whether a frame can show the result of a click, we check when capture **started**. An image taken before the click and compressed afterwards still shows the past.
-
-## “Click Search, actually click Help”
-
-Select **Correction** in the chart. The recording asks for Sunset, then Search, and changes Search to Help. Both routes clicked Sunset and Help. Neither clicked Search or repeated Sunset.
-
-A correction can replace a final step we haven’t issued. If it conflicts with work being planned or awaiting approval, we [cancel the pending work](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/src/session.mjs#L219-L232) and stop. Clearing a queue can’t take back input that has already reached the operating system.
-
-That’s what full duplex means in Open Skydive. Even while the first click is waiting for approval, the agent keeps listening and watching. For each action we have to decide how much work we can do early and which decisions the speaker can still change.
-
-## Check the measurements
-
-The desktop replays used a private 1440 × 900 Linux X11 display, six large buttons and synthetic English speech. Both routes called live models. We tested six labels in four positions each with advance lookup. Both routes completed all 24 single-click trials with no duplicate clicks. The six commands in the table are part of those 24. Small icons, noisy rooms and human approval need separate tests.
-
-- The [trial records](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/benchmarks/continuous-voice.json) and [replay instructions](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/testing.md#continuous-voice-on-a-private-x11-desktop) document the chart’s `reviewMs` and `clickMs`. Use an isolated display. Desktop replays send screenshots, incur charges and issue real clicks.
-- Download the [offline endpoint script](pathname:///blogs/open-skydive-duplex/probe-voice-boundaries.mjs) and [our output](pathname:///blogs/open-skydive-duplex/voice-boundaries.json). With dependencies installed at [the tested Open Skydive revision](https://github.com/Valen-Team/open-skydive/tree/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3), run `node probe-voice-boundaries.mjs /path/to/open-skydive`. This test uses neither a microphone nor a model connection.
+A follow-up experiment could keep the first half of the utterance fixed in a test window with harmless controls, then vary the timing of the button move and the spoken correction independently. Include a baseline with a stationary target and no correction. Repeat each condition, recording the preview, the arrival of “wait” and the click received by the window. Keep trials with no click in the denominator. **As “wait” arrives later, how often does the original action still take effect?** That curve would answer the question we started with.

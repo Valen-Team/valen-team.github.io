@@ -6,3 +6,7 @@ open-skydive:
   permalink: /open-skydive
   label: Open Skydive
   description: 桌面智能体如何听懂语音、看清屏幕和执行操作。
+research:
+  permalink: /research
+  label: 研究
+  description: 万澜团队的研究方法、证据与实验。

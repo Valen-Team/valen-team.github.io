@@ -70,7 +70,7 @@ export default function DuplexTimeline() {
         </div>)}
     </div>
     <figcaption>{zh
-      ? '两条路线各回放一次，由脚本确认。负值表示事件发生在最后一包有声数据到达之前。'
-      : 'One replay per route with scripted approval. Negative times fall before the last voiced packet.'}</figcaption>
+      ? '图 6　Open Skydive 每种条件各选一次回放，由脚本确认。负值表示事件早于最后一包有声数据到达。'
+      : 'Figure 6. One Open Skydive replay per condition with scripted approval. Negative times precede the last voiced packet.'}</figcaption>
   </figure>;
 }
