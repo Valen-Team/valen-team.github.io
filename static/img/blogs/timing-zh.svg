@@ -1,50 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="693" viewBox="0 0 960 693" lang="zh" role="img" aria-labelledby="title desc">
-<title id="title">基于事件边界的时序区间示意</title>
-<desc id="desc">在事件边界一致时，提交到就绪覆盖以接收事件分隔的两个子区间。事件位置用于说明包含关系，未按时长绘制。</desc>
-<rect width="960" height="693" fill="white"/>
-<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
-<text x="34" y="51" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">a</text><text x="78" y="51" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">提交与就绪区间</text>
-<text x="364" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">提交</text>
-<path d="M364 144L364 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
-<circle cx="364" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
-<text x="618" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">接收</text>
-<path d="M618 144L618 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
-<circle cx="618" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
-<text x="874" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">就绪</text>
-<path d="M874 144L874 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
-<circle cx="874" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
-<path d="M364 143L874 143" stroke="#13263e" stroke-width="2.2" fill="none"/>
-<text x="34" y="206" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>submitToReady</text>
-<rect x="364" y="186" width="510" height="24" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
-<path d="M364 198L874 198" stroke="#2056a3" stroke-width="4" fill="none"/>
-<path d="M364 185L364 211" stroke="#2056a3" stroke-width="3" fill="none"/>
-<path d="M874 185L874 211" stroke="#2056a3" stroke-width="3" fill="none"/>
-<text x="34" y="279" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>submitToAccepted</text>
-<rect x="364" y="259" width="254" height="24" fill="#e3f4f1" stroke="none" stroke-width="1.6"/>
-<path d="M364 271L618 271" stroke="#00756d" stroke-width="4" fill="none"/>
-<path d="M364 258L364 284" stroke="#00756d" stroke-width="3" fill="none"/>
-<path d="M618 258L618 284" stroke="#00756d" stroke-width="3" fill="none"/>
-<text x="34" y="352" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>acceptedToReady</text>
-<rect x="618" y="332" width="256" height="24" fill="#e3f4f1" stroke="none" stroke-width="1.6"/>
-<path d="M618 344L874 344" stroke="#00756d" stroke-width="4" fill="none"/>
-<path d="M618 331L618 357" stroke="#00756d" stroke-width="3" fill="none"/>
-<path d="M874 331L874 357" stroke="#00756d" stroke-width="3" fill="none"/>
-<path d="M34 400L926 400" stroke="#d6dfe9" stroke-width="2" fill="none"/>
-<text x="34" y="454" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">b</text><text x="78" y="454" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">其他计时项</text>
-<text x="34" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">动作计时</text>
-<path d="M34 530L318 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
-<text x="34" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>captureToReady</text>
-<text x="34" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>readyToStart</text>
-<text x="34" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>execution</text>
-<text x="338" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">输入与画面</text>
-<path d="M338 530L622 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
-<text x="338" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>inputPreparation</text>
-<text x="338" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>videoQueueToSend</text>
-<text x="338" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>waitToInject</text>
-<text x="642" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">词元计时</text>
-<path d="M642 530L926 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
-<text x="642" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>sendToFirstToken</text>
-<text x="642" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>firstToken</text>
-<text x="642" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>betweenTokens</text>
-</g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="764" viewBox="0 0 960 764" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">Skydive 动作计时区间与会话首帧、首动作计时</title>
+<desc id="desc">同一次提交中，若计时采用相同的事件边界，接收事件将提交至就绪划分为两个子区间。会话计时另以语音为参照，记录首帧与首个动作。</desc>
+<rect width="960" height="764" fill="#f8f1e3"/>
+<g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+  <g transform="translate(24 22)"><g transform="translate(4 4)"><path d="M14 0Q400.4 -1.8 896 0Q910 0 910 14Q911 106.64 910 234Q910 248 896 248Q546 249.4 14 248Q0 248 0 234Q-1 148.79999999999998 0 14Q0 0 14 0Z" fill="#22201c" stroke-width="2.8" stroke="#22201c"/></g><path d="M14 0Q400.4 -1.8 896 0Q910 0 910 14Q911 106.64 910 234Q910 248 896 248Q546 249.4 14 248Q0 248 0 234Q-1 148.79999999999998 0 14Q0 0 14 0Z" fill="#fff" stroke-width="2.8" stroke="#22201c"/></g>
+  <g transform="translate(66 63)"><circle cx="0" cy="0" r="18" fill="#edc25e" stroke-width="2.8"/><path d="M0 -11V1L9 6M-2 -24H3M0 -24V-19M14 -14L18 -18" fill="none" stroke-width="3.4" stroke="#22201c"/></g>
+  <text x="100" y="71" fill="#22201c" font-size="28" font-weight="700" text-anchor="start" stroke="none">一次提交的两个计时子区间</text>
+  <text x="784" y="70" fill="#2f5597" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">AVASTiming.Stage</text>
+  <path d="M46 93Q480 94 910 93" fill="none" stroke-width="2" stroke="#d3cec4"/>
+  <text x="480" y="129" fill="#22201c" font-size="25" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">submitToReady</text>
+  <path d="M99 171V155Q99 145 113 145Q315 146 459 145Q476 145 480 136Q484 145 501 145Q726 146 847 145Q861 145 861 155V171" fill="none" stroke-width="3" stroke="#22201c"/>
+  <path d="M99 173H861" fill="none" stroke-width="2.7" stroke="#948e84"/>
+  <circle cx="99" cy="173" r="8" fill="#edc25e" stroke-width="2.8"/><text x="99" y="207" fill="#22201c" font-size="21" font-weight="650" text-anchor="middle" stroke="none">提交</text><circle cx="480" cy="173" r="8" fill="#8fb0de" stroke-width="2.8"/><text x="480" y="207" fill="#22201c" font-size="21" font-weight="650" text-anchor="middle" stroke="none">接收</text><circle cx="861" cy="173" r="8" fill="#8fc2a0" stroke-width="2.8"/><text x="861" y="207" fill="#22201c" font-size="21" font-weight="650" text-anchor="middle" stroke="none">就绪</text>
+  <path d="M99 221V233Q99 238 109 238L165 238M414 238L472 238Q480 238 480 229V221M480 229Q480 238 490 238L562 238M778 238L849 238Q861 238 861 229V221" fill="none" stroke-width="3" stroke="#22201c"/>
+  <g transform="translate(157 217)"><path d="M14 0Q116.16 -1.8 250 0Q264 0 264 14Q265 17.2 264 26Q264 40 250 40Q158.4 41.4 14 40Q0 40 0 26Q-1 24 0 14Q0 0 14 0Z" fill="#fbedbf" stroke-width="2.8" stroke="#22201c"/></g>
+  <g transform="translate(542 217)"><path d="M14 0Q112.64 -1.8 242 0Q256 0 256 14Q257 17.2 256 26Q256 40 242 40Q153.6 41.4 14 40Q0 40 0 26Q-1 24 0 14Q0 0 14 0Z" fill="#e4ecf7" stroke-width="2.8" stroke="#22201c"/></g>
+  <text x="289" y="245" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">submitToAccepted</text>
+  <text x="670" y="245" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">acceptedToReady</text>
+  <g transform="translate(24 294)">
+    <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#22201c" stroke-width="2.8" stroke="#22201c"/></g><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#fff" stroke-width="2.8" stroke="#22201c"/></g>
+    <g transform="translate(39 35)"><path d="M-17 -13L14 -13Q19 -13 19 -8L19 9Q19 13 14 13L-16 13Q-20 13 -20 8L-20 -9Q-20 -13 -17 -13Z" fill="#8fb0de" stroke-width="2.8" stroke="#22201c"/><path d="M-19 -5H18M-14 -9H-12M-7 -9H-5" fill="none" stroke-width="2" stroke="#22201c"/><path d="M0 1L4 20L9 14L14 22L20 18L14 10L21 10Z" fill="#fff" stroke-width="2.4" stroke="#22201c"/></g>
+    <text x="168" y="44" fill="#2f5597" font-size="24" font-weight="700" text-anchor="middle" stroke="none">画面与动作</text>
+    <path d="M17 66Q151 65 277 66" fill="none" stroke-width="2" stroke="#d3cec4"/>
+    <text x="147" y="104" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">captureToReady</text><text x="147" y="142" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">readyToStart</text><text x="147" y="180" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">execution</text>
+  </g><g transform="translate(332 294)">
+    <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#22201c" stroke-width="2.8" stroke="#22201c"/></g><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#fff" stroke-width="2.8" stroke="#22201c"/></g>
+    <g transform="translate(39 35)"><path d="M-21 -3V4M-14 -11V12M-7 -6V7M0 -17V17M7 -11V11M14 -5V5M21 -9V10" fill="none" stroke-width="5" stroke="#2f6e48"/></g>
+    <text x="168" y="44" fill="#2f6e48" font-size="24" font-weight="700" text-anchor="middle" stroke="none">输入与视频</text>
+    <path d="M17 66Q151 65 277 66" fill="none" stroke-width="2" stroke="#d3cec4"/>
+    <text x="147" y="104" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">inputPreparation</text><text x="147" y="142" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">videoQueueToSend</text><text x="147" y="180" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">waitToInject</text>
+  </g><g transform="translate(640 294)">
+    <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#22201c" stroke-width="2.8" stroke="#22201c"/></g><path d="M14 0Q129.36 -1.8 280 0Q294 0 294 14Q295 87.72 294 190Q294 204 280 204Q176.4 205.4 14 204Q0 204 0 190Q-1 122.39999999999999 0 14Q0 0 14 0Z" fill="#fff" stroke-width="2.8" stroke="#22201c"/></g>
+    <g transform="translate(39 35)"><path d="M-20 -10L-9 -16L2 -10V3L-9 9L-20 3Z" fill="#edc25e" stroke-width="2.4" stroke="#22201c"/><path d="M-19 -9L-9 -3L2 -10M-9 -3V9" fill="none" stroke-width="2.2" stroke="#22201c"/><path d="M-2 0L9 -6L20 0V13L9 19L-2 13Z" fill="#e39a5b" stroke-width="2.4" stroke="#22201c"/><path d="M-2 0L9 6L20 0M9 6V19" fill="none" stroke-width="2.2" stroke="#22201c"/></g>
+    <text x="168" y="44" fill="#a84a22" font-size="24" font-weight="700" text-anchor="middle" stroke="none">词元</text>
+    <path d="M17 66Q151 65 277 66" fill="none" stroke-width="2" stroke="#d3cec4"/>
+    <text x="147" y="104" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">sendToFirstToken</text><text x="147" y="142" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">firstToken</text><text x="147" y="180" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">betweenTokens</text>
+  </g>
+  <g transform="translate(24 523)"><g transform="translate(4 4)"><path d="M14 0Q400.4 -1.8 896 0Q910 0 910 14Q911 73.1 910 156Q910 170 896 170Q546 171.4 14 170Q0 170 0 156Q-1 102 0 14Q0 0 14 0Z" fill="#22201c" stroke-width="2.8" stroke="#22201c"/></g><path d="M14 0Q400.4 -1.8 896 0Q910 0 910 14Q911 73.1 910 156Q910 170 896 170Q546 171.4 14 170Q0 170 0 156Q-1 102 0 14Q0 0 14 0Z" fill="#fff" stroke-width="2.8" stroke="#22201c"/></g>
+  <g transform="translate(66 559)"><path d="M-21 -3V4M-14 -11V12M-7 -6V7M0 -17V17M7 -11V11M14 -5V5M21 -9V10" fill="none" stroke-width="5" stroke="#2f6e48"/></g>
+  <text x="102" y="566" fill="#22201c" font-size="27" font-weight="700" text-anchor="start" stroke="none">会话计时</text>
+  <text x="759" y="566" fill="#2f6e48" font-size="21" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">SkydiveSessionLifecycle</text>
+  <path d="M46 583Q480 582 910 583" fill="none" stroke-width="2" stroke="#d3cec4"/>
+  <path d="M480 600V675" stroke="#a59c8b" stroke-width="2" stroke-dasharray="6 7"/>
+  <text x="251" y="622" fill="#2f5597" font-size="24" font-weight="650" text-anchor="middle" stroke="none">语音至首帧</text>
+  <text x="705" y="622" fill="#2f6e48" font-size="24" font-weight="650" text-anchor="middle" stroke="none">语音至首个动作</text>
+  <text x="251" y="663" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">_speechToFirstFrameMs</text>
+  <text x="705" y="663" fill="#22201c" font-size="22" font-weight="550" text-anchor="middle" stroke="none" font-family="Menlo, Consolas, monospace">_speechToFirstActionMs</text>
+  <text x="480" y="741" fill="#615c54" font-size="22" font-weight="550" text-anchor="middle" stroke="none">区间示意 · 在同一时钟下，总区间与两个子区间相加会重复计时。</text>
+</g></svg>

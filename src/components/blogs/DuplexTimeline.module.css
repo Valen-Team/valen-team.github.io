@@ -1,16 +1,18 @@
 .chart {
-  --ink: #13263e;
-  --muted: #53677e;
-  --rule: #d6dfe9;
-  --blue: #2056a3;
-  --teal: #00756d;
+  --ink: #22201c;
+  --paper: #f8f1e3;
+  --muted: #625c53;
+  --gold: #edc25e;
+  --blue: #2f5597;
+  --green: #2f6e48;
   container-type: inline-size;
   margin: 30px 0;
-  padding: clamp(10px, 2.4vw, 22px);
-  border: 1px solid var(--rule);
-  background: white;
+  padding: clamp(10px, 2.5vw, 22px);
   color: var(--ink);
-  font: 500 15px/1.5 var(--font-doc);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 14px 16px 12px 15px;
+  font: 500 15px/1.5 'Avenir Next', Avenir, 'Helvetica Neue', var(--font-doc);
   font-variant-numeric: tabular-nums;
   color-scheme: light;
 }
@@ -24,36 +26,58 @@
   white-space: nowrap;
 }
 
-.controls {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+.controls,
 .controls > div {
   display: flex;
-  border: 1px solid var(--rule);
+  gap: 8px;
+}
+.controls {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
 }
 .controls button {
-  padding: 6px 13px;
   min-height: 36px;
-  background: white;
-  color: var(--muted);
-  font: 550 14px/1.4 var(--font-doc);
-  border: 0;
-  border-radius: 0;
+  padding: 5px 13px;
+  border: 1.7px solid var(--ink);
+  border-radius: 7px 8px 6px 7px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
   cursor: pointer;
 }
-.controls button + button {border-left: 1px solid var(--rule);}
-.controls button:hover {background: #eef4fb; color: var(--blue);}
-.controls button[aria-pressed='true'] {background: var(--ink); color: white;}
-.controls button:focus-visible {position: relative; z-index: 1; outline: 2px solid var(--blue); outline-offset: 2px;}
+.controls button:hover {background: #fff5d5;}
+.controls button[aria-pressed='true'] {
+  background: var(--gold);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.controls button:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
 
 .phrase {
-  margin: 18px 0;
-  font-size: 16px;
-  line-height: 1.55;
-  font-weight: 550;
+  margin: 18px 0 16px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.plate {
+  --gutter: 76px;
+  position: relative;
+  isolation: isolate;
+  padding: 15px var(--gutter) 18px;
+}
+.frame {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(3px 3px 0 var(--ink));
 }
 .legend, .legend > span {
   display: flex;
@@ -61,127 +85,72 @@
 }
 .legend {
   flex-wrap: wrap;
-  gap: 6px 22px;
-  margin-bottom: 18px;
-  font-size: 13px;
+  gap: 7px 20px;
+  margin: 0 calc(18px - var(--gutter)) 13px;
+  font-size: 14px;
+  font-weight: 650;
 }
-.legend > span {gap: 8px;}
-.reference {margin-inline-start: auto; color: var(--muted);}
+.legend > span {gap: 6px;}
+.reference {margin-inline-start: auto;}
 .reference::before {
   content: '';
-  width: 2px;
-  height: 14px;
-  background: var(--ink);
+  width: 0;
+  height: 15px;
+  border-left: 2px dashed var(--ink);
 }
-.vision {--series: var(--blue);}
-.gemini {--series: var(--teal);}
-.mark {
-  width: 10px;
-  height: 10px;
-  background: var(--series);
-  display: block;
+.vision {color: var(--blue);}
+.gemini {color: var(--green);}
+.diamond {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translate(-50%, -50%) rotate(45deg);
 }
-.vision .mark {border-radius: 50%;}
-.gemini .mark {width: 9px; height: 9px; rotate: 45deg;}
 
-/* Matching gutters keep the shared scale and every data point in the same coordinates. */
 .plot {
-  --gutter: 74px;
-  --axis: 28px;
-  position: relative;
-  border-bottom: 1px solid var(--rule);
+  display: block;
+  overflow: visible;
+  font: 500 13px/1 var(--font-mono);
+  fill: var(--muted);
 }
-.header {
-  height: var(--axis);
-  display: flex;
-  justify-content: space-between;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 20px;
-}
-.grid {
-  position: absolute;
-  inset: var(--axis) var(--gutter) 0;
-  pointer-events: none;
-}
-.grid > span {
-  position: absolute;
-  inset-block: 0;
-  width: 1px;
-  translate: -50% 0;
-  background: var(--rule);
-  color: var(--muted);
-}
-.grid > .zero {
-  width: 2px;
-  background: var(--ink);
-  color: var(--ink);
-  z-index: 1;
-}
-.grid > span > span {
-  position: absolute;
-  top: calc(-1 * var(--axis));
-  width: max-content;
-  white-space: nowrap;
-  left: 50%;
-  translate: -50% 0;
-  font: 500 13px/20px var(--font-mono);
-}
-.minor > span {display: none;}
-.pair {
-  display: grid;
-  grid-template-columns: var(--gutter) minmax(0, 1fr);
-  align-items: center;
-  padding-block: 7px;
-  border-top: 1px solid var(--rule);
-}
+.header {font-family: 'Avenir Next', Avenir, var(--font-doc); font-weight: 600;}
+.zero {fill: var(--ink); font-weight: 700;}
+.zero line {stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 5 4;}
+.major line, .middle line {stroke: #cdc6b9; stroke-width: 1.15px;}
+.minor line {stroke: #e7e2d9; stroke-dasharray: 2 4;}
+.minor text {display: none;}
 .target {
-  grid-row: span 2;
-  font-size: 14px;
-  font-weight: 600;
+  fill: var(--ink);
+  font: 650 15px/1 'Avenir Next', Avenir, var(--font-doc);
 }
-.observation {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) var(--gutter);
-  align-items: center;
-  min-height: 30px;
-  color: var(--series);
-}
-.scale {position: relative;}
-.scale > span, .scale .mark {position: absolute; top: 50%;}
-.scale > span {
-  height: 2px;
-  background: var(--series);
-  translate: 0 -50%;
-}
-.scale .mark {translate: -50% -50%;}
 .value {
-  text-align: right;
-  font: 600 15px/1.4 var(--font-mono);
+  font-size: 15px;
+  font-weight: 650;
+  fill: currentColor;
 }
 .chart figcaption {
-  margin-top: 16px;
-  color: var(--muted);
+  margin: 17px 0 0;
+  color: #504b43;
   font-size: 14px;
   line-height: 1.65;
 }
 
-@container (min-width: 690px) {
-  .minor > span {display: block;}
-}
-@container (max-width: 475px) {
+@container (max-width: 505px) {
   .controls > div {width: 100%;}
-  .controls button {flex: 1; padding-inline: 3px; min-height: 39px; font-size: 13px;}
-  .phrase {font-size: 14px; margin: 14px 0;}
-  .legend {gap: 6px 15px; margin-bottom: 14px;}
-  .legend > span {gap: 6px;}
+  .controls button {flex: 1; min-height: 38px; padding-inline: 3px;}
+  .phrase {font-size: 15px; margin: 14px 0;}
+  .plate {--gutter: 63px;}
+  .legend {
+    gap: 5px 14px;
+    margin-inline: calc(12px - var(--gutter));
+    font-size: 13px;
+  }
+  .legend > span {gap: 4px;}
   .reference {margin-inline-start: 0;}
-  .plot {--gutter: 55px;}
   .target, .value, .chart figcaption {font-size: 13px;}
-  .grid > span > span, .header {font-size: 12px;}
+  .plot {font-size: 12px;}
 }
-@container (max-width: 350px) {
-  .major:nth-child(4) > span, .major:nth-child(8) > span {display: none;}
-  .plot {--gutter: 51px;}
-  .legend {font-size: 12px;}
+@container (max-width: 353px) {
+  .legend {font-size: 12px; column-gap: 10px;}
+  .controls button {font-size: 13px;}
+  .middle text {display: none;}
 }

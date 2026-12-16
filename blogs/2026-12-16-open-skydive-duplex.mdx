@@ -21,9 +21,9 @@ These findings informed the design of **[Open Skydive](/open-skydive/)**, our [o
 
 Skydive streams audio tokens to the model alongside live desktop video. The client’s `LocalPeer` holds separate audio and video senders. `TransceiverPeer` manages an audio queue and an event decoder. The model returns action updates, the client executes them, and subsequent screen frames carry the effects back to the model.
 
-![Speech and screen frames flow from client to model. Action updates return to the client, and later frames reflect the results.](/img/blogs/duplex-en.svg)
+![A reserved WebRTC answer may be reused. Audio and video travel upstream while action updates enter a client queue. Later frames show the results.](/img/blogs/duplex-en.svg)
 
-*Figure 1. Full-duplex data flow. Speech and screen frames continue to reach the model during execution.*
+*Figure 1. WebRTC reservation and full-duplex data flow. Audio and video are scheduled separately. The event decoder passes action updates to the execution queue.*
 
 Connection setup also affects the first interaction. `WebRTCReservation` tracks a reservation and `ReservedOffer` records its expiry. Reusing a reserved answer can move some WebRTC negotiation off the critical path of the first request. If the reserved channel fails to open, the client initiates a fresh negotiation.
 
@@ -31,9 +31,9 @@ Audio and video have separate schedules. On the video side, `ModelVideoCadence` 
 
 Two audio settings use a 10 ms interval. The input buffer of `DirectAudioDevice` operates at 48 kHz. The initialization parameters of `ScreenAudioEncoding` specify 24 kHz. These rates correspond to 480 and 240 samples per channel, respectively, over the same interval.
 
-![A 10 ms window contains 480 samples per channel at 48 kHz and 240 at 24 kHz.](/img/blogs/audio-en.svg)
+![A 10 ms window holds 480 samples per channel at the device input rate of 48 kHz and 240 at the encoder initialization rate of 24 kHz.](/img/blogs/audio-en.svg)
 
-*Figure 2. Input buffering and encoder configuration. Halving the sample rate halves the number of samples in a fixed time window.*
+*Figure 2. Device input and encoder settings. Each strip spans 10 ms, with 24 samples per channel in each block.*
 
 Sample rate determines how many samples arrive per unit of time. The encoder groups samples into frames, and the transport can combine [multiple Opus frames in a single RTP packet](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2). Device buffering, encoding and packet transmission each contribute to streaming latency on their own schedule.
 
@@ -43,9 +43,9 @@ Text entry illustrates the role of the return stream. As the model generates mor
 
 `SkydiveAppEvent.Update` identifies an action by `id` and supports previews and appended content. `LiveTyping` tracks the number of bytes sent in `sentBytes` and records interruptions in `interrupted`. The two structures describe the evolving content of an action and its execution progress.
 
-![The four action operations and the difference between the capture timestamp types in frame telemetry and action updates.](/img/blogs/schema-en.svg)
+![Update supports begin, delta, ready and cancelled. LiveTyping records progress and interruptions. The capture timestamp is optional in Update and required in FrameTelemetry.](/img/blogs/schema-en.svg)
 
-*Figure 3. Action updates support four operations. The lower panel compares the capture timestamp across two event types.*
+*Figure 3. Incremental actions and source frames. The upper panels show operation types, payloads and typing progress. The lower panel compares capture timestamp types.*
 
 An action that depends on screen coordinates also needs a visual reference. `FrameTelemetry` and `Update` share a field named `inputVideoCaptureNTPMilliseconds`. The field is non-optional in frame telemetry. In an action update, its type encoding carries [Swift’s `Sg` suffix for an optional value](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst).
 
@@ -55,9 +55,9 @@ The choice of timestamp affects the estimated age of the observation. Consider a
 
 `AppEventQueues.Action` places the visual observation (`observation`), instruction context (`steering`) and stopping condition (`stopGate`) in the same record. Consider an export operation. The position of the control and the user’s intent can change independently.
 
-![In A the Export button moves away from the original coordinates. In B the button stays in place and the user revises the request to highlighting it.](/img/blogs/context-en.svg)
+![The original coordinates miss a relocated Export button. If the user asks only to highlight it, the previous click is invalid even when the button stays in place.](/img/blogs/context-en.svg)
 
-*Figure 4. Two scenarios with the cursor held at the same coordinates. A changes the layout and B changes the instruction.*
+*Figure 4. Two changes that can invalidate a click. With the pointer held fixed, A varies the layout and B varies the instruction.*
 
 **Target position.** A layout change can move the Export button away from its original coordinates. The client retains recent frames and uses `displayGeneration` to distinguish display states. Capture timing also matters when assessing the result of an action. A frame that finishes encoding after a click may have been captured before it.
 
@@ -69,9 +69,9 @@ The effect of an interruption depends on how far the action has progressed. Clea
 
 Skydive’s `AVASTiming.Stage` defines 12 timing fields. Grouping them by event boundaries separates model response time, client queueing and execution.
 
-![The interval from submission to readiness can be split at acceptance. Additional fields track screen and action timing.](/img/blogs/timing-en.svg)
+![Acceptance splits the interval from submission to readiness. The lower panels list other stage timers and the speech-to-first-frame and speech-to-first-action metrics.](/img/blogs/timing-en.svg)
 
-*Figure 5. Timing intervals grouped by event boundaries. Acceptance divides submission to readiness into two intervals.*
+*Figure 5. Twelve stage timers and two session metrics in Skydive. Brackets show nested intervals. Their lengths are schematic.*
 
 For a single submission on a common clock with matching event boundaries, `submitToReady` already includes `submitToAccepted` and `acceptedToReady`. Summing all three would count the interval twice. After the action becomes ready, `readyToStart` and `execution` distinguish the wait for execution from execution itself.
 

@@ -21,9 +21,9 @@ import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
 Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频。客户端的 `LocalPeer` 分别持有音频和视频发送器，`TransceiverPeer` 管理音频队列和事件解码。模型返回动作更新，客户端执行操作，后续屏幕帧再将操作结果反馈给模型。
 
-![语音和屏幕帧从客户端传向模型，动作更新返回客户端，操作结果进入后续屏幕帧。](/img/blogs/duplex-zh.svg)
+![客户端先尝试复用预留的 WebRTC 应答。音频和画面分别上行，解码后的动作更新进入队列，执行结果出现在后续画面中。](/img/blogs/duplex-zh.svg)
 
-*图 1　全双工交互中的数据流。执行期间，新的语音和画面仍可进入模型。*
+*图 1　WebRTC 连接预留与全双工数据流。语音和视频分别调度，动作更新经 eventDecoder 解码后进入执行队列。*
 
 为缩短首次交互的等待时间，客户端支持预留 WebRTC 连接。`WebRTCReservation` 保存预留状态，`ReservedOffer` 记录有效期。复用预留应答可以提前完成部分连接协商。若预留通道建立失败，客户端会重新发起协商。
 
@@ -31,9 +31,9 @@ Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频
 
 音频侧有两处 10 ms 的配置。`DirectAudioDevice` 的输入缓冲对应 48 kHz 采样率，`ScreenAudioEncoding` 的初始化参数则为 24 kHz。同样的时间窗，前者每声道容纳 480 个样本，后者容纳 240 个。
 
-![两种采样率下，10 ms 时间窗分别对应每声道 480 和 240 个样本。](/img/blogs/audio-zh.svg)
+![设备输入与编码初始化均采用 10 ms 时间窗。48 kHz 对应每声道 480 个样本，24 kHz 对应 240 个样本。](/img/blogs/audio-zh.svg)
 
-*图 2　输入缓冲与编码配置中的 10 ms 时间窗。采样率减半时，每个时间窗内的样本数也减半。*
+*图 2　设备输入与编码初始化参数。两条色带覆盖相同的 10 ms，每格代表单声道的 24 个样本。*
 
 采样率决定单位时间内的样本数。编码器将样本组织成帧，传输层还可以把[多个 Opus 帧封装到一个 RTP 包中](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2)。分析流式延迟时，需要分别计算设备缓冲、编码和发包的等待时间。
 
@@ -43,9 +43,9 @@ Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频
 
 `SkydiveAppEvent.Update` 用 `id` 标识动作，支持预览和内容追加。`LiveTyping` 用 `sentBytes` 记录已发送的字节数，用 `interrupted` 记录中断状态。两组字段分别描述动作内容和执行进度。
 
-![动作更新支持四种操作。画面遥测和动作更新对同一采集时间戳采用不同的 Swift 类型。](/img/blogs/schema-zh.svg)
+![Update 支持开始、增量、就绪和取消四种操作。LiveTyping 记录发送进度与中断状态。采集时间戳在 Update 中可选，在 FrameTelemetry 中为非可选类型。](/img/blogs/schema-zh.svg)
 
-*图 3　动作更新支持开始、增量、就绪和取消四种操作。下方对比了两种事件中采集时间戳的类型。*
+*图 3　动作增量与来源帧。上方列出操作类型、更新内容和发送进度，下方对比两类事件的采集时间戳。*
 
 执行点击时，还需要将坐标关联到定位目标时的画面。`FrameTelemetry` 和 `Update` 共享采集时间字段 `inputVideoCaptureNTPMilliseconds`。在画面遥测中，该字段为非可选类型。在动作更新中，类型编码带有 [Swift 的可选类型后缀 `Sg`](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst)。
 
@@ -55,9 +55,9 @@ Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频
 
 在 `AppEventQueues.Action` 中，视觉观测 `observation`、指令上下文 `steering` 和停止条件 `stopGate` 位于同一条记录中。以导出文件为例，目标位置和用户意图可以独立变化。
 
-![导出按钮位置发生变化时，原坐标失效。指令改为仅标注位置时，按钮仍在原处，原点击动作失效。](/img/blogs/context-zh.svg)
+![导出按钮移动会使原坐标失效。用户将指令改为仅标注按钮时，目标仍在原处，原点击动作失效。](/img/blogs/context-zh.svg)
 
-*图 4　固定光标位置，分别改变界面布局和任务指令。*
+*图 4　目标移位与指令修订的对照示例。固定光标位置，分别改变界面布局和用户指令，观察原点击是否仍然有效。*
 
 **目标位置校验。** 窗口重新布局可能使导出按钮偏离原坐标。客户端保留近期画面，并通过 `displayGeneration` 区分显示状态。判断操作结果时，采集时间同样重要。一帧画面即使在点击后才编码完成，也可能采集于点击之前。
 
@@ -69,9 +69,9 @@ Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频
 
 Skydive 的 `AVASTiming.Stage` 定义了 12 个计时项。按事件边界拆分这些区间，可以区分模型响应、客户端排队和实际执行分别占用的时间。
 
-![同一次提交中，提交至就绪可以拆分为提交至接收和接收至就绪。画面与动作另有独立计时项。](/img/blogs/timing-zh.svg)
+![接收事件将提交至就绪划分为两个区间。图中另列画面、动作、输入、视频与词元的计时字段，以及语音至首帧和首个动作的会话指标。](/img/blogs/timing-zh.svg)
 
-*图 5　计时区间示意。以接收事件为分界，可以将提交至就绪的总时长拆成两个子区间。*
+*图 5　Skydive 的 12 个阶段计时项与两项会话指标。上方括号表示区间的包含关系，线段长度不代表实测耗时。*
 
 例如，同一次提交采用相同的时钟和事件边界时，`submitToReady` 已经包含 `submitToAccepted` 和 `acceptedToReady`。三者相加会重复计时。动作就绪后，`readyToStart` 和 `execution` 还分别记录等待执行与执行本身的耗时。
 
