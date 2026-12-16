@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="zh-Hans">
-<title id="title">从客户端静态证据推断 Skydive 的并行通路</title>
-<desc id="desc">macOS 客户端可以在接收动作更新时发送语音和屏幕画面。客户端执行动作后重新观察屏幕。远端内部不可见。图示依据静态分析推断。</desc>
+<title id="title">Skydive 客户端并行数据流示意图</title>
+<desc id="desc">静态元数据表明，macOS 客户端可能在发送语音与屏幕画面的同时接收动作更新。后续采集的画面可反映本地操作的结果。客户端分析无法确定远端模型的内部架构。</desc>
 <defs>
   <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e4ecf7"/>

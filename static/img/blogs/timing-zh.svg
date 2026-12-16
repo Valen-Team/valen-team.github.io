@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="zh-Hans">
-<title id="title">三组计时，哪些区间会重叠？</title>
-<desc id="desc">从名称看，submitToReady 与 submitToAccepted、acceptedToReady 可能重叠。图中另列三项画面与动作计时，以及其余六个观测项。没有测量各项时长和执行顺序。</desc>
+<title id="title">AVASTiming.Stage 计时字段分组与潜在区间重叠</title>
+<desc id="desc">根据字段名推断，submitToReady 可能与 submitToAccepted、acceptedToReady 所指的区间重叠。另两组分别包含三项画面与动作计时、六项其他观测指标。实际时长与事件顺序尚未验证。</desc>
 <rect width="960" height="632" fill="#f8f1e3"/>
 <g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
   <g transform="translate(5 5)"><path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
@@ -26,9 +26,9 @@
     <path d="M128 261L135 292L142 283L150 296L159 290L150 278L162 277Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
     <text x="129" y="331" fill="#22201c" font-size="24" font-weight="700" stroke="none">画面与动作</text>
 
-      <text x="328" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">采集到就绪</text>
+      <text x="328" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">采集至就绪</text>
       <text x="328" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">captureToReady</text>
-      <text x="579" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">就绪到开始</text>
+      <text x="579" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">就绪至开始</text>
       <text x="579" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">readyToStart</text>
       <text x="799" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">动作执行</text>
       <text x="799" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">execution</text>
@@ -43,6 +43,6 @@
       <text x="724" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">词元</text>
       <text x="724" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">betweenTokens</text><text x="724" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">firstToken</text><text x="724" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">sendToFirstToken</text>
     <path d="M551 375L551 510" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
-  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">分组依据字段名推断，未实测时长或事件顺序。</text>
-  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">括号提示可能重叠的区间，实际嵌套关系和可加性尚未验证。</text>
+  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">分组依据字段名称推断，未实测区间时长与事件顺序。</text>
+  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">括号表示可能重叠的区间，实际嵌套关系与可加性尚未验证。</text>
 </g></svg>

@@ -9,6 +9,19 @@
   margin:0 0 28px;color:var(--text-muted);font-size:14px;line-height:1.65;
 }
 .blogs-shell .news-post-body p:has(>img:only-child)+p>em:only-child {font-style:normal;}
+.blogs-shell .news-post-body p:has(>em:only-child):has(+table) {
+  margin:24px 0 10px;font-size:14px;line-height:1.65;color:var(--text-muted);
+}
+.blogs-shell .news-post-body p:has(+table)>em:only-child {font-style:normal;}
+.blogs-shell .news-post-body p:has(>em:only-child)+table {
+  display:table;width:100%;border-block:1.5px solid var(--heading);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.blogs-shell .news-post-body p:has(>em:only-child)+table :is(tr,th,td) {
+  background:transparent;border:0;
+}
+.blogs-shell .news-post-body p:has(>em:only-child)+table th {border-bottom:1px solid var(--border-strong);}
+.blogs-shell .news-post-body p:has(>em:only-child)+table :is(th,td):first-child {text-align:left;}
 .blogs-shell .news-post-header h1 {text-wrap:balance;line-height:1.22;}
 .blogs-shell .news-post-body blockquote {
   margin:1.6em 0;padding:4px 0 4px 20px;border-left:3px solid var(--paper-select);

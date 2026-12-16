@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="en">
-<title id="title">Inferred parallel streams in Skydive</title>
-<desc id="desc">The macOS client can send speech and screen frames as it receives action updates. Local actions change the next screen capture. The remote model is opaque. This schematic is based on static analysis.</desc>
+<title id="title">Inferred parallel data flows in the Skydive client</title>
+<desc id="desc">Static metadata suggests the macOS client can transmit speech and screen frames while receiving action updates. Subsequent frames can reflect the effects of local actions. The analysis does not reveal the remote model architecture.</desc>
 <defs>
   <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e4ecf7"/>

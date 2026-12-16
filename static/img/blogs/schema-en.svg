@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title">
-<title id="title">Operation cases and capture timestamp types</title>
+<title id="title">Update operations and capture timestamp optionality</title>
 <rect width="960" height="520" fill="#f8f1e3"/>
 <g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
 
@@ -8,7 +8,7 @@
   <g transform="translate(264 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="366" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">delta</text>
   <g transform="translate(488 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="590" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">ready</text>
   <g transform="translate(712 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="814" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">cancelled</text>
-<text x="480" y="206" fill="#635e58" font-size="26" font-weight="550" stroke="none">Four alternatives. Order is unknown.</text>
+<text x="480" y="206" fill="#635e58" font-size="26" font-weight="550" stroke="none">The four enum cases do not establish a transition order.</text>
 <path d="M40 236 Q480 234 920 236" fill="none" stroke="#a09889" stroke-width="2"/>
 <text x="480" y="293" fill="#22201c" font-size="30" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">inputVideoCaptureNTPMilliseconds</text>
 <g transform="translate(40 325)"><path d="M13 0 Q440 -1 867 0 Q880 0 880 13 L880 55 Q881 68 867 68 Q440 69 13 68 Q0 68 0 55 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>

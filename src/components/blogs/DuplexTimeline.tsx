@@ -35,7 +35,7 @@ export default function DuplexTimeline() {
   const [sample, select] = useState(0);
   const [event, measure] = useState(1);
   const trace = traces[sample];
-  const modes = zh ? ['长指令', '短指令', '中途改口'] : ['Long', 'Short', 'Correction'];
+  const modes = zh ? ['长指令', '短指令', '指令修订'] : ['Long', 'Short', 'Revision'];
   const metrics = zh ? ['待确认', '实际点击'] : ['Review', 'Click'];
   return <figure className={styles.chart}>
     <div className={styles.controls}>
@@ -50,7 +50,7 @@ export default function DuplexTimeline() {
       <div lang="en" className={styles.phrase}>“{trace.phrase}”</div>
       <div className={styles.row}>
         <span>{zh ? '按钮' : 'Target'}</span>
-        <div className={styles.axis}><span>−{halfRange / 1000} s</span><strong>{zh ? '说完' : 'Speech ends'}</strong><span>+{halfRange / 1000} s</span></div>
+        <div className={styles.axis}><span>−{halfRange / 1000} s</span><strong>{zh ? '语音终点' : 'Speech end'}</strong><span>+{halfRange / 1000} s</span></div>
         <span>ms</span>
       </div>
       {(['vision', 'gemini'] as const).map(route =>
@@ -70,7 +70,7 @@ export default function DuplexTimeline() {
         </div>)}
     </div>
     <figcaption>{zh
-      ? '图 6　Open Skydive 每种条件各选一次回放，由脚本确认。负值表示事件早于最后一包有声数据到达。'
-      : 'Figure 6. One Open Skydive replay per condition with scripted approval. Negative times precede the last voiced packet.'}</figcaption>
+      ? '图 6　Open Skydive 桌面回放的事件时序。每种条件选取一次回放，采用脚本确认。负值表示事件发生在语音终点之前。'
+      : 'Figure 6. Event timing in Open Skydive. Each condition includes one replay with scripted approval. Negative values indicate events before the last voiced packet reached the main process.'}</figcaption>
   </figure>;
 }

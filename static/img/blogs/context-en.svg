@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="656" viewBox="0 0 960 656" role="img" aria-labelledby="title">
-<title id="title">A changed screen and a revised instruction</title>
+<title id="title">Independent changes in target position and task instructions</title>
 <rect width="960" height="656" fill="#f8f1e3"/>
 <g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
 
-  <circle cx="55" cy="50" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="59" fill="#22201c" font-size="26" font-weight="700" stroke="none">A</text><text x="488" y="60" fill="#22201c" font-size="31" font-weight="700" stroke="none">Same request, different screen</text>
+  <circle cx="55" cy="50" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="59" fill="#22201c" font-size="26" font-weight="700" stroke="none">A</text><text x="488" y="60" fill="#22201c" font-size="31" font-weight="700" stroke="none">Fixed instruction, changed target position</text>
   <g transform="translate(65 92)">
   <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
   <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
@@ -21,10 +21,10 @@
   <text x="240" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">Export</text>
   <rect x="18" y="46" width="142" height="53" rx="12" fill="none" stroke="#98431d" stroke-width="3" stroke-dasharray="7 7"/>
   <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <text x="230" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">“Click Export.”</text>
-  <text x="727" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">“Click Export.”</text>
+  <text x="230" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">Run export</text>
+  <text x="727" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">Run export</text>
   <path d="M34 312 Q480 313 926 312" fill="none" stroke="#a09889" stroke-width="2"/>
-  <circle cx="55" cy="363" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="372" fill="#22201c" font-size="26" font-weight="700" stroke="none">B</text><text x="488" y="373" fill="#22201c" font-size="31" font-weight="700" stroke="none">Same screen, revised request</text>
+  <circle cx="55" cy="363" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="372" fill="#22201c" font-size="26" font-weight="700" stroke="none">B</text><text x="488" y="373" fill="#22201c" font-size="31" font-weight="700" stroke="none">Fixed screen content, revised instruction</text>
   <g transform="translate(65 405)">
   <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
   <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
@@ -42,7 +42,7 @@
   <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">Export</text>
 
   <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <text x="230" y="588" fill="#22201c" font-size="28" font-weight="650" stroke="none">“Click Export.”</text>
-  <text x="727" y="588" fill="#98431d" font-size="28" font-weight="650" stroke="none">“Wait. Just highlight it.”</text>
-  <text x="480" y="636" fill="#635e58" font-size="23" font-weight="550" stroke="none">Illustrative cases · Cursor marks the original target</text>
+  <text x="230" y="588" fill="#22201c" font-size="28" font-weight="650" stroke="none">Run export</text>
+  <text x="727" y="588" fill="#98431d" font-size="28" font-weight="650" stroke="none">Highlight target only</text>
+  <text x="480" y="636" fill="#635e58" font-size="23" font-weight="550" stroke="none">Hypothetical scenarios · Cursor marks the initial target position</text>
 </g></svg>

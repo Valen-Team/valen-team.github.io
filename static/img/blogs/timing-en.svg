@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="en">
-<title id="title">Which intervals could overlap across three groups of timings?</title>
-<desc id="desc">The field names suggest submitToReady may overlap with submitToAccepted and acceptedToReady. Screen and action measures are listed separately, as are six other timing fields. No durations or execution sequence were measured.</desc>
+<title id="title">AVASTiming.Stage field groups and potential interval overlap</title>
+<desc id="desc">The field names suggest that submitToReady may overlap with submitToAccepted and acceptedToReady. The diagram also groups three screen and action fields and six additional timing fields. Durations and event order remain unverified.</desc>
 <rect width="960" height="632" fill="#f8f1e3"/>
 <g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
   <g transform="translate(5 5)"><path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
@@ -43,6 +43,6 @@
       <text x="724" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">Tokens</text>
       <text x="724" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">betweenTokens</text><text x="724" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">firstToken</text><text x="724" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">sendToFirstToken</text>
     <path d="M551 375L551 510" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
-  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">Field names suggest these groups. No timing or sequence was measured.</text>
-  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">The brackets suggest overlap. Nesting and additivity remain unverified.</text>
+  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">Grouped by field name. Durations and event order were not measured.</text>
+  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">Braces indicate possible overlap. Nesting and additivity remain unverified.</text>
 </g></svg>
