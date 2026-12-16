@@ -1,0 +1,76 @@
+import React, {useState} from 'react';
+import {useChinese} from '../Content';
+import styles from './DuplexTimeline.module.css';
+
+// Each tuple is [reviewMs, clickMs] from steps in continuous-voice.json at e8ddd24.
+// Each pair of traces is one replay per route. Keep a fixed scale when switching.
+type Step = [review: number, click: number];
+type Trace = {phrase: string; targets: string[]; vision: Step[]; gemini: Step[]};
+const traces: Trace[] = [
+  { // aligned/vision/5 and pipeline/gemini/5
+    phrase: 'Click on the Sunset button then click on the Forest button then click on the Inbox button',
+    targets: ['Sunset', 'Forest', 'Inbox'],
+    vision: [[-1975,-1848], [-371,-248], [536,662]],
+    gemini: [[676,791], [908,1024], [1963,2088]],
+  },
+  { // package/vision/1 and package/gemini/1
+    phrase: 'Click Sunset then click Forest then click Inbox',
+    targets: ['Sunset', 'Forest', 'Inbox'],
+    vision: [[-719,-589], [237,358], [558,672]],
+    gemini: [[601,716], [985,1095], [1360,1495]],
+  },
+  { // aligned/vision/0 and rerun/gemini/0
+    phrase: 'Click Sunset then click Search actually click Help',
+    targets: ['Sunset', 'Help'],
+    vision: [[-726,-606], [557,673]],
+    gemini: [[727,865], [1147,1280]],
+  },
+];
+const halfRange = 2500;
+const fraction = (ms: number) => 50 * ms / halfRange;
+const signed = (ms: number) => `${ms < 0 ? '−' : '+'}${Math.abs(ms)}`;
+
+export default function DuplexTimeline() {
+  const zh = useChinese();
+  const [sample, select] = useState(0);
+  const [event, measure] = useState(1);
+  const trace = traces[sample];
+  const modes = zh ? ['长指令', '短指令', '中途改口'] : ['Long', 'Short', 'Correction'];
+  const metrics = zh ? ['待确认', '实际点击'] : ['Review', 'Click'];
+  return <figure className={styles.chart}>
+    <div className={styles.controls}>
+      <div role="group" aria-label={zh ? '语音指令' : 'Utterance'}>
+        {modes.map((label, i) => <button key={label} type="button" aria-pressed={sample === i} onClick={() => select(i)}>{label}</button>)}
+      </div>
+      <div role="group" aria-label={zh ? '计时终点' : 'Event'}>
+        {metrics.map((label, i) => <button key={label} type="button" aria-pressed={event === i} onClick={() => measure(i)}>{label}</button>)}
+      </div>
+    </div>
+    <div aria-live="polite" aria-atomic="true">
+      <div lang="en" className={styles.phrase}>“{trace.phrase}”</div>
+      <div className={styles.row}>
+        <span>{zh ? '按钮' : 'Target'}</span>
+        <div className={styles.axis}><span>−{halfRange / 1000} s</span><strong>{zh ? '说完' : 'Speech ends'}</strong><span>+{halfRange / 1000} s</span></div>
+        <span>ms</span>
+      </div>
+      {(['vision', 'gemini'] as const).map(route =>
+        <div key={route} className={styles.track}>
+          <strong>{route === 'vision' ? 'DeepSeek Vision' : 'Gemini Live'}</strong>
+          {trace[route].map((step, i) => {
+            const ms = step[event];
+            return <div className={styles.row} key={trace.targets[i]}>
+              <span>{trace.targets[i]}</span>
+              <div className={styles.scale} aria-hidden="true">
+                <i style={{left:`${50 + fraction(Math.min(0, ms))}%`, width:`${fraction(Math.abs(ms))}%`}}/>
+                <b style={{left:`${50 + fraction(ms)}%`}}/>
+              </div>
+              <strong>{signed(ms)}</strong>
+            </div>;
+          })}
+        </div>)}
+    </div>
+    <figcaption>{zh
+      ? '两条路线各回放一次，由脚本确认。负值表示事件发生在最后一包有声数据到达之前。'
+      : 'One replay per route with scripted approval. Negative times fall before the last voiced packet.'}</figcaption>
+  </figure>;
+}

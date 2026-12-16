@@ -1,0 +1,8 @@
+engineering:
+  permalink: /engineering
+  label: 工程实践
+  description: 我们如何设计、实现和测试系统。
+open-skydive:
+  permalink: /open-skydive
+  label: Open Skydive
+  description: 桌面智能体如何听懂语音、看清屏幕和执行操作。

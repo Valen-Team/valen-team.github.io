@@ -3,7 +3,8 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {ChevronRight, Rss} from 'lucide-react';
 import {useChinese} from '../Content';
-import {ModernMark, RollerMark, OpenSkydiveMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
+import {useLocation} from '@docusaurus/router';
+import {isBlogs, ModernMark, RollerMark, OpenSkydiveMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
 import JevalKitLight from '../../design-system/assets/brand/jevalkit-light.svg';
 import JevalKitDark from '../../design-system/assets/brand/jevalkit-dark.svg';
 
@@ -58,7 +59,8 @@ export function PostGrid({posts}: {posts: NewsPost[]}) {
 // A News or Releases listing in the documentation grid: breadcrumb, title and lede, the content, and a rail of tags (products for releases) with counts and the feed.
 export function NewsPage({crumbs, title, lede, activeTag, release, children}: {crumbs: (string | [string, string])[]; title: string; lede?: string; activeTag?: string; release?: boolean; children: ReactNode}) {
   const zh = useChinese();
-  const root = release ? '/release/' : '/news/';
+  const blogs = isBlogs(useLocation().pathname);
+  const root = release ? '/release/' : blogs ? '/blogs/' : '/news/';
   const rss = useBaseUrl(`${root}rss.xml`);
   const tags = new Map<string, Tag & {count: number}>();
   const posts = useNewsPosts(), releases = useReleases();
@@ -66,7 +68,7 @@ export function NewsPage({crumbs, title, lede, activeTag, release, children}: {c
   return <div className="modern-doc-grid">
     <div className="modern-doc-content">
       <div className="modern-doc-toolbar"><nav className="modern-breadcrumbs" aria-label={zh ? '页面路径' : 'Breadcrumbs'}>
-        <Link to={root}>{release ? (zh ? '发布' : 'Releases') : zh ? '动态' : 'News'}</Link>
+        <Link to={root}>{release ? (zh ? '发布' : 'Releases') : blogs ? (zh ? '技术博客' : 'Blogs') : zh ? '动态' : 'News'}</Link>
         {crumbs.map(crumb => <React.Fragment key={String(crumb)}><ChevronRight size={12}/>{typeof crumb === 'string' ? <span>{crumb}</span> : <Link to={crumb[1]}>{crumb[0]}</Link>}</React.Fragment>)}
       </nav></div>
       <header className="theme-doc-markdown"><h1>{title}</h1>{lede && <p className="modern-lede">{lede}</p>}</header>

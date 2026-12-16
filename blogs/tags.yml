@@ -1,0 +1,8 @@
+engineering:
+  permalink: /engineering
+  label: Engineering
+  description: How we build and test our systems.
+open-skydive:
+  permalink: /open-skydive
+  label: Open Skydive
+  description: Voice, vision and control in a desktop agent.

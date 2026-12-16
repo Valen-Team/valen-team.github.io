@@ -1,0 +1,38 @@
+.chart {
+  margin:30px 0; padding:clamp(14px,3vw,28px); color:#22201c; background:#f8f1e3;
+  border:2px solid #22201c; border-radius:16px 14px 17px 12px; box-shadow:3px 4px 0 #22201c;
+  font:500 15px/1.5 'Avenir Next', var(--font-doc); font-variant-numeric:tabular-nums;
+}
+.controls,.controls>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.controls {justify-content:space-between;gap:12px;}
+.controls button {
+  background:white;color:inherit;font-size:14px;line-height:1.5;cursor:pointer;
+  border:1.5px solid #22201c;border-radius:8px;padding:5px 10px;
+}
+.controls button:hover {box-shadow:1px 2px #22201c;}
+.controls button[aria-pressed=true] {background:#edc25e;box-shadow:2px 2px #22201c;font-weight:650;}
+.controls>div+div button[aria-pressed=true] {background:#a6e8d6;}
+.phrase {margin:24px 0;font-weight:650;font-size:1.15em;line-height:1.45;}
+.row {display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;gap:10px;}
+.row>:last-child {text-align:right;}
+.axis {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:13px;}
+.axis span:last-child {text-align:right;}
+.axis strong {color:#943a19;}
+.track {--mark:#8fb0de;position:relative;margin-top:12px;padding-top:12px;border-top:1px solid #d3cec4;}
+.track+.track {--mark:#8fc2a0;}
+.track>strong {display:block;margin-bottom:5px;}
+.scale {position:relative;height:36px;background:linear-gradient(to right,#fff9 50%,transparent 50%);}
+.scale::before,.scale::after,.scale i,.scale b {content:'';position:absolute;top:50%;left:50%;}
+.scale::before {left:0;right:0;border-top:1px solid #d3cec4;}
+.scale::after {top:0;bottom:0;border-left:1.5px dashed #a84a22;}
+.scale i {border-top:3px solid #22201c;transform:translateY(-50%);}
+.scale b {border-radius:50%;width:15px;height:15px;background:var(--mark);border:2px solid #22201c;transform:translate(-50%,-50%);}
+.chart figcaption {font-size:14px;color:#575046;margin-top:20px;}
+@media(max-width:550px){
+  .chart {font-size:13px;}
+  .controls button {font-size:13px;padding-inline:8px;}
+  .row {grid-template-columns:46px minmax(0,1fr) 48px;gap:6px;}
+  .axis {font-size:11px;}
+  .axis strong {max-width:55px;text-align:center;}
+  .scale b {width:11px;height:11px;}
+}

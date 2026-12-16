@@ -16,7 +16,7 @@ import {useLocation} from '@docusaurus/router';
 import type {Props} from '@theme/BlogPostPage';
 import {useChinese} from '../../components/Content';
 import PageActions from '../../components/modern/PageActions';
-import {isRelease, useReleases} from '../../components/modern/shared';
+import {isBlogs, isRelease, useReleases} from '../../components/modern/shared';
 import {PostMeta, ReleaseChips, TagChips} from '../../components/modern/News';
 
 const registryName = (url: string) => url.includes('npmjs.com') ? 'npm' : 'PyPI';
@@ -28,7 +28,9 @@ function Post({children}: {children: ReactNode}) {
   const {metadata, toc, frontMatter} = useBlogPost();
   const releases = useReleases();
   const hasTOC = !frontMatter.hide_table_of_contents && toc.some(item => item.level === 2);
-  const release = isRelease(useLocation().pathname) ? releases.find(r => r.permalink === metadata.permalink) : undefined;
+  const {pathname} = useLocation();
+  const blogs = isBlogs(pathname);
+  const release = isRelease(pathname) ? releases.find(r => r.permalink === metadata.permalink) : undefined;
   const siblings = releases.filter(r => r.product === release?.product);
   const index = siblings.findIndex(r => r.permalink === release?.permalink);
   const [newer, older] = [siblings[index - 1], siblings[index + 1]];
@@ -37,7 +39,7 @@ function Post({children}: {children: ReactNode}) {
   return <div className="modern-doc-grid"><div className="modern-doc-content">
     <div className="modern-doc-toolbar"><nav className="modern-breadcrumbs" aria-label={zh ? '页面路径' : 'Breadcrumbs'}>{release
       ? <><Link to="/release/">{zh ? '发布' : 'Releases'}</Link><ChevronRight size={12}/><Link to={release.tag}>{release.product}</Link><ChevronRight size={12}/><span>{release.version}</span></>
-      : <><Link to="/news/">{zh ? '动态' : 'News'}</Link><ChevronRight size={12}/><span>{metadata.title}</span></>}</nav><PageActions permalink={metadata.permalink}/></div>
+      : <><Link to={blogs ? '/blogs/' : '/news/'}>{blogs ? (zh ? '技术博客' : 'Blogs') : zh ? '动态' : 'News'}</Link><ChevronRight size={12}/><span>{metadata.title}</span></>}</nav><PageActions permalink={metadata.permalink}/></div>
     <article>
       {hasTOC && <TOCCollapsible toc={toc} className="theme-doc-toc-mobile"/>}
       <div className="theme-doc-markdown"><header className="news-post-header"><h1>{metadata.title}</h1>{metadata.description && <p className="modern-lede">{metadata.description}</p>}
