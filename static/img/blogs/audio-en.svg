@@ -51,5 +51,5 @@
     <rect x="794" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
     <text x="584" y="375" fill="#22201c" font-size="24" font-weight="650" stroke="none">240 samples per channel</text>
     <text x="480" y="443" fill="#635e58" font-size="25" font-weight="550" stroke="none">Each block represents 24 samples per channel.</text>
-    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">Packet transmission and inference intervals remain unknown.</text>
+    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">Doubling the sample rate doubles the sample count in 10 ms.</text>
 </g></svg>

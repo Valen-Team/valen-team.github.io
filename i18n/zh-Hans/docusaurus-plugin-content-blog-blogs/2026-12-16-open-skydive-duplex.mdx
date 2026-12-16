@@ -1,7 +1,7 @@
 ---
 slug: open-skydive-duplex
-title: "基于 REA 的 Skydive 全双工流式交互分析"
-description: "我们对 Skydive 的 macOS 客户端进行静态逆向分析，研究音视频传输、增量动作更新与指令修订机制，并在独立实现 Open Skydive 中测量语音输入与桌面动作的时间重叠。"
+title: "Skydive 的全双工流式交互机制"
+description: "我们用 REA 分析 Skydive 的动作队列，并通过 Open Skydive 的桌面实验，研究智能体如何在语音结束前执行第一步，同时保留修订后续步骤的能力。"
 authors: [valen]
 tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-zh.svg
@@ -9,103 +9,81 @@ image: /img/blogs/duplex-zh.svg
 
 import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
-当桌面智能体在语音输入结束前开始执行任务时，界面布局和用户指令都可能在动作生效前发生变化。即使目标控件仍位于原坐标，用户也可能已撤销或修订指令。因此，**执行前需要分别判断视觉观测和用户指令是否仍然有效**。
+在 Open Skydive 的一次桌面回放中，一段合成语音依次指定了三个点击目标。由脚本逐步确认后，测试窗口在语音结束前 **1,848 ms** 收到第一次点击，在语音结束前 **248 ms** 收到第二次点击。
 
-对 Skydive 客户端的静态分析显示，动作队列同时保留了视觉观测、用户指令和中断条件等字段。进一步检查 Swift 类型发现，画面遥测中的采集时间戳为非可选类型，而动作更新允许该值缺失。因此，不能假定每条动作更新都能通过时间戳追溯到来源帧。
+[Skydive](https://openai.com/index/meet-skydive/) 的全双工交互利用了语音指令内部的时间差。用户描述后续步骤时，第一个目标已经明确，系统可以开始定位和执行。操作引起的界面变化随桌面视频返回模型，用户也可以在执行过程中修订指令。
+
+我们用 [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) 逆向分析 Skydive 客户端，并结合 Swift 类型信息追踪动作从接收到执行的路径。**动作队列同时记录视觉观测和用户指令。** 从目标定位到实际点击，界面可能重新布局，用户也可能改变目标。客户端需要分别处理这两类变化。
 
 {/* truncate */}
 
-## 研究范围与分析方法
+## 语音、画面与动作的并行传输
 
-[OpenAI 的技术介绍](https://openai.com/index/meet-skydive/)指出，Skydive 在执行动作期间持续接收桌面视频，语音以音频词元流输入模型，首个动作可以在用户完成指令描述前启动。本文将**全双工流式交互**限定为音视频输入与动作处理在时间上的并行，不涉及语音采集与语音合成能否同时进行。
+Skydive 将语音以音频词元流送入模型，同时持续传输桌面视频。客户端的 `LocalPeer` 分别持有音频和视频发送器，`TransceiverPeer` 管理音频队列和事件解码。模型返回动作更新，客户端执行操作，后续屏幕帧再将操作结果反馈给模型。
 
-分析样本为 ChatGPT 26.1212.21740 随附的 Skydive 26.1213.1002518，平台为 macOS arm64。我们使用 [REA 7.1.0](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) 检查 Mach-O 依赖与 Objective-C 运行时元数据，并对选定的 Swift 符号进行解码。原生分派元数据查询返回了 2,436 个实例变量，未直接返回 Swift 声明。为核实字段与枚举的类型信息，我们独立检查了 2,204 条 Swift 描述符记录，并使用 LLVM 工具复核局部常量。
+![语音和屏幕帧从客户端传向模型，动作更新返回客户端，操作结果进入后续屏幕帧。](/img/blogs/duplex-zh.svg)
 
-[证据索引](pathname:///blogs/open-skydive-duplex/research-evidence.json)收录了样本的 SHA-256、四项 REA 记录编号、关键字段和诊断文本摘要。分析仅覆盖上述版本的客户端。内置诊断文本反映程序考虑的处理分支，无法确定实际触发频率。本文未采集官方客户端的会话流量或服务端运行数据。
+*图 1　全双工交互中的数据流。执行期间，新的语音和画面仍可进入模型。*
 
-## 音视频传输与调度
+为缩短首次交互的等待时间，客户端支持预留 WebRTC 连接。`WebRTCReservation` 保存预留状态，`ReservedOffer` 记录有效期。复用预留应答可以提前完成部分连接协商。若预留通道建立失败，客户端会重新发起协商。
 
-客户端依赖 `LiveKitWebRTC` 和 `ScreenCaptureKit`。`LocalPeer` 分别持有音频发送器 `audioSender` 和视频发送器 `videoSender`，并包含 `capturer`、`peerConnection` 和 `dataChannel`。`TransceiverPeer` 则包含音频队列与事件解码器。这组结构与媒体持续上行、动作增量返回的交互模式一致。
+音视频各有独立的调度节奏。视频侧的 `ModelVideoCadence` 记录帧间隔、允许提前的时间和下一次提交时间。当采集速度超过模型队列的接收速度时，视频帧开始积压。即使采集帧率很高，模型也可能依据较早的画面定位目标。因此，执行器还需要关注**从画面采集到动作执行的时间差**。
 
-![客户端分别发送语音和屏幕帧，接收动作更新。桌面操作改变后续采集的画面。](/img/blogs/duplex-zh.svg)
+音频侧有两处 10 ms 的配置。`DirectAudioDevice` 的输入缓冲对应 48 kHz 采样率，`ScreenAudioEncoding` 的初始化参数则为 24 kHz。同样的时间窗，前者每声道容纳 480 个样本，后者容纳 240 个。
 
-*图 1　根据客户端元数据与公开描述推断的信息流。箭头表示逻辑方向，动作更新的实际传输通道与服务端调度策略尚未验证。*
+![两种采样率下，10 ms 时间窗分别对应每声道 480 和 240 个样本。](/img/blogs/audio-zh.svg)
 
-**连接预留。** `WebRTCReservation` 包含 `slot` 和 `preparing`，`ReservedOffer` 包含 `expires`。诊断文本分别描述了复用预留应答和通道建立失败后重新协商的路径。预留机制有可能将部分协商开销移至语音输入开始之前。评估其对首个动作延迟的贡献，还需测量预留命中率和建立连接的实际耗时。
+*图 2　输入缓冲与编码配置中的 10 ms 时间窗。采样率减半时，每个时间窗内的样本数也减半。*
 
-**音频时间尺度。** `DirectAudioDevice` 的输入接口返回 48 kHz 采样率和 0.01 s 缓冲时长。`ScreenAudioEncoding` 初始化代码中另有 24 kHz 和 10 ms 两个常量。按采样率与时长的乘积计算，同为 10 ms 的时间窗，分别对应每声道 480 和 240 个样本。
+采样率决定单位时间内的样本数。编码器将样本组织成帧，传输层还可以把[多个 Opus 帧封装到一个 RTP 包中](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2)。分析流式延迟时，需要分别计算设备缓冲、编码和发包的等待时间。
 
-![设备输入缓冲与编码初始化参数分别对应每声道 480 和 240 个样本。](/img/blogs/audio-zh.svg)
+## 动作更新与来源帧
 
-*图 2　两组音频参数的独立换算。时间窗等长，采样率不同。图中未假定两者之间存在特定的重采样路径。*
+模型生成文本的同时，客户端可以将已有内容逐段写入目标应用。若用户中途修订指令，执行器需要知道哪些内容已经发出，哪些还在队列中。
 
-设备缓冲、编码帧长和网络发包间隔是三个不同的量。[RFC 7587 第 4.2 节](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2)允许将多个 Opus 帧封装在同一个 RTP 包中。因此，客户端中的 10 ms 常量不足以确定网络发包频率或模型推理周期。
+`SkydiveAppEvent.Update` 用 `id` 标识动作，支持预览和内容追加。`LiveTyping` 用 `sentBytes` 记录已发送的字节数，用 `interrupted` 记录中断状态。两组字段分别描述动作内容和执行进度。
 
-**视频调度。** `ModelVideoCadence` 包含 `interval`、`earlyAllowance` 和 `nextTime`，配置中另有帧率上限 `fpsCap`。客户端的诊断文本描述了视频输入超出模型队列接收能力的情况。估计模型实际接收的帧率，需要分别观测画面采集、提交与接收事件。
+![动作更新支持四种操作。画面遥测和动作更新对同一采集时间戳采用不同的 Swift 类型。](/img/blogs/schema-zh.svg)
 
-## 增量动作与来源帧关联
+*图 3　动作更新支持开始、增量、就绪和取消四种操作。下方对比了两种事件中采集时间戳的类型。*
 
-`SkydiveAppEvent.Update` 通过 `id` 和 `command` 描述动作，并包含 `preview`、`append`、`inkPreview` 与 `points` 等字段。文本输入结构 `LiveTyping` 还记录了已发送字节数 `sentBytes` 和中断状态 `interrupted`。这些字段表明，客户端的数据结构能够同时表示增量内容与部分执行进度。
+执行点击时，还需要将坐标关联到定位目标时的画面。`FrameTelemetry` 和 `Update` 共享采集时间字段 `inputVideoCaptureNTPMilliseconds`。在画面遥测中，该字段为非可选类型。在动作更新中，类型编码带有 [Swift 的可选类型后缀 `Sg`](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst)。
 
-![动作更新的四种操作类型，以及画面遥测与动作更新中采集时间戳的类型差异。](/img/blogs/schema-zh.svg)
+时间戳的选择直接影响对画面时效性的判断。假设客户端在采集画面 300 ms 后收到点击指令。如果从指令到达时才开始计时，就会漏掉目标可能发生位移的这 300 ms。
 
-*图 3　动作更新的操作类型与采集时间戳的可选性。四个枚举成员并列展示，排列顺序不表示运行时的状态转换。*
+## 动作执行前的两项检查
 
-`Update.Operation` 包含 `begin`、`delta`、`ready` 和 `cancelled`。枚举声明定义了可表示的操作集合，无法确定每个动作是否都经历 `delta`，或 `ready` 与操作系统实际接收输入之间的时间关系。
+在 `AppEventQueues.Action` 中，视觉观测 `observation`、指令上下文 `steering` 和停止条件 `stopGate` 位于同一条记录中。以导出文件为例，目标位置和用户意图可以独立变化。
 
-来源帧关联的关键字段是 `inputVideoCaptureNTPMilliseconds`。在 `FrameTelemetry` 中，该字段为非可选类型。在 `Update` 中，其类型编码带有 [Swift 可选类型后缀 `Sg`](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst)。
+![导出按钮位置发生变化时，原坐标失效。指令改为仅标注位置时，按钮仍在原处，原点击动作失效。](/img/blogs/context-zh.svg)
 
-**动作更新允许缺少采集时间戳。** 当该值存在时，客户端可以利用采集时间关联来源画面。仅凭内存类型，无法确定网络报文中的字段是否必填、缺失比例以及缺失时的处理策略。
+*图 4　固定光标位置，分别改变界面布局和任务指令。*
 
-## 视觉上下文与指令版本
+**目标位置校验。** 窗口重新布局可能使导出按钮偏离原坐标。客户端保留近期画面，并通过 `displayGeneration` 区分显示状态。判断操作结果时，采集时间同样重要。一帧画面即使在点击后才编码完成，也可能采集于点击之前。
 
-`AppEventQueues.Action` 将动作更新 `update`、接收时间 `receivedAt`、显示信息 `display`、视觉观测 `observation`、指令上下文 `steering` 和停止条件 `stopGate` 关联到同一条队列记录。图 4 分别展示了两类变化对动作有效性的影响。
+**指令版本校验。** 用户将任务从执行导出改为仅标注按钮位置时，屏幕像素可以完全相同。会话和回复进度中都记录了 `steeringRevision`，使客户端能够将返回的动作与当前指令版本进行比对。
 
-![场景 A 保持指令不变，导出按钮发生位移。场景 B 保持画面不变，任务由执行导出修订为仅标注位置。](/img/blogs/context-zh.svg)
+中断的效果取决于执行进度。清空音频缓冲可以丢弃待发语音，取消排队动作可以阻止后续点击。一旦应用已经执行导出，撤销就需要应用本身的支持。
 
-*图 4　动作失效的两种假设场景。两组均固定光标坐标，分别改变目标位置和用户指令。*
+## 从动作就绪到窗口收到点击
 
-**目标位置变化。** 界面重新布局后，原坐标可能已偏离目标控件。客户端会话保留 `latestCapture`、`recentPictures` 和 `frameSubmissionFence`，屏幕帧包含 `displayGeneration`。这些字段可用于区分不同时间或显示状态下的观测。评估动作结果时还需区分采集时间与编码完成时间。若一帧在点击前开始采集，仅凭其编码在点击后完成，无法确认该帧已包含点击结果。
+Skydive 的 `AVASTiming.Stage` 定义了 12 个计时项。按事件边界拆分这些区间，可以区分模型响应、客户端排队和实际执行分别占用的时间。
 
-**用户指令修订。** 当任务从执行导出变更为仅标注位置时，屏幕像素可以完全相同。`SkydiveAppSession` 包含 `steeringRevision`、`taskRevision` 和 `stateEpoch`。`ReplyProgress` 同样包含 `steeringRevision`，并记录 `isCurrentSubmission`。这些字段提供了将回复与当前请求进行比对的依据，具体版本更新规则仍待验证。
+![同一次提交中，提交至就绪可以拆分为提交至接收和接收至就绪。画面与动作另有独立计时项。](/img/blogs/timing-zh.svg)
 
-中断还涉及不同阶段的状态管理。`TransceiverAudioSubmission` 包含 `steering`、`active` 和 `updates`，`DesktopAudio` 则区分 `pendingAudioClear` 与 `audioCleared`。内置诊断文本提及指令修订触发中断、丢弃过期输入，以及既有动作可能已经生效。清除待发音频和取消排队动作分别作用于输入缓冲区和执行队列，两者均不能保证撤销已提交至目标应用的操作。
+*图 5　计时区间示意。以接收事件为分界，可以将提交至就绪的总时长拆成两个子区间。*
 
-## 延迟分解与观测指标
+例如，同一次提交采用相同的时钟和事件边界时，`submitToReady` 已经包含 `submitToAccepted` 和 `acceptedToReady`。三者相加会重复计时。动作就绪后，`readyToStart` 和 `execution` 还分别记录等待执行与执行本身的耗时。
 
-`AVASTiming.Stage` 定义了 12 个计时项。其中部分区间可能共享起止事件。若直接累加各项时长，端到端延迟可能被高估。
+以目标窗口收到点击为终点，降低首步延迟有两条路径。一条是缩短检测语音结束所需的时间，另一条是允许首个动作在语音结束前执行。我们在 [Open Skydive](/open-skydive/) 中分别测量了两者的效果。
 
-![提交至就绪区间可能包含提交至接收和接收至就绪两个子区间，其他计时项按画面、动作、输入及词元分组。](/img/blogs/timing-zh.svg)
+## Open Skydive 的两组实验
 
-*图 5　按字段语义对 12 个计时项分组。括号表示可能的区间包含关系，图形长度不代表实测时长。*
+### 音频分块对端点检测的影响
 
-以同一次提交为例，若三个指标使用相同的时钟，且两个子区间以同一接收事件为分界，`submitToReady` 就等于 `submitToAccepted` 与 `acceptedToReady` 之和。另有 `captureToReady`、`readyToStart` 和 `execution` 分别描述动作就绪前、就绪后至开始执行、执行期间的计时范围。
+在离线实验中，我们将 16 kHz 合成音频的有声段长度从 1,000 ms 逐毫秒增加到 1,039 ms，测量从有声段结束到本地端点回调的时间。快速模式要求连续静音 400 ms，普通模式要求 500 ms。
 
-为独立衡量语音输入与桌面动作的重叠，我们选择目标窗口收到点击的时刻作为外部观测点。在同一主机时钟下，定义点击的相对时间为 **Δt = t<sub>click</sub> − t<sub>voice</sub>**。其中，t<sub>voice</sub> 表示主进程收到最后一个有声 PCM 包的时刻，t<sub>click</sub> 表示测试窗口收到点击事件的时刻。
-
-当 Δt 为负时，点击早于所定义的语音终点。该指标只描述两个可观测事件的先后关系，无法定位模型作出决策的时刻。
-
-## Open Skydive 的独立实验
-
-### 桌面动作回放
-
-我们从 [Open Skydive 固定版本](https://github.com/Valen-Team/open-skydive/tree/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3)的[实验记录](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/benchmarks/continuous-voice.json)中选取长指令、短指令和指令修订三组输入，每组在两条处理路径上各选取一次回放，共 6 条记录、16 次点击。实验用于检验独立实现中的时间重叠，结果不适用于估计官方 Skydive 的性能。
-
-[测试环境](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/testing.md#continuous-voice-on-a-private-x11-desktop)为分辨率 1440 × 900 的隔离 Linux X11 桌面，测试窗口包含六个大尺寸按钮。每段合成英语录音以 5.8 s 的静音开始，为加载和目标预定位预留时间。两条路径均调用真实模型。脚本逐步核验目标位置与执行顺序，最后一步须等待语音端点检测完成。计时包含脚本确认开销，不含人工反应时间。
-
-[测量程序](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/tools/benchmark-voice-desktop.mjs#L212-L227)将均方根振幅不低于 0.01 的 PCM 包标记为有声包。图 6 分别记录有效点击请求进入待确认状态和目标窗口接收点击事件的相对时间。
-
-<DuplexTimeline/>
-
-**长指令。** 在本地语音识别与 DeepSeek Vision 组合的回放中，针对首个目标 Sunset 的点击请求于 −1,975 ms 进入待确认状态，目标窗口于 −1,848 ms 收到点击。两者相差 127 ms，包含脚本确认与点击派发。Forest 和 Inbox 的点击分别发生在 −248 ms 和 +662 ms。Gemini Live 路径的首次点击发生在 +791 ms。两条记录均采用持续输入，但只有前者出现了语音结束前的点击。每种条件仅选取一次回放，无法据此推断两条路径的整体性能差异。
-
-**指令修订。** 两次回放的初始目标序列均为 Sunset、Search，随后将第二个目标修订为 Help。测试窗口在两次回放中均只收到 Sunset 和 Help 的点击。根据 [Open Skydive 的语音控制逻辑](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/voice-flow.mjs#L166-L235)，启用提前执行后，受支持的指令前缀需保持稳定至少 140 ms，并出现分隔词与可识别的后续指令，才具备提前提交确认的条件。该阈值仅适用于此版本的 Open Skydive。
-
-### 音频分块与端点检测
-
-为分离音频分块与静音阈值对端点检测的影响，我们通过内存模拟连接输入 16 kHz 单声道合成信号，将有声段的结束时间设为 1,000 至 1,039 ms 之间的每个整数毫秒值。表 1 报告了各配置在这 40 个终点位置上的均值。所有时长均基于合成音频时间轴，实验不包含网络传输或模型推理。
-
-*表 1　从有声段结束至本地端点回调的平均等待时间，单位为 ms。*
+*表 1　每组覆盖 40 个有声段结束位置。块长与平均等待时间的单位均为 ms。*
 
 | 音频块长 | 快速模式 | 普通模式 |
 | ---: | ---: | ---: |
@@ -113,12 +91,28 @@ import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 | 20 | 409.5 | 509.5 |
 | 40 | 419.5 | 539.5 |
 
-两种模式下，块长从 20 ms 降至 10 ms 均使平均等待时间缩短 5 ms。快速模式仍需满足 400 ms 的静音阈值。另一个实验固定块长为 20 ms，在两个有声段之间插入 440 ms 静音。快速模式触发两次端点回调，普通模式触发一次。结果表明，块长影响检测的时间粒度，静音阈值则影响同一段输入的切分结果。
+块长从 20 ms 减至 10 ms，两种模式的平均等待时间都缩短了 **5 ms**。原因在于检测器按整块累计静音。普通模式下，12 个 40 ms 的静音块共计 480 ms，达到 500 ms 阈值需要等到第 13 块结束，即 520 ms。再计入有声段结束到首个完整静音块开始之间的平均 19.5 ms，就得到表中的 539.5 ms。
 
-[离线实验脚本](pathname:///blogs/open-skydive-duplex/probe-voice-boundaries.mjs)与[完整输出](pathname:///blogs/open-skydive-duplex/voice-boundaries.json)可用于复核表 1。复现命令为 `node probe-voice-boundaries.mjs /path/to/open-skydive`，其中路径指向已安装依赖的固定版本。
+缩短音频块提高了端点检测的时间精度，但执行器仍需等待静音。要在用户说话期间启动第一步，系统需要识别语音中已经完整的指令。
 
-## 结论与局限
+### 指令分步执行与首个点击
 
-Skydive 客户端为持续媒体输入、增量动作更新与指令修订提供了相应的数据结构。动作队列同时保留视觉观测与指令上下文，支持分别评估目标位置和用户意图的有效性。静态证据尚不足以确定运行时采用的检查顺序、服务端调度策略或中断生效的时间边界。
+Open Skydive 的[语音控制器](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/voice-flow.mjs#L166-L235)按分句识别可提前执行的动作。例如，识别到“然后点击”时，控制器已经获得分隔词和下一步的动作类型。若前一条指令已稳定至少 140 ms 且属于支持的操作，就可以提前提交确认。最后一步仍等待语音端点，给用户保留修订目标的时间。
 
-后续实验可在无副作用的测试窗口中固定语音前缀，独立改变目标位移时间与指令修订时间，以目标和指令均不变的条件作为基线。每种条件重复回放，记录预览、修订和点击事件，并以全部试次为分母计算原动作的执行比例。该设计可量化指令修订时点与原动作执行概率之间的关系。
+我们用同一主机时钟记录最后一个[有声 PCM 包](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/tools/benchmark-voice-desktop.mjs#L212-L227)到达主进程的时刻 t<sub>voice</sub> 和目标窗口收到点击的时刻 t<sub>click</sub>。定义 **Δt = t<sub>click</sub> − t<sub>voice</sub>**。负值表示点击发生在语音结束之前。
+
+<DuplexTimeline/>
+
+长指令依次指定 Sunset、Forest 和 Inbox 三个目标。在本地语音识别与 DeepSeek Vision 组合的回放中，首个点击请求在语音结束前 1,975 ms 进入待确认状态。脚本确认和点击派发共用 127 ms，因此窗口提前 **1,848 ms** 收到第一次点击。第二次点击仍提前 248 ms，第三次发生在语音结束后 662 ms。
+
+同一条长指令在 Gemini Live 路径上的首次点击发生在语音结束后 791 ms。这条路径要求先收到服务端的正式转写，才能将动作提交确认。在该次[回放记录](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/performance.md#continuous-execution)中，正式转写在端点检测完成后才返回。
+
+指令修订实验将第二个目标从 Search 改为 Help，第一步的目标 Sunset 保持不变。两组回放中，Sunset 和 Help 各收到一次点击，Search 的点击次数为零。控制器保留了第一步，只替换尚未发出的第二步。
+
+目标位置的校验发生在更晚的阶段。Open Skydive 在收到确认后[清除定位标记并重新采集画面](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/performance.md#continuous-execution)。如果目标已移动或消失，执行器会停止这次点击。
+
+**全双工交互把执行决策细化到单个动作。** 从第一步的目标明确到整句语音结束，这段时间可以用于定位、预览和确认。后续步骤仍可修订，执行器在派发输入前再依据最新画面校验目标。
+
+---
+
+**研究资料**　[Skydive 静态分析索引](pathname:///blogs/open-skydive-duplex/research-evidence.json) · [桌面回放数据](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/benchmarks/continuous-voice.json) · [测试方法](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/testing.md#continuous-voice-on-a-private-x11-desktop) · [端点检测脚本](pathname:///blogs/open-skydive-duplex/probe-voice-boundaries.mjs) · [实验输出](pathname:///blogs/open-skydive-duplex/voice-boundaries.json)

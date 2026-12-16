@@ -53,7 +53,7 @@ function client(t) {
   return `
   ${group('translate(5 5)',path(outline,ink))}
   ${path(outline,white)}
-  ${label(177,73,t('macOS client','macOS 客户端'),32,700)}
+  ${label(177,73,t('Skydive client','Skydive 客户端'),32,700)}
   ${path('M52 88Q181 87 302 88','none',2.5,'#cfc9bc')}
   ${mic()}
   ${desktop()}
@@ -70,8 +70,8 @@ function remote(t) {
   ${group('translate(4 5)',path(silhouette,ink))}
   ${path(silhouette,white)}
   ${[799,822,845].map(x=>dot(x,247,5.5,ink,0)).join('')}
-  ${label(824,t(374,396),t('Internals','内部不可见'),26,550,subtle)}
-  ${t(label(824,416,'unobserved',26,550,subtle),'')}`;
+  ${label(824,t(374,396),t('Multimodal','多模态推理'),26,550,subtle)}
+  ${t(label(824,416,'inference',26,550,subtle),'')}`;
 }
 
 // A common arrow shape keeps the three paths comparable without implying rates.
@@ -86,8 +86,8 @@ function lane(y,caption,field,fill,back=false) {
 function draw(zh) {
   const t = (en,cn)=>zh?cn:en;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="${t('en','zh-Hans')}">
-<title id="title">${t('Inferred parallel data flows in the Skydive client','Skydive 客户端并行数据流示意图')}</title>
-<desc id="desc">${t('Static metadata suggests the macOS client can transmit speech and screen frames while receiving action updates. Subsequent frames can reflect the effects of local actions. The analysis does not reveal the remote model architecture.','静态元数据表明，macOS 客户端可能在发送语音与屏幕画面的同时接收动作更新。后续采集的画面可反映本地操作的结果。客户端分析无法确定远端模型的内部架构。')}</desc>
+<title id="title">${t('Parallel data flows in Skydive, schematic','Skydive 客户端并行数据流示意图')}</title>
+<desc id="desc">${t('The diagram shows how the Skydive client could send speech and screen frames while receiving action updates. Later frames can show the effects of local actions.','图示语音和屏幕画面上行、动作更新下行的并行通路。客户端执行动作后，后续采集的画面可反映操作结果。')}</desc>
 <defs>
   <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e4ecf7"/>
@@ -101,7 +101,7 @@ function draw(zh) {
   ${lane(267,t('Screen frames','屏幕画面'), 'videoSender',blue)}
   ${lane(391,t('Action updates','动作更新'), 'Update',green,true)}
   ${remote(t)}
-  ${label(480,517,t('Inferred from static client metadata · No traffic captured','依据客户端静态元数据推断 · 未采集网络流量'),24,550,subtle)}
+  ${label(480,517,t('Schematic · Later screen frames can show the effects of local actions.','并行通路示意 · 后续画面可反映本地操作的结果'),24,550,subtle)}
 </g></svg>`;
 }
 
@@ -141,7 +141,7 @@ function audio(t) {
     ${row(75,'DirectAudioDevice',t('Input buffer','输入缓冲'),c.device_input_hz,1000*c.device_input_buffer_seconds,gold)}
     ${row(243,'ScreenAudioEncoding',t('Encoder setup','编码初始化'),c.encoding_initialization_hz,c.encoding_initialization_ms,blue)}
     ${label(480,443,t('Each block represents 24 samples per channel.','每格代表每声道 24 个样本。'),25,550,subtle)}
-    ${label(480,481,t('Packet transmission and inference intervals remain unknown.','网络发包间隔与模型推理周期尚未确定。'),26,650)}`);
+    ${label(480,481,t('Doubling the sample rate doubles the sample count in 10 ms.','窗口时长相同，采样率翻倍，每声道样本数也翻倍。'),26,650)}`);
 }
 
 // Type metadata establishes membership, not transition order.
@@ -159,7 +159,7 @@ ${label(675,y+44,nullable?t('Optional   ·   Sg','可选类型   ·   Sg'):t('No
   return plate(520,t('Update operations and capture timestamp optionality','动作更新枚举与画面采集时间戳的可选性'),`
 ${label(480,55,'Update.Operation',33,700,ink,true)}
 ${operations.map((op,i)=>panel(40+224*i,82,204,72,sky,4)+label(142+224*i,128,op,28,600,ink,true)).join('\n  ')}
-${label(480,206,t('The four enum cases do not establish a transition order.','四个枚举值无法确定操作的转换顺序。'),26,550,subtle)}
+${label(480,206,t('Update.op distinguishes incremental changes from cancellations.','Update.op 用 delta 表示增量更新，用 cancelled 表示取消。'),26,550,subtle)}
 ${path('M40 236 Q480 234 920 236','none',2,'#a09889')}
 ${label(480,293,field,30,600,ink,true)}
 ${typeRow(325,'FrameTelemetry')}
@@ -179,21 +179,21 @@ function context(t) {
   ${cursor(138,87)}`);
   const arrow=y=>group(`translate(434 ${y})`,path('M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z',blue,2.5));
   const title=(y,k,s)=>dot(55,y-10,21,gold,2.5)+label(55,y-1,k,26,700)+label(488,y,s,31,700);
-  return plate(656,t('Independent changes in target position and task instructions','目标位置与任务指令独立变化的两种假设场景'),`
-  ${title(60,'A',t('Fixed instruction, changed target position','任务指令不变，目标位置变化'))}
+  return plate(656,t('Target movement and instruction revision','目标移位与指令修订示意图'),`
+  ${title(60,'A',t('Target moves, instruction unchanged','目标移位，指令不变'))}
   ${screen(65,92)}
   ${arrow(152)}
   ${screen(562,92,true)}
   ${label(230,275,t('Run export','执行导出'),28)}
   ${label(727,275,t('Run export','执行导出'),28)}
   ${path('M34 312 Q480 313 926 312','none',2,'#a09889')}
-  ${title(373,'B',t('Fixed screen content, revised instruction','屏幕内容不变，任务指令修订'))}
+  ${title(373,'B',t('Instruction changes, screen unchanged','指令修订，画面不变'))}
   ${screen(65,405)}
   ${arrow(465)}
   ${screen(562,405)}
   ${label(230,588,t('Run export','执行导出'),28)}
   ${label(727,588,t('Highlight target only','仅标注位置'),28,650,'#98431d')}
-  ${label(480,636,t('Hypothetical scenarios · Cursor marks the initial target position','假设场景 · 光标标示目标的初始位置'),23,550,subtle)}`);
+  ${label(480,636,t('The dashed outline marks the original button position under the cursor.','光标坐标固定，虚线框标示按钮原位置。'),23,550,subtle)}`);
 }
 
 const rule='#c9c5bc';
@@ -249,8 +249,8 @@ function other(t) {
 function timing(zh) {
   const t=(en,cn)=>zh?cn:en;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="${t('en','zh-Hans')}">
-<title id="title">${t('AVASTiming.Stage field groups and potential interval overlap','AVASTiming.Stage 计时字段分组与潜在区间重叠')}</title>
-<desc id="desc">${t('The field names suggest that submitToReady may overlap with submitToAccepted and acceptedToReady. The diagram also groups three screen and action fields and six additional timing fields. Durations and event order remain unverified.','根据字段名推断，submitToReady 可能与 submitToAccepted、acceptedToReady 所指的区间重叠。另两组分别包含三项画面与动作计时、六项其他观测指标。实际时长与事件顺序尚未验证。')}</desc>
+<title id="title">${t('Event boundaries and potential overlap in AVASTiming.Stage','AVASTiming.Stage 事件边界与计时区间重叠示意图')}</title>
+<desc id="desc">${t('The braces show how submitToReady could overlap with submitToAccepted and acceptedToReady. Adding all three intervals could count the same time twice.','括号示意 submitToReady 与 submitToAccepted、acceptedToReady 可能重叠的区间。直接累加这三项计时可能重复计算同一段时长。')}</desc>
 <rect width="960" height="632" fill="${paper}"/>
 <g stroke="${ink}" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
   <g transform="translate(5 5)">${path(timingPanel,ink)}</g>
@@ -259,8 +259,8 @@ function timing(zh) {
   ${submission(t)}
   ${frame(t)}
   ${other(t)}
-  ${label(480,578,t('Grouped by field name. Durations and event order were not measured.','分组依据字段名称推断，未实测区间时长与事件顺序。'),23,550,subtle)}
-  ${label(480,610,t('Braces indicate possible overlap. Nesting and additivity remain unverified.','括号表示可能重叠的区间，实际嵌套关系与可加性尚未验证。'),23,550,subtle)}
+  ${label(480,578,t('Schematic · Braces group intervals by the events in each field name.','区间划分示意 · 括号按字段名中的起止事件标示计时范围。'),23,550,subtle)}
+  ${label(480,610,t('Adding all three submission intervals could count the same time twice.','直接累加提交至就绪的三项计时，可能重复计算同一段时长。'),23,550,subtle)}
 </g></svg>`;
 }
 

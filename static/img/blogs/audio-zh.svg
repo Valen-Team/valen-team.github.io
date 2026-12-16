@@ -51,5 +51,5 @@
     <rect x="794" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
     <text x="584" y="375" fill="#22201c" font-size="24" font-weight="650" stroke="none">每声道 240 个样本</text>
     <text x="480" y="443" fill="#635e58" font-size="25" font-weight="550" stroke="none">每格代表每声道 24 个样本。</text>
-    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">网络发包间隔与模型推理周期尚未确定。</text>
+    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">窗口时长相同，采样率翻倍，每声道样本数也翻倍。</text>
 </g></svg>

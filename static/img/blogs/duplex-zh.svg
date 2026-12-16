@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="zh-Hans">
 <title id="title">Skydive 客户端并行数据流示意图</title>
-<desc id="desc">静态元数据表明，macOS 客户端可能在发送语音与屏幕画面的同时接收动作更新。后续采集的画面可反映本地操作的结果。客户端分析无法确定远端模型的内部架构。</desc>
+<desc id="desc">图示语音和屏幕画面上行、动作更新下行的并行通路。客户端执行动作后，后续采集的画面可反映操作结果。</desc>
 <defs>
   <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e4ecf7"/>
@@ -12,7 +12,7 @@
 
   <g transform="translate(5 5)"><path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
   <path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">macOS 客户端</text>
+  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">Skydive 客户端</text>
   <path d="M52 88Q181 87 302 88" fill="none" stroke="#cfc9bc" stroke-width="2.5"/>
 
   <path d="M82 125C82 99 116 100 116 126L116 147C115 170 82 170 82 147Z" fill="#edc25e" stroke="#22201c" stroke-width="3.5"/>
@@ -56,7 +56,7 @@
   <g transform="translate(4 5)"><path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
   <path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
   <circle cx="799" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="822" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="845" cy="247" r="5.5" fill="#22201c" stroke-width="0"/>
-  <text x="824" y="396" fill="#635e58" font-size="26" font-weight="550" stroke="none">内部不可见</text>
+  <text x="824" y="396" fill="#635e58" font-size="26" font-weight="550" stroke="none">多模态推理</text>
 
-  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">依据客户端静态元数据推断 · 未采集网络流量</text>
+  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">并行通路示意 · 后续画面可反映本地操作的结果</text>
 </g></svg>

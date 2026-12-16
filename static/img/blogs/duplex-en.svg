@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="en">
-<title id="title">Inferred parallel data flows in the Skydive client</title>
-<desc id="desc">Static metadata suggests the macOS client can transmit speech and screen frames while receiving action updates. Subsequent frames can reflect the effects of local actions. The analysis does not reveal the remote model architecture.</desc>
+<title id="title">Parallel data flows in Skydive, schematic</title>
+<desc id="desc">The diagram shows how the Skydive client could send speech and screen frames while receiving action updates. Later frames can show the effects of local actions.</desc>
 <defs>
   <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
     <rect width="14" height="14" fill="#e4ecf7"/>
@@ -12,7 +12,7 @@
 
   <g transform="translate(5 5)"><path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
   <path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">macOS client</text>
+  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">Skydive client</text>
   <path d="M52 88Q181 87 302 88" fill="none" stroke="#cfc9bc" stroke-width="2.5"/>
 
   <path d="M82 125C82 99 116 100 116 126L116 147C115 170 82 170 82 147Z" fill="#edc25e" stroke="#22201c" stroke-width="3.5"/>
@@ -56,7 +56,7 @@
   <g transform="translate(4 5)"><path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
   <path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
   <circle cx="799" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="822" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="845" cy="247" r="5.5" fill="#22201c" stroke-width="0"/>
-  <text x="824" y="374" fill="#635e58" font-size="26" font-weight="550" stroke="none">Internals</text>
-  <text x="824" y="416" fill="#635e58" font-size="26" font-weight="550" stroke="none">unobserved</text>
-  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">Inferred from static client metadata · No traffic captured</text>
+  <text x="824" y="374" fill="#635e58" font-size="26" font-weight="550" stroke="none">Multimodal</text>
+  <text x="824" y="416" fill="#635e58" font-size="26" font-weight="550" stroke="none">inference</text>
+  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">Schematic · Later screen frames can show the effects of local actions.</text>
 </g></svg>
