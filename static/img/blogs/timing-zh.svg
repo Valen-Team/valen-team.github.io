@@ -1,48 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" role="img" aria-labelledby="title desc" lang="zh-Hans">
-<title id="title">AVASTiming.Stage 事件边界与计时区间重叠示意图</title>
-<desc id="desc">括号示意 submitToReady 与 submitToAccepted、acceptedToReady 可能重叠的区间。直接累加这三项计时可能重复计算同一段时长。</desc>
-<rect width="960" height="632" fill="#f8f1e3"/>
-<g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
-  <g transform="translate(5 5)"><path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
-  <path d="M47 27Q479 25 909 27Q932 27 932 50Q934 292 932 513Q932 535 910 535Q482 536 48 535Q26 535 26 513Q25 301 26 49Q26 27 47 27Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <path d="M45 214Q463 215 912 214M45 351Q445 350 912 351" fill="none" stroke="#c9c5bc" stroke-width="2.7"/>
-
-    <circle cx="129" cy="103" r="34" fill="#edc25e" stroke-width="3"/>
-    <path d="M128 81Q129 95 129 104L144 112M128 74V79M101 103H106M151 103H157M129 126V131" fill="none" stroke="#22201c" stroke-width="3.5"/>
-    <circle cx="129" cy="103" r="3" fill="#22201c" stroke-width="0"/>
-    <text x="129" y="177" fill="#22201c" font-size="26" font-weight="700" stroke="none">提交与接收</text>
-    <text x="563" y="63" fill="#22201c" font-size="26" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">submitToReady</text>
-    <path d="M251 121V104Q251 89 269 89Q410 90 536 89Q557 89 563 78Q569 89 590 89Q744 90 856 89Q875 89 875 105L875 121" fill="none" stroke="#22201c" stroke-width="3.8"/>
-    <path d="M251 121V133Q251 148 268 148L385 148Q400 148 407 159Q414 148 429 148L545 148Q563 148 563 133V121M563 133Q563 148 581 148L697 148Q712 148 719 159Q726 148 741 148Q799 149 856 148Q875 148 875 133V121" fill="none" stroke="#22201c" stroke-width="3.8"/>
-    <circle cx="251" cy="121" r="7" fill="#edc25e" stroke-width="3"/><circle cx="563" cy="121" r="7" fill="#edc25e" stroke-width="3"/><circle cx="875" cy="121" r="7" fill="#edc25e" stroke-width="3"/>
-    <text x="304" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">提交</text>
-    <text x="632" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">已接收</text>
-    <text x="826" y="126" fill="#635e58" font-size="20" font-weight="650" stroke="none">就绪</text>
-    <text x="407" y="191" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">submitToAccepted</text>
-    <text x="719" y="191" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">acceptedToReady</text>
-
-    <path d="M101 238L151 238Q163 238 163 249V278Q163 286 154 286L105 286Q95 286 95 276L95 246Q95 238 101 238Z" fill="#8fb0de" stroke="#22201c" stroke-width="3.5"/>
-    <path d="M95 251H162M103 245H105M113 245H115" fill="none" stroke="#22201c" stroke-width="2.5"/>
-    <path d="M128 261L135 292L142 283L150 296L159 290L150 278L162 277Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-    <text x="129" y="331" fill="#22201c" font-size="24" font-weight="700" stroke="none">画面与动作</text>
-
-      <text x="328" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">采集至就绪</text>
-      <text x="328" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">captureToReady</text>
-      <text x="579" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">就绪至开始</text>
-      <text x="579" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">readyToStart</text>
-      <text x="799" y="272" fill="#2f5597" font-size="24" font-weight="650" stroke="none">动作执行</text>
-      <text x="799" y="315" fill="#22201c" font-size="23" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">execution</text>
-    <path d="M460 245L460 328M696 245L696 328" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
-
-    <path d="M100 417H159M99 438H160M99 459H160" fill="none" stroke="#22201c" stroke-width="3.8"/>
-    <circle cx="113" cy="417" r="8" fill="#8fc2a0" stroke-width="3"/><circle cx="146" cy="438" r="8" fill="#8fc2a0" stroke-width="3"/><circle cx="126" cy="459" r="8" fill="#8fc2a0" stroke-width="3"/>
-    <text x="129" y="500" fill="#22201c" font-size="26" font-weight="700" stroke="none">其他观测项</text>
-
-      <text x="382" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">输入与画面</text>
-      <text x="382" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">inputPreparation</text><text x="382" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">videoQueueToSend</text><text x="382" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">waitToInject</text>
-      <text x="724" y="392" fill="#2f6e48" font-size="25" font-weight="650" stroke="none">词元</text>
-      <text x="724" y="433" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">betweenTokens</text><text x="724" y="469" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">firstToken</text><text x="724" y="505" fill="#22201c" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">sendToFirstToken</text>
-    <path d="M551 375L551 510" stroke="#c9c5bc" stroke-width="2.2" stroke-dasharray="6 7"/>
-  <text x="480" y="578" fill="#635e58" font-size="23" font-weight="550" stroke="none">区间划分示意 · 括号按字段名中的起止事件标示计时范围。</text>
-  <text x="480" y="610" fill="#635e58" font-size="23" font-weight="550" stroke="none">直接累加提交至就绪的三项计时，可能重复计算同一段时长。</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="693" viewBox="0 0 960 693" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">基于事件边界的时序区间示意</title>
+<desc id="desc">在事件边界一致时，提交到就绪覆盖以接收事件分隔的两个子区间。事件位置用于说明包含关系，未按时长绘制。</desc>
+<rect width="960" height="693" fill="white"/>
+<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="34" y="51" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">a</text><text x="78" y="51" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">提交与就绪区间</text>
+<text x="364" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">提交</text>
+<path d="M364 144L364 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
+<circle cx="364" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
+<text x="618" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">接收</text>
+<path d="M618 144L618 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
+<circle cx="618" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
+<text x="874" y="115" fill="#13263e" font-size="23" font-weight="550" text-anchor="middle">就绪</text>
+<path d="M874 144L874 375" stroke="#a9b8ca" stroke-width="1.6" fill="none" stroke-dasharray="6 5"/>
+<circle cx="874" cy="143" r="5" fill="#13263e" stroke="none" stroke-width="1.5"/>
+<path d="M364 143L874 143" stroke="#13263e" stroke-width="2.2" fill="none"/>
+<text x="34" y="206" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>submitToReady</text>
+<rect x="364" y="186" width="510" height="24" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<path d="M364 198L874 198" stroke="#2056a3" stroke-width="4" fill="none"/>
+<path d="M364 185L364 211" stroke="#2056a3" stroke-width="3" fill="none"/>
+<path d="M874 185L874 211" stroke="#2056a3" stroke-width="3" fill="none"/>
+<text x="34" y="279" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>submitToAccepted</text>
+<rect x="364" y="259" width="254" height="24" fill="#e3f4f1" stroke="none" stroke-width="1.6"/>
+<path d="M364 271L618 271" stroke="#00756d" stroke-width="4" fill="none"/>
+<path d="M364 258L364 284" stroke="#00756d" stroke-width="3" fill="none"/>
+<path d="M618 258L618 284" stroke="#00756d" stroke-width="3" fill="none"/>
+<text x="34" y="352" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>acceptedToReady</text>
+<rect x="618" y="332" width="256" height="24" fill="#e3f4f1" stroke="none" stroke-width="1.6"/>
+<path d="M618 344L874 344" stroke="#00756d" stroke-width="4" fill="none"/>
+<path d="M618 331L618 357" stroke="#00756d" stroke-width="3" fill="none"/>
+<path d="M874 331L874 357" stroke="#00756d" stroke-width="3" fill="none"/>
+<path d="M34 400L926 400" stroke="#d6dfe9" stroke-width="2" fill="none"/>
+<text x="34" y="454" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">b</text><text x="78" y="454" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">其他计时项</text>
+<text x="34" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">动作计时</text>
+<path d="M34 530L318 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
+<text x="34" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>captureToReady</text>
+<text x="34" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>readyToStart</text>
+<text x="34" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>execution</text>
+<text x="338" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">输入与画面</text>
+<path d="M338 530L622 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
+<text x="338" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>inputPreparation</text>
+<text x="338" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>videoQueueToSend</text>
+<text x="338" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>waitToInject</text>
+<text x="642" y="511" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">词元计时</text>
+<path d="M642 530L926 530" stroke="#a9b8ca" stroke-width="1.8" fill="none"/>
+<text x="642" y="569" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>sendToFirstToken</text>
+<text x="642" y="611" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>firstToken</text>
+<text x="642" y="653" fill="#53677e" font-size="22" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>betweenTokens</text>
+</g>
+</svg>

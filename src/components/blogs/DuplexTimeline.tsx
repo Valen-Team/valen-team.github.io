@@ -28,7 +28,12 @@ const traces: Trace[] = [
 ];
 const halfRange = 2500;
 const fraction = (ms: number) => 50 * ms / halfRange;
-const signed = (ms: number) => `${ms < 0 ? '−' : '+'}${Math.abs(ms)}`;
+const signed = (ms: number) => ms === 0 ? '0' : `${ms < 0 ? '−' : '+'}${Math.abs(ms)}`;
+const ticks = Array.from({length: 11}, (_, i) => (i - 5) * halfRange / 5);
+const routes = [
+  {key: 'vision', name: 'DeepSeek Vision'},
+  {key: 'gemini', name: 'Gemini Live'},
+] as const;
 
 export default function DuplexTimeline() {
   const zh = useChinese();
@@ -47,27 +52,40 @@ export default function DuplexTimeline() {
       </div>
     </div>
     <div aria-live="polite" aria-atomic="true">
+      <span className={styles.srOnly}>{modes[sample]} · {metrics[event]}</span>
       <div lang="en" className={styles.phrase}>“{trace.phrase}”</div>
-      <div className={styles.row}>
-        <span>{zh ? '按钮' : 'Target'}</span>
-        <div className={styles.axis}><span>−{halfRange / 1000} s</span><strong>{zh ? '语音终点' : 'Speech end'}</strong><span>+{halfRange / 1000} s</span></div>
-        <span>ms</span>
+      <div className={styles.legend} aria-hidden="true">
+        {routes.map(({key, name}) => <span key={key} className={styles[key]}>
+          <i className={styles.mark}/>{name}
+        </span>)}
+        <span className={styles.reference}>{zh ? '语音终点' : 'Speech end'} (0 ms)</span>
       </div>
-      {(['vision', 'gemini'] as const).map(route =>
-        <div key={route} className={styles.track}>
-          <strong>{route === 'vision' ? 'DeepSeek Vision' : 'Gemini Live'}</strong>
-          {trace[route].map((step, i) => {
-            const ms = step[event];
-            return <div className={styles.row} key={trace.targets[i]}>
-              <span>{trace.targets[i]}</span>
+      <div className={styles.plot}>
+        <div className={styles.grid} aria-hidden="true">
+          {ticks.map(ms => <span key={ms} style={{left: `${50 + fraction(ms)}%`}}
+            className={ms === 0 ? styles.zero : ms % 1000 === 0 ? styles.major : styles.minor}>
+            <span>{signed(ms)}</span>
+          </span>)}
+        </div>
+        <div className={styles.header}>
+          <span>{zh ? '目标' : 'Target'}</span>
+          <span>Δt (ms)</span>
+        </div>
+        {trace.targets.map((target, i) => <div key={target} className={styles.pair}>
+          <span lang="en" className={styles.target}>{target}</span>
+          {routes.map(({key, name}) => {
+            const ms = trace[key][i][event];
+            return <div className={`${styles.observation} ${styles[key]}`} key={key}>
+              <span className={styles.srOnly}>{name}</span>
               <div className={styles.scale} aria-hidden="true">
-                <i style={{left:`${50 + fraction(Math.min(0, ms))}%`, width:`${fraction(Math.abs(ms))}%`}}/>
-                <b style={{left:`${50 + fraction(ms)}%`}}/>
+                <span style={{left:`${50 + fraction(Math.min(0, ms))}%`, width:`${fraction(Math.abs(ms))}%`}}/>
+                <i className={styles.mark} style={{left:`${50 + fraction(ms)}%`}}/>
               </div>
-              <strong>{signed(ms)}</strong>
+              <span className={styles.value}>{signed(ms)}<span className={styles.srOnly}> ms</span></span>
             </div>;
           })}
         </div>)}
+      </div>
     </div>
     <figcaption>{zh
       ? '图 6　Open Skydive 桌面回放的事件时序。每种条件选取一次回放，采用脚本确认。负值表示事件发生在语音终点之前。'

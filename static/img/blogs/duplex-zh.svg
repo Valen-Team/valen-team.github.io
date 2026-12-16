@@ -1,62 +1,132 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="540" viewBox="0 0 960 540" role="img" aria-labelledby="title desc" lang="zh-Hans">
-<title id="title">Skydive 客户端并行数据流示意图</title>
-<desc id="desc">图示语音和屏幕画面上行、动作更新下行的并行通路。客户端执行动作后，后续采集的画面可反映操作结果。</desc>
-<defs>
-  <pattern id="hatch" width="14" height="14" patternUnits="userSpaceOnUse">
-    <rect width="14" height="14" fill="#e4ecf7"/>
-    <path d="M0 14L14 0" stroke="#d4e0f2" stroke-width="3"/>
-  </pattern>
-</defs>
-<rect width="960" height="540" fill="#f8f1e3"/>
-<g stroke="#22201c" stroke-linecap="round" stroke-linejoin="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="530" viewBox="0 0 960 530" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">Skydive 全双工交互架构</title>
+<desc id="desc">语音与屏幕帧持续输入远端模型，动作更新返回客户端。虚线连接动作执行与后续画面采集。</desc>
+<rect width="960" height="530" fill="white"/>
+<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="171.5" y="54" fill="#13263e" font-size="28" font-weight="650" text-anchor="middle">Skydive 客户端</text>
+<path d="M34 77L309 77" stroke="#13263e" stroke-width="2.3" fill="none"/>
+<text x="501.5" y="54" fill="#13263e" font-size="28" font-weight="650" text-anchor="middle">并行数据流</text>
+<path d="M331 77L672 77" stroke="#13263e" stroke-width="2.3" fill="none"/>
+<text x="810" y="54" fill="#13263e" font-size="28" font-weight="650" text-anchor="middle">远端模型</text>
+<path d="M694 77L926 77" stroke="#13263e" stroke-width="2.3" fill="none"/>
+<rect x="72" y="107" width="237" height="100" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<rect x="72" y="107" width="5" height="100" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<text x="190" y="152" fill="#13263e" font-size="27" font-weight="600" text-anchor="middle">语音采集</text>
+<text x="190" y="186" fill="#2056a3" font-size="21" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>audioSender</text>
+<rect x="72" y="250" width="237" height="100" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<rect x="72" y="250" width="5" height="100" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<text x="190" y="295" fill="#13263e" font-size="27" font-weight="600" text-anchor="middle">屏幕采集</text>
+<text x="190" y="329" fill="#2056a3" font-size="21" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>videoSender</text>
+<rect x="72" y="393" width="237" height="100" fill="#e3f4f1" stroke="none" stroke-width="1.6"/>
+<rect x="72" y="393" width="5" height="100" fill="#00756d" stroke="none" stroke-width="1.6"/>
+<text x="190" y="438" fill="#13263e" font-size="27" font-weight="600" text-anchor="middle">动作执行</text>
+<text x="190" y="472" fill="#00756d" font-size="21" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>Update</text>
+<path d="M72 443H35V300H59" stroke="#00756d" stroke-width="2.8" fill="none" stroke-dasharray="8 5"/>
+<path d="M72 300l-14 -7v14Z" stroke="none" stroke-width="0" fill="#00756d"/>
+<path d="M309 173L681 173" stroke="#2056a3" stroke-width="3" fill="none"/><path d="M694 173l-16 -8v16Z" stroke="none" stroke-width="0" fill="#2056a3"/>
+<path d="M309 316L681 316" stroke="#2056a3" stroke-width="3" fill="none"/><path d="M694 316l-16 -8v16Z" stroke="none" stroke-width="0" fill="#2056a3"/>
+<path d="M694 459L322 459" stroke="#00756d" stroke-width="3" fill="none"/><path d="M309 459l16 -8v16Z" stroke="none" stroke-width="0" fill="#00756d"/>
+<path d="M345 130L345 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M349 131L349 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M353 131L353 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M357 130L357 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M361 131L361 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M365 130L365 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M369 131L369 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M373 131L373 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M377 130L377 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M381 131L381 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M385 128L385 136" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M389 126L389 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M393 127L393 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M397 117L397 147" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M401 121L401 143" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M405 116L405 148" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M409 107L409 157" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M413 121L413 143" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M417 110L417 154" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M421 119L421 145" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M425 124L425 140" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M429 121L429 143" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M433 128L433 136" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M437 126L437 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M441 125L441 139" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M445 128L445 136" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M449 121L449 143" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M453 124L453 140" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M457 123L457 141" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M461 116L461 148" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M465 125L465 139" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M469 117L469 147" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M473 120L473 144" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M477 125L477 139" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M481 119L481 145" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M485 127L485 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M489 126L489 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M493 126L493 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M497 130L497 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M501 128L501 136" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M505 129L505 135" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M509 130L509 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M513 127L513 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M517 129L517 135" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M521 126L521 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M525 124L525 140" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M529 127L529 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M533 117L533 147" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M537 122L537 142" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M541 118L541 146" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M545 108L545 156" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M549 120L549 144" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M553 104L553 160" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M557 109L557 155" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M561 116L561 148" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M565 100L565 164" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M569 118L569 146" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M573 111L573 153" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M577 111L577 153" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M581 123L581 141" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M585 115L585 149" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M589 123L589 141" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M593 126L593 138" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M597 123L597 141" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M601 129L601 135" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M605 125L605 139" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M609 124L609 140" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M613 127L613 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M617 119L617 145" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M621 127L621 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M625 127L625 137" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M629 128L629 136" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M633 131L633 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M637 130L637 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M641 131L641 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M645 131L645 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M649 130L649 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M653 131L653 133" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M657 130L657 134" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<text x="501" y="205" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">语音流</text>
+<rect x="343" y="254" width="53" height="39" fill="#ffffff" stroke="#2056a3" stroke-width="1.8"/><rect x="344" y="255" width="51" height="7" fill="#eaf2fd" stroke="none" stroke-width="1.6"/><path d="M344 263L394 263" stroke="#2056a3" stroke-width="1.5" fill="none"/><rect x="349" y="272" width="16" height="12" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<rect x="408" y="254" width="53" height="39" fill="#ffffff" stroke="#2056a3" stroke-width="1.8"/><rect x="409" y="255" width="51" height="7" fill="#eaf2fd" stroke="none" stroke-width="1.6"/><path d="M409 263L459 263" stroke="#2056a3" stroke-width="1.5" fill="none"/><rect x="420" y="272" width="16" height="12" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<rect x="473" y="254" width="53" height="39" fill="#ffffff" stroke="#2056a3" stroke-width="1.8"/><rect x="474" y="255" width="51" height="7" fill="#eaf2fd" stroke="none" stroke-width="1.6"/><path d="M474 263L524 263" stroke="#2056a3" stroke-width="1.5" fill="none"/><rect x="491" y="272" width="16" height="12" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<rect x="538" y="254" width="53" height="39" fill="#ffffff" stroke="#2056a3" stroke-width="1.8"/><rect x="539" y="255" width="51" height="7" fill="#eaf2fd" stroke="none" stroke-width="1.6"/><path d="M539 263L589 263" stroke="#2056a3" stroke-width="1.5" fill="none"/><rect x="562" y="272" width="16" height="12" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<rect x="603" y="254" width="53" height="39" fill="#ffffff" stroke="#2056a3" stroke-width="1.8"/><rect x="604" y="255" width="51" height="7" fill="#eaf2fd" stroke="none" stroke-width="1.6"/><path d="M604 263L654 263" stroke="#2056a3" stroke-width="1.5" fill="none"/><rect x="633" y="272" width="16" height="12" fill="#2056a3" stroke="none" stroke-width="1.6"/>
+<text x="501" y="348" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">屏幕帧序列</text>
+<rect x="343" y="402" width="53" height="32" fill="#e3f4f1" stroke="#00756d" stroke-width="1.8"/><rect x="349" y="409" width="6" height="18" fill="#00756d" stroke="none" stroke-width="1.6"/><path d="M362 413L389 413" stroke="#00756d" stroke-width="2" fill="none"/><path d="M362 423L381 423" stroke="#00756d" stroke-width="2" fill="none"/>
+<rect x="408" y="402" width="53" height="32" fill="#e3f4f1" stroke="#00756d" stroke-width="1.8"/><rect x="414" y="409" width="6" height="18" fill="#00756d" stroke="none" stroke-width="1.6"/><path d="M427 413L454 413" stroke="#00756d" stroke-width="2" fill="none"/><path d="M427 423L446 423" stroke="#00756d" stroke-width="2" fill="none"/>
+<rect x="473" y="402" width="53" height="32" fill="#e3f4f1" stroke="#00756d" stroke-width="1.8"/><rect x="479" y="409" width="6" height="18" fill="#00756d" stroke="none" stroke-width="1.6"/><path d="M492 413L519 413" stroke="#00756d" stroke-width="2" fill="none"/><path d="M492 423L511 423" stroke="#00756d" stroke-width="2" fill="none"/>
+<rect x="538" y="402" width="53" height="32" fill="#e3f4f1" stroke="#00756d" stroke-width="1.8"/><rect x="544" y="409" width="6" height="18" fill="#00756d" stroke="none" stroke-width="1.6"/><path d="M557 413L584 413" stroke="#00756d" stroke-width="2" fill="none"/><path d="M557 423L576 423" stroke="#00756d" stroke-width="2" fill="none"/>
+<rect x="603" y="402" width="53" height="32" fill="#e3f4f1" stroke="#00756d" stroke-width="1.8"/><rect x="609" y="409" width="6" height="18" fill="#00756d" stroke="none" stroke-width="1.6"/><path d="M622 413L649 413" stroke="#00756d" stroke-width="2" fill="none"/><path d="M622 423L641 423" stroke="#00756d" stroke-width="2" fill="none"/>
+<text x="501" y="491" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">动作更新</text>
+<rect x="694" y="107" width="232" height="386" fill="#f4f7fb" stroke="#a9b8ca" stroke-width="1.6"/>
+<path d="M694 173H810V263" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M694 316H717" stroke="#2056a3" stroke-width="2.5" fill="none"/>
+<path d="M810 368V459H694" stroke="#00756d" stroke-width="2.5" fill="none"/>
+<circle cx="694" cy="173" r="6" fill="#ffffff" stroke="#2056a3" stroke-width="3"/>
+<circle cx="694" cy="316" r="6" fill="#ffffff" stroke="#2056a3" stroke-width="3"/>
+<circle cx="694" cy="459" r="6" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<rect x="717" y="263" width="186" height="105" fill="#13263e" stroke="none" stroke-width="1.6"/>
+<text x="810" y="325" fill="#ffffff" font-size="25" font-weight="600" text-anchor="middle">多模态推理</text>
 
-  <g transform="translate(5 5)"><path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
-  <path d="M52 29Q174 27 301 29Q323 29 323 51Q326 251 323 444Q323 467 301 467Q172 468 51 467Q30 467 30 446Q28 236 30 50Q30 29 52 29Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <text x="177" y="73" fill="#22201c" font-size="32" font-weight="700" stroke="none">Skydive 客户端</text>
-  <path d="M52 88Q181 87 302 88" fill="none" stroke="#cfc9bc" stroke-width="2.5"/>
-
-  <path d="M82 125C82 99 116 100 116 126L116 147C115 170 82 170 82 147Z" fill="#edc25e" stroke="#22201c" stroke-width="3.5"/>
-  <path d="M83 127H92M82 137H92M115 127H106M116 137H106" fill="none" stroke="#22201c" stroke-width="2.7"/>
-  <path d="M72 144C71 184 127 184 126 144M99 174V186M83 186Q100 185 115 186" fill="none" stroke="#22201c" stroke-width="4"/>
-  <path d="M148 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M154.25 140l-.2 12" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M160.5 134l-.2 24" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M166.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M173 129l-.2 34" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M179.25 120l-.2 52" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M185.5 131l-.2 30" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M191.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M198 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M204.25 140l-.2 12" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M210.5 134l-.2 24" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M216.75 120l-.2 52" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M223 114l-.2 64" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M229.25 123l-.2 46" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M235.5 131l-.2 30" fill="none" stroke="#a94c24" stroke-width="4.5"/><path d="M241.75 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M248 142l-.2 8" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M254.25 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M260.5 135l-.2 22" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M266.75 127l-.2 38" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M273 134l-.2 24" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M279.25 138l-.2 16" fill="none" stroke="#333330" stroke-width="4.5"/><path d="M285.5 143l-.2 6" fill="none" stroke="#333330" stroke-width="4.5"/>
-
-  <g transform="translate(36 26)"><path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#8fb0de" stroke="#22201c" stroke-width="3"/></g>
-  <g transform="translate(18 13)"><path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#e4ecf7" stroke="#22201c" stroke-width="3"/></g>
-  <path d="M122 214Q180 213 232 214Q243 214 243 225L243 284Q243 295 232 295Q181 297 121 295Q110 295 110 283L110 225Q110 214 122 214Z" fill="#fff" stroke="#22201c" stroke-width="3"/>
-  <path d="M110 236L110 225Q110 214 122 214Q180 213 232 214Q243 214 243 225L243 236Z" fill="#8fb0de" stroke="#22201c" stroke-width="3"/>
-  <circle cx="123" cy="225" r="3.4" fill="#e18b75" stroke-width="1.7"/><circle cx="135" cy="225" r="3.4" fill="#edc25e" stroke-width="1.7"/><circle cx="147" cy="225" r="3.4" fill="#8fc2a0" stroke-width="1.7"/>
-  <path d="M124 248H150L150 282H124Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2"/>
-  <path d="M164 250H221M164 259H199" fill="none" stroke="#22201c" stroke-width="3"/>
-  <path d="M166 270L225 270L224 283H166Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/>
-
-  <path d="M123 383C47 384 50 271 93 268" fill="none" stroke="#22201c" stroke-width="4"/>
-  <path d="M99 267L80 262L85 278Z" fill="#22201c" stroke="#22201c" stroke-width="2"/>
-  <path d="M167 374Q217 373 269 374Q284 374 284 390Q284 407 269 407Q217 408 167 407Q151 407 151 390Q151 374 167 374Z" fill="#8fc2a0" stroke="#22201c" stroke-width="3.5"/>
-  <path d="M244 390Q257 390 266 390" fill="none" stroke="#22201c" stroke-width="3"/>
-  <path d="M188 388L201 446L212 431L226 453L241 443L225 422L246 419Z" fill="#22201c" stroke="#22201c" stroke-width="3"/>
-  <path d="M184 383L197 441L208 426L222 448L237 438L221 417L242 414Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <path d="M168 372L160 365M184 363L182 351M201 369L209 361" fill="none" stroke="#22201c" stroke-width="3.5"/>
-  <g transform="translate(0 142)">
-    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">语音</text>
-    <g transform="translate(0 0)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#edc25e" stroke="#22201c" stroke-width="3.2"/></g>
-    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">audioSender</text></g>
-  <g transform="translate(0 267)">
-    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">屏幕画面</text>
-    <g transform="translate(0 0)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#8fb0de" stroke="#22201c" stroke-width="3.2"/></g>
-    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">videoSender</text></g>
-  <g transform="translate(0 391)">
-    <text x="520" y="-25" fill="#22201c" font-size="30" font-weight="700" stroke="none">动作更新</text>
-    <g transform="translate(1040 0) scale(-1 1)"><path d="M349 -9Q501 -10 652 -9L652 -23L691 0L652 23L652 9Q490 10 349 9Z" fill="#8fc2a0" stroke="#22201c" stroke-width="3.2"/></g>
-    <text x="520" y="46" fill="#635e58" font-size="24" font-weight="550" stroke="none" font-family="Menlo, Consolas, monospace">Update</text></g>
-
-  <path d="M739 29Q829 28 909 29Q930 29 930 50Q932 252 930 445Q930 467 907 467Q825 468 739 467Q717 467 717 447Q715 245 717 50Q717 29 739 29Z"
-    fill="url(#hatch)" stroke-width="3.5" stroke-dasharray="9 9"/>
-  <text x="824" y="73" fill="#22201c" font-size="31" font-weight="700" stroke="none">远端模型</text>
-
-  <g transform="translate(4 5)"><path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#22201c" stroke="#22201c" stroke-width="3.5"/></g>
-  <path d="M771 290C727 290 728 231 766 226C759 167 846 155 853 215C907 206 920 287 874 289Z" fill="#fff" stroke="#22201c" stroke-width="3.5"/>
-  <circle cx="799" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="822" cy="247" r="5.5" fill="#22201c" stroke-width="0"/><circle cx="845" cy="247" r="5.5" fill="#22201c" stroke-width="0"/>
-  <text x="824" y="396" fill="#635e58" font-size="26" font-weight="550" stroke="none">多模态推理</text>
-
-  <text x="480" y="517" fill="#635e58" font-size="24" font-weight="550" stroke="none">并行通路示意 · 后续画面可反映本地操作的结果</text>
-</g></svg>
+</g>
+</svg>

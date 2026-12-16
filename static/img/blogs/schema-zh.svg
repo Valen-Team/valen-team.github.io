@@ -1,22 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title">
-<title id="title">动作更新枚举与画面采集时间戳的可选性</title>
-<rect width="960" height="520" fill="#f8f1e3"/>
-<g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
-
-<text x="480" y="55" fill="#22201c" font-size="33" font-weight="700" stroke="none" font-family="Menlo, Consolas, monospace">Update.Operation</text>
-<g transform="translate(40 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="142" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">begin</text>
-  <g transform="translate(264 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="366" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">delta</text>
-  <g transform="translate(488 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="590" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">ready</text>
-  <g transform="translate(712 82)"><g transform="translate(4 4)"><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q102 -1 191 0 Q204 0 204 13 L204 59 Q205 72 191 72 Q102 73 13 72 Q0 72 0 59 L0 13 Q0 0 13 0 Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.5"/></g><text x="814" y="128" fill="#22201c" font-size="28" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">cancelled</text>
-<text x="480" y="206" fill="#635e58" font-size="26" font-weight="550" stroke="none">Update.op 用 delta 表示增量更新，用 cancelled 表示取消。</text>
-<path d="M40 236 Q480 234 920 236" fill="none" stroke="#a09889" stroke-width="2"/>
-<text x="480" y="293" fill="#22201c" font-size="30" font-weight="600" stroke="none" font-family="Menlo, Consolas, monospace">inputVideoCaptureNTPMilliseconds</text>
-<g transform="translate(40 325)"><path d="M13 0 Q440 -1 867 0 Q880 0 880 13 L880 55 Q881 68 867 68 Q440 69 13 68 Q0 68 0 55 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-<text x="237" y="369" fill="#22201c" font-size="30" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">FrameTelemetry</text>
-<path d="M416 326v66" fill="none" stroke="#22201c" stroke-width="2"/>
-<text x="675" y="369" fill="#2f5597" font-size="28" font-weight="650" stroke="none">非可选类型</text>
-<g transform="translate(40 413)"><path d="M13 0 Q440 -1 867 0 Q880 0 880 13 L880 55 Q881 68 867 68 Q440 69 13 68 Q0 68 0 55 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-<text x="237" y="457" fill="#22201c" font-size="30" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">Update</text>
-<path d="M416 414v66" fill="none" stroke="#22201c" stroke-width="2"/>
-<text x="675" y="457" fill="#98431d" font-size="28" font-weight="650" stroke="none">可选类型   ·   Sg</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="657" viewBox="0 0 960 657" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">动作更新与时间戳类型</title>
+<desc id="desc">树形图列出四个并列的操作类型。采集时间戳在动作更新中可选，在画面遥测中为非可选类型。</desc>
+<rect width="960" height="657" fill="white"/>
+<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="34" y="51" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">a</text><text x="78" y="51" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">动作更新类型</text>
+<rect x="329" y="79" width="302" height="54" fill="#13263e" stroke="none" stroke-width="1.6"/>
+<text x="480" y="115" fill="#ffffff" font-size="24" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>Update.Operation</text>
+<path d="M480 133L480 159" stroke="#2056a3" stroke-width="2" fill="none"/>
+<path d="M138 159L822 159" stroke="#2056a3" stroke-width="2" fill="none"/>
+<path d="M138 159L138 184" stroke="#2056a3" stroke-width="2" fill="none"/>
+<rect x="34" y="184" width="208" height="59" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<circle cx="138" cy="184" r="4" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<text x="138" y="222" fill="#2056a3" font-size="25" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>begin</text>
+<text x="138" y="280" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">开始</text>
+<path d="M366 159L366 184" stroke="#2056a3" stroke-width="2" fill="none"/>
+<rect x="262" y="184" width="208" height="59" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<circle cx="366" cy="184" r="4" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<text x="366" y="222" fill="#2056a3" font-size="25" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>delta</text>
+<text x="366" y="280" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">增量更新</text>
+<path d="M594 159L594 184" stroke="#2056a3" stroke-width="2" fill="none"/>
+<rect x="490" y="184" width="208" height="59" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<circle cx="594" cy="184" r="4" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<text x="594" y="222" fill="#2056a3" font-size="25" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>ready</text>
+<text x="594" y="280" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">就绪</text>
+<path d="M822 159L822 184" stroke="#2056a3" stroke-width="2" fill="none"/>
+<rect x="718" y="184" width="208" height="59" fill="#eaf2fd" stroke="none" stroke-width="1.6"/>
+<circle cx="822" cy="184" r="4" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<text x="822" y="222" fill="#2056a3" font-size="25" font-weight="500" text-anchor="middle" font-family='Menlo, Consolas, "Liberation Mono", monospace'>cancelled</text>
+<text x="822" y="280" fill="#53677e" font-size="23" font-weight="500" text-anchor="middle">取消</text>
+<path d="M34 313L926 313" stroke="#d6dfe9" stroke-width="2" fill="none"/>
+<text x="34" y="364" fill="#2056a3" font-size="29" font-weight="700" text-anchor="start">b</text><text x="78" y="364" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">画面采集时间戳</text>
+<text x="34" y="414" fill="#2056a3" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>inputVideoCaptureNTPMilliseconds</text>
+<path d="M34 440L926 440" stroke="#13263e" stroke-width="2.2" fill="none"/>
+<text x="50" y="476" fill="#53677e" font-size="22" font-weight="600" text-anchor="start">事件</text>
+<text x="403" y="476" fill="#53677e" font-size="22" font-weight="600" text-anchor="start">Swift 类型</text>
+<text x="664" y="476" fill="#53677e" font-size="22" font-weight="600" text-anchor="start">可选类型后缀</text>
+<path d="M34 493L926 493" stroke="#a9b8ca" stroke-width="1.6" fill="none"/>
+<text x="50" y="535" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>FrameTelemetry</text>
+<text x="403" y="535" fill="#2056a3" font-size="24" font-weight="600" text-anchor="start">非可选类型</text>
+<text x="664" y="535" fill="#53677e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>—</text>
+<path d="M34 559L926 559" stroke="#d6dfe9" stroke-width="1.4" fill="none"/>
+<text x="50" y="601" fill="#13263e" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>Update</text>
+<text x="403" y="601" fill="#00756d" font-size="24" font-weight="600" text-anchor="start">可选类型</text>
+<text x="664" y="601" fill="#00756d" font-size="24" font-weight="500" text-anchor="start" font-family='Menlo, Consolas, "Liberation Mono", monospace'>Sg</text>
+<path d="M34 625L926 625" stroke="#13263e" stroke-width="2.2" fill="none"/>
+</g>
+</svg>

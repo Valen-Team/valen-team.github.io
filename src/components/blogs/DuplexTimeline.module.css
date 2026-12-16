@@ -1,38 +1,187 @@
 .chart {
-  margin:30px 0; padding:clamp(14px,3vw,28px); color:#22201c; background:#f8f1e3;
-  border:2px solid #22201c; border-radius:16px 14px 17px 12px; box-shadow:3px 4px 0 #22201c;
-  font:500 15px/1.5 'Avenir Next', var(--font-doc); font-variant-numeric:tabular-nums;
+  --ink: #13263e;
+  --muted: #53677e;
+  --rule: #d6dfe9;
+  --blue: #2056a3;
+  --teal: #00756d;
+  container-type: inline-size;
+  margin: 30px 0;
+  padding: clamp(10px, 2.4vw, 22px);
+  border: 1px solid var(--rule);
+  background: white;
+  color: var(--ink);
+  font: 500 15px/1.5 var(--font-doc);
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
 }
-.controls,.controls>div {display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
-.controls {justify-content:space-between;gap:12px;}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.controls {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.controls > div {
+  display: flex;
+  border: 1px solid var(--rule);
+}
 .controls button {
-  background:white;color:inherit;font-size:14px;line-height:1.5;cursor:pointer;
-  border:1.5px solid #22201c;border-radius:8px;padding:5px 10px;
+  padding: 6px 13px;
+  min-height: 36px;
+  background: white;
+  color: var(--muted);
+  font: 550 14px/1.4 var(--font-doc);
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
 }
-.controls button:hover {box-shadow:1px 2px #22201c;}
-.controls button[aria-pressed=true] {background:#edc25e;box-shadow:2px 2px #22201c;font-weight:650;}
-.controls>div+div button[aria-pressed=true] {background:#a6e8d6;}
-.phrase {margin:24px 0;font-weight:650;font-size:1.15em;line-height:1.45;}
-.row {display:grid;grid-template-columns:66px minmax(0,1fr) 66px;align-items:center;gap:10px;}
-.row>:last-child {text-align:right;}
-.axis {display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:13px;}
-.axis span:last-child {text-align:right;}
-.axis strong {color:#943a19;}
-.track {--mark:#8fb0de;position:relative;margin-top:12px;padding-top:12px;border-top:1px solid #d3cec4;}
-.track+.track {--mark:#8fc2a0;}
-.track>strong {display:block;margin-bottom:5px;}
-.scale {position:relative;height:36px;background:linear-gradient(to right,#fff9 50%,transparent 50%);}
-.scale::before,.scale::after,.scale i,.scale b {content:'';position:absolute;top:50%;left:50%;}
-.scale::before {left:0;right:0;border-top:1px solid #d3cec4;}
-.scale::after {top:0;bottom:0;border-left:1.5px dashed #a84a22;}
-.scale i {border-top:3px solid #22201c;transform:translateY(-50%);}
-.scale b {border-radius:50%;width:15px;height:15px;background:var(--mark);border:2px solid #22201c;transform:translate(-50%,-50%);}
-.chart figcaption {font-size:14px;color:#575046;margin-top:20px;}
-@media(max-width:550px){
-  .chart {font-size:13px;}
-  .controls button {font-size:13px;padding-inline:8px;}
-  .row {grid-template-columns:46px minmax(0,1fr) 48px;gap:6px;}
-  .axis {font-size:11px;}
-  .axis strong {max-width:55px;text-align:center;}
-  .scale b {width:11px;height:11px;}
+.controls button + button {border-left: 1px solid var(--rule);}
+.controls button:hover {background: #eef4fb; color: var(--blue);}
+.controls button[aria-pressed='true'] {background: var(--ink); color: white;}
+.controls button:focus-visible {position: relative; z-index: 1; outline: 2px solid var(--blue); outline-offset: 2px;}
+
+.phrase {
+  margin: 18px 0;
+  font-size: 16px;
+  line-height: 1.55;
+  font-weight: 550;
+}
+.legend, .legend > span {
+  display: flex;
+  align-items: center;
+}
+.legend {
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  margin-bottom: 18px;
+  font-size: 13px;
+}
+.legend > span {gap: 8px;}
+.reference {margin-inline-start: auto; color: var(--muted);}
+.reference::before {
+  content: '';
+  width: 2px;
+  height: 14px;
+  background: var(--ink);
+}
+.vision {--series: var(--blue);}
+.gemini {--series: var(--teal);}
+.mark {
+  width: 10px;
+  height: 10px;
+  background: var(--series);
+  display: block;
+}
+.vision .mark {border-radius: 50%;}
+.gemini .mark {width: 9px; height: 9px; rotate: 45deg;}
+
+/* Matching gutters keep the shared scale and every data point in the same coordinates. */
+.plot {
+  --gutter: 74px;
+  --axis: 28px;
+  position: relative;
+  border-bottom: 1px solid var(--rule);
+}
+.header {
+  height: var(--axis);
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.grid {
+  position: absolute;
+  inset: var(--axis) var(--gutter) 0;
+  pointer-events: none;
+}
+.grid > span {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  translate: -50% 0;
+  background: var(--rule);
+  color: var(--muted);
+}
+.grid > .zero {
+  width: 2px;
+  background: var(--ink);
+  color: var(--ink);
+  z-index: 1;
+}
+.grid > span > span {
+  position: absolute;
+  top: calc(-1 * var(--axis));
+  width: max-content;
+  white-space: nowrap;
+  left: 50%;
+  translate: -50% 0;
+  font: 500 13px/20px var(--font-mono);
+}
+.minor > span {display: none;}
+.pair {
+  display: grid;
+  grid-template-columns: var(--gutter) minmax(0, 1fr);
+  align-items: center;
+  padding-block: 7px;
+  border-top: 1px solid var(--rule);
+}
+.target {
+  grid-row: span 2;
+  font-size: 14px;
+  font-weight: 600;
+}
+.observation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--gutter);
+  align-items: center;
+  min-height: 30px;
+  color: var(--series);
+}
+.scale {position: relative;}
+.scale > span, .scale .mark {position: absolute; top: 50%;}
+.scale > span {
+  height: 2px;
+  background: var(--series);
+  translate: 0 -50%;
+}
+.scale .mark {translate: -50% -50%;}
+.value {
+  text-align: right;
+  font: 600 15px/1.4 var(--font-mono);
+}
+.chart figcaption {
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+@container (min-width: 690px) {
+  .minor > span {display: block;}
+}
+@container (max-width: 475px) {
+  .controls > div {width: 100%;}
+  .controls button {flex: 1; padding-inline: 3px; min-height: 39px; font-size: 13px;}
+  .phrase {font-size: 14px; margin: 14px 0;}
+  .legend {gap: 6px 15px; margin-bottom: 14px;}
+  .legend > span {gap: 6px;}
+  .reference {margin-inline-start: 0;}
+  .plot {--gutter: 55px;}
+  .target, .value, .chart figcaption {font-size: 13px;}
+  .grid > span > span, .header {font-size: 12px;}
+}
+@container (max-width: 350px) {
+  .major:nth-child(4) > span, .major:nth-child(8) > span {display: none;}
+  .plot {--gutter: 51px;}
+  .legend {font-size: 12px;}
 }

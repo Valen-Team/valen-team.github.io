@@ -1,48 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="656" viewBox="0 0 960 656" role="img" aria-labelledby="title">
-<title id="title">目标移位与指令修订示意图</title>
-<rect width="960" height="656" fill="#f8f1e3"/>
-<g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
-
-  <circle cx="55" cy="50" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="59" fill="#22201c" font-size="26" font-weight="700" stroke="none">A</text><text x="488" y="60" fill="#22201c" font-size="31" font-weight="700" stroke="none">目标移位，指令不变</text>
-  <g transform="translate(65 92)">
-  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
-  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
-  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
-  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
-
-  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <g transform="translate(434 152)"><path d="M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z" fill="#8fb0de" stroke="#22201c" stroke-width="2.5"/></g>
-  <g transform="translate(562 92)">
-  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
-  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
-  <g transform="translate(169 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
-  <text x="240" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
-  <rect x="18" y="46" width="142" height="53" rx="12" fill="none" stroke="#98431d" stroke-width="3" stroke-dasharray="7 7"/>
-  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <text x="230" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">执行导出</text>
-  <text x="727" y="275" fill="#22201c" font-size="28" font-weight="650" stroke="none">执行导出</text>
-  <path d="M34 312 Q480 313 926 312" fill="none" stroke="#a09889" stroke-width="2"/>
-  <circle cx="55" cy="363" r="21" fill="#edc25e" stroke-width="2.5"/><text x="55" y="372" fill="#22201c" font-size="26" font-weight="700" stroke="none">B</text><text x="488" y="373" fill="#22201c" font-size="31" font-weight="700" stroke="none">指令修订，画面不变</text>
-  <g transform="translate(65 405)">
-  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
-  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
-  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
-  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
-
-  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <g transform="translate(434 465)"><path d="M0 -6Q36 -7 66 -6L66 -17L93 0L66 17V6Q32 7 0 6Z" fill="#8fb0de" stroke="#22201c" stroke-width="2.5"/></g>
-  <g transform="translate(562 405)">
-  <g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q165 -1 317 0 Q330 0 330 13 L330 105 Q331 118 317 118 Q165 119 13 118 Q0 118 0 105 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-  <path d="M1 30Q166 29 329 30" fill="none" stroke="#22201c" stroke-width="2.5"/>
-  <circle cx="19" cy="15" r="5" fill="#8fb0de" stroke-width="1.8"/><circle cx="39" cy="15" r="5" fill="#edc25e" stroke-width="1.8"/><circle cx="59" cy="15" r="5" fill="#8fc2a0" stroke-width="1.8"/>
-  <g transform="translate(18 46)"><path d="M13 0 Q71 -1 129 0 Q142 0 142 13 L142 40 Q143 53 129 53 Q71 54 13 53 Q0 53 0 40 L0 13 Q0 0 13 0 Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.5"/></g>
-  <text x="89" y="82" fill="#22201c" font-size="28" font-weight="650" stroke="none">导出</text>
-
-  <g transform="translate(138 87)"><path d="M0 0L9 48L20 36L30 51L43 44L32 28L49 26Z" fill="#edc25e" stroke="#22201c" stroke-width="3"/></g></g>
-  <text x="230" y="588" fill="#22201c" font-size="28" font-weight="650" stroke="none">执行导出</text>
-  <text x="727" y="588" fill="#98431d" font-size="28" font-weight="650" stroke="none">仅标注位置</text>
-  <text x="480" y="636" fill="#635e58" font-size="23" font-weight="550" stroke="none">光标坐标固定，虚线框标示按钮原位置。</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="632" viewBox="0 0 960 632" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">目标位置与指令的独立变化</title>
+<desc id="desc">上排指令不变，按钮向右移动。下排按钮不变，任务由执行导出改为仅标注位置。十字线保持原点击坐标。</desc>
+<rect width="960" height="632" fill="white"/>
+<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="393" y="54" fill="#13263e" font-size="27" font-weight="600" text-anchor="middle">定位时</text>
+<text x="759" y="54" fill="#13263e" font-size="27" font-weight="600" text-anchor="middle">执行前</text>
+<path d="M32 78L928 78" stroke="#13263e" stroke-width="2.2" fill="none"/>
+<text x="36" y="136" fill="#2056a3" font-size="31" font-weight="700" text-anchor="start">a</text>
+<text x="36" y="183" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">目标位移</text>
+<text x="36" y="223" fill="#53677e" font-size="22" font-weight="500" text-anchor="start">指令不变</text>
+<rect x="230" y="108" width="325" height="128" fill="#f4f7fb" stroke="#d6dfe9" stroke-width="1.6"/>
+<path d="M330 114L330 230" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M237 172L548 172" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<rect x="268" y="146" width="124" height="52" fill="#eaf2fd" stroke="#2056a3" stroke-width="2.2"/><text x="330" y="181" fill="#2056a3" font-size="24" font-weight="600" text-anchor="middle">导出</text>
+<path d="M330 129v25m0 36v25M253 172h28m98 0h28" stroke="#13263e" stroke-width="2.6" fill="none"/>
+<text x="392.5" y="275" fill="#13263e" font-size="23" font-weight="500" text-anchor="middle">执行导出</text>
+<rect x="596" y="108" width="325" height="128" fill="#f4f7fb" stroke="#d6dfe9" stroke-width="1.6"/>
+<path d="M696 114L696 230" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M603 172L914 172" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M634 146h124v52h-124Z" stroke="#a9b8ca" stroke-width="2.2" fill="none" stroke-dasharray="7 5"/>
+<rect x="781" y="146" width="124" height="52" fill="#eaf2fd" stroke="#2056a3" stroke-width="2.2"/><text x="843" y="181" fill="#2056a3" font-size="24" font-weight="600" text-anchor="middle">导出</text>
+<path d="M696 129v25m0 36v25M619 172h28m98 0h28" stroke="#13263e" stroke-width="2.6" fill="none"/>
+<circle cx="696" cy="172" r="4.6" fill="#13263e" stroke="none" stroke-width="1.5"/>
+<text x="758.5" y="275" fill="#13263e" font-size="23" font-weight="500" text-anchor="middle">执行导出</text>
+<path d="M32 319L928 319" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="36" y="377" fill="#2056a3" font-size="31" font-weight="700" text-anchor="start">b</text>
+<text x="36" y="424" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">指令修订</text>
+<text x="36" y="464" fill="#53677e" font-size="22" font-weight="500" text-anchor="start">画面不变</text>
+<rect x="230" y="349" width="325" height="128" fill="#f4f7fb" stroke="#d6dfe9" stroke-width="1.6"/>
+<path d="M330 355L330 471" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M237 413L548 413" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<rect x="268" y="387" width="124" height="52" fill="#eaf2fd" stroke="#2056a3" stroke-width="2.2"/><text x="330" y="422" fill="#2056a3" font-size="24" font-weight="600" text-anchor="middle">导出</text>
+<path d="M330 370v25m0 36v25M253 413h28m98 0h28" stroke="#13263e" stroke-width="2.6" fill="none"/>
+<text x="392.5" y="516" fill="#13263e" font-size="23" font-weight="500" text-anchor="middle">执行导出</text>
+<rect x="596" y="349" width="325" height="128" fill="#f4f7fb" stroke="#d6dfe9" stroke-width="1.6"/>
+<path d="M696 355L696 471" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<path d="M603 413L914 413" stroke="#a9b8ca" stroke-width="1.4" fill="none" stroke-dasharray="5 4"/>
+<rect x="634" y="387" width="124" height="52" fill="#eaf2fd" stroke="#2056a3" stroke-width="2.2"/><text x="696" y="422" fill="#2056a3" font-size="24" font-weight="600" text-anchor="middle">导出</text>
+<path d="M696 370v25m0 36v25M619 413h28m98 0h28" stroke="#13263e" stroke-width="2.6" fill="none"/>
+<text x="758.5" y="516" fill="#00756d" font-size="23" font-weight="650" text-anchor="middle">仅标注位置</text>
+<path d="M668 528L849 528" stroke="#00756d" stroke-width="2.4" fill="none"/>
+<path d="M32 558L928 558" stroke="#13263e" stroke-width="2" fill="none"/>
+<path d="M45 580v26M32 593h26" stroke="#13263e" stroke-width="2.6" fill="none"/>
+<text x="74" y="601" fill="#13263e" font-size="22" font-weight="500" text-anchor="start">初始点击坐标</text>
+<rect x="396" y="581" width="38" height="24" fill="#eaf2fd" stroke="#2056a3" stroke-width="2"/>
+<text x="450" y="601" fill="#13263e" font-size="22" font-weight="500" text-anchor="start">目标控件</text>
+<path d="M642 581h38v24h-38Z" stroke="#a9b8ca" stroke-width="2" fill="none" stroke-dasharray="7 4"/>
+<text x="696" y="601" fill="#13263e" font-size="22" font-weight="500" text-anchor="start">原始位置</text>
+</g>
+</svg>

@@ -1,55 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="508" viewBox="0 0 960 508" role="img" aria-labelledby="title">
-<title id="title">两种 10 ms 音频配置下每声道的样本数换算</title>
-<rect width="960" height="508" fill="#f8f1e3"/>
-<g stroke="#22201c" stroke-linejoin="round" stroke-linecap="round" text-anchor="middle" font-family="Avenir Next, Avenir, Helvetica Neue, PingFang SC, Microsoft YaHei, sans-serif">
-
-    <text x="480" y="48" fill="#22201c" font-size="32" font-weight="700" stroke="none">每声道样本数 = 采样率 × 时长</text>
-
-    <g transform="translate(28 75)"><g transform="translate(4 4)"><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-    <text x="170" y="120" fill="#22201c" font-size="22" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">DirectAudioDevice</text>
-    <text x="170" y="159" fill="#22201c" font-size="25" font-weight="600" stroke="none">输入缓冲</text>
-    <text x="170" y="196" fill="#635e58" font-size="28" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">48 kHz</text>
-    <path d="M304 93v109" fill="none" stroke="#c9c5bc" stroke-width="2"/>
-    <text x="584" y="118" fill="#22201c" font-size="30" font-weight="700" stroke="none" font-family="Menlo, Consolas, monospace">10 ms</text>
-    <rect x="326" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="352" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="378" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="404" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="430" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="456" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="482" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="508" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="534" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="560" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="586" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="612" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="638" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="664" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="690" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="716" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="742" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="768" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="794" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <rect x="820" y="135" width="22" height="42" rx="5" fill="#edc25e" stroke-width="2.6"/>
-    <text x="584" y="207" fill="#22201c" font-size="24" font-weight="650" stroke="none">每声道 480 个样本</text>
-
-    <g transform="translate(28 243)"><g transform="translate(4 4)"><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#22201c" stroke="#22201c" stroke-width="2.5"/></g><path d="M13 0 Q450 -1 887 0 Q900 0 900 13 L900 132 Q901 145 887 145 Q450 146 13 145 Q0 145 0 132 L0 13 Q0 0 13 0 Z" fill="#fff" stroke="#22201c" stroke-width="2.5"/></g>
-    <text x="170" y="288" fill="#22201c" font-size="22" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">ScreenAudioEncoding</text>
-    <text x="170" y="327" fill="#22201c" font-size="25" font-weight="600" stroke="none">编码初始化</text>
-    <text x="170" y="364" fill="#635e58" font-size="28" font-weight="650" stroke="none" font-family="Menlo, Consolas, monospace">24 kHz</text>
-    <path d="M304 261v109" fill="none" stroke="#c9c5bc" stroke-width="2"/>
-    <text x="584" y="286" fill="#22201c" font-size="30" font-weight="700" stroke="none" font-family="Menlo, Consolas, monospace">10 ms</text>
-    <rect x="326" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="378" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="430" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="482" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="534" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="586" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="638" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="690" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="742" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <rect x="794" y="303" width="48" height="42" rx="5" fill="#8fb0de" stroke-width="2.6"/>
-    <text x="584" y="375" fill="#22201c" font-size="24" font-weight="650" stroke="none">每声道 240 个样本</text>
-    <text x="480" y="443" fill="#635e58" font-size="25" font-weight="550" stroke="none">每格代表每声道 24 个样本。</text>
-    <text x="480" y="481" fill="#22201c" font-size="26" font-weight="650" stroke="none">窗口时长相同，采样率翻倍，每声道样本数也翻倍。</text>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="552" viewBox="0 0 960 552" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">采样率与时间窗的关系</title>
+<desc id="desc">10 ms 时，48 kHz 与 24 kHz 两种配置每声道分别对应 480 和 240 个样本。</desc>
+<rect width="960" height="552" fill="white"/>
+<g font-family="Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" style="font-variant-numeric:tabular-nums">
+<text x="42" y="49" fill="#13263e" font-size="27" font-weight="600" text-anchor="start">每声道累计样本数</text>
+<text x="913" y="49" fill="#53677e" font-size="27" font-weight="500" text-anchor="end">N = fₛ × t</text>
+<path d="M104 439L694 439" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="83" y="447" fill="#53677e" font-size="22" font-weight="500" text-anchor="end">0</text>
+<path d="M104 356.5L694 356.5" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="83" y="364.5" fill="#53677e" font-size="22" font-weight="500" text-anchor="end">120</text>
+<path d="M104 274L694 274" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="83" y="282" fill="#53677e" font-size="22" font-weight="500" text-anchor="end">240</text>
+<path d="M104 191.5L694 191.5" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="83" y="199.5" fill="#53677e" font-size="22" font-weight="500" text-anchor="end">360</text>
+<path d="M104 109L694 109" stroke="#d6dfe9" stroke-width="1.6" fill="none"/>
+<text x="83" y="117" fill="#53677e" font-size="22" font-weight="500" text-anchor="end">480</text>
+<path d="M104 109L104 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M104 439L104 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="104" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">0</text>
+<path d="M222 109L222 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M222 439L222 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="222" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">2</text>
+<path d="M340 109L340 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M340 439L340 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="340" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">4</text>
+<path d="M458 109L458 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M458 439L458 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="458" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">6</text>
+<path d="M576 109L576 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M576 439L576 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="576" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">8</text>
+<path d="M694 109L694 439" stroke="#d6dfe9" stroke-width="1.4" fill="none" stroke-dasharray="5 5"/>
+<path d="M694 439L694 447" stroke="#53677e" stroke-width="1.6" fill="none"/>
+<text x="694" y="476" fill="#53677e" font-size="22" font-weight="500" text-anchor="middle">10</text>
+<path d="M104 109L104 439" stroke="#13263e" stroke-width="2.2" fill="none"/>
+<path d="M104 439L694 439" stroke="#13263e" stroke-width="2.2" fill="none"/>
+<text x="399" y="521" fill="#13263e" font-size="24" font-weight="550" text-anchor="middle">时间窗长度（ms）</text>
+<path d="M104 439L694 109" stroke="#2056a3" stroke-width="4" fill="none"/>
+<circle cx="222" cy="373" r="7" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<circle cx="340" cy="307" r="7" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<circle cx="458" cy="241" r="7" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<circle cx="576" cy="175" r="7" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<circle cx="694" cy="109" r="7" fill="#2056a3" stroke="none" stroke-width="1.5"/>
+<text x="727" y="97" fill="#2056a3" font-size="24" font-weight="650" text-anchor="start">48 kHz</text>
+<text x="727" y="132" fill="#53677e" font-size="22" font-weight="500" text-anchor="start">设备输入</text>
+<text x="727" y="168" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">480 个样本</text>
+<path d="M104 439L694 274" stroke="#00756d" stroke-width="4" fill="none" stroke-dasharray="12 7"/>
+<rect x="216" y="400" width="12" height="12" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<rect x="334" y="367" width="12" height="12" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<rect x="452" y="334" width="12" height="12" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<rect x="570" y="301" width="12" height="12" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<rect x="688" y="268" width="12" height="12" fill="#ffffff" stroke="#00756d" stroke-width="3"/>
+<text x="727" y="262" fill="#00756d" font-size="24" font-weight="650" text-anchor="start">24 kHz</text>
+<text x="727" y="297" fill="#53677e" font-size="22" font-weight="500" text-anchor="start">编码初始化</text>
+<text x="727" y="333" fill="#13263e" font-size="24" font-weight="600" text-anchor="start">240 个样本</text>
+</g>
+</svg>
