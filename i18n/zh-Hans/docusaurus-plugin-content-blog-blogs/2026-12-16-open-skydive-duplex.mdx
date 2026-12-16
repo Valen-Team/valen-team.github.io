@@ -1,7 +1,7 @@
 ---
 slug: open-skydive-duplex
 title: "Skydive 的全双工流式交互机制"
-description: "我们用 REA 分析 Skydive 的动作队列，并通过 Open Skydive 的桌面实验，研究智能体如何在语音结束前执行第一步，同时保留修订后续步骤的能力。"
+description: "Skydive 可以在语音指令结束前执行第一步。我们用 REA 逆向分析了这一机制，并在自研的开源桌面智能体 Open Skydive 中实现了分步执行与指令修订。"
 authors: [valen]
 tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-zh.svg
@@ -9,11 +9,11 @@ image: /img/blogs/duplex-zh.svg
 
 import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
-在 Open Skydive 的一次桌面回放中，一段合成语音依次指定了三个点击目标。由脚本逐步确认后，测试窗口在语音结束前 **1,848 ms** 收到第一次点击，在语音结束前 **248 ms** 收到第二次点击。
+2026 年 12 月 14 日，OpenAI 在 ChatGPT 桌面端推出了 [Skydive](https://openai.com/index/meet-skydive/)。这款桌面智能体可以根据语音或文字指令定位控件、点击按钮和输入文本。它的一项关键能力是让语音输入与动作执行同时进行。用户仍在描述后续步骤时，Skydive 就能启动第一步，用户也可以根据屏幕上的实时反馈调整指令。
 
-[Skydive](https://openai.com/index/meet-skydive/) 的全双工交互利用了语音指令内部的时间差。用户描述后续步骤时，第一个目标已经明确，系统可以开始定位和执行。操作引起的界面变化随桌面视频返回模型，用户也可以在执行过程中修订指令。
+我们使用 [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) 逆向分析 Skydive 客户端，破译了**全双工流式交互**的几项关键技术细节。语音和屏幕帧持续传向模型，动作更新则以增量形式返回客户端。动作队列同时记录视觉观测和指令上下文，使执行器可以分别判断目标是否移位、指令是否仍然有效。
 
-我们用 [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) 逆向分析 Skydive 客户端，并结合 Swift 类型信息追踪动作从接收到执行的路径。**动作队列同时记录视觉观测和用户指令。** 从目标定位到实际点击，界面可能重新布局，用户也可能改变目标。客户端需要分别处理这两类变化。
+基于这些发现，我们设计并实现了 **[Open Skydive](/open-skydive/)**，一款跨平台的[开源桌面智能体](https://github.com/Valen-Team/open-skydive)。Open Skydive 支持本地中英文语音识别。开启连续执行后，系统按分句解析任务，在首个动作明确后即可定位目标并请求确认。此时，用户仍可补充或修订后续步骤。
 
 {/* truncate */}
 

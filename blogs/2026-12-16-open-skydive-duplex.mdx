@@ -1,7 +1,7 @@
 ---
 slug: open-skydive-duplex
 title: "Full-duplex interaction in Skydive"
-description: "We use REA to trace the relationship between speech, screen frames and action updates in Skydive, then measure how early the first click can occur in Open Skydive."
+description: "Skydive can start a task before the user finishes speaking. We examine the mechanisms behind this behavior with REA and present our own open-source desktop agent, Open Skydive."
 authors: [valen]
 tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-en.svg
@@ -9,11 +9,11 @@ image: /img/blogs/duplex-en.svg
 
 import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
-In one Open Skydive desktop replay, a synthetic voice specified three click targets in sequence. With scripted approval for each step, the test window received the first click **1,848 ms** before speech ended and the second **248 ms** before it ended.
+On December 14, 2026, OpenAI introduced [Skydive](https://openai.com/index/meet-skydive/) in the ChatGPT desktop app. This desktop agent follows spoken or written instructions to locate controls, click and type across applications. It can start the first step while the user describes the next one. As the results appear on screen, the user can revise the instructions while the task is running.
 
-Full-duplex interaction in [Skydive](https://openai.com/index/meet-skydive/) takes advantage of the interval between identifying the first target and hearing the rest of the request. The system can locate and act on that target while the user describes later steps. Desktop video carries the resulting interface changes back to the model, and the user can revise the request during execution.
+We reverse engineered the Skydive client with [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) to uncover several mechanisms behind **full-duplex interaction**. The model can return incremental action updates while receiving live audio and desktop video. The action queue retains both visual observations and instruction context. This lets the executor check whether a target has moved and whether the instruction still applies.
 
-We used [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) and Swift type information to trace the path of an action through the Skydive client. **The action queue retains both the visual observation and the user’s instruction.** Between locating a target and delivering a click, the interface can change and the user can revise the goal. The client needs to account for each independently.
+These findings informed the design of **[Open Skydive](/open-skydive/)**, our [open-source](https://github.com/Valen-Team/open-skydive) desktop agent. It runs across platforms and supports local speech recognition in Mandarin and English. In continuous execution mode, Open Skydive processes one clause at a time. It can locate a target and submit an action for approval while the user continues to describe or revise later steps.
 
 {/* truncate */}
 
