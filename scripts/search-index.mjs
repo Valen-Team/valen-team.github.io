@@ -28,11 +28,16 @@ for (const locale of ['en', 'zh-Hans']) {
       entries.push({title, path, locale, section, text});
     }
   }
-  // News posts and releases: every post sets its slug; the date prefix is not part of the URL.
-  for (const [route, dir, section] of [['news', 'blog', locale === 'en' ? 'News' : '动态'], ['release', 'release', locale === 'en' ? 'Releases' : '发布']]) {
+  // Every blog instance sets post slugs explicitly, without the filename's date prefix.
+  for (const [route, dir, section] of [
+    ['blogs', 'blogs', locale === 'en' ? 'Blogs' : '技术博客'],
+    ['news', 'blog', locale === 'en' ? 'News' : '动态'],
+    ['release', 'release', locale === 'en' ? 'Releases' : '发布'],
+  ]) {
     for (const file of walk(join(root, locale === 'en' ? dir : `i18n/zh-Hans/docusaurus-plugin-content-blog${dir === 'blog' ? '' : `-${dir}`}`))) {
       const [, fm, body] = readFileSync(file, 'utf8').match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
-      const text = body.replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|!]/g,' ').replace(/\s+/g,' ').trim();
+      if (field(fm, 'draft') || field(fm, 'unlisted')) continue;
+      const text = [field(fm, 'description'), body.replace(/^import .*$/gm,'').replace(/\{\/\*\s*truncate\s*\*\/\}/g,'').replace(/<[^>]*>/g,' ').replace(/\[([^\]]+)\]\([^)]*\)/g,'$1').replace(/[#*`|!]/g,' ').replace(/\s+/g,' ').trim()].filter(Boolean).join(' ');
       entries.push({title: field(fm, 'title'), path: `${prefix}/${route}/${field(fm, 'slug')}/`, locale, section, text});
     }
   }

@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="760" viewBox="0 0 960 760" role="img" lang="en" aria-labelledby="title desc">
+<title id="title">Action updates and frame capture time</title>
+<desc id="desc">Update supports begin, delta, ready and cancelled. Text and ink fields describe content. LiveTyping tracks bytes sent and interruptions. The capture timestamp is optional in Update and non-optional in FrameTelemetry.</desc>
+<rect width="960" height="760" fill="#fff"/>
+<g font-family="Avenir Next,Avenir,Helvetica Neue,Arial,PingFang SC,Microsoft YaHei,Noto Sans CJK SC,sans-serif" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(22 18)">
+<path d="M13 0 Q419.06 -1.6 898 0 Q912 0 911 13
+      Q912 117.7 911 201 Q911 215 898 214
+      Q519.27 215.5 13 214 Q-1 214 0 201
+      Q1 102.72 0 13 Q0 1 13 0Z" transform="translate(4 4)" fill="#22201C"/>
+<path d="M13 0 Q419.06 -1.6 898 0 Q912 0 911 13
+      Q912 117.7 911 201 Q911 215 898 214
+      Q519.27 215.5 13 214 Q-1 214 0 201
+      Q1 102.72 0 13 Q0 1 13 0Z" stroke="#22201C" fill="#fff" stroke-width="2.6"/>
+</g>
+<g transform="translate(44 42)">
+<path d="M5 0 Q16.560000000000002 -1.6 31 0 Q37 0 36 5
+      Q37 16.5 36 25 Q36 31 31 30
+      Q20.52 31.5 5 30 Q-1 30 0 25
+      Q1 14.399999999999999 0 5 Q0 1 5 0Z" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+</g>
+<g transform="translate(52 34)">
+<path d="M5 0 Q16.560000000000002 -1.6 31 0 Q37 0 36 5
+      Q37 16.5 36 25 Q36 31 31 30
+      Q20.52 31.5 5 30 Q-1 30 0 25
+      Q1 14.399999999999999 0 5 Q0 1 5 0Z" stroke="#22201C" fill="#EDC25E" stroke-width="2"/>
+</g>
+<path d="M60 44l19 -1 M60 52l13 0" stroke="#22201C" fill="none" stroke-width="2"/>
+<text x="105" y="63" font-size="29" font-weight="700" text-anchor="start" fill="#22201C">SkydiveAppEvent.Update</text>
+<g transform="translate(521 36)">
+<path d="M10 0 Q29.44 -1.6 54 0 Q65 0 64 10
+      Q65 20.900000000000002 64 28 Q64 39 54 38
+      Q36.48 39.5 10 38 Q-1 38 0 28
+      Q1 18.24 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#F8F1E3" stroke-width="2"/>
+</g>
+<text x="553" y="62" font-size="21" font-weight="600" text-anchor="middle" fill="#22201C">id</text>
+<g transform="translate(601 36)">
+<path d="M10 0 Q68.54 -1.6 139 0 Q150 0 149 10
+      Q150 20.900000000000002 149 28 Q149 39 139 38
+      Q84.92999999999999 39.5 10 38 Q-1 38 0 28
+      Q1 18.24 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#F8F1E3" stroke-width="2"/>
+</g>
+<text x="675.5" y="62" font-size="21" font-weight="600" text-anchor="middle" fill="#22201C">command</text>
+<g transform="translate(766 36)">
+<path d="M10 0 Q64.4 -1.6 130 0 Q141 0 140 10
+      Q141 20.900000000000002 140 28 Q140 39 130 38
+      Q79.8 39.5 10 38 Q-1 38 0 28
+      Q1 18.24 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#F8F1E3" stroke-width="2"/>
+</g>
+<text x="836" y="62" font-size="21" font-weight="600" text-anchor="middle" fill="#22201C">preview</text>
+<path d="M42 88 Q490 90 913 88" stroke="#C4BCAC" fill="none" stroke-width="1.8"/>
+<text x="48" y="121" font-size="23" font-weight="700" text-anchor="start" fill="#22201C">op</text>
+<text x="92" y="121" font-size="22" font-weight="600" text-anchor="start" fill="#22201C">Update.Operation</text>
+<text x="905" y="120" font-size="20" font-weight="500" text-anchor="end" fill="#585249">Four possible values</text>
+<path d="M59 129L59 138 Q455 137 810 139" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<path d="M147 139l0 15" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<circle cx="147" cy="138.5" r="3" stroke="#22201C" fill="#22201C" stroke-width="2"/>
+<g transform="translate(47 150)">
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#EDC25E" stroke-width="2.6"/>
+</g>
+<circle cx="79" cy="184" r="17" stroke="#22201C" fill="#fff" stroke-width="2"/>
+<g transform="translate(79 184)">
+<path d="M-5 -8L8 0L-5 8Z" stroke="#22201C" fill="#22201C" stroke-width="3"/>
+</g>
+<text x="168" y="175" font-size="21" font-weight="700" text-anchor="middle" fill="#22201C">begin</text>
+<text x="168" y="206" font-size="18" font-weight="500" text-anchor="middle" fill="#22201C">Start</text>
+<path d="M368 139l0 15" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<circle cx="368" cy="138.5" r="3" stroke="#22201C" fill="#22201C" stroke-width="2"/>
+<g transform="translate(268 150)">
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#8FB0DE" stroke-width="2.6"/>
+</g>
+<circle cx="300" cy="184" r="17" stroke="#22201C" fill="#fff" stroke-width="2"/>
+<g transform="translate(300 184)">
+<path d="M-8 0L8 0M0 -8L0 8" stroke="#22201C" fill="none" stroke-width="3"/>
+</g>
+<text x="389" y="175" font-size="21" font-weight="700" text-anchor="middle" fill="#22201C">delta</text>
+<text x="389" y="206" font-size="18" font-weight="500" text-anchor="middle" fill="#22201C">Increment</text>
+<path d="M589 139l0 15" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<circle cx="589" cy="138.5" r="3" stroke="#22201C" fill="#22201C" stroke-width="2"/>
+<g transform="translate(489 150)">
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#8FC2A0" stroke-width="2.6"/>
+</g>
+<circle cx="521" cy="184" r="17" stroke="#22201C" fill="#fff" stroke-width="2"/>
+<g transform="translate(521 184)">
+<path d="M-8 0L-2 6L9 -7" stroke="#22201C" fill="none" stroke-width="3"/>
+</g>
+<text x="610" y="175" font-size="21" font-weight="700" text-anchor="middle" fill="#22201C">ready</text>
+<text x="610" y="206" font-size="18" font-weight="500" text-anchor="middle" fill="#22201C">Ready</text>
+<path d="M810 139l0 15" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<circle cx="810" cy="138.5" r="3" stroke="#22201C" fill="#22201C" stroke-width="2"/>
+<g transform="translate(710 150)">
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M10 0 Q92 -1.6 190 0 Q201 0 200 10
+      Q201 37.400000000000006 200 58 Q200 69 190 68
+      Q113.99999999999999 69.5 10 68 Q-1 68 0 58
+      Q1 32.64 0 10 Q0 1 10 0Z" stroke="#22201C" fill="#E7A6A0" stroke-width="2.6"/>
+</g>
+<circle cx="742" cy="184" r="17" stroke="#22201C" fill="#fff" stroke-width="2"/>
+<g transform="translate(742 184)">
+<path d="M-6 -6L6 6M6 -6L-6 6" stroke="#22201C" fill="none" stroke-width="3"/>
+</g>
+<text x="831" y="175" font-size="21" font-weight="700" text-anchor="middle" fill="#22201C">cancelled</text>
+<text x="831" y="206" font-size="18" font-weight="500" text-anchor="middle" fill="#22201C">Cancel</text>
+<g transform="translate(22 256)">
+<path d="M13 0 Q217.12 -1.6 459 0 Q473 0 472 13
+      Q473 127.05000000000001 472 218 Q472 232 459 231
+      Q269.03999999999996 232.5 13 231 Q-1 231 0 218
+      Q1 110.88 0 13 Q0 1 13 0Z" transform="translate(4 4)" fill="#22201C"/>
+<path d="M13 0 Q217.12 -1.6 459 0 Q473 0 472 13
+      Q473 127.05000000000001 472 218 Q472 232 459 231
+      Q269.03999999999996 232.5 13 231 Q-1 231 0 218
+      Q1 110.88 0 13 Q0 1 13 0Z" stroke="#22201C" fill="#fff" stroke-width="2.6"/>
+</g>
+<g transform="translate(517 256)">
+<path d="M13 0 Q191.36 -1.6 403 0 Q417 0 416 13
+      Q417 127.05000000000001 416 218 Q416 232 403 231
+      Q237.11999999999998 232.5 13 231 Q-1 231 0 218
+      Q1 110.88 0 13 Q0 1 13 0Z" transform="translate(4 4)" fill="#22201C"/>
+<path d="M13 0 Q191.36 -1.6 403 0 Q417 0 416 13
+      Q417 127.05000000000001 416 218 Q416 232 403 231
+      Q237.11999999999998 232.5 13 231 Q-1 231 0 218
+      Q1 110.88 0 13 Q0 1 13 0Z" stroke="#22201C" fill="#fff" stroke-width="2.6"/>
+</g>
+<path d="M47 302Q139 299 235 303" stroke="#EDC25E" fill="none" stroke-width="9"/>
+<text x="46" y="297" font-size="25" font-weight="700" text-anchor="start" fill="#22201C">Update payload</text>
+<path d="M542 302Q617 300 679 302" stroke="#8FC2A0" fill="none" stroke-width="9"/>
+<text x="541" y="297" font-size="25" font-weight="700" text-anchor="start" fill="#22201C">LiveTyping</text>
+<text x="907" y="296" font-size="20" font-weight="500" text-anchor="end" fill="#585249">Typing state</text>
+<g transform="translate(48 336)">
+<path d="M7 0 Q42.32 -1.6 85 0 Q93 0 92 7
+      Q93 24.200000000000003 92 37 Q92 45 85 44
+      Q52.44 45.5 7 44 Q-1 44 0 37
+      Q1 21.119999999999997 0 7 Q0 1 7 0Z" transform="translate(2 2)" fill="#22201C"/>
+<path d="M7 0 Q42.32 -1.6 85 0 Q93 0 92 7
+      Q93 24.200000000000003 92 37 Q92 45 85 44
+      Q52.44 45.5 7 44 Q-1 44 0 37
+      Q1 21.119999999999997 0 7 Q0 1 7 0Z" stroke="#22201C" fill="#E4ECF7" stroke-width="2.6"/>
+</g>
+<path d="M57 346l6 0 M58 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M70 346l6 0 M71 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M83 346l6 0 M84 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M96 346l6 0 M97 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M109 346l6 0 M110 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M122 346l6 0 M123 356l6 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<path d="M74 368l39 0" stroke="#22201C" fill="none" stroke-width="4"/>
+<text x="164" y="345" font-size="20" font-weight="600" text-anchor="start" fill="#2F5597">Text</text>
+<text x="164" y="375" font-size="22" font-weight="600" text-anchor="start" fill="#22201C">beginsTyping  ·  append</text>
+<path d="M45 397 Q258 395 471 397" stroke="#C4BCAC" fill="none" stroke-width="1.6"/>
+<path d="M48 459Q71 417 94 446T138 444" stroke="#3D63A8" fill="none" stroke-width="4"/>
+<circle cx="48" cy="459" r="4" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+<circle cx="72" cy="434" r="4" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+<circle cx="94" cy="446" r="4" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+<circle cx="116" cy="460" r="4" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+<circle cx="138" cy="444" r="4" stroke="#22201C" fill="#8FB0DE" stroke-width="2"/>
+<path d="M86 435l20 -26 10 8 -21 24 -13 4Z" stroke="#22201C" fill="#EDC25E" stroke-width="2.5"/>
+<path d="M86 435l9 6 M101 416l9 8" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<text x="164" y="430" font-size="20" font-weight="600" text-anchor="start" fill="#2F5597">Ink strokes</text>
+<text x="164" y="460" font-size="22" font-weight="600" text-anchor="start" fill="#22201C">inkPreview  ·  points</text>
+<circle cx="561" cy="342" r="16" stroke="#22201C" fill="#E4ECF7" stroke-width="2"/>
+<path d="M561 342L561 326A16 16 0 0 1 574 351Z" stroke="#22201C" fill="#8FB0DE" stroke-width="2.5"/>
+<text x="594" y="349" font-size="22" font-weight="650" text-anchor="start" fill="#22201C">progress</text>
+<text x="907" y="349" font-size="19" font-weight="500" text-anchor="end" fill="#585249">Progress</text>
+<g transform="translate(544 385)">
+<path d="M4 0 Q15.180000000000001 -1.6 29 0 Q34 0 33 4
+      Q34 13.200000000000001 33 20 Q33 25 29 24
+      Q18.81 25.5 4 24 Q-1 24 0 20
+      Q1 11.52 0 4 Q0 1 4 0Z" stroke="#22201C" fill="#8FC2A0" stroke-width="2"/>
+</g>
+<path d="M550 397l20 0 M565 391l6 6 -6 6" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<text x="594" y="404" font-size="22" font-weight="650" text-anchor="start" fill="#22201C">sentBytes</text>
+<text x="907" y="404" font-size="19" font-weight="500" text-anchor="end" fill="#585249">Bytes sent</text>
+<circle cx="561" cy="452" r="16" stroke="#22201C" fill="#E7A6A0" stroke-width="2"/>
+<path d="M555 446h12v12h-12Z" stroke="#22201C" fill="#22201C" stroke-width="2.5"/>
+<text x="594" y="459" font-size="22" font-weight="650" text-anchor="start" fill="#22201C">interrupted</text>
+<text x="907" y="459" font-size="19" font-weight="500" text-anchor="end" fill="#585249">Interrupted</text>
+<g transform="translate(22 512)">
+<path d="M13 0 Q419.06 -1.6 898 0 Q912 0 911 13
+      Q912 121.55000000000001 911 208 Q911 222 898 221
+      Q519.27 222.5 13 221 Q-1 221 0 208
+      Q1 106.08 0 13 Q0 1 13 0Z" transform="translate(4 4)" fill="#22201C"/>
+<path d="M13 0 Q419.06 -1.6 898 0 Q912 0 911 13
+      Q912 121.55000000000001 911 208 Q911 222 898 221
+      Q519.27 222.5 13 221 Q-1 221 0 208
+      Q1 106.08 0 13 Q0 1 13 0Z" stroke="#22201C" fill="#fff" stroke-width="2.6"/>
+</g>
+<circle cx="66" cy="553" r="20" stroke="#22201C" fill="#EDC25E" stroke-width="2"/>
+<path d="M66 540L66 553L76 558 M62 526L70 526 M66 526L66 532" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<text x="104" y="561" font-size="25" font-weight="700" text-anchor="start" fill="#22201C">Capture time</text>
+<text x="908" y="561" font-size="23" font-weight="600" text-anchor="end" fill="#22201C">inputVideoCaptureNTPMilliseconds</text>
+<path d="M479 573V587 M253 599V587Q477 585 703 587V599" stroke="#22201C" fill="none" stroke-width="2.5"/>
+<circle cx="479" cy="587" r="3.5" stroke="#22201C" fill="#22201C" stroke-width="2"/>
+<g transform="translate(47 598)">
+<path d="M12 0 Q189.98000000000002 -1.6 401 0 Q414 0 413 12
+      Q414 64.35000000000001 413 105 Q413 118 401 117
+      Q235.40999999999997 118.5 12 117 Q-1 117 0 105
+      Q1 56.16 0 12 Q0 1 12 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M12 0 Q189.98000000000002 -1.6 401 0 Q414 0 413 12
+      Q414 64.35000000000001 413 105 Q413 118 401 117
+      Q235.40999999999997 118.5 12 117 Q-1 117 0 105
+      Q1 56.16 0 12 Q0 1 12 0Z" stroke="#22201C" fill="#E4ECF7" stroke-width="2.6"/>
+</g>
+<g transform="translate(494 598)">
+<path d="M12 0 Q190.44 -1.6 402 0 Q415 0 414 12
+      Q415 64.35000000000001 414 105 Q414 118 402 117
+      Q235.98 118.5 12 117 Q-1 117 0 105
+      Q1 56.16 0 12 Q0 1 12 0Z" transform="translate(3 3)" fill="#22201C"/>
+<path d="M12 0 Q190.44 -1.6 402 0 Q415 0 414 12
+      Q415 64.35000000000001 414 105 Q414 118 402 117
+      Q235.98 118.5 12 117 Q-1 117 0 105
+      Q1 56.16 0 12 Q0 1 12 0Z" stroke="#22201C" fill="#E5F2E7" stroke-width="2.6"/>
+</g>
+<text x="253" y="628" font-size="23" font-weight="700" text-anchor="middle" fill="#22201C">Update</text>
+<text x="701" y="628" font-size="23" font-weight="700" text-anchor="middle" fill="#22201C">FrameTelemetry</text>
+<text x="253" y="663" font-size="20" font-weight="600" text-anchor="middle" fill="#2F5597">Optional</text>
+<text x="701" y="663" font-size="20" font-weight="600" text-anchor="middle" fill="#2F6E48">Non-optional</text>
+<text x="253" y="696" font-size="19" font-weight="550" text-anchor="middle" fill="#22201C">Swift type suffix  Sg</text>
+<text x="701" y="696" font-size="19" font-weight="550" text-anchor="middle" fill="#22201C">No Sg suffix</text>
+</g></svg>

@@ -1,0 +1,96 @@
+/* Articles use the site's document type and TOC, with room for the illustrated lead. */
+.modern-doc-root.blogs-shell {display:block;flex:1;}
+.blogs-shell .news-post-body {font-size:17px;line-height:1.8;text-wrap:pretty;}
+.blogs-shell .news-post-body img {display:block;width:100%;margin:30px auto;}
+.blogs-shell .news-post-body p>img:only-child, .blogs-index article img {
+  border:0;border-radius:10px;background:#fff;
+}
+.blogs-shell .news-post-body :is(code,a) {overflow-wrap:anywhere;}
+.blogs-shell .news-post-body p:has(>img:only-child) {margin:32px 0 10px;break-after:avoid;}
+.blogs-shell .news-post-body p>img:only-child {margin:0 auto;}
+.blogs-shell .news-post-body :is(p:has(>img:only-child),figure,table) {break-inside:avoid;}
+.blogs-shell .news-post-body p:has(>img:only-child)+p:has(>em:only-child) {
+  margin:0 0 28px;color:var(--text-muted);font-size:14px;line-height:1.65;
+}
+.blogs-shell .news-post-body p:has(>img:only-child)+p>em:only-child {font-style:normal;}
+.blogs-shell .news-post-body p:has(>em:only-child):has(+table) {
+  margin:24px 0 10px;font-size:14px;line-height:1.65;color:var(--text-muted);
+}
+.blogs-shell .news-post-body p:has(+table)>em:only-child {font-style:normal;}
+.blogs-shell .news-post-body p:has(>em:only-child)+table {
+  display:table;width:100%;table-layout:fixed;border:2px solid #22201c;
+  border-collapse:separate;border-spacing:0;border-radius:10px;overflow:hidden;
+  background:#fffdf8;color:#22201c;box-shadow:3px 3px 0 #22201c;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere;
+}
+.blogs-shell .news-post-body p:has(>em:only-child)+table :is(tr,th,td) {
+  background:transparent;border:0;color:inherit;
+}
+.blogs-shell .news-post-body p:has(>em:only-child)+table th {border-bottom:2px solid #22201c;background:#f2d6a2;font-weight:650;}
+.blogs-shell .news-post-body p:has(>em:only-child)+table td {font-family:var(--font-mono);}
+.blogs-shell .news-post-body p:has(>em:only-child)+table tbody tr+tr td {border-top:1px solid #d6ccb8;}
+@media(max-width:430px){
+  .blogs-shell .news-post-body p:has(>em:only-child)+table :is(th,td) {padding-inline:6px;font-size:13px;}
+}
+.blogs-shell .news-post-body p:has(>em:only-child)+table :is(th,td):first-child {text-align:left;}
+.blogs-shell .news-post-header h1 {text-wrap:balance;line-height:1.22;}
+.blogs-shell .news-post-body blockquote {
+  margin:1.6em 0;padding:4px 0 4px 20px;border-left:3px solid var(--paper-select);
+  color:var(--heading);font-size:1.15em;font-weight:500;
+}
+.blogs-shell .news-post-body blockquote p:last-child {margin:0;}
+.blogs-index {max-width:1160px;padding:60px 36px 96px;margin:auto;}
+.blogs-index header,.blogs-index nav {display:flex;align-items:center;gap:22px;}
+.blogs-index header {justify-content:space-between;margin-bottom:24px;}
+.blogs-index h1 {margin:0;font:650 clamp(32px,4vw,48px)/1.18 var(--font-doc);color:var(--heading);letter-spacing:-.035em;}
+.blogs-index nav,.blogs-back {font-size:14px;}
+.blogs-index nav a,.blogs-back {color:var(--text-muted);}
+.blogs-index nav a:hover,.blogs-back:hover {color:var(--primary-text);}
+.blogs-index article {
+  display:grid;grid-template-columns:1.24fr 1fr;align-items:center;gap:clamp(28px,4vw,56px);
+  padding:40px 0;border-top:1px solid var(--border-strong);
+}
+.blogs-index article>div:only-child {grid-column:1/-1;max-width:760px;}
+.blogs-index article img {width:100%;display:block;}
+.blogs-index h2 {margin:16px 0 12px;font:650 clamp(24px,2.3vw,34px)/1.25 var(--font-doc);letter-spacing:-.025em;text-wrap:balance;}
+.blogs-index h2 a {color:var(--heading);}
+.blogs-index h2 a:hover {color:var(--primary-text);text-decoration:none;}
+html[lang='zh-CN'] .blogs-index :is(h1,h2) {letter-spacing:0;line-height:1.35;}
+.blogs-index p {margin:0 0 18px;font-size:17px;line-height:1.65;color:var(--text);}
+.blogs-back,.blogs-more {display:inline-flex;align-items:center;gap:8px;}
+.blogs-back {margin-bottom:20px;}
+.blogs-more {margin-top:24px;font-size:15px;font-weight:600;color:var(--primary-text);}
+
+/* Leave space for the fifth section in the shared navigation. */
+@media(max-width:1260px){
+  .modern-nav--docs .modern-nav-row {gap:14px;padding-inline:16px;}
+  .modern-nav--docs .modern-doc-tabs {gap:14px;}
+  .modern-nav--docs .modern-nav-actions {gap:12px;}
+}
+@media(min-width:801px) and (max-width:1170px){
+  .modern-nav-search--compact .search-trigger>span,.modern-nav-search--compact .search-trigger>kbd {display:none;}
+  .modern-nav-search--compact .search-trigger {padding:0 9px;}
+  .modern-nav--docs .modern-nav-actions>.modern-nav-link {display:none;}
+}
+@media(min-width:801px) and (max-width:1020px){
+  .modern-nav-projects a.modern-project-card {padding:0 7px;}
+  .modern-nav-projects a.modern-project-card>span {display:none;}
+}
+@media(max-width:800px){
+  .blogs-index {padding:36px 22px 64px;max-width:640px;}
+  .blogs-index article {grid-template-columns:1fr;gap:22px;padding-top:24px;}
+  .blogs-shell .news-post-body {font-size:16px;}
+  .modern-drawer .modern-doc-tabs {overflow-x:auto;}
+}
+@media(max-width:690px){
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>.modern-nav-link:not(:first-child):not([href$="/blogs/"]) {display:none;}
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>a.modern-nav-link[href$="/blogs/"] {display:flex;}
+}
+@media(max-width:430px){
+  .blogs-shell .news-post-header h1 {font-size:clamp(23px,7.4vw,32px);}
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions {gap:10px;}
+  .modern-nav:not(.modern-nav--docs) .modern-brand>span {display:none;}
+}
+@media(max-width:380px){
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>.modern-nav-link:first-child {display:none;}
+}
