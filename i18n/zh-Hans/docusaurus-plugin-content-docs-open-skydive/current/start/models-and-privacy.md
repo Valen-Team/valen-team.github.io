@@ -7,22 +7,22 @@ description: "配置 DeepSeek 视觉、OpenAI、Anthropic Claude、OpenRouter、
 
 ## 配置视觉模型
 
-在练习画布点 **返回首页**，或打开 **更多设置 → 模型连接** 查看全部服务商：
+在练习画布点 **返回首页**。连接模型后，首页依然保留 **DeepSeek**、**OpenAI** 与 **自定义服务** 入口；打开 **更多设置 → 模型连接** 可查看全部服务商：
 
 - **DeepSeek 视觉（首次启动默认）：** 自动选择 DeepSeek V4.1 Flash（`deepseek-flash`）。从 [DeepSeek API 密钥页面](https://platform.deepseek.com/api_keys) 复制密钥粘贴并点击 **测试连接**。
-- **OpenAI：** 在启动页点 **使用 OpenAI**（最新源码版）或在 **模型连接** 中选择 **OpenAI**，可选 `gpt-6.1-terra`（默认）、`gpt-6-luna`、`gpt-6.2-sol` 或 **自定义模型 ID**（需支持 Responses API 的图片输入与 JSON 输出），粘贴来自 [OpenAI API 密钥页面](https://platform.openai.com/api-keys) 的密钥。
+- **OpenAI：** 在启动页点 **OpenAI** 或在 **模型连接** 中选择 **OpenAI**，可选 `gpt-6.1-terra`（默认）、`gpt-6-luna`、`gpt-6.2-sol` 或 **手动输入模型 ID**（需支持 Responses API 的图片输入与 JSON 输出），粘贴来自 [OpenAI API 密钥页面](https://platform.openai.com/api-keys) 的密钥。
+- **自定义服务：** 在首页或 **模型连接** 选择 **自定义服务**，填写 **服务地址**（例如 `https://api.example.com/v1`）、准确 **主模型 ID**、**API 密钥** 并按服务商文档选择 **API 协议**：**Responses** 走 `/v1/responses`，**Chat Completions** 走 `/v1/chat/completions`。选择 **Responses** 时，`deepseek-v4.1-flash`（及带四位数字后缀如 `deepseek-v4.1-flash-1214`）沿用本地 OCR 文本路径；若该模型部署支持图片输入，可改选 **Chat Completions** 启用视觉。
 - **Anthropic Claude、OpenRouter、Ollama 与 LM Studio：** 均提供独立选项。使用 Ollama 或 LM Studio 时，先在本机启动服务、填入已安装的视觉模型 ID 并沿用预填本机地址；若本机服务无需鉴权，密钥可留空。
-- **兼容服务：** 填写 **服务地址**（例如 `https://api.example.com/v1`）、准确 **主模型 ID** 与 **API 密钥**。视觉模式要求接口通过 `/v1/responses` 接收图片并返回 JSON；填写 `deepseek-v4.1-flash`（或带四位数字后缀如 `deepseek-v4.1-flash-1214`）则会走本地 Tesseract OCR 文字 + `/v1/chat/completions`。
 
-**HTTP 与内网端点说明：** 公网远程域名必须使用 HTTPS。回环地址（`127.0.0.1`、`localhost`）支持 HTTP；在 v0.5.0 之后的最新 `main` 源码版中，私网 IP 字面量（如 `10.x.x.x`、`172.16–31.x.x`、`192.168.x.x`）也已支持 HTTP 与免密钥连接（适用于局域网代理、Ollama 和 LM Studio），域名形式的 HTTP 仍仅限 `localhost`。
+**HTTP 与内网端点说明：** 公网远程域名必须使用 HTTPS。本机回环（`localhost` / `127.0.0.1`）与私网 IP 字面量（`10.x.x.x`、`172.16–31.x.x`、`192.168.x.x`）允许使用 HTTP（便于局域网代理、Ollama 和 LM Studio），但请注意 HTTP 会明文传输密钥和请求内容；域名形式的 HTTP 仍仅限 `localhost`。
 
-:::note v0.5.0 安装包与最新 `main` 源码版的差异
-在 **v0.5.0** 安装包中，配置 OpenAI 需进入 **更多设置 → 模型连接** 手动输入模型 ID 并使用纯文本 **测试连接**。首页 OpenAI 快捷入口、OpenAI 模型预设、官方内置图片测试连接与私网 IP HTTP 支持已在 `main` 分支合入，可通过[从源码运行](#run-from-source)立即体验。
+:::note 从 v0.5.0 升级提示
+如果之前手动填写过 OpenAI 模型 ID，升级后请核对是否仍可用。若模型不可用，请在首页点 **OpenAI** 选择可用模型，点击 **测试连接** 后再点 **应用连接**。
 :::
 
 ### 测试连接、选择共享范围与密钥存储
 
-1. 在 **模型连接** 点击 **测试连接**，通过后点 **应用连接**（最新 `main` 中 DeepSeek 与 OpenAI 官方连接会使用内置测试图验证视觉通路）。
+1. 在 **模型连接** 点击 **测试连接**，通过后点 **应用连接**。DeepSeek、OpenAI 官方连接及自定义 **Chat Completions** 连接会发送内置测试图和固定短文本验证视觉通路（不会截取你的桌面）；其他连接通过短文本验证。
 2. 将 **操作范围** 设为 **主屏幕** 或点 **框选工作区** 缩小共享区域，确认提示后点击 **允许截图并控制**。
 3. 密钥默认仅在本次运行有效；系统支持加密存储时可勾选记住密钥（macOS 下次启动时按需解锁）。应用新连接会替换已保存的记录。
 
@@ -33,7 +33,8 @@ description: "配置 DeepSeek 视觉、OpenAI、Anthropic Claude、OpenRouter、
 在启动页或控制面板的 **执行模式** 中切换：
 
 - **单脑（Single）：** 由一个视觉模型直接规划下一步，配置最简单、请求次数最少，建议初次使用时优先尝试。
-- **双脑（Dual）：** 在视觉规划模型之外，默认将工作区截图和语音转写发送给独立决策模型 **Valen 4B**（`valen-4b`），并行判断语音意图、在无标记原图上独立定位点击目标、评估操作风险并核验可见结果。两边定位不一致时会直接取消点击，且桌面点击依然需要人工确认。
+  - **合并确认连续键盘输入（默认关闭，按需开启）：** 在 **语音与操作选项** 中可为 **单脑** 文字任务开启。点击 **允许连续输入** 后，当前指令可在同一前台应用中连续输入文字、全选或使用 Tab、方向键等导航键；每次点击、按 Enter 或执行提示复核的动作仍需单独确认并结束本组授权，切换应用、发出新指令或手动接管也会重置授权。
+- **双脑（Dual）：** 在视觉规划模型之外，默认将工作区截图和语音转写发送给独立决策模型 **Valen 4B**（`valen-4b`），并行判断语音意图、在无标记原图上独立定位点击目标、评估操作风险并核验可见结果。两边定位不一致时会直接取消点击，且桌面点击依然需要人工确认。切换主规划模型时保留独立决策服务配置。
 
 启动前通过环境变量 `SKYDIVE_DUAL_DECIDER`（源码版也可写入 `.env`）并重启可切换决策服务商：
 

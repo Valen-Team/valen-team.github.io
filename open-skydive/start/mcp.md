@@ -9,7 +9,7 @@ The Open Skydive repository ships a zero-dependency stdio [Model Context Protoco
 
 ## Quick setup (standalone, zero API key)
 
-Use a checkout containing `desktop/mcp.mjs` and **Node.js 22.12+**. The **v0.5.0** desktop app includes the optional loopback bridge; run the standalone MCP server from the source tree (`git clone https://github.com/Valen-Team/open-skydive.git`). On Linux, standalone capture uses X11 with ImageMagick's `import` or `scrot`. For OCR (`include_ocr: true`), install Tesseract and the language packs you need.
+Use a checkout containing `desktop/mcp.mjs` and **Node.js 22.12+**. The **v0.6.0** desktop app includes the optional loopback bridge; run the standalone MCP server from the source tree (`git clone https://github.com/Valen-Team/open-skydive.git`). On Linux, standalone capture uses X11 with ImageMagick's `import` or `scrot`. For OCR (`include_ocr: true`), install Tesseract and the language packs you need.
 
 **Screen sharing notice:** Standalone capture can read the entire display and returns the image to the connected MCP client. `skydive_locate` and visual `skydive_decide` calls send the image and prompts to the configured Valen endpoint (defaulting to the hosted service). For text-only decisions, pass `text` and omit image inputs and screen capture (set `include_screen: true` to attach the screen). Point `VALEN_API_URL` at a local server for private material.
 

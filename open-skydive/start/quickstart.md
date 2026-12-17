@@ -7,7 +7,7 @@ description: "Try Open Skydive offline in one minute, control a browser without 
 
 ## 1. Try it offline in a minute
 
-**No account, API key, speech pack or desktop permissions needed.** Launch **Open Skydive 0.5.0** and choose **Open practice canvas**, open the [online interactive canvas](pathname:///open-skydive/demo/), or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive.html) (in-page exercises only).
+**No account, API key, speech pack or desktop permissions needed.** Launch **Open Skydive 0.6.0** and choose **Open practice canvas**, open the [online interactive canvas](pathname:///open-skydive/demo/), or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html) (in-page exercises only).
 
 1. **Poster.** Open **♫ Moon Beat → Poster**, paste this command and press **Enter**:
 
@@ -27,6 +27,8 @@ description: "Try Open Skydive offline in one minute, control a browser without 
 4. Check the target window, then **Approve** the Find shortcut and text separately. Look for “Sunset Ridge” highlighted beside **17:40**.
 
 **Selection and takeover rules:** The selection limits screenshots, OCR and pointer targets, while keystrokes go to the currently focused window. Choose **Cancel** for a wrong target. Move the mouse to pause, then click **Resume**. Press **Esc** once to stop the task and mute the mic, or **Esc twice within one second** to exit desktop control. Completed actions stay in effect.
+
+**Direct browser URLs:** With desktop control and local shortcuts enabled, an explicit request such as `Open https://example.com in Edge` sends that URL straight to the installed browser without asking a vision model to locate the address bar. Model-proposed clicks and typing still follow your review settings.
 
 ## 3. Local shortcuts and optional speech
 

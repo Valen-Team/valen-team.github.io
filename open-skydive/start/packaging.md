@@ -1,26 +1,26 @@
 ---
 title: "Packages & permissions"
-description: "Install Open Skydive v0.5.0 on macOS, Windows and Linux, verify SHA-256 checksums, handle macOS first launch, configure speech pack mirrors and build installers from source."
+description: "Install Open Skydive v0.6.0 on macOS, Windows and Linux, verify SHA-256 checksums, handle macOS first launch, configure speech pack mirrors and build installers from source."
 ---
 
-# Packages & permissions (v0.5.0)
+# Packages & permissions (v0.6.0)
 
-Download the installer and matching `.sha256` file from the [v0.5.0 release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.5.0). Desktop packages bundle Electron, the native input driver and the speech recognition runtime. Launch the app and choose **Open practice canvas** for typed offline exercises without an API key, microphone, speech model or separate Node.js installation.
+Download the installer and matching `.sha256` file from the [v0.6.0 release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0). Desktop packages bundle Electron, the native input driver and the speech recognition runtime. Launch the app and choose **Open practice canvas** for typed offline exercises without an API key, microphone, speech model or separate Node.js installation.
 
 | System | Download | Install and launch |
 | --- | --- | --- |
-| Apple silicon Mac | [`Open-Skydive-0.5.0-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.dmg) or [`Open-Skydive-0.5.0-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.pkg) | Use the DMG and follow [macOS first launch](#macos-first-launch). The unsigned PKG is an alternative for managed or test installs. |
-| Windows x64 | [`Open-Skydive-0.5.0-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-windows-x64.exe) | Run under your user account. Installs to `%LOCALAPPDATA%\Programs\Open Skydive` and launches from **Start → Open Skydive**. Uninstall through **Installed apps** or Start. Windows SmartScreen may flag the unsigned installer. |
-| Debian or Ubuntu x64 | [`open-skydive_0.5.0_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive_0.5.0_amd64.deb) | Open with your package manager or run `sudo apt install ./open-skydive_0.5.0_amd64.deb`. Launch from the applications menu or run `open-skydive`. |
-| Linux x64, portable | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-linux-x64.tar.gz) | [Extract and launch](#portable-linux) as your regular desktop user with the checksum from the same release. |
+| Apple silicon Mac | [`Open-Skydive-0.6.0-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-mac-arm64.dmg) or [`Open-Skydive-0.6.0-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-mac-arm64.pkg) | Use the DMG and follow [macOS first launch](#macos-first-launch). The unsigned PKG is an alternative for managed or test installs. |
+| Windows x64 | [`Open-Skydive-0.6.0-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-windows-x64.exe) | Run under your user account. Installs to `%LOCALAPPDATA%\Programs\Open Skydive` and launches from **Start → Open Skydive**. Uninstall through **Installed apps** or Start. Windows SmartScreen may flag the unsigned installer. |
+| Debian or Ubuntu x64 | [`open-skydive_0.6.0_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive_0.6.0_amd64.deb) | Open with your package manager or run `sudo apt install ./open-skydive_0.6.0_amd64.deb`. Launch from the applications menu or run `open-skydive`. |
+| Linux x64, portable | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive-linux-x64.tar.gz) | [Extract and launch](#portable-linux) as your regular desktop user with the checksum from the same release. |
 
 ## Verify SHA-256 checksums
 
-Fetch the matching `.sha256` file (or [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/SHA256SUMS.txt)) from the same release and stop if the digest differs:
+Fetch the matching `.sha256` file (or [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt)) from the same release and stop if the digest differs:
 
-- **macOS:** `shasum -a 256 -c Open-Skydive-0.5.0-mac-arm64.dmg.sha256` (or `.pkg.sha256`)
-- **Windows PowerShell:** compare `(Get-FileHash .\Open-Skydive-0.5.0-windows-x64.exe -Algorithm SHA256).Hash` with the first field of `Get-Content .\Open-Skydive-0.5.0-windows-x64.exe.sha256`
-- **Linux:** `sha256sum -c open-skydive_0.5.0_amd64.deb.sha256`
+- **macOS:** `shasum -a 256 -c Open-Skydive-0.6.0-mac-arm64.dmg.sha256` (or `.pkg.sha256`)
+- **Windows PowerShell:** compare `(Get-FileHash .\Open-Skydive-0.6.0-windows-x64.exe -Algorithm SHA256).Hash` with the first field of `Get-Content .\Open-Skydive-0.6.0-windows-x64.exe.sha256`
+- **Linux:** `sha256sum -c open-skydive_0.6.0_amd64.deb.sha256`
 
 ## macOS first launch {#macos-first-launch}
 
@@ -51,9 +51,9 @@ The [installer CI workflow](https://github.com/Valen-Team/open-skydive/blob/main
 
 - **Linux input:** requires X11, `libX11` and `libXtst`. Use the practice canvas on Wayland.
 - **macOS input:** grant **Accessibility** for input, **Screen Recording** for capture and **Microphone** only when using speech.
-- **Windows input:** v0.5.0 fixes high-DPI capture awareness, focus restoration and subprocess handling (`windowsHide` / `GetGUIThreadInfo`). Automated tests cover simulated events; start in **Guide only** on a test document when testing live control on macOS or Windows.
+- **Windows input:** v0.5.0–v0.6.0 harden high-DPI capture (stopping capture safely if the primary display cannot be identified), focus restoration and subprocess handling. Automated tests cover simulated events; start in **Guide only** on a test document when testing live control on macOS or Windows.
 - **Local OCR:** requires Tesseract on PATH with English data; for English + Simplified Chinese, install both packs and set `SKYDIVE_OCR_LANG=eng+chi_sim` before launch.
-- **Remote models:** v0.5.0 opens with a DeepSeek Vision key field and a Single / Dual selector; use **More settings → Model connection** (or **Settings → Model connection** from the canvas) for other providers. Remove any saved connection inside the app before uninstalling if you want to clear it (the Windows uninstaller leaves user data and speech files in place).
+- **Remote models:** at launch, choose **DeepSeek**, **OpenAI** or **Custom endpoint** (Responses or Chat Completions) and test the connection before sharing your screen; use **More settings → Model connection** (or **Settings → Model connection** from the canvas) for other providers. Remove any saved connection inside the app before uninstalling if you want to clear it (the Windows uninstaller leaves user data and speech files in place).
 
 ## Optional speech pack {#optional-speech-pack}
 

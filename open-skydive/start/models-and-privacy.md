@@ -7,22 +7,22 @@ description: "Configure DeepSeek Vision, OpenAI, Anthropic Claude, OpenRouter, O
 
 ## Configure a vision model
 
-From the practice canvas, click **Home** to return to the launch screen, or open **More settings → Model connection** to see all providers.
+From the practice canvas, click **Home** to return to the launch screen. The launch screen keeps **DeepSeek**, **OpenAI** and **Custom endpoint** available even after you connect a model. Open **More settings → Model connection** to see all providers.
 
 - **DeepSeek Vision (default at first launch):** Selects DeepSeek V4.1 Flash (`deepseek-flash`) automatically. Paste your key from [DeepSeek API keys](https://platform.deepseek.com/api_keys) and click **Test connection**.
-- **OpenAI:** Click **Use OpenAI** at launch (updated source) or select **OpenAI** in **Model connection**. Choose `gpt-6.1-terra` (default), `gpt-6-luna`, `gpt-6.2-sol`, or **Custom model ID** (requires image input and JSON output on the Responses API), and paste a key from [OpenAI API keys](https://platform.openai.com/api-keys).
+- **OpenAI:** Click **OpenAI** at launch or select **OpenAI** in **Model connection**. Choose `gpt-6.1-terra` (default), `gpt-6-luna`, `gpt-6.2-sol`, or **Enter model ID** (requires image input and JSON output on the Responses API), and paste a key from [OpenAI API keys](https://platform.openai.com/api-keys).
+- **Custom endpoint:** Choose **Custom endpoint** at launch or in **Model connection**. Enter its **Base URL** (e.g. `https://api.example.com/v1`), exact **Model ID**, **API key**, and the **API protocol** documented by the provider: **Responses** uses `/v1/responses` for vision and **Chat Completions** uses `/v1/chat/completions`. With **Responses**, `deepseek-v4.1-flash` (or a four-digit variant such as `deepseek-v4.1-flash-1214`) uses the local OCR text path; if your deployment accepts image input, choose **Chat Completions** to use vision.
 - **Anthropic Claude, OpenRouter, Ollama & LM Studio:** Each has its own provider option in **Model connection**. For Ollama or LM Studio, start the local server, enter the installed vision model ID, use the prefilled local URL, and leave the key blank if your local server allows keyless requests.
-- **Compatible service:** Enter the **Base URL** (e.g. `https://api.example.com/v1`), exact **Model ID** and **API key**. Vision requires image input and JSON output through `/v1/responses`. Entering `deepseek-v4.1-flash` (or a four-digit variant such as `deepseek-v4.1-flash-1214`) uses local OCR text through `/v1/chat/completions` instead of screenshots.
 
-**HTTP and private-network endpoints:** Remote public hostnames require HTTPS. Loopback addresses (`127.0.0.1`, `localhost`) work over HTTP; in the updated `main` source (after v0.5.0), private-network IP literals (such as `10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`) also support HTTP and keyless connections for local LAN proxies, Ollama and LM Studio, while hostname-based HTTP remains restricted to `localhost`.
+**HTTP and private-network endpoints:** Public remote endpoints require HTTPS. HTTP is allowed on `localhost` / `127.0.0.1` and private-network IP literals (`10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`) for local proxies, Ollama and LM Studio — note that HTTP sends the API key and request data unencrypted, and hostname-based HTTP remains restricted to `localhost`.
 
-:::note v0.5.0 installer vs updated `main` source
-In the **v0.5.0** installer, configure OpenAI by typing the model ID under **More settings → Model connection** and running the text-based **Test connection**. The launch-screen OpenAI shortcut, OpenAI model presets, official built-in image connection tests and private-IP HTTP support are available when [running from source](#run-from-source) on `main`.
+:::note Upgrading from v0.5.0
+If you entered an OpenAI model ID manually in v0.5.0, verify that it is still available. If not, choose **OpenAI** at launch, pick a model your key can access, run **Test connection**, then click **Apply connection**.
 :::
 
 ### Test, share scope and key storage
 
-1. Click **Test connection**, then **Use connection** once it passes. (On updated `main`, official DeepSeek and OpenAI tests send a built-in image with a fixed text prompt.)
+1. Click **Test connection**, then **Apply connection** / **Use connection** once it passes. Official DeepSeek, OpenAI and custom **Chat Completions** tests send a built-in test image with a fixed text prompt without capturing your desktop; other providers are checked with a text prompt.
 2. Set **Target** to **Primary display** or use **Select area** to limit screenshots to a smaller region, review the sharing notice, and click **Allow screenshots & control**.
 3. By default, keys stay in memory until you quit. When your OS supports encryption, you can select **Remember with system encryption** (on macOS, click **Unlock saved connection** on later launches). Applying a new connection replaces any saved one.
 
@@ -33,7 +33,8 @@ In the **v0.5.0** installer, configure OpenAI by typing the model ID under **Mor
 Select **Single** or **Dual** on the launch screen or under **Execution mode** in controls:
 
 - **Single:** One vision model plans each next step directly. Start here for the simplest setup and lowest request count.
-- **Dual:** In addition to the vision planner, Dual sends workspace screenshots and speech transcripts to an independent decision model — **Valen 4B** (`valen-4b`) by default — to check voice intent, independently locate click targets on the unmarked frame, assess risk and verify visible results. A disagreement blocks the click, and desktop clicks still require your approval.
+  - **Group keyboard approvals (opt-in, off by default):** For typed **Single** tasks, turn this on in **Speech and action options**. After clicking **Allow typing group**, the current command can run consecutive typing, select-all, Tab and arrow navigation inside the same focused app. Any click, Enter key or flagged action still requires separate approval and ends the group; switching apps, submitting a new command or taking over also clears it.
+- **Dual:** In addition to the vision planner, Dual sends workspace screenshots and speech transcripts to an independent decision model — **Valen 4B** (`valen-4b`) by default — to check voice intent, independently locate click targets on the unmarked frame, assess risk and verify visible results. A disagreement blocks the click, and desktop clicks still require your approval. Changing your planner model preserves separate decision provider settings.
 
 Set `SKYDIVE_DUAL_DECIDER` in the launch environment (or `.env` in a source checkout) and restart to change the decision provider:
 

@@ -7,7 +7,7 @@ description: "一分钟离线体验 Open Skydive，免密钥本地控制浏览�
 
 ## 1. 一分钟离线体验
 
-**无需账号、密钥、语音包或桌面权限。** 打开 **Open Skydive 0.5.0** 点击 **进入练习画布**，或直接打开[在线交互画布](pathname:///open-skydive/demo/)、下载[单文件离线 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive.html)（仅支持页面内练习）。
+**无需账号、密钥、语音包或桌面权限。** 打开 **Open Skydive 0.6.0** 点击 **进入练习画布**，或直接打开[在线交互画布](pathname:///open-skydive/demo/)、下载[单文件离线 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html)（仅支持页面内练习）。
 
 1. **改海报。** 打开 **♫ 夜航现场 → 海报**，粘贴这句话并按 **Enter**：
 
@@ -27,6 +27,8 @@ description: "一分钟离线体验 Open Skydive，免密钥本地控制浏览�
 4. 核对目标窗口，分别点击 **确认执行** 允许查找快捷键和文字输入，浏览器应高亮“日落山脊”并定位到出发时间 **17:40**。
 
 **选区与接管规则：** 框选限制截图、OCR 与指针范围，键盘输入仍发往当前焦点窗口。目标不对点 **取消**；执行中移动鼠标可暂停，核对后点 **继续执行**。按一次 **Esc** 中断当前任务并关闭麦克风，一秒内连按两次 **Esc** 退出桌面控制。已发出的操作无法撤回。
+
+**网址直达浏览器：** 开启桌面控制和本地快捷指令后，输入 `在 Edge 打开 https://example.com` 等明确指令会直接调用已安装的浏览器打开该地址，省去视觉模型定位地址栏的步骤；模型提议的点击和打字仍遵循审批设置。
 
 ## 3. 本地快捷指令与可选语音
 

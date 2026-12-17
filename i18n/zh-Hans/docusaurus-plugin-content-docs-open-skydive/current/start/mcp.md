@@ -9,7 +9,7 @@ Open Skydive 仓库内置零依赖的 stdio [Model Context Protocol](https://mod
 
 ## 快速接入（独立运行，零 API Key）
 
-需要包含 `desktop/mcp.mjs` 的源码检出与 **Node.js 22.12+**。**v0.5.0** 桌面应用已内置可选回环桥；独立 MCP 服务直接从源码目录运行（`git clone https://github.com/Valen-Team/open-skydive.git`）。Linux 独立截屏使用 X11 下的 ImageMagick `import` 或 `scrot`；如需 OCR（`include_ocr: true`），安装 Tesseract 及对应语言包即可。
+需要包含 `desktop/mcp.mjs` 的源码检出与 **Node.js 22.12+**。**v0.6.0** 桌面应用已内置可选回环桥；独立 MCP 服务直接从源码目录运行（`git clone https://github.com/Valen-Team/open-skydive.git`）。Linux 独立截屏使用 X11 下的 ImageMagick `import` 或 `scrot`；如需 OCR（`include_ocr: true`），安装 Tesseract 及对应语言包即可。
 
 **隐私与共享范围：** 独立截屏可读取整个主屏并将图像返回给已连接的 MCP 客户端；`skydive_locate` 与带图 `skydive_decide` 会将图像和问题发往配置的 Valen 端点（默认托管服务）。纯文本判断只需传 `text` 并省略图片与截屏（需要附带屏幕时传 `include_screen: true`）。涉及敏感内容请将 `VALEN_API_URL` 指向本地部署服务。
 

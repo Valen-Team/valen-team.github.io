@@ -1,26 +1,26 @@
 ---
 title: "安装包与系统权限"
-description: "下载与校验 Open Skydive v0.5.0 三平台安装包，了解 macOS 首次打开步骤、桌面权限、语音包镜像下载与从源码打包。"
+description: "下载与校验 Open Skydive v0.6.0 三平台安装包，了解 macOS 首次打开步骤、桌面权限、语音包镜像下载与从源码打包。"
 ---
 
-# 安装包与系统权限（v0.5.0）
+# 安装包与系统权限（v0.6.0）
 
-在 [v0.5.0 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.5.0) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动和语音识别运行时；启动后点 **进入练习画布** 即可离线体验，无需 API 密钥、麦克风、语音包或单独安装 Node.js。
+在 [v0.6.0 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动和语音识别运行时；启动后点 **进入练习画布** 即可离线体验，无需 API 密钥、麦克风、语音包或单独安装 Node.js。
 
 | 系统 | 下载文件 | 安装与启动 |
 | --- | --- | --- |
-| Apple 芯片 Mac | [`Open-Skydive-0.5.0-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.dmg) 或 [`Open-Skydive-0.5.0-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.pkg) | 推荐用 DMG 并参考 [macOS 首次打开](#macos-first-launch)；未签名 PKG 适合受管或测试安装。 |
-| Windows x64 | [`Open-Skydive-0.5.0-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。未签名，可能显示 SmartScreen 提示。 |
-| Debian / Ubuntu x64 | [`open-skydive_0.5.0_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive_0.5.0_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.5.0_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
-| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
+| Apple 芯片 Mac | [`Open-Skydive-0.6.0-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-mac-arm64.dmg) 或 [`Open-Skydive-0.6.0-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-mac-arm64.pkg) | 推荐用 DMG 并参考 [macOS 首次打开](#macos-first-launch)；未签名 PKG 适合受管或测试安装。 |
+| Windows x64 | [`Open-Skydive-0.6.0-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/Open-Skydive-0.6.0-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。未签名，可能显示 SmartScreen 提示。 |
+| Debian / Ubuntu x64 | [`open-skydive_0.6.0_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive_0.6.0_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.6.0_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
+| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
 
 ## 校验 SHA-256
 
-打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
+打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
 
-- **macOS：** `shasum -a 256 -c Open-Skydive-0.5.0-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
-- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.5.0-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.5.0-windows-x64.exe.sha256` 首列
-- **Linux：** `sha256sum -c open-skydive_0.5.0_amd64.deb.sha256`
+- **macOS：** `shasum -a 256 -c Open-Skydive-0.6.0-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
+- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.0-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.0-windows-x64.exe.sha256` 首列
+- **Linux：** `sha256sum -c open-skydive_0.6.0_amd64.deb.sha256`
 
 ## macOS 首次打开 {#macos-first-launch}
 
@@ -51,9 +51,9 @@ cd open-skydive-linux-x64
 
 - **Linux 桌面控制：** 需要 X11、`libX11` 和 `libXtst`；Wayland 环境请使用练习画布。
 - **macOS 权限：** 桌面控制需授 **辅助功能**，截屏需授 **录屏**，使用语音时再授 **麦克风**。
-- **Windows 权限与改进：** v0.5.0 修复了原生截屏的高 DPI 感知、窗口焦点恢复与子进程环境变量处理；在 macOS 和 Windows 上尝试真实桌面控制时，建议先在测试文档上开启 **只标注，不操作**。
+- **Windows 权限与改进：** v0.5.0–v0.6.0 持续加固高分屏截图（无法确定主屏时安全停止截图）、窗口焦点恢复与子进程环境变量处理；在 macOS 和 Windows 上尝试真实桌面控制时，建议先在测试文档上开启 **只标注，不操作**。
 - **本地 OCR：** 需在 PATH 中安装 Tesseract 与英文语言包；中英双语识别请同时安装简体中文语言包并在启动前设置 `SKYDIVE_OCR_LANG=eng+chi_sim`。
-- **远程模型：** v0.5.0 启动页内置 DeepSeek 视觉密钥框和单/双脑切换，其他服务商可在 **更多设置 → 模型连接** 中配置。卸载前如需清理已保存密钥，请在应用内先清除连接（Windows 卸载程序保留用户数据与已下载语音包）。
+- **远程模型：** 启动页可直接选择 **DeepSeek**、**OpenAI** 或 **自定义服务**（支持 Responses 和 Chat Completions）并在共享屏幕前测试连接；其他服务商可在 **更多设置 → 模型连接** 中配置。卸载前如需清理已保存密钥，请在应用内先清除连接（Windows 卸载程序保留用户数据与已下载语音包）。
 
 ## 可选语音包 {#optional-speech-pack}
 
