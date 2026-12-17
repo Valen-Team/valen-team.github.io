@@ -12,7 +12,7 @@ Open Skydive is an interruptible desktop agent with local streaming speech recog
 
 ![Navigate Chrome settings, turn on Rave mode, change two seats to three and move the mouse to take over](/img/open-skydive/open-skydive-demo-en.gif)
 
-*Navigate Chrome settings, turn on Rave mode, change two seats to three and move the mouse to take over — [open the 32-second GIF](/img/open-skydive/open-skydive-demo-en.gif) · [download the 80-second demo with sound (MP4, 12 MB)](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-demo-en.mp4). Edited desktop footage with synthetic speech, automated approvals and a scripted poster edit.*
+*Navigate Chrome settings, turn on Rave mode, change two seats to three and move the mouse to take over — [open the 32-second GIF](pathname:///img/open-skydive/open-skydive-demo-en.gif) · [download the 80-second demo with sound (MP4, 12 MB)](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-demo-en.mp4). Edited desktop footage with synthetic speech, automated approvals and a scripted poster edit.*
 
 <Cards>
 <Card title="Try online demo" href="pathname:///open-skydive/demo/" icon="zap">Open the interactive browser canvas directly — try Moon Beat poster and seat exercises with no download, account or API key.</Card>

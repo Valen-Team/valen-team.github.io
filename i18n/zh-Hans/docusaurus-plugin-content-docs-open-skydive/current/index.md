@@ -12,7 +12,7 @@ Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流�
 
 ![连续切换 Chrome 设置，打开电音模式，把两人连座改成三人连座，最后移动鼠标接管桌面](/img/open-skydive/open-skydive-demo-zh.gif)
 
-*连续切换 Chrome 设置，打开电音模式，把两人连座改成三人连座，最后移动鼠标接管桌面 — [查看 32 秒动图](/img/open-skydive/open-skydive-demo-zh.gif) · [下载 80 秒有声演示（MP4，约 12 MB）](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-demo-zh.mp4)。桌面实录剪辑，使用合成语音和脚本确认，海报编辑由脚本提交本地指令。*
+*连续切换 Chrome 设置，打开电音模式，把两人连座改成三人连座，最后移动鼠标接管桌面 — [查看 32 秒动图](pathname:///img/open-skydive/open-skydive-demo-zh.gif) · [下载 80 秒有声演示（MP4，约 12 MB）](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-demo-zh.mp4)。桌面实录剪辑，使用合成语音和脚本确认，海报编辑由脚本提交本地指令。*
 
 <Cards>
 <Card title="在线体验 Demo" href="pathname:///open-skydive/demo/" icon="zap">直接在浏览器打开交互画布，免下载、免账号、免 API Key 体验「夜航现场」海报和选座练习。</Card>
