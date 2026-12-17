@@ -1,32 +1,40 @@
 ---
 title: "Packages & permissions"
-description: "Install v0.3.0 desktop packages on macOS, Windows and Linux, verify SHA-256 checksums, grant OS permissions and build installers from source."
+description: "Install Open Skydive v0.5.0 on macOS, Windows and Linux, verify SHA-256 checksums, handle macOS first launch, configure speech pack mirrors and build installers from source."
 ---
 
-# Packages & permissions (v0.3.0)
+# Packages & permissions (v0.5.0)
 
-Choose a file under **Assets** on the [v0.3.0 release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.3.0). Desktop packages bundle Electron, the native input driver and the speech recognition runtime. The practice canvas works offline with typed instructions without an account, microphone, speech model or separate Node.js installation.
+Download the installer and matching `.sha256` file from the [v0.5.0 release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.5.0). Desktop packages bundle Electron, the native input driver and the speech recognition runtime. Launch the app and choose **Open practice canvas** for typed offline exercises without an API key, microphone, speech model or separate Node.js installation.
 
 | System | Download | Install and launch |
 | --- | --- | --- |
-| Apple silicon Mac | `Open-Skydive-0.3.0-mac-arm64.dmg` or `Open-Skydive-0.3.0-mac-arm64.pkg` | Drag **Open Skydive** into **Applications**, or run the package installer. |
-| Windows x64 | `Open-Skydive-0.3.0-windows-x64.exe` | Run under your user account. Installs to `%LOCALAPPDATA%\Programs\Open Skydive`. Launch from **Start → Open Skydive**. |
-| Debian or Ubuntu x64 | `open-skydive_0.3.0_amd64.deb` | Install with your package manager. Launch from the applications menu or run `open-skydive`. |
-| Linux x64, portable | `open-skydive-linux-x64.tar.gz` | Extract and launch as your regular desktop user. |
+| Apple silicon Mac | [`Open-Skydive-0.5.0-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.dmg) or [`Open-Skydive-0.5.0-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.pkg) | Use the DMG and follow [macOS first launch](#macos-first-launch). The unsigned PKG is an alternative for managed or test installs. |
+| Windows x64 | [`Open-Skydive-0.5.0-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-windows-x64.exe) | Run under your user account. Installs to `%LOCALAPPDATA%\Programs\Open Skydive` and launches from **Start → Open Skydive**. Uninstall through **Installed apps** or Start. Windows SmartScreen may flag the unsigned installer. |
+| Debian or Ubuntu x64 | [`open-skydive_0.5.0_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive_0.5.0_amd64.deb) | Open with your package manager or run `sudo apt install ./open-skydive_0.5.0_amd64.deb`. Launch from the applications menu or run `open-skydive`. |
+| Linux x64, portable | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-linux-x64.tar.gz) | [Extract and launch](#portable-linux) as your regular desktop user with the checksum from the same release. |
 
 ## Verify SHA-256 checksums
 
-Before opening a download, fetch the matching `.sha256` file from the same release and stop if the digest differs:
+Fetch the matching `.sha256` file (or [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/SHA256SUMS.txt)) from the same release and stop if the digest differs:
 
-- **macOS**: `shasum -a 256 -c Open-Skydive-0.3.0-mac-arm64.pkg.sha256` (or `.dmg.sha256`)
-- **Windows PowerShell**: compare `Get-FileHash .\Open-Skydive-0.3.0-windows-x64.exe -Algorithm SHA256` with `Get-Content .\Open-Skydive-0.3.0-windows-x64.exe.sha256`
-- **Linux**: `sha256sum -c open-skydive_0.3.0_amd64.deb.sha256`
+- **macOS:** `shasum -a 256 -c Open-Skydive-0.5.0-mac-arm64.dmg.sha256` (or `.pkg.sha256`)
+- **Windows PowerShell:** compare `(Get-FileHash .\Open-Skydive-0.5.0-windows-x64.exe -Algorithm SHA256).Hash` with the first field of `Get-Content .\Open-Skydive-0.5.0-windows-x64.exe.sha256`
+- **Linux:** `sha256sum -c open-skydive_0.5.0_amd64.deb.sha256`
 
-The Mac app carries an ad hoc signature without Developer ID notarization; Windows and Linux installers are unsigned. Keep OS security protections enabled if a download is blocked.
+## macOS first launch {#macos-first-launch}
 
-## Portable Linux
+The Mac app carries an ad hoc signature and is not notarized by Apple.
 
-Requires a glibc x64 desktop with Electron system libraries and working Chromium sandbox support:
+1. Open the DMG and drag **Open Skydive** into **Applications**.
+2. Try opening it from **Applications**.
+3. If Gatekeeper blocks it after you have verified the SHA-256 checksum against the GitHub release, open **System Settings → Privacy & Security → Open Anyway** and confirm for Open Skydive ([Apple instructions](https://support.apple.com/en-us/102445)).
+
+On managed Macs where **Open Anyway** is unavailable, use the [browser practice canvas](pathname:///open-skydive/demo/) or ask your administrator.
+
+## Portable Linux {#portable-linux}
+
+Requires a glibc x64 desktop with Electron system libraries and working Chromium sandbox support. In a fresh directory containing both downloads:
 
 ```sh
 sha256sum -c open-skydive-linux-x64.tar.gz.sha256
@@ -35,21 +43,29 @@ cd open-skydive-linux-x64
 ./open-skydive
 ```
 
-Keep the extracted files together. The portable archive does not install system libraries or alter permissions.
+Keep the extracted files together. If your distribution restricts user-namespace sandboxing, install the `.deb` package on Debian/Ubuntu, which configures Chromium's sandbox helper.
 
-## OS permissions and desktop features
+## Installer checks & OS permissions
 
-- **Linux input**: requires X11, `libX11` and `libXtst`. Use the practice canvas on Wayland. Linux input has been exercised on an isolated X11 display.
-- **macOS input**: grant **Accessibility** for input, **Screen Recording** for capture and **Microphone** only when using speech.
-- **Windows input**: covered by automated tests with simulated events; live Windows installation and control remain unverified. Treat Mac and Windows desktop control as experimental and start in **Guide only** on a test document.
-- **Local OCR**: requires Tesseract on PATH with English data. For English and Simplified Chinese, install both packs and set `SKYDIVE_OCR_LANG=eng+chi_sim` before launch.
-- **Remote models**: configure via **Settings → Model connection** or launch-time environment variables (see [`.env.example`](https://github.com/Valen-Team/open-skydive/blob/main/.env.example)). Remove any saved connection inside the app before uninstalling if you want to clear it.
+The [installer CI workflow](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) verifies package hashes, launches the app from the Mac DMG and installed PKG, installs and uninstalls the Windows EXE, checks the Debian package on Ubuntu with Chromium sandboxing enabled, and exercises the portable Linux app in an isolated X11 session.
 
-## Optional speech pack
+- **Linux input:** requires X11, `libX11` and `libXtst`. Use the practice canvas on Wayland.
+- **macOS input:** grant **Accessibility** for input, **Screen Recording** for capture and **Microphone** only when using speech.
+- **Windows input:** v0.5.0 fixes high-DPI capture awareness, focus restoration and subprocess handling (`windowsHide` / `GetGUIThreadInfo`). Automated tests cover simulated events; start in **Guide only** on a test document when testing live control on macOS or Windows.
+- **Local OCR:** requires Tesseract on PATH with English data; for English + Simplified Chinese, install both packs and set `SKYDIVE_OCR_LANG=eng+chi_sim` before launch.
+- **Remote models:** v0.5.0 opens with a DeepSeek Vision key field and a Single / Dual selector; use **More settings → Model connection** (or **Settings → Model connection** from the canvas) for other providers. Remove any saved connection inside the app before uninstalling if you want to clear it (the Windows uninstaller leaves user data and speech files in place).
 
-Leave desktop control, then choose **Settings → Download speech pack**. The installer fetches the English and Mandarin model (about 134 MB) using `curl` and `tar` with bzip2 support and verifies its pinned SHA-256 before extraction.
+## Optional speech pack {#optional-speech-pack}
 
-You can also run the bundled voice installer directly and restart the app afterward:
+Leave desktop control, then choose **Settings → Download speech pack** (or **Download · 134 MB** on the launch screen). The installer downloads the English + Mandarin Sherpa ONNX model directly from GitHub by default and verifies its pinned SHA-256 before extraction. Linux requires `tar` and `bzip2`; Windows prefers the system `tar.exe`.
+
+If GitHub is slow, set one of these environment variables before launching the app (source checkouts also read `.env`):
+
+- `SKYDIVE_GITHUB_MIRRORS=auto` — probes GitHub and the [built-in third-party mirrors](https://github.com/Valen-Team/open-skydive/blob/main/tools/voice-download.mjs) in parallel (mirrors receive your IP address and the public model URL). GitHub is preferred at 1 MiB/s or faster; otherwise the fastest mirror is tried first, with automatic fallback on failure or checksum mismatch.
+- `SKYDIVE_GITHUB_MIRRORS=https://mirror-one.example/,https://mirror-two.example/` — comma-separated list of your own trusted HTTPS prefixes.
+- `SKYDIVE_VOICE_URL=https://...` — single HTTPS archive URL, bypassing mirror selection.
+
+You can also run the bundled launcher under the same account and restart the app afterward:
 
 | System | Command or shortcut |
 | --- | --- |
@@ -58,11 +74,13 @@ You can also run the bundled voice installer directly and restart the app afterw
 | Debian package | `/opt/open-skydive/install-voice` |
 | Portable Linux | `./install-voice` inside the extracted directory |
 
-To install offline, pass the path to the original `.tar.bz2` archive matching [`desktop/speech.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/desktop/speech.mjs) as the first argument. The default model directory is `~/.cache/open-skydive`; override with `SKYDIVE_ASR_DIR` before launch.
+To install completely offline, pass the path to the original `.tar.bz2` archive matching [`desktop/speech.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/desktop/speech.mjs) as the first argument. The default directory is `~/.cache/open-skydive`; override with `SKYDIVE_ASR_DIR` before launch.
 
-## Build installers from source
+## Build from source {#build-from-source}
 
-Use a clean checkout, Node.js 22.12+, npm with optional dependencies enabled and the matching [official Electron 45.7.0 ZIP](https://github.com/electron/electron/releases/tag/v45.7.0) left compressed in the project root.
+Use a clean checkout, Node.js 22.12+, npm with optional dependencies enabled and the matching [official Electron 45.7.0 ZIP](https://github.com/electron/electron/releases/tag/v45.7.0) left compressed in the project root (run `npm ci` and `npm test` first).
+
+The [installer builder](https://github.com/Valen-Team/open-skydive/blob/main/tools/build-installers.mjs) checks host tools, application files, native dependency versions and the pinned Electron ZIP SHA-256 digest. Append `--check` after the ZIP to validate inputs without building. Outputs and `.sha256` files are written to `out/`.
 
 ### Apple silicon Mac
 
@@ -97,4 +115,4 @@ npm run package:linux
 (cd out && sha256sum -c open-skydive-linux-x64.tar.gz.sha256)
 ```
 
-All four builds stage files from [`tools/stage-app.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/stage-app.mjs), excluding `.env` files, profiles, recordings, tests and speech models.
+All four builds stage files from [`tools/stage-app.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/stage-app.mjs), excluding `.env` files, development adapters, test profiles, recordings, tests and speech models. Third-party licenses include [Apache 2.0](https://github.com/Valen-Team/open-skydive/blob/main/tools/licenses/Apache-2.0.txt) and the [ONNX Runtime notice](https://github.com/Valen-Team/open-skydive/blob/main/docs/licenses/onnxruntime.txt).

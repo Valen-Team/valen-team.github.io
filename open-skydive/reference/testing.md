@@ -1,43 +1,99 @@
 ---
 title: "Testing & demos"
-description: "Run automated unit, UI, desktop and isolated X11 suites, and reproduce the v0.3.0 workflow and browser search recordings."
+description: "Run Open Skydive automated unit, UI, desktop, Single/Dual and X11 test suites, voice replay harnesses and Chromium or desktop workflow demo scripts."
 ---
 
 # Testing & demos
 
-Use Node 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electron`. Desktop tests use a temporary profile, and the browser build is a standalone HTML document with no remote dependencies.
+Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electron`. Desktop tests use an isolated temporary application profile. [CI](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/ci.yml) runs on PRs and pushes to `main`, executing `npm test`, checking generated HTML files against Git and running browser checks in Chrome with no API keys, speech packs or desktop permissions required.
 
 ## Automated test suite
 
 | Command | Coverage |
 | --- | --- |
-| `npm test` | Validation, cancellation, replay protection, provider isolation, OCR and Realtime events |
-| `npm run build:demo` | Rebuilds standalone HTML under `out/` (append `-- --docs` to refresh README downloads) |
-| `npx playwright-core install chromium && npm run test:ui` | English and Chinese UI, desktop and narrow viewports, guide mode and takeover |
-| `npm run test:desktop` | Electron practice canvas and annotation layer |
-| `npm run test:setup` | Session-only connection, invalid URL rejection, mode selection, key isolation and clearing |
-| `npm run benchmark:x11` | [Approval-to-click latency](/open-skydive/reference/performance/) on a private 1440 × 900 Xvfb display |
-| `npm run benchmark:speech -- FILE.wav` | Compare speech endpoints for the same PCM recording |
-| `SKYDIVE_TEST_WAV=/path/to/command.wav npm run test:desktop` | Simulated microphone test after installing the local voice pack |
-| `SKYDIVE_TEST_MODEL=1 npm run test:desktop` | Live model decision and verification on the practice canvas |
-| `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | Two-provider [action latency comparison](/open-skydive/reference/benchmark/) |
+| `npm test` | Protocol validation, cancellation, replay protection, provider isolation, OCR, incremental speech and visual checks |
+| `npm run doctor` | Checks Node, Electron, speech pack, Tesseract OCR, display environment and configured endpoints |
+| `npm run build:demo` | Rebuilds standalone HTML under `out/` (add `-- --docs` to refresh `docs/open-skydive.html`) |
+| `npx playwright-core install chromium && npm run test:ui` | English and Chinese UI, desktop and narrow screens, guide mode and takeover |
+| `npm run test:moon` | Moon Beat language switching, one-command poster edits, seat updates, music and session isolation (`SKYDIVE_POSTER_WAV=...` adds virtual mic replay) |
+| `npm run test:desktop` | Electron practice canvas and click-through annotation layer (`SKYDIVE_TEST_WAV=...` adds speech; `SKYDIVE_TEST_MODEL=1` adds a billable model call) |
+| `npm run test:dual-brain` | Electron practice canvas with local planner and Valen fixtures: partial/early completion, repeated-action recovery, timeout, takeover, task revision and opt-in |
+| `npm run test:single-brain -- --audio out/sunset.wav` | Practice canvas voice replay with virtual 16 kHz microphone (`--baseline`, `--plan-only`, `--env .env --brain single\|dual`) |
+| `npm run test:setup` | Session-only connection, invalid URL rejection, private-IP HTTP rules, mode selection, key isolation and clearing |
+| `npm run benchmark:streaming` | Offline paired replay comparing buffered JSON vs streamed SSE action review and dispatch |
+| `npm run benchmark:x11` | Isolated 1440 × 900 Xvfb approval-to-click benchmark |
+| `npm run benchmark:speech -- FILE.wav` | Compare Fast vs Normal speech endpointing on identical PCM |
+| `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | Run the two-provider [action latency comparison](/open-skydive/reference/benchmark/) |
 
 ## Isolated X11 native test
 
-Install `Xvfb`, `xauth`, `xdotool`, `libXtst` and a compositor (`xcompmgr`). Always run on a dedicated empty display because it moves the pointer, types into a test window and exercises the clipboard:
+Install `Xvfb`, `xauth`, `xdotool`, `libXtst` and a compositor (`xcompmgr`). Always run against a dedicated empty display — never your active desktop:
 
 ```sh
 xvfb-run -a -s "-screen 0 1440x900x24" sh -c 'xcompmgr -n & SKYDIVE_PRIVATE_XVFB=$DISPLAY npm run test:x11'
 ```
 
-- Add `SKYDIVE_TEST_OCR=1` to verify decoy-target rejection and re-verification after pointer movement.
-- Set `SKYDIVE_TEST_EXECUTABLE` to the absolute path of an extracted Linux binary to run checks against the packaged distribution.
+- Add `SKYDIVE_TEST_OCR=1` to verify decoy-button rejection and post-move OCR re-verification.
+- Add `SKYDIVE_TEST_MODEL=1` to send the virtual display (or OCR labels) to your configured provider and verify live annotation bounds.
+- Export `SKYDIVE_TEST_EXECUTABLE=/path/to/open-skydive` to run desktop and X11 checks against an extracted Linux package.
 
-## Reproduce the v0.3.0 desktop workflows
+## Voice replay on the practice canvas {#single-model-voice-replay}
 
-Requires an empty 1440 × 900 Xvfb display, `xcompmgr`, `xdotool`, Tesseract with English data, FFmpeg (`x11grab`, `libx264`, `flite`) and `npm run voice:install`.
+Install the local speech pack (`npm run voice:install`) and FFmpeg with Flite, then generate a synthetic command clip with leading silence for decoder warmup:
 
-### Workshop agenda (voice + takeover, offline)
+```sh
+mkdir -p out
+ffmpeg -f lavfi -i "flite=text='Click Sunset':voice=rms" -af 'adelay=5400:all=1,apad=pad_dur=5' -ar 16000 -ac 1 out/sunset.wav
+npm run test:single-brain -- --audio out/sunset.wav --baseline
+npm run test:single-brain -- --audio out/sunset.wav
+```
+
+To run with a live DeepSeek Vision key in `.env`:
+
+```sh
+npm run test:single-brain -- --audio out/sunset.wav --env .env --brain single
+npm run test:single-brain -- --audio out/sunset.wav --env .env --brain dual
+```
+
+## Voice control of a separate Chromium browser {#voice-control-of-a-separate-chromium-browser}
+
+[`tools/benchmark-browser.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/benchmark-browser.mjs) launches Chromium and Open Skydive in separate disposable profiles on a private 1440 × 900 Xvfb display. Only `--probe` skips model calls; `--brain single` and `--brain dual` make billable vision requests.
+
+```sh
+mkdir -p out
+export CHROMIUM=/absolute/path/to/chrome
+ffmpeg -f lavfi -i "flite=text='Click on Active then click on Completed then click on All':voice=rms" \
+  -af 'adelay=1300:all=1,apad=pad_dur=2' -ar 16000 -ac 1 out/todos.wav
+
+browser_trial() {
+  xvfb-run -a -s "-screen 0 1440x900x24" sh -c '
+    xcompmgr -n &
+    SKYDIVE_PRIVATE_XVFB=$DISPLAY node tools/benchmark-browser.mjs --browser "$CHROMIUM" "$@"
+  ' sh "$@"
+}
+
+browser_trial --task todos --probe
+browser_trial --task todos --env .env --audio out/todos.wav --brain single --record out/single.mp4
+browser_trial --task todos --env .env --audio out/todos.wav --brain dual --decider valen --record out/dual.mp4
+browser_trial --task todos --env .env --audio out/todos.wav --brain dual --decider planner
+browser_trial --task todos --env .env --audio out/todos.wav --brain dual --decider jev
+```
+
+Use `--task settings --sequence Appearance,Performance,System` for Chrome Settings navigation, `--typed` for text-submitted multi-step checks, and `--disturbance clock|refresh|dialog` on a local TodoMVC snapshot to verify disturbance handling.
+
+## DeepSeek screenshot and OCR comparison {#deepseek-screenshot-and-ocr-comparison}
+
+Generate a synthetic button frame and compare direct JPEG vision vs local Tesseract OCR text with `DEEPSEEK_API_KEY`:
+
+```sh
+mkdir -p out
+ffmpeg -f lavfi -i "color=c=0xeff3f9:s=1000x600,drawbox=x=80:y=240:w=390:h=150:c=0x2156bf:t=fill,drawbox=x=530:y=240:w=390:h=150:c=0x2156bf:t=fill,drawtext=text='Morning slot':x=140:y=290:fontsize=42:fontcolor=white,drawtext=text='Evening slot':x=590:y=290:fontsize=42:fontcolor=white" -frames:v 1 -threads 1 -q:v 2 out/slots.jpg
+node tools/benchmark-deepseek-input.mjs --env .env --image out/slots.jpg --rounds 4
+```
+
+## Reproduce desktop workflow & browser recordings
+
+- **Workshop agenda (voice + takeover, offline):**
 
 ```sh
 mkdir -p out
@@ -47,31 +103,18 @@ xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
   'xcompmgr -n & SKYDIVE_PRIVATE_XVFB=$DISPLAY npm run demo:workflow -- agenda'
 ```
 
-To mux the voice clip aligned to the recorded microphone event:
-
-```sh
-delay=$(node -p "require('./out/workflows/agenda-run.json').events.find(e => e.event==='microphone').ms")
-ffmpeg -i out/workflows/agenda-raw.mp4 -i out/agenda.wav \
-  -filter_complex "[1:a]adelay=$delay,apad[a]" -map 0:v -map '[a]' \
-  -c:v copy -c:a aac -b:a 96k -shortest -movflags +faststart out/agenda.mp4
-```
-
-### Cross-window supplier quotes (OCR + DeepSeek)
+- **Cross-window supplier quotes (OCR + DeepSeek text):**
 
 ```sh
 xvfb-run -a -s "-screen 0 1440x900x24" sh -c \
   'xcompmgr -n & SKYDIVE_PRIVATE_XVFB=$DISPLAY SKYDIVE_TEST_MODEL=1 npm run demo:workflow -- quotes'
 ```
 
-In the published v0.3.0 recording, the workflow completed **8 actions in 17.70 seconds** (10,303 provider-reported tokens) with independent draft verification before and after Save.
-
-## Reproduce the Chromium search recording
-
-Runs Chromium in a separate process on a private 1280 × 800 display using [`tools/demo-native.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/demo-native.mjs) without any remote model:
+- **Chromium field-guide search (local, no remote model):**
 
 ```sh
 npx playwright-core install chromium
 xvfb-run -a -s "-screen 0 1280x800x24" sh -c 'xcompmgr -n & SKYDIVE_PRIVATE_XVFB=$DISPLAY node tools/demo-native.mjs'
 ```
 
-Export `SKYDIVE_DEMO_LANG=zh` before launch for the Chinese recording.
+Export `SKYDIVE_DEMO_LANG=zh` before launching to record the Chinese version. Full harness flags and ASR alignment scripts are documented in [`docs/testing.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/testing.md).

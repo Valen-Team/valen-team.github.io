@@ -73,8 +73,8 @@ export const rollerCookbookGroups = [
  {icon:Upload,title:['Collect & publish','采集与发布'],items:[['cookbook/wildclawbench-open-models','WildClawBench with two self-hosted models','用两个自部署模型采集 WildClawBench']]},
 ];
 export const openSkydiveGroups = [
- {icon:Rocket,title:['Getting started','开始使用'],items:[['','Overview','概览'],['start/quickstart','Quick start & shortcuts','快速上手与快捷指令'],['start/models-and-privacy','Models, privacy & build','模型、隐私与源码构建'],['start/packaging','Packages & permissions','安装包与系统权限']]},
- {icon:Trophy,title:['Benchmarks & verification','性能与核验'],items:[['reference/performance','Performance checks','性能测试'],['reference/benchmark','Action latency','动作耗时对比'],['reference/testing','Testing & demos','测试与实录复现'],['reference/observations','Evidence & design','分析证据与实现边界']]},
+ {icon:Rocket,title:['Getting started','开始使用'],items:[['','Overview','概览'],['start/quickstart','Quick start & voice demos','快速上手与语音实录'],['start/models-and-privacy','Models, Single/Dual & privacy','模型、单双脑与隐私'],['start/mcp','MCP for coding agents','接入 Coding Agent（MCP）'],['start/packaging','Packages & permissions','安装包与系统权限']]},
+ {icon:Trophy,title:['Benchmarks & verification','性能与核验'],items:[['reference/performance','Performance & duplex checks','性能与全双工基准'],['reference/benchmark','Action latency','动作耗时对比'],['reference/testing','Testing & demos','测试与实录复现'],['reference/observations','Evidence & design','分析证据与实现边界']]},
 ];
 // News: all posts and tags, then each year's posts, newest first.
 const newsGroups = (posts: NewsPost[]) => [

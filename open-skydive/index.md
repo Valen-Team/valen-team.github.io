@@ -1,49 +1,61 @@
 ---
 title: "Open Skydive"
 slug: /
-description: "Find, highlight and fill in what's on your screen by voice or text. Everyday shortcuts run locally, clicks are reviewed before they land, and moving the pointer takes over."
+description: "Control your desktop as you speak. Speak in English or Mandarin, or type a request. Speech recognition runs locally, Single or Dual vision modes plan and verify actions, and moving the pointer takes over."
 mdx:
   format: mdx
 ---
 
 # Open Skydive documentation
 
-Open Skydive is an interruptible desktop agent with local speech recognition, local OCR and visual guidance. Everyday desktop shortcuts run locally without a model call. When a task touches your desktop, you review highlighted clicks and typing before they run, and you can move the pointer at any time to take over.
+Open Skydive is an interruptible desktop agent with local streaming speech recognition, Single and Dual vision modes, local OCR and live visual guidance. Speak in English or Mandarin, or type a request: everyday shortcuts run locally without a model call, highlighted clicks wait for your approval before they land, and moving the pointer or pressing **Esc** takes over immediately.
 
-![Find “Sunset Ridge” in Chromium and circle the 17:40 meeting time](/img/open-skydive/chromium-search.gif)
+![Navigate Chrome settings, turn on Rave mode, change two seats to three and move the mouse to take over](/img/open-skydive/open-skydive-demo-en.gif)
 
-*Find “Sunset Ridge” in Chromium and circle the 17:40 meeting time — [watch at 1× (10 s)](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/chromium-search.mp4). Local commands · Two approvals · No model calls.*
+*Navigate Chrome settings, turn on Rave mode, change two seats to three and move the mouse to take over — [open the 32-second GIF](/img/open-skydive/open-skydive-demo-en.gif) · [download the 80-second demo with sound (MP4, 12 MB)](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-demo-en.mp4). Edited desktop footage with synthetic speech, automated approvals and a scripted poster edit.*
 
 <Cards>
-<Card title="Try online demo" href="pathname:///open-skydive/demo/" icon="zap">Open the interactive browser canvas directly — click Run demo with no download, account or API key.</Card>
-<Card title="Quick start & shortcuts" href="/open-skydive/start/quickstart/" icon="rocket">Try the browser canvas, desktop annotation, local shortcuts and voice input.</Card>
-<Card title="Models, privacy & build" href="/open-skydive/start/models-and-privacy/" icon="bot">Connect Gemini Live, DeepSeek or OpenAI-compatible models, review what data is sent, or build from source.</Card>
-<Card title="Packages & permissions" href="/open-skydive/start/packaging/" icon="list-checks">Install v0.3.0 on macOS, Windows or Linux, verify SHA-256 checksums and configure OS permissions.</Card>
-<Card title="Performance checks" href="/open-skydive/reference/performance/" icon="trophy">Measured X11 click latency, OCR reuse timings, local speech endpoints and reproduction steps.</Card>
-<Card title="Testing & demos" href="/open-skydive/reference/testing/" icon="database">Automated test suites and scripts to reproduce the desktop and browser recordings.</Card>
-<Card title="Evidence & design" href="/open-skydive/reference/observations/" icon="book-open">Observable behavior targets, REA artifact inspection records and implementation scope.</Card>
+<Card title="Try online demo" href="pathname:///open-skydive/demo/" icon="zap">Open the interactive browser canvas directly — try Moon Beat poster and seat exercises with no download, account or API key.</Card>
+<Card title="Quick start & voice demos" href="/open-skydive/start/quickstart/" icon="rocket">Start offline in one minute, control a browser locally, and follow the Impress, JupyterLab and Calc voice recordings.</Card>
+<Card title="Models, Single/Dual & privacy" href="/open-skydive/start/models-and-privacy/" icon="bot">Connect DeepSeek Vision, OpenAI, Claude, OpenRouter, Ollama or LM Studio, choose Single or Dual mode, and build from source.</Card>
+<Card title="MCP for coding agents" href="/open-skydive/start/mcp/" icon="wrench">Connect Claude Code, Codex, Cursor or OpenCode over stdio MCP for screen observation, Valen-Decision bbox lookup and approved desktop actions.</Card>
+<Card title="Packages & permissions (v0.5.0)" href="/open-skydive/start/packaging/" icon="list-checks">Install v0.5.0 on macOS, Windows or Linux, verify SHA-256 checksums, handle macOS first launch and set up offline speech mirrors.</Card>
+<Card title="Performance & duplex checks" href="/open-skydive/reference/performance/" icon="trophy">Duplex voice execution, Single vs Dual decision benchmarks, packaged browser trials, X11 click latency and OCR reuse timings.</Card>
+<Card title="Testing & demos" href="/open-skydive/reference/testing/" icon="database">Automated test suites, voice replay harnesses and scripts to reproduce Chromium and desktop workflow recordings.</Card>
+<Card title="Evidence & design" href="/open-skydive/reference/observations/" icon="book-open">Observable behavior targets, REA artifact inspection records and implementation boundaries.</Card>
 </Cards>
 
-## Download v0.4.0
+## Release news
 
-**v0.4.0** adds Moon Beat interactive studio scenes, guided offline speech pack installation and a model connection test (with built-in keyless **Valen-Decision** mode and **MCP** server on `main`).
+- **[v0.5.0](/release/open-skydive-0.5.0/)** · 2026-12-17 — Pause or revise a target mid-command in Mandarin, improved Windows high-DPI screenshots and input focus, opt-in speech download mirrors and bilingual 80-second product demos.
+- **[v0.4.1 Preview](/release/open-skydive-0.4.1/)** · 2026-12-16 — Choose **Single** or **Dual** execution at startup, open the offline practice canvas without an API key, and run duplex streaming speech locally.
+- **[v0.4.0](/release/open-skydive-0.4.0/)** · 2026-12-15 — Added **Moon Beat** interactive studio scenes, guided offline speech pack installation and a model connection test.
 
-| Platform | Get v0.4.0 | What to expect |
+## Download v0.5.0
+
+Install **Open Skydive 0.5.0** and choose **Open practice canvas**. Offline text exercises need no API key or desktop permissions.
+
+| Platform | Get v0.5.0 | First launch |
 | --- | --- | --- |
-| macOS · Apple silicon | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-mac-arm64.pkg) | Drag the app into Applications or use the package installer. Ad hoc app signature only; no Apple notarization. |
-| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/Open-Skydive-0.4.0-windows-x64.exe) | Installs for the current user. Unsigned. Archive and x64 binaries checked. |
-| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive_0.4.0_amd64.deb) · [Portable](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/open-skydive-linux-x64.tar.gz) | Unsigned. Use X11 for desktop control. On Wayland, use the practice canvas. |
-| Browser | [Try online](pathname:///open-skydive/demo/) · [Offline HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html) | Run Moon Beat & the practice canvas directly in your browser (or download the standalone HTML) with no desktop permissions. |
+| macOS · Apple silicon | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-mac-arm64.pkg) | Drag **Open Skydive** into **Applications**. Ad hoc signature only; follow [macOS first launch](/open-skydive/start/packaging/#macos-first-launch) if Gatekeeper blocks it. |
+| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/Open-Skydive-0.5.0-windows-x64.exe) | Installs for the current user and launches from **Start → Open Skydive**. Unsigned; Windows may show a SmartScreen prompt. |
+| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive_0.5.0_amd64.deb) · [Portable](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive-linux-x64.tar.gz) | Unsigned. Desktop control requires X11; use the practice canvas on Wayland. |
+| Browser | [Try online](pathname:///open-skydive/demo/) · [Offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/open-skydive.html) | Run Moon Beat and the practice canvas directly in your browser with no desktop permissions. |
 
-[SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.4.0/SHA256SUMS.txt) · [All releases](https://github.com/Valen-Team/open-skydive/releases) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
+[All 0.5.0 downloads](https://github.com/Valen-Team/open-skydive/releases/tag/v0.5.0) · [SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.5.0/SHA256SUMS.txt) · [Technical report (PDF)](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
 
 ## Highlights
 
 | Area | Measurement / capability |
 | --- | --- |
-| Fast clicks | Median approval to click **59.1 → 25.9 ms** on isolated Linux X11, 12/12 correct in both runs |
-| Unchanged screen OCR | Fresh read **278.7 ms**, exact-match reuse **0.09 ms** (excluding capture) |
-| Local shortcuts | `scroll down`, `a little more`, `find on page`, `next tab` run locally without a model call |
-| Safety & takeover | Explicit review for clicks, typing and shortcuts; move the pointer or press **Esc** twice within 1 second to stop |
+| Duplex voice steering | First verified browser click lands before speech ends in 12/12 packaged trials (`−1,655` to `−737 ms` relative to speech end); pause or self-correct mid-command in English and Mandarin |
+| Single & Dual modes | **Single** plans with one vision model; **Dual** adds independent **Valen-Decision 4B** verification for intent, target location, risk and visible results (12/12 Dual Chrome checks passed) |
+| Coding agent MCP | Zero-dependency stdio server (`desktop/mcp.mjs`) for **Claude Code**, **Codex**, **Cursor** and **OpenCode** with keyless Valen-Decision `bbox` grounding and live bridge approval |
+| Fast clicks & OCR reuse | Median X11 approval-to-click **59.1 → 25.9 ms** (12/12 hits); unchanged-screen OCR reuse **278.7 → 0.09 ms** (excluding capture) |
+| Safety & takeover | Explicit review for clicks, typing and shortcuts; move the pointer to pause, press **Esc** once to interrupt, or **Esc** twice within 1 second to exit desktop control |
 
-Source: [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive).
+## Community & links
+
+Join the [Valen Team Discord](https://discord.gg/TcVX8ks7bw), try the [Hugging Face Space](https://huggingface.co/spaces/Valen-Team/Open-Skydive), or read the [Open Skydive technical report (PDF)](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf).
+
+Open Skydive is an independent, Apache 2.0 open-source desktop agent by [Valen Team](https://github.com/Valen-Team). Source: [Valen-Team/open-skydive](https://github.com/Valen-Team/open-skydive).

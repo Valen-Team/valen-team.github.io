@@ -6,7 +6,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Getting started',
       collapsed: false,
-      items: ['start/quickstart', 'start/models-and-privacy', 'start/packaging'],
+      items: ['start/quickstart', 'start/models-and-privacy', 'start/mcp', 'start/packaging'],
     },
     {
       type: 'category',

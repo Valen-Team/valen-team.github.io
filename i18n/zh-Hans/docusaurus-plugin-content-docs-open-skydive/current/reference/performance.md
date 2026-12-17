@@ -1,69 +1,117 @@
 ---
-title: "性能测试"
-description: "Linux X11 确认到点击耗时、同画面 OCR 复用、在线模型延迟、本地语音判停与复测步骤。"
+title: "性能与全双工基准"
+description: "Open Skydive 全双工语音控制、单脑与双脑决策基准、流式动作反馈、打包版 Chrome 实测、Linux X11 点击延迟与本地 OCR 复用实测数据。"
 ---
 
-# 性能测试
+# 性能与全双工基准
 
-## 0.4.0 预览版
+## 全双工控制链路
 
-### 跨窗口单击延迟
+语音识别、画面采集与动作规划并发运行。**单脑**与**双脑**模式均使用本机流式语音识别（Sherpa ONNX）与原生视觉模型；仅打开应用不会启动麦克风或屏幕共享。
 
-在隔离的 1440 × 900 Linux X11 显示器上，于相距 1,079 像素的两个窗口按钮间交替点击（2 次预热 + 12 次实测），从确认回调开始计时到目标窗口收到受信任点击事件结束（不含语音、网络模型和人工确认耗时）：
+1. **音频采集：** [AudioWorklet](https://github.com/Valen-Team/open-skydive/blob/main/ui/audio-worklet.js) 每次投递 160 个 16 kHz 单声道采样点（10 ms 音频），本机实时产出局部转写。
+2. **提前规划：** [增量规划器](https://github.com/Valen-Team/open-skydive/blob/main/desktop/incremental.mjs) 可在说话结束前发送稳定的局部转写与最新截图；指令改口、画面变化或焦点切换会使旧草稿立即作废。
+3. **边说边执行：** 草稿本身不会触发点击。[步骤控制器](https://github.com/Valen-Team/open-skydive/blob/main/desktop/voice-flow.mjs) 最多支持 8 个分句，遇到明确连接词（如 “then” 或 “然后”）且前缀稳定后可提前放行前序步骤；最后一句仍等待语音结束，且每次桌面点击都需人工审批。
+4. **双脑独立核验：** [决策模型入口](https://github.com/Valen-Team/open-skydive/blob/main/desktop/decision-provider.mjs) 读取无标记原图（不看规划模型的建议点），并行完成目标定位与风险评估。只有画面哈希、手势与落点严格一致时才复用提前风险判断；两边分歧时直接阻止点击。
+5. **语音接管：** 持续人声活动（RMS 0.015 持续 50 ms，静音 200 ms 复位）在首字转写到达前即可冻结待审批点击，并交给意图分类器判断是否改口；驱动会在恢复前重查目标并拦截已中断的按下操作。
+6. **结果反馈与流式规划：** 在 **Fast** 模式下，DeepSeek、Chat Completions、Responses 与 Anthropic 支持 [SSE 流式动作反馈](https://github.com/Valen-Team/open-skydive/blob/main/desktop/action-stream.mjs)，提前预览标注并让点击审核与尾包生成重叠；输入后立即采样观察（必要时 50 / 150 ms 重试），画面无变化时阻止提前宣称完成。
 
-| 版本 | 命中 | 点击 p50 | 点击 p95 |
-| --- | ---: | ---: | ---: |
-| [0.3.0 源码（`3ed71fa`）](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/x11-before-next.json) | 12/12 | 59.1 ms | 61.4 ms |
-| [0.4.0 预览源码](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/x11-after-next.json) | 12/12 | 25.9 ms | 27.5 ms |
-| [0.4.0 预览 DEB 包](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/x11-deb-04.json) | 12/12 | 27.4 ms | 34.6 ms |
+启动前设置 `SKYDIVE_TIMINGS=1` 可输出各阶段毫秒日志（`firstPartial`、`speechEndpoint`、`clauseLead`、`rollingStart`、`streamFirstAction`、`approval`、`visualReviewer`、`decisionSpeech`、`decisionTarget`、`decisionRisk`、`decisionReplan`、`riskReused`）。
 
-Linux 快速单击将稳定等待缩至 8 ms、按键保持缩至 16 ms，中位耗时降低 56%，同时保留落点位置、显示器归属和接管信号检查。OCR 点击、双击、拖拽以及 macOS/Windows 保持原有时序。
+## 决策服务商 {#decision-providers}
 
-### 同画面 OCR 复用
+通过启动环境变量 `SKYDIVE_DUAL_DECIDER`（源码版也可写入 `.env`）切换并重启：
 
-使用 [`tools/benchmark-ocr.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/benchmark-ocr.mjs) 与 PATH 上的 Tesseract 英文包对 [800 × 560 内存测试图](https://github.com/Valen-Team/open-skydive/blob/main/tests/note.jpg) 跑 12 轮复测（[原始数据](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/ocr-next.json)）：
+| 取值 | 接收方与模型 |
+| --- | --- |
+| `valen`（默认） | 托管 Valen（`https://api.valen-team.workers.dev`）或 `VALEN_API_URL`，默认 `VALEN_MODEL=valen-4b`，支持可选 `VALEN_API_KEY`。 |
+| `decisions` | 任意独立 `/v1/decisions` 服务（支持 `choice` 与 `bbox`），配置 `DECISION_BASE_URL`、`DECISION_MODEL` 及可选 `DECISION_API_KEY`。 |
+| `jev` | 直连 TypeSafe `/v1/systemone`，配置 `TYPESAFE_API_KEY`（或 `JEV_API_KEY`）与 `JEV_MODEL`（默认 `jev-latest`）。 |
+| `planner` | 使用同一规划模型在无标记截图上独立复核，不依赖外部决策服务。 |
 
-| 读取方式 | p50 | p95 |
-| --- | ---: | ---: |
-| 两次 Tesseract 识别 | 279.101 ms | 328.932 ms |
-| 首次识别 + 计算摘要 | 278.676 ms | 326.508 ms |
-| 同图像同语言命中复用 | 0.091 ms | 0.155 ms |
+## 单脑 vs 双脑决策基准
 
-每次桌面核查都会重新截屏，内存仅保留最近一条 SHA-256 摘要及其文本框最多 3.5 秒；任意字节或语言变化即触发重新识别（上表不含截图耗时）。
+原始数据：[`docs/benchmarks/dual-decision.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/dual-decision.json) · [复现方法](/open-skydive/reference/testing/#voice-control-of-a-separate-chromium-browser)。
 
-### 在线模型单次实测
+在隔离 Linux X11 显示器上，用源码版通过原生鼠标驱动控制独立 Chrome 159（DeepSeek Flash + 本机流式 ASR + 合成英文语音，关闭预定位），运行 TodoMVC（`Active → Completed → All`）与 Chrome 设置（`Appearance → Performance → System`）。耗时单位为毫秒，仅统计成功任务（从首个有声包计至第 3 步浏览器状态验收通过，不含语音工作进程启动和人工审批反应时间）：
 
-在合成 Save note 画面上（各跑一次，不同网络路径，不发出真实输入）：
+| 配置 | 完成任务 | 通过验收点击 | 首击 P50 | 任务 P50 | 任务 P95 | 请求数 P50 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 原版双脑（Valen 4B） | 1/6 | 3/18 | 5,078 | 7,377 | — | 21 |
+| 原版双脑（同规划模型复核） | 5/6 | 16/18 | 3,057 | 6,280 | 7,172 | 6 |
+| 中间版双脑（提前风险判断前） | 6/6 | 18/18 | 3,382.5 | 6,453 | 6,623 | 15 |
+| 优化后双脑（Valen 4B） | 10/10 | 30/30 | 2,906.5 | 5,891.5 | 7,314 | 15 |
+| 优化后单脑 | 9/10 | 28/30 | 3,230 | 6,002 | 7,864 | 3 |
 
-- DeepSeek Vision 耗时 **673 ms** 返回正确动作建议。
-- Gemini Live 已建连通道耗时 **891 ms**（WebSocket 建连另耗 **759 ms**）。
-- 合成英文语音在本地判停结束后并发跑 OCR 与 Gemini Live 规划，**1,323 ms** 定位目标按钮。
+优化后双脑在 30 次点击中全部复用了提前风险检查（零规划器回退），9/10 次任务在语音结束前完成首击；决策调用 P50 / P95 分别为语音路由 **99 / 172 ms**、目标定位 **228.5 / 266 ms**、风险评估 **225.5 / 315 ms**。在加入验收矛盾重采样一次逻辑后，追加两次双脑检查均通过，合计 **12/12**（任务中位数 **5,989 ms**）。
 
-如需代理，启动前在 shell 中导出 `HTTPS_PROXY`（及可选 `NO_PROXY`）。
+## 打包版浏览器实测
 
-## v0.3.0 早期测试
+原始数据：[`docs/benchmarks/native-browser.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/native-browser.json)。
 
-### Linux X11 单击（0.2.0 → 0.3.0）
+Linux x64 `.deb` 安装包在 Chrome 159 上连续运行 12 次（关闭预定位）。全部 12 次按顺序完成 3 次可信点击，且**每次首击均在话音结束前落点**（负值代表早于最后一个有声包；单位 ms，不含约 4.45 秒冷启动与真人审批时间）：
 
-| 版本 | 命中 | 指针到达 p50 | 点击 p50 | 点击 p95 |
+| 任务与实录 | 首击相对语音结束 | 语音结束到验收完成 | 开口到验收完成 | 单次点击审批 |
 | --- | ---: | ---: | ---: | ---: |
-| [0.2.0](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/before-x11.json) | 12/12 | 282.7 ms | 352.3 ms | 358.4 ms |
-| [0.3.0 源码](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/after-x11.json) | 12/12 | 1.4 ms | 58.5 ms | 63.0 ms |
-| [0.3.0 正式 DEB](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/deb-x11.json) | 12/12 | 1.2 ms | 58.8 ms | 63.1 ms |
+| [TodoMVC · 单脑](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/linux-single-tabs.mp4?raw=true) | −1,655 | 1,225 | 5,589 | 29 |
+| [TodoMVC · 双脑](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/linux-dual-tabs.mp4?raw=true) | −1,457 | 1,339 | 5,705 | 30 |
+| [Chrome 设置 · 单脑](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/linux-single-settings.mp4?raw=true) | −764 | 1,692 | 5,552 | 29 |
+| [Chrome 设置 · 双脑](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/linux-dual-settings.mp4?raw=true) | −737 | 1,656 | 5,516 | 32 |
 
-普通目标改为直接定位后，确认到点击中位耗时下降 83%，仍保留拖拽轨迹、接管与落点校验。
+## 滚动定位与流式动作回放
 
-### 本地语音判停与常驻缓存
+原始数据：[`docs/benchmarks/duplex-streaming.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/duplex-streaming.json) 与 [`docs/benchmarks/streaming-navigation.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/streaming-navigation.json)。
 
-- 在[六段 16 kHz 合成语音回放](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/speech03.json)中，尾静默阈值由 550 ms（适中）调至 320 ms（快速）可使首个最终转写提前 150–300 ms；句中常有停顿时建议保持「适中」。
-- 关闭麦克风后在内存中缓存识别模型 45 秒（[`desktop/speech-pool.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/desktop/speech-pool.mjs)），在 DEB 解压包中将二次开启就绪耗时由 **4,282 ms** 降至 **1 ms 以内**。
+TodoMVC 与 Chrome 设置各 3 次单脑对比（中位数 ms，两版本均完成 18/18 可信点击）：
 
-## 复测命令
+| 区间 | 基线 `41af203` | 滚动定位优化版 |
+| --- | ---: | ---: |
+| 首个有声包到首击 | 2,917 | 3,028.5 |
+| 语音结束到第二步提案 | 755.5 | 120.5 |
+| 语音结束到第二步点击 | 891 | 249 |
+| 语音结束到第三步验收完成 | 1,949 | 1,396 |
+| 首个有声包到第三步验收完成 | 6,093 | 5,515 |
+| 6 次任务总模型请求数 | 26 | 21 |
 
-仅在隔离 Linux Xvfb 环境运行（依赖清单见[测试与实录复现](/zh-Hans/open-skydive/reference/testing/)）：
+在本地配对 SSE 与普通 JSON 回放（`npm run benchmark:streaming`，5 对）中，让点击审核与尾包生成重叠使模拟派发耗时从 **379 ms 降至 248 ms**（−131 ms）。Chrome 干扰测试中，边缘时钟跳动不打断规划，列表刷新位移在 **294 ms** 内作废旧计划，弹窗遮挡目标在 **127 ms** 内撤回旧审批并重读画面。
 
-```sh
-xvfb-run -a -s "-screen 0 1440x900x24" sh -c 'xcompmgr -n & SKYDIVE_PRIVATE_XVFB=$DISPLAY node tools/benchmark-x11.mjs'
-node tools/benchmark-speech.mjs voice.wav rms-Click_morning_slot.wav
-SKYDIVE_TIMINGS=1 SKYDIVE_TEST_WAV=voice.wav node tools/check-desktop.mjs
-```
+## DeepSeek 截图与本地 OCR 对比
+
+从内存 JPEG 计至通过校验的点击提案（指令 “Click Morning slot”，交替 4 轮，见[复现步骤](/open-skydive/reference/testing/#deepseek-screenshot-and-ocr-comparison)）：
+
+| 输入路径 | 4 次耗时（ms） | 中位数 | 命中目标 |
+| --- | --- | ---: | ---: |
+| 官方 `deepseek-flash`（直接截图） | 497, 517, 502, 382 | 499.5 ms | 4/4 |
+| 官方 `deepseek-flash`（本地 OCR + 文本） | 582, 481, 564, 476 | 522.5 ms | 4/4 |
+| `deepseek-v4.1-flash` 文本路径（本地 OCR） | 499, 331, 329, 319 | 330 ms | 4/4 |
+
+## 早期 v0.4.0 与 v0.3.0 基线实测
+
+### Linux X11 快速点击（v0.2.0 → v0.4.0）
+
+隔离 1440 × 900 Linux X11 下交替点击相距 1,079 像素的目标（2 次预热 + 12 次正式点击，自审批处理计至目标窗口收到可信点击）：
+
+| 版本 | 命中 | 点击 P50 | 点击 P95 |
+| --- | ---: | ---: | ---: |
+| [0.2.0](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/before-x11.json) | 12/12 | 352.3 ms | 358.4 ms |
+| [0.3.0 DEB 安装包](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/deb-x11.json) | 12/12 | 58.8 ms | 63.1 ms |
+| [0.4.0 预览源码](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/x11-after-next.json) | 12/12 | 25.9 ms | 27.5 ms |
+| [0.4.0 预览 DEB](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/x11-deb-04.json) | 12/12 | 27.4 ms | 34.6 ms |
+
+### 画面未变时的本地 OCR 缓存复用
+
+在 [`tests/note.jpg`](https://github.com/Valen-Team/open-skydive/blob/main/tests/note.jpg) 上运行 `node tools/benchmark-ocr.mjs`（12 次，[`docs/benchmarks/ocr-next.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/ocr-next.json)）：
+
+| 读取方式 | P50 | P95 |
+| --- | ---: | ---: |
+| 连续两次 Tesseract 识别 | 279.10 ms | 328.93 ms |
+| 首次识别并计算 SHA-256 | 278.68 ms | 326.51 ms |
+| 画面与语言完全一致复用（有效期 3.5 秒） | 0.09 ms | 0.16 ms |
+
+### 语音判停、常驻池与画面压缩
+
+- **静音判停阈值：** Fast 模式使用 400 ms（Normal 为 550 ms），在 5 段中文合成语音（[`docs/benchmarks/speech04.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/speech04.json)）中 3 段提前 160 ms 结束且转写一致。
+- **常驻识别池：** 静音后在内存保留 Sherpa ONNX 权重最多 45 秒，Debian 版二次开启就绪耗时由 **4,282 ms** 降至 **1 ms 以内**。
+- **帧压缩：** Fast 无 OCR 桌面视觉采用 JPEG 质量 78（原 90），3 张 1120 × 820 测试图体积缩减 34%（`391.9 KB → 258.8 KB`，[`docs/benchmarks/frames04.json`](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/frames04.json)）。
+
+完整原始记录见仓库 [`docs/performance.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/performance.md)、[`docs/dual-decision.zh-CN.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/dual-decision.zh-CN.md) 与 [`docs/streaming-planner.zh-CN.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/streaming-planner.zh-CN.md)。
