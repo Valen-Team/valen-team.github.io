@@ -12,7 +12,7 @@ description: "运行 Open Skydive 单元、UI、桌面、单/双脑与隔离 X11
 | 命令 | 覆盖范围 |
 | --- | --- |
 | `npm test` | 动作协议校验、任务取消、重放保护、服务商隔离、OCR、增量语音与视觉检查 |
-| `npm run doctor` | 检查 Node、Electron、语音包、Tesseract OCR、显示环境与已配置服务商 |
+| `npm run doctor` | 检查 Node、Electron、语音包、Tesseract OCR、显示环境与已配置服务商（加 `-- --json` 输出机器可读 JSON） |
 | `npm run build:demo` | 在 `out/` 重新构建单文件离线 HTML（加 `-- --docs` 同步更新 `docs/open-skydive.html`） |
 | `npx playwright-core install chromium && npm run test:ui` | 中英文界面、宽屏/窄屏、只标注模式与人工接管 |
 | `npm run test:moon` | 夜航现场语言切换、一句话改海报、换连座、音乐与会话隔离（配合 `SKYDIVE_POSTER_WAV=...` 可回放虚拟麦克风） |

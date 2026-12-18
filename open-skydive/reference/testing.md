@@ -12,7 +12,7 @@ Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electr
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Protocol validation, cancellation, replay protection, provider isolation, OCR, incremental speech and visual checks |
-| `npm run doctor` | Checks Node, Electron, speech pack, Tesseract OCR, display environment and configured endpoints |
+| `npm run doctor` | Checks Node, Electron, speech pack, Tesseract OCR, display environment and configured endpoints (pass `-- --json` for machine-readable output) |
 | `npm run build:demo` | Rebuilds standalone HTML under `out/` (add `-- --docs` to refresh `docs/open-skydive.html`) |
 | `npx playwright-core install chromium && npm run test:ui` | English and Chinese UI, desktop and narrow screens, guide mode and takeover |
 | `npm run test:moon` | Moon Beat language switching, one-command poster edits, seat updates, music and session isolation (`SKYDIVE_POSTER_WAV=...` adds virtual mic replay) |

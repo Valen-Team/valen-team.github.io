@@ -7,7 +7,9 @@ description: "Try Open Skydive offline in one minute, control a browser without 
 
 ## 1. Try it offline in a minute
 
-**No account, API key, speech pack or desktop permissions needed.** Launch **Open Skydive 0.6.0** and choose **Open practice canvas**, open the [online interactive canvas](pathname:///open-skydive/demo/), or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html) (in-page exercises only).
+**No account, API key, speech pack or desktop permissions needed.** Launch **Open Skydive 0.6.1** and click **Try the demo** — watch the canvas change colors, rename the poster to Golden Hour and circle the favorite button — or choose **Open practice canvas** to try your own commands. You can also open the [online interactive canvas](pathname:///open-skydive/demo/) or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive.html) (in-page exercises only).
+
+![Welcome with the demo, speech setup and desktop connection options](/img/open-skydive/launch-en.png)
 
 1. **Poster.** Open **♫ Moon Beat → Poster**, paste this command and press **Enter**:
 
@@ -34,7 +36,7 @@ description: "Try Open Skydive offline in one minute, control a browser without 
 
 **Local shortcuts** run without a model call in local mode or with a non-vision shortcut match: exact commands such as `scroll down`, `a little more` (within 15 seconds of a scroll), `new tab`, `find on page`, `next tab` and `mark 500,500` execute locally. With **Find labels with local OCR** enabled (Tesseract on PATH; set `SKYDIVE_OCR_LANG=eng+chi_sim` for Simplified Chinese), explicit quoted labels such as `circle "Save note"` or `click "Save note"` also resolve locally and re-verify the label after moving the pointer.
 
-**Optional English and Mandarin speech:** Choose **Set up speech → Download speech pack** on the canvas or **Download · 134 MB** on the launch screen. The installer downloads and SHA-256 verifies the [Sherpa ONNX English + Mandarin model](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models). Click the mic, allow access and speak; click the waveform to stop. Audio stays local. With duplex streaming enabled, scrolling can start as you finish saying “Scroll down, then circle the start time”, and Mandarin commands support mid-sentence pauses and self-corrections.
+**Optional English and Mandarin speech:** From **Welcome**, choose **Set up speech → Download · 134 MB**. The installer downloads and SHA-256 verifies the [Sherpa ONNX English + Mandarin model](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models). Pick an input device if needed and click **Test mic**, allow access and speak — the meter checks volume locally and stops after six seconds. Select **Try the practice canvas**, click the mic and say a command; click the waveform to stop. Audio stays local. With duplex streaming enabled, scrolling can start as you finish saying “Scroll down, then circle the start time”, and both English and Mandarin commands support mid-sentence pauses and self-corrections. Skip speech setup if you prefer typing.
 
 If GitHub downloads are slow, set `SKYDIVE_GITHUB_MIRRORS=auto` before launch or install offline — see [Optional speech pack](/open-skydive/start/packaging/#optional-speech-pack).
 

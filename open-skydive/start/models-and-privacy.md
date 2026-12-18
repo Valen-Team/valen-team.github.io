@@ -7,34 +7,32 @@ description: "Configure DeepSeek Vision, OpenAI, Anthropic Claude, OpenRouter, O
 
 ## Configure a vision model
 
-From the practice canvas, click **Home** to return to the launch screen. The launch screen keeps **DeepSeek**, **OpenAI** and **Custom endpoint** available even after you connect a model. Open **More settings → Model connection** to see all providers.
+Choose **Connect your desktop** on the **Welcome** screen (from the practice canvas, click **Home** first). Switching providers clears the key you just entered. Open **More settings → Model connection** to see all providers:
 
-- **DeepSeek Vision (default at first launch):** Selects DeepSeek V4.1 Flash (`deepseek-flash`) automatically. Paste your key from [DeepSeek API keys](https://platform.deepseek.com/api_keys) and click **Test connection**.
-- **OpenAI:** Click **OpenAI** at launch or select **OpenAI** in **Model connection**. Choose `gpt-6.1-terra` (default), `gpt-6-luna`, `gpt-6.2-sol`, or **Enter model ID** (requires image input and JSON output on the Responses API), and paste a key from [OpenAI API keys](https://platform.openai.com/api-keys).
-- **Custom endpoint:** Choose **Custom endpoint** at launch or in **Model connection**. Enter its **Base URL** (e.g. `https://api.example.com/v1`), exact **Model ID**, **API key**, and the **API protocol** documented by the provider: **Responses** uses `/v1/responses` for vision and **Chat Completions** uses `/v1/chat/completions`. With **Responses**, `deepseek-v4.1-flash` (or a four-digit variant such as `deepseek-v4.1-flash-1214`) uses the local OCR text path; if your deployment accepts image input, choose **Chat Completions** to use vision.
+- **OpenAI (default):** Selected by default with `gpt-6.1-terra`. Click **Create an OpenAI API key**, paste a key from [OpenAI API keys](https://platform.openai.com/api-keys) for a project with access to the selected model, and click **Test connection**. Open **More settings → Model connection** to choose `gpt-6-luna`, `gpt-6.2-sol`, or **Enter model ID** (requires image input and JSON output on the Responses API).
+- **DeepSeek:** Selects DeepSeek V4.1 Flash (`deepseek-flash`) automatically. Paste your key from [DeepSeek API keys](https://platform.deepseek.com/api_keys) and click **Test connection**.
+- **Custom endpoint:** Enter its **Base URL** (e.g. `https://api.example.com/v1`), exact **Model ID**, **API key**, and the **API protocol** documented by the provider: **Responses** uses `/v1/responses` for vision and **Chat Completions** uses `/v1/chat/completions`. With **Responses**, `deepseek-v4.1-flash` (or a four-digit variant such as `deepseek-v4.1-flash-1214`) uses the local OCR text path; if your deployment accepts image input, choose **Chat Completions** to use vision.
 - **Anthropic Claude, OpenRouter, Ollama & LM Studio:** Each has its own provider option in **Model connection**. For Ollama or LM Studio, start the local server, enter the installed vision model ID, use the prefilled local URL, and leave the key blank if your local server allows keyless requests.
+
+With a vision model configured, later launches open straight at the **floating bar**. Unlock your saved connection if prompted, review the recipient and optionally type a command before granting access. Opening the bar and unlocking the key leave screen capture and the microphone off. Click **Home** to revisit **Welcome**.
 
 **HTTP and private-network endpoints:** Public remote endpoints require HTTPS. HTTP is allowed on `localhost` / `127.0.0.1` and private-network IP literals (`10.x.x.x`, `172.16–31.x.x`, `192.168.x.x`) for local proxies, Ollama and LM Studio — note that HTTP sends the API key and request data unencrypted, and hostname-based HTTP remains restricted to `localhost`.
 
-:::note Upgrading from v0.5.0
-If you entered an OpenAI model ID manually in v0.5.0, verify that it is still available. If not, choose **OpenAI** at launch, pick a model your key can access, run **Test connection**, then click **Apply connection**.
-:::
-
 ### Test, share scope and key storage
 
-1. Click **Test connection**, then **Apply connection** / **Use connection** once it passes. Official DeepSeek, OpenAI and custom **Chat Completions** tests send a built-in test image with a fixed text prompt without capturing your desktop; other providers are checked with a text prompt.
-2. Set **Target** to **Primary display** or use **Select area** to limit screenshots to a smaller region, review the sharing notice, and click **Allow screenshots & control**.
+1. Click **Test connection**. OpenAI, DeepSeek and custom **Chat Completions** tests send a built-in test image with a fixed text prompt without capturing your desktop (API fees may apply); other providers are checked with a text prompt.
+2. To share the full primary display, review the recipient and permissions and click **Allow screenshots and desktop control**. To limit sharing to a region, open **More settings**, apply the model in **Model connection**, choose **Select area**, review the selection and click **Allow screenshots & control**.
 3. By default, keys stay in memory until you quit. When your OS supports encryption, you can select **Remember with system encryption** (on macOS, click **Unlock saved connection** on later launches). Applying a new connection replaces any saved one.
 
-![Launch screen with Single, Dual, speech download and practice canvas](/img/open-skydive/launch-en.png)
+![Welcome with the demo, speech setup and desktop connection options](/img/open-skydive/launch-en.png)
 
 ## Choose Single or Dual execution
 
-Select **Single** or **Dual** on the launch screen or under **Execution mode** in controls:
+Expand **Execution options** on the connection screen (where you can also enable **Guide only**) or use **Execution mode** in settings:
 
 - **Single:** One vision model plans each next step directly. Start here for the simplest setup and lowest request count.
-  - **Group keyboard approvals (opt-in, off by default):** For typed **Single** tasks, turn this on in **Speech and action options**. After clicking **Allow typing group**, the current command can run consecutive typing, select-all, Tab and arrow navigation inside the same focused app. Any click, Enter key or flagged action still requires separate approval and ends the group; switching apps, submitting a new command or taking over also clears it.
 - **Dual:** In addition to the vision planner, Dual sends workspace screenshots and speech transcripts to an independent decision model — **Valen 4B** (`valen-4b`) by default — to check voice intent, independently locate click targets on the unmarked frame, assess risk and verify visible results. A disagreement blocks the click, and desktop clicks still require your approval. Changing your planner model preserves separate decision provider settings.
+- **Group keyboard approvals (opt-in, off by default):** Available under **Speech and action options** for typed requests in both **Single** and **Dual** desktop modes. Choose **Allow typing** or **Confirm click and allow typing** to approve consecutive text entry, select-all, Tab and arrow navigation while the named focused app stays active. Each click, Enter key and flagged action still has its own prompt; switching apps, submitting a new command or taking over resets approval.
 
 Set `SKYDIVE_DUAL_DECIDER` in the launch environment (or `.env` in a source checkout) and restart to change the decision provider:
 
@@ -54,7 +52,7 @@ During a task, say **“Revise: keep the title but use the evening slot.”** (o
 Open Skydive does not include analytics, crash reporting or background telemetry. This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it:
 
 - **Offline practice and local commands:** Speech recognition (Sherpa ONNX) and local OCR (Tesseract) run locally on your machine with zero network requests.
-- **Optional speech pack download:** Clicking **Download speech pack** (or running `install-voice`) fetches the pinned Sherpa ONNX model archive from [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (or user-configured `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL`).
+- **Optional speech pack & update checks:** Clicking **Download speech pack** (or running `install-voice`) fetches the pinned Sherpa ONNX model archive from [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (or user-configured `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL`). Clicking **Settings → Check for updates** (or enabling **Check for updates automatically**) fetches the public release manifest and SHA-256 digests from GitHub Releases.
 - **User-selected model providers:** When you connect and enable a remote model, Open Skydive sends only the inputs required for the active mode (detailed in the table below) to the endpoint you selected — such as [DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), [OpenAI](https://openai.com/policies/privacy-policy/), [Anthropic](https://www.anthropic.com/legal/privacy), [OpenRouter](https://openrouter.ai/privacy), the hosted Valen-Decision service in Dual/MCP mode, or your own local/custom endpoint. API keys stay in memory by default unless you opt into OS-encrypted storage.
 
 ### What data each mode sends
@@ -65,7 +63,8 @@ Open Skydive does not include analytics, crash reporting or background telemetry
 | Valen-Decision (Dual default & MCP) | Sends workspace screenshots and transcripts/instructions to `https://api.valen-team.workers.dev` (or your `VALEN_API_URL`) for intent routing, `bbox` target localization, risk scoring and result checks. No API key required on the default endpoint. |
 | DeepSeek Vision (`deepseek-flash`) | Sends screenshots, instructions, partial transcripts and recent actions to DeepSeek. With optional early prelocation enabled, opening the mic sends one screenshot before speech. Speech stays local. |
 | OpenAI / Anthropic / OpenRouter / Compatible vision | Sends screenshots, instructions, partial transcripts and recent actions to the selected provider endpoint. Speech stays local. |
-| Ollama / LM Studio | Sends screenshots and instructions only to your local server (or private-IP LAN server on updated `main`). |
+| macOS Accessibility opt-in (Single vision) | Off by default and never persisted across restarts. When enabled for the current session (**Share visible control metadata (Accessibility)**), also sends visible control names, parent context, roles, states and normalized geometry within the active workspace to the selected Single-mode vision endpoint; input values and password fields stay local, and each control click requires confirmation. Turning the toggle off, changing scope/model/connection, or setting `SKYDIVE_AX_TREE=0` stops collection. |
+| Ollama / LM Studio | Sends screenshots and instructions only to your local server (or private-IP LAN server). |
 | DeepSeek Flash text (`deepseek-v4.1-flash`) | Sends instructions, recent history and text with bounding boxes from local Tesseract OCR (or canvas controls). Desktop use requires Tesseract; optional goal verification uses `SKYDIVE_GOAL_DECIDER` (default off; Valen or Jev when enabled). |
 
 A failed text request never falls back to a screenshot model automatically. Expand the task summary to inspect elapsed time, action counts and reported token usage. **Forget history** clears recent conversation history; **Clear connection** removes the saved connection and restores launch configuration.
@@ -88,7 +87,7 @@ npm start
 
 Useful commands:
 
-- `npm run doctor` — check local Node, Electron, speech pack, Tesseract OCR, display and configured providers
+- `npm run doctor` (or `npm run doctor -- --json`) — check local Node, Electron, speech pack, Tesseract OCR, display and configured providers
 - `npm run mcp` — run the stdio MCP server (`desktop/mcp.mjs`)
 - `npm run demo` — launch the browser practice canvas locally
 - `npm run build:demo` — rebuild the standalone single-file HTML canvas

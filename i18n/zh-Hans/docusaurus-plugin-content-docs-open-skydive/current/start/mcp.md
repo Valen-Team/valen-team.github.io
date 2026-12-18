@@ -9,9 +9,11 @@ Open Skydive 仓库内置零依赖的 stdio [Model Context Protocol](https://mod
 
 ## 快速接入（独立运行，零 API Key）
 
-需要包含 `desktop/mcp.mjs` 的源码检出与 **Node.js 22.12+**。**v0.6.0** 桌面应用已内置可选回环桥；独立 MCP 服务直接从源码目录运行（`git clone https://github.com/Valen-Team/open-skydive.git`）。Linux 独立截屏使用 X11 下的 ImageMagick `import` 或 `scrot`；如需 OCR（`include_ocr: true`），安装 Tesseract 及对应语言包即可。
+需要包含 `desktop/mcp.mjs` 的源码检出与 **Node.js 22.12+**。**v0.6.0 及之后版本**的桌面应用已内置可选回环桥；独立 MCP 服务直接从源码目录运行（`git clone https://github.com/Valen-Team/open-skydive.git`）。Linux 独立截屏使用 X11 下的 ImageMagick `import` 或 `scrot`；如需 OCR（`include_ocr: true`），安装 Tesseract 及对应语言包即可。
 
 **隐私与共享范围：** 独立截屏可读取整个主屏并将图像返回给已连接的 MCP 客户端；`skydive_locate` 与带图 `skydive_decide` 会将图像和问题发往配置的 Valen 端点（默认托管服务）。纯文本判断只需传 `text` 并省略图片与截屏（需要附带屏幕时传 `include_screen: true`）。涉及敏感内容请将 `VALEN_API_URL` 指向本地部署服务。
+
+**结果核验说明：** `skydive_verify` 会将当前屏幕截图、`expected` 与可选 `context` 发往配置的 Valen 端点；若传入 `image_path` 或 base64 `image_url`，则跳过桌面截屏改发指定图片。传 `include_ocr: true` 时在本机运行 Tesseract，最多将 80 个文字框的文本与坐标一并发往 Valen，并将完整 OCR 结果返回给 MCP 客户端。将 `VALEN_API_URL` 指向本地服务即可避免向托管端点发送核验请求。
 
 ### Claude Code
 
@@ -77,7 +79,7 @@ opencode mcp list
 
 确认输出中 `open-skydive` 状态为 `connected`。如果 OpenCode 2 首次运行提示 `No MCP servers configured`，稍等片刻再次执行即可。
 
-## 6 个 MCP 工具
+## 7 个 MCP 工具
 
 | 工具 | 功能说明 |
 | --- | --- |
@@ -86,7 +88,34 @@ opencode mcp list
 | `skydive_decide` | 通过 **Valen-Decision** 单次前向回答 1–8 个类型化问题（`predicate`、`choice`、`score`、`bbox`）。 |
 | `skydive_annotate` | 绘制穿透屏幕标注（`mark`、`arrow`、`draw`、`clear`），不触发点击。独立模式下为演练校验，连接桌面桥后在真实屏幕绘制。 |
 | `skydive_act` | 校验桌面动作（`click`、`doubleClick`、`rightClick`、`move`、`drag`、`scroll`、`type`、`key`、`wait`）或中英文自然语言本地指令（`command`）。默认 **dry-run**；传 `live: true` 并连接桌面桥时，经由 Open Skydive 审批门控与指针接管保护执行。 |
+| `skydive_verify` | 只读检查屏幕可见结果，不触发任何桌面操作，返回 `verified`、`failed` 或 `uncertain` 及简短说明。必填 `expected` 与可选 `context` 各限 2,000 个 Unicode 码点，超长输入会在截屏、OCR 或请求 Valen 前直接拒绝。 |
 | `skydive_stop` | 取消进行中的 MCP 请求；连接桌面桥时同时停止当前桌面任务并清空屏幕标注。 |
+
+### 以 dry-run 模式试用 `skydive_act`
+
+在未开启桌面桥接时，可在 MCP 客户端向 `skydive_act` 传入以下参数：
+
+```json
+{"command":"scroll down","live":false}
+```
+
+服务会在 `result.content[0].text` 中返回解析后的动作计划，不会向桌面发送任何真实输入：
+
+```json
+{
+  "mode": "dry-run",
+  "actions": [
+    {
+      "name": "scroll",
+      "dy": 380
+    }
+  ],
+  "descriptions": [
+    "向下滚动"
+  ],
+  "note": "Pass live: true with an active Open Skydive desktop bridge to execute with approval and pointer takeover."
+}
+```
 
 ## 桌面实时桥接（屏幕标注与审批执行）
 

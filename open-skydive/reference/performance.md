@@ -85,6 +85,20 @@ Measured from an in-memory JPEG to a validated click proposal for “Click Morni
 | Official `deepseek-flash`, local OCR + text | 582, 481, 564, 476 | 522.5 ms | 4/4 |
 | `deepseek-v4.1-flash` text route with OCR | 499, 331, 329, 319 | 330 ms | 4/4 |
 
+## macOS accessibility hybrid planning (Single vision) {#macos-accessibility}
+
+On macOS, desktop **Single** vision sessions can opt in per session (**Share visible control metadata (Accessibility)**) to attach filtered visible control metadata (`uiControls`) alongside the masked screenshot. The toggle defaults to off, is never persisted across restarts, resets when switching scope, model or connection, and can be force-disabled with `SKYDIVE_AX_TREE=0`.
+
+| Route | `uiControls` attached | Streaming + JSON fallback | Notes |
+| --- | --- | --- | --- |
+| Responses (`primary`, `alternate` non-`textOnly`) | Yes | Yes | Uses `desktop/vision.mjs` shared instructions and `requestText` |
+| Chat Completions (`chat`) | Yes | Yes | Uses `desktop/chat-vision.mjs` |
+| Anthropic (`anthropic`) | Yes | Yes | Uses `desktop/anthropic.mjs` |
+| DeepSeek regular vision (`deepseek`) | Yes | Yes | Covers both full and `directInstructions`; excludes `landmarks`, `indexDeepSeek` and `reviewing` |
+| Valen bbox, OCR (`textOnly`), Dual, Canvas, voice prelocation, MCP | No | Unchanged | Keeps original protocol with zero AX reads |
+
+Each eligible round captures one fresh masked screenshot and runs one bounded (150 ms) Worker-thread AX snapshot with matching start/end window verification and padded screenshot mask back-projection. Clicking an AX target forces manual per-click approval, verifies fresh pixels after clearing preview, runs live AX `hitTest` at the settled pointer position before mouse-down, and verifies a relevant visual change after input (rejecting clock-only corner repaints). When permission is absent, the Worker times out, or a target is absent from `uiControls` (such as unlabeled icons or Chromium page bodies without AX trees), planning continues on the screenshot coordinate path.
+
 ## Earlier v0.4.0 & v0.3.0 baseline checks
 
 ### Fast clicks on Linux X11 (v0.2.0 → v0.4.0)

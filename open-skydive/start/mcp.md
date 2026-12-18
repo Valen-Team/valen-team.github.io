@@ -9,9 +9,11 @@ The Open Skydive repository ships a zero-dependency stdio [Model Context Protoco
 
 ## Quick setup (standalone, zero API key)
 
-Use a checkout containing `desktop/mcp.mjs` and **Node.js 22.12+**. The **v0.6.0** desktop app includes the optional loopback bridge; run the standalone MCP server from the source tree (`git clone https://github.com/Valen-Team/open-skydive.git`). On Linux, standalone capture uses X11 with ImageMagick's `import` or `scrot`. For OCR (`include_ocr: true`), install Tesseract and the language packs you need.
+Use a checkout containing `desktop/mcp.mjs` and **Node.js 22.12+**. Desktop versions **v0.6.0 and later** include the optional loopback bridge; run the standalone MCP server from the source tree (`git clone https://github.com/Valen-Team/open-skydive.git`). On Linux, standalone capture uses X11 with ImageMagick's `import` or `scrot`. For OCR (`include_ocr: true`), install Tesseract and the language packs you need.
 
 **Screen sharing notice:** Standalone capture can read the entire display and returns the image to the connected MCP client. `skydive_locate` and visual `skydive_decide` calls send the image and prompts to the configured Valen endpoint (defaulting to the hosted service). For text-only decisions, pass `text` and omit image inputs and screen capture (set `include_screen: true` to attach the screen). Point `VALEN_API_URL` at a local server for private material.
+
+**Outcome verification:** `skydive_verify` sends the current screenshot, `expected` and any `context` to the configured Valen endpoint. Passing `image_path` or a base64 `image_url` skips desktop capture and sends that image instead. With `include_ocr: true`, Tesseract runs locally; the server sends text and coordinates for up to 80 labels to Valen and returns the full OCR results to the MCP client. Set `VALEN_API_URL` to a local service to keep verification requests off the hosted endpoint.
 
 ### Claude Code
 
@@ -86,7 +88,34 @@ Look for `open-skydive` marked `connected`. If OpenCode 2 initially reports `No 
 | `skydive_decide` | Asks 1–8 typed questions (`predicate`, `choice`, `score`, `bbox`) about the current screen in a single forward pass via **Valen-Decision**. |
 | `skydive_annotate` | Draws click-through visual overlays (`mark`, `arrow`, `draw`, `clear`) without clicking. Dry-run when standalone; live on screen when connected to the desktop bridge. |
 | `skydive_act` | Validates desktop actions (`click`, `doubleClick`, `rightClick`, `move`, `drag`, `scroll`, `type`, `key`, `wait`) or natural English/Chinese local commands (`command`). Runs in **dry-run** by default; set `live: true` with an active desktop bridge to execute through Open Skydive's approval gate and pointer takeover monitor. |
+| `skydive_verify` | Checks the visible outcome without taking desktop actions. Returns `verified`, `failed`, or `uncertain` with a short explanation. Required `expected` and optional `context` each accept up to 2,000 Unicode code points; longer inputs are rejected before capture, OCR or any Valen request. |
 | `skydive_stop` | Cancels pending MCP requests. When connected, stops the active desktop task and clears overlays through the bridge. |
+
+### Try `skydive_act` in dry-run mode
+
+With the desktop bridge off, pass these arguments to `skydive_act` in your MCP client:
+
+```json
+{"command":"scroll down","live":false}
+```
+
+The server returns the planned action in `result.content[0].text` without sending desktop input:
+
+```json
+{
+  "mode": "dry-run",
+  "actions": [
+    {
+      "name": "scroll",
+      "dy": 380
+    }
+  ],
+  "descriptions": [
+    "向下滚动"
+  ],
+  "note": "Pass live: true with an active Open Skydive desktop bridge to execute with approval and pointer takeover."
+}
+```
 
 ## Live desktop bridge (annotations & approved control)
 

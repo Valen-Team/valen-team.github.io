@@ -85,6 +85,20 @@ TodoMVC 与 Chrome 设置各 3 次单脑对比（中位数 ms，两版本均完�
 | 官方 `deepseek-flash`（本地 OCR + 文本） | 582, 481, 564, 476 | 522.5 ms | 4/4 |
 | `deepseek-v4.1-flash` 文本路径（本地 OCR） | 499, 331, 329, 319 | 330 ms | 4/4 |
 
+## macOS 辅助功能混合规划（单脑视觉） {#macos-accessibility}
+
+在 macOS 上，桌面 **单脑** 视觉会话支持按会话主动开启 **共享可见控件信息（辅助功能）**，在脱敏截图之外附带过滤后的可见控件元数据（`uiControls`）。该开关默认关闭，跨重启不持久化，切换共享范围、模型或连接时自动复位，也可通过 `SKYDIVE_AX_TREE=0` 强制关闭并隐藏选项。
+
+| 规划路径 | 是否附带 `uiControls` | 流式 + JSON 回退 | 说明 |
+| --- | --- | --- | --- |
+| Responses（`primary`、非 `textOnly` 的 `alternate`） | 是 | 是 | 复用 `desktop/vision.mjs` 统一提示词与 `requestText` |
+| Chat Completions（`chat`） | 是 | 是 | 走 `desktop/chat-vision.mjs` |
+| Anthropic（`anthropic`） | 是 | 是 | 走 `desktop/anthropic.mjs` |
+| DeepSeek 常规视觉（`deepseek`） | 是 | 是 | 覆盖完整提示词与 `directInstructions`；不含 `landmarks`、`indexDeepSeek` 与 `reviewing` |
+| Valen bbox、本地 OCR（`textOnly`）、双脑、练习画布、语音预定位、MCP | 否 | 不变 | 保持原有协议，零辅助功能读取 |
+
+每个符合条件的规划轮次会截取一张最新遮罩截图，并在独立 Worker 线程执行一次有界（150 ms）辅助功能快照，校验采样前后前台窗口一致并将截图遮罩外扩回投过滤。点击辅助功能目标时强制逐次人工确认：清除预览标注后校验最新像素，在鼠标按下前对指针实际落点执行实时 AX `hitTest`，并在输入后验证出现有效视觉变化（排除右上角时钟刷新等无关重绘）。当未授辅助功能权限、Worker 超时或目标不在 `uiControls` 中（如无标签图标或未暴露 AX 树的网页正文）时，自动沿截图坐标路径继续规划。
+
 ## 早期 v0.4.0 与 v0.3.0 基线实测
 
 ### Linux X11 快速点击（v0.2.0 → v0.4.0）

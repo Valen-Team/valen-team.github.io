@@ -7,7 +7,9 @@ description: "一分钟离线体验 Open Skydive，免密钥本地控制浏览�
 
 ## 1. 一分钟离线体验
 
-**无需账号、密钥、语音包或桌面权限。** 打开 **Open Skydive 0.6.0** 点击 **进入练习画布**，或直接打开[在线交互画布](pathname:///open-skydive/demo/)、下载[单文件离线 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html)（仅支持页面内练习）。
+**无需账号、密钥、语音包或桌面权限。** 打开 **Open Skydive 0.6.1** 点击 **一键体验**（看画布换配色、把标题改成 Golden Hour 并圈出收藏），也可以点击 **进入练习画布** 自行输入口令，或直接打开[在线交互画布](pathname:///open-skydive/demo/)、下载[单文件离线 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive.html)（仅支持页面内练习）。
+
+![欢迎页可一键体验、设置语音或连接真实桌面](/img/open-skydive/launch-zh.png)
 
 1. **改海报。** 打开 **♫ 夜航现场 → 海报**，粘贴这句话并按 **Enter**：
 
@@ -34,7 +36,7 @@ description: "一分钟离线体验 Open Skydive，免密钥本地控制浏览�
 
 **本地快捷指令**在本地模式或精确命令匹配下不请求外部模型：例如 `scroll down`、`a little more`（15 秒内续滚）、`new tab`、`find on page`、`next tab`、`mark 500,500` 等会直接在本地完成。打开 **本地文字定位（OCR）**（需在 PATH 中安装 Tesseract；中文识别请安装简体中文语言包并设置 `SKYDIVE_OCR_LANG=eng+chi_sim`）后，显式带引号的标签指令（如 `circle "Save note"`）也可在本地定位并在移动指针后二次校验标签。
 
-**可选中英文语音：** 在画布点击 **设置语音 → 下载语音包**，或在启动页点击下载约 134 MB 的 [Sherpa ONNX 中英文模型](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)（内置 SHA-256 校验）。点击麦克风允许收音即可说话，再点波形停止。音频完全在本机识别：例如说“向下滚动，然后圈出出发时间”，说后半句时页面就可能已经开始滚动；中文也支持停顿后继续说与中途改口。
+**可选中英文语音：** 在欢迎页点击 **设置语音 → 下载语音包**（约 134 MB [Sherpa ONNX 中英文模型](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models)，下载后自动校验 SHA-256）。可按需选择麦克风输入设备并点 **开始检测**，允许收音后说几句话观察音量条（检测仅在本机运行，6 秒后自动停止）。点击 **去画布试一试**，再点麦克风即可说出指令，点波形停止收音。音频完全在本机识别：例如说“向下滚动，然后圈出出发时间”，说后半句时页面就可能已经开始滚动；中英文均支持停顿后继续说与中途改口。只想打字可跳过语音设置。
 
 若 GitHub 下载较慢，启动前可设置 `SKYDIVE_GITHUB_MIRRORS=auto` 启用镜像测速或离线安装，详见[可选语音包](/open-skydive/start/packaging/#optional-speech-pack)。
 
