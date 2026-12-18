@@ -202,9 +202,9 @@ to the example directory.
 
 ```bash
 docker build --build-arg BASE_IMAGE=ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
-  -t roller-wildclaw-deepseek:1.3-deepseek0.1.5rc1 docker/deepseek
+  -t roller-wildclaw-deepseek:1.3-deepseek0.2.2rc2 docker/deepseek
 cd examples/cookbook/wildclawbench-open-models
-export DEEPSEEK_IMAGE=roller-wildclaw-deepseek:1.3-deepseek0.1.5rc1
+export DEEPSEEK_IMAGE=roller-wildclaw-deepseek:1.3-deepseek0.2.2rc2
 export MODEL=your-model-id
 export MODEL_BASE=https://model.example/v1
 ./collect-deepseek.sh --dry-run
@@ -224,13 +224,13 @@ from PyPI.
 Use the Git checkout from [Requirements](#requirements) and an OpenAI Chat Completions endpoint with
 streaming, tool-call and image support. Set `OPENAI_API_KEY` for authentication
 if required. From the example directory, build the WildClawBench task image
-with OpenCode 1.18.30 and run one model at a time.
+with OpenCode 1.19.6 and run one model at a time.
 
 ```bash
 docker build --platform linux/amd64 \
   --build-arg BASE_IMAGE=ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
-  -t roller-wildclaw-opencode:1.3-opencode1.18.30 ../../../docker/opencode
-export OPENCODE_IMAGE=roller-wildclaw-opencode:1.3-opencode1.18.30
+  -t roller-wildclaw-opencode:1.3-opencode1.19.6 ../../../docker/opencode
+export OPENCODE_IMAGE=roller-wildclaw-opencode:1.3-opencode1.19.6
 export MODEL=your-model-id
 export MODEL_BASE=https://model.example/v1
 export MODEL_CONTEXT_WINDOW=98304
