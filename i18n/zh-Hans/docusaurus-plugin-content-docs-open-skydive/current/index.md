@@ -43,7 +43,15 @@ Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流�
 | Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive_0.6.0_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive-linux-x64.tar.gz) | 未签名。控制桌面需要 X11；Wayland 下可使用练习画布。 |
 | 浏览器体验 | [在线打开](pathname:///open-skydive/demo/) · [单文件 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html) | 直接在浏览器体验「夜航现场」与练习画布，无需桌面权限。 |
 
-[0.6.0 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
+[0.6.0 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt) · [代码签名策略（Code signing policy）](/open-skydive/start/packaging/#code-signing-policy) · [隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
+
+### 代码签名策略（Code signing policy） {#code-signing-policy}
+
+Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 签发（Free code signing provided by SignPath.io, certificate by SignPath Foundation）。发行安装包均由公开的 [GitHub Actions 流水线](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) 从源码自动构建。
+
+- **提交与代码审查（Committers and reviewers）：** [Valen Team 维护成员](https://github.com/orgs/Valen-Team/people)（[`Liuziyu77`](https://github.com/Liuziyu77)、[`SYuan03`](https://github.com/SYuan03)、[`yuhangzang`](https://github.com/yuhangzang)）
+- **发版签名审批（Approvers）：** [`yuhangzang`](https://github.com/yuhangzang)
+- **隐私策略（Privacy policy）：** Open Skydive 不含任何遥测采集，除非由用户明确触发或配置，不会向任何外部网络系统传输信息。各模式的数据流向与第三方模型服务说明见[隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy)。
 
 ## 核心特性与实测指标
 

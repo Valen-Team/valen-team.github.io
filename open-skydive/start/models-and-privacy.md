@@ -49,7 +49,15 @@ During a task, say **“Revise: keep the title but use the evening slot.”** (o
 
 **Upgrading from v0.4.0?** Speech recognition now runs locally via the optional Sherpa ONNX speech pack. Direct audio connections to **Gemini Live** and **OpenAI Realtime** have been removed. If you previously saved a Gemini connection, choose a supported provider in **More settings → Model connection** and test the new connection.
 
-## What data each mode sends
+## Privacy policy {#privacy-policy}
+
+Open Skydive does not include analytics, crash reporting or background telemetry. This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it:
+
+- **Offline practice and local commands:** Speech recognition (Sherpa ONNX) and local OCR (Tesseract) run locally on your machine with zero network requests.
+- **Optional speech pack download:** Clicking **Download speech pack** (or running `install-voice`) fetches the pinned Sherpa ONNX model archive from [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (or user-configured `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL`).
+- **User-selected model providers:** When you connect and enable a remote model, Open Skydive sends only the inputs required for the active mode (detailed in the table below) to the endpoint you selected — such as [DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html), [OpenAI](https://openai.com/policies/privacy-policy/), [Anthropic](https://www.anthropic.com/legal/privacy), [OpenRouter](https://openrouter.ai/privacy), the hosted Valen-Decision service in Dual/MCP mode, or your own local/custom endpoint. API keys stay in memory by default unless you opt into OS-encrypted storage.
+
+### What data each mode sends
 
 | Mode | Data sent to the provider |
 | --- | --- |

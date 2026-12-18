@@ -43,7 +43,15 @@ Install **Open Skydive 0.6.0** and choose **Open practice canvas**. Offline text
 | Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive_0.6.0_amd64.deb) · [Portable](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive-linux-x64.tar.gz) | Unsigned. Desktop control requires X11; use the practice canvas on Wayland. |
 | Browser | [Try online](pathname:///open-skydive/demo/) · [Offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/open-skydive.html) | Run Moon Beat and the practice canvas directly in your browser with no desktop permissions. |
 
-[All 0.6.0 downloads](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0) · [SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt) · [Technical report (PDF)](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
+[All 0.6.0 downloads](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0) · [SHA-256 checksums](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.0/SHA256SUMS.txt) · [Code signing policy](/open-skydive/start/packaging/#code-signing-policy) · [Privacy policy](/open-skydive/start/models-and-privacy/#privacy-policy) · [Technical report (PDF)](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub repository](https://github.com/Valen-Team/open-skydive)
+
+### Code signing policy {#code-signing-policy}
+
+Free code signing on Windows provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/). Release installers are built from the public [GitHub Actions workflow](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml).
+
+- **Committers and reviewers:** [Valen Team maintainers](https://github.com/orgs/Valen-Team/people) ([`Liuziyu77`](https://github.com/Liuziyu77), [`SYuan03`](https://github.com/SYuan03), [`yuhangzang`](https://github.com/yuhangzang))
+- **Approvers:** [`yuhangzang`](https://github.com/yuhangzang)
+- **Privacy policy:** Open Skydive collects no telemetry and will not transfer any information to other networked systems unless specifically requested by the user. See the [Privacy policy](/open-skydive/start/models-and-privacy/#privacy-policy) for mode-by-mode network transfers and third-party model providers.
 
 ## Highlights
 

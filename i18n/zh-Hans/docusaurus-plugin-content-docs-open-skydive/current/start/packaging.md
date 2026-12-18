@@ -22,6 +22,14 @@ description: "下载与校验 Open Skydive v0.6.0 三平台安装包，了解 ma
 - **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.0-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.0-windows-x64.exe.sha256` 首列
 - **Linux：** `sha256sum -c open-skydive_0.6.0_amd64.deb.sha256`
 
+## 代码签名策略（Code signing policy） {#code-signing-policy}
+
+Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 签发（Free code signing provided by SignPath.io, certificate by SignPath Foundation）。Windows 发行安装包直接通过公开仓库的 [GitHub Actions](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) 构建，不使用开发者本机离线构建产物。
+
+- **提交与代码审查（Committers and reviewers）：** [Valen Team 维护成员](https://github.com/orgs/Valen-Team/people)（[`Liuziyu77`](https://github.com/Liuziyu77)、[`SYuan03`](https://github.com/SYuan03)、[`yuhangzang`](https://github.com/yuhangzang)）
+- **发版签名审批（Approvers）：** [`yuhangzang`](https://github.com/yuhangzang)
+- **隐私策略（Privacy policy）：** 详见[隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy)。除非由用户或安装/运行该程序的人员明确请求，本程序不会向任何其他网络系统传输信息。
+
 ## macOS 首次打开 {#macos-first-launch}
 
 Mac 应用只有临时签名，未经 Apple 公证：
