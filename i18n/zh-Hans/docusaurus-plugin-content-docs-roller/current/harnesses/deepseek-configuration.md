@@ -116,7 +116,7 @@ DeepSeek 作为 Task Agent 或 User Simulator 时均使用这些参数。修改�
 
 ### 在 E2B 上运行 WildClawBench
 
-采集端使用 Python 3.11 或更高版本，从 Roller 检出安装 `e2b` 扩展。按[模板配方](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)构建使用固定 Harness 运行时的模板。设置采集端的 `E2B_API_KEY`，在单代理 WildClawBench 采集中传入 `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"`。模型端点和评分端点须能从沙箱访问。Roller 记录模板构建版本，并在收回任务产物和评分后释放实例。
+采集端使用 Python 3.11 或更高版本，从 Roller 检出安装 `e2b` 扩展。按[模板配方](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template)构建使用固定 Harness 运行时的模板。设置采集端的 `E2B_API_KEY`，在单代理 WildClawBench 采集中传入 `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"`。模型端点和评分端点须能从沙箱访问。Roller 记录模板构建版本，并在收回任务产物和评分后释放实例。其他 `roller.sandbox_providers` 插件（包括 [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md)，使用 `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`）也按同样方式运行单代理 WildClawBench。
 
 ## 多模态输入
 

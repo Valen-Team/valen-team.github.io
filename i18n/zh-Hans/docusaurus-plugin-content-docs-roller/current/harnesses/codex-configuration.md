@@ -202,7 +202,7 @@ roller collect ... \
 
 <Steps>
 
-1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。
+1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。使用 [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md) 时，在 Roller 仓库检出目录用采集端 Python 环境运行 `python -m pip install -e ./providers/rock`，设置 `ROCK_BASE_URL`（如需鉴权再设置 `ROCK_API_KEY`），并传入 `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`。
 2. 准备模板：`PATH` 中有 `codex` 0.172.0，Python 路径中安装与采集端相同版本的 `roller-agent`，因为 Roller 会在沙箱内启动请求记录器。
 3. 带有显式输入的 task 需将 `files.input_mode` 设为 `copy`。
 4. 运行 task 清单：

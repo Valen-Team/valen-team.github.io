@@ -116,7 +116,7 @@ The same settings apply when DeepSeek is the Task Agent or User Simulator. After
 
 ### E2B for WildClawBench
 
-Use Python 3.11 or later on the collector and install the `e2b` extra from the Roller checkout. The [template recipe](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template) uses the same pinned Harness runtime. With the template built, set `E2B_API_KEY` on the collector and pass `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"` to a single-agent WildClawBench collection. Configure actor and judge endpoints that the sandbox can reach. Roller records the template build in the run and releases the instance after collecting the outputs and grader result.
+Use Python 3.11 or later on the collector and install the `e2b` extra from the Roller checkout. The [template recipe](https://github.com/Valen-Team/Roller/tree/main/docker/wildclawbench#e2b-template) uses the same pinned Harness runtime. With the template built, set `E2B_API_KEY` on the collector and pass `--sandbox-provider e2b --sandbox-template "$E2B_TEMPLATE"` to a single-agent WildClawBench collection. Configure actor and judge endpoints that the sandbox can reach. Roller records the template build in the run and releases the instance after collecting the outputs and grader result. Other `roller.sandbox_providers` plugins, including [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md) (`--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`), run single-agent WildClawBench the same way.
 
 ## Multimodal input
 

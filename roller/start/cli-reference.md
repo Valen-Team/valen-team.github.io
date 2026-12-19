@@ -154,8 +154,8 @@ These flags select the image, Docker runtime settings, and model-service connect
 | Flag | Default | Purpose |
 | --- | --- | --- |
 | `--docker-image IMAGE` | Pinned image for the Harness | Overrides the Harness image for this run |
-| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed provider; remote sandboxes run Claude Code and Stirrup, single-agent Codex and OpenCode task lists, and DeepSeek on WildClawBench |
-| `--sandbox-template TEMPLATE` | — | Template to use when a remote provider is selected |
+| `--sandbox-provider NAME` | `docker` | Selects Docker, E2B, or an installed `roller.sandbox_providers` plugin such as `rock`; remote sandboxes run Claude Code and Stirrup, single-agent Codex and OpenCode task lists, and DeepSeek on WildClawBench |
+| `--sandbox-template TEMPLATE` | — | Template or digest-pinned image (such as `IMAGE@sha256:DIGEST` on ROCK) to use when a remote provider is selected |
 | `--container-user USER` | `0` | Sets the disposable container user, `image` keeps the image default |
 | `--docker-binary PATH` | `docker` | Selects the Docker CLI name or path |
 | `--network MODE` | `host` | Sets the container network mode, some full wire-trace paths require host networking |

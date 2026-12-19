@@ -158,6 +158,8 @@ Claude Code 支持通过 `--sandbox-provider NAME --sandbox-template NAME` 在�
 
 对于无出网权限的沙箱，实现 `route_http` 的 provider 会经由沙箱 API 将 CLI 的模型请求转发回采集宿主机上的请求记录代理，`--wire-trace full`、`--capture-calls` 和 `--token-ids` 产出的文件与 Docker 模式一致。`--network` 和 `--keep-container-on-error` 仅适用于 Docker。
 
+使用 [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md) 时，在 Roller 仓库检出目录执行 `python -m pip install -e ./providers/rock`，设置 `ROCK_BASE_URL`（如需鉴权再设置 `ROCK_API_KEY`），并传入 `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`。由于 `roller-rock` 不向采集端转发 HTTP，需传入 `--wire-trace off`，并将 `--claude-api-base` 指向沙箱能直连的 Anthropic Messages 端点；依赖宿主机请求记录器的选项（`--capture-calls`、`--claude-chat-completions` 和 `--token-ids`）不可用。
+
 ## 多模态输入
 
 Claude Code Harness 同时支持纯文本模型和具备视觉能力的模型。图片通过 `files.inputs` 进入工作区，Claude Code 可使用原生 `Read` 工具打开本地图片。图片工具结果保留在原始轨迹、ACTF 和多模态 SFT 中，其中 SFT 使用 `<image>` 占位符和顶层 `images` 字段保存图片。

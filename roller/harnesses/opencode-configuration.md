@@ -120,7 +120,7 @@ A single-agent OpenCode task list can run in a remote sandbox instead of a Docke
 
 <Steps>
 
-1. Install the provider. For E2B, run `python -m pip install 'roller-agent[e2b]'` in Python 3.11 or later and set `E2B_API_KEY`.
+1. Install the provider. For E2B, run `python -m pip install 'roller-agent[e2b]'` in Python 3.11 or later and set `E2B_API_KEY`. For [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md), install `python -m pip install -e ./providers/rock` from a Roller checkout into the collector's environment, set `ROCK_BASE_URL` (and `ROCK_API_KEY` if required), and pass `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`.
 2. Prepare the template as the [OpenCode runtime guide](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/README.md) describes: the pinned OpenCode CLI 1.19.6 and its plugin dependencies, and the collector's `roller-agent` version on its Python path.
 3. Set `files.input_mode` to `copy` for tasks with explicit inputs.
 4. Run the task list:

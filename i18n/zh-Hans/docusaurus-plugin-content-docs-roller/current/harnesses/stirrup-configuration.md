@@ -59,7 +59,7 @@ pip install 'roller-agent[stirrup]'
 
 默认 Docker 镜像为 `python:3.13-slim`。任何包含 `bash`、GNU coreutils 及任务所需软件的镜像均可使用，容器内无需安装 Stirrup 运行时。
 
-若改用远程沙箱执行命令，安装已在 `roller.sandbox_providers` entry point 下注册的 provider 包，并传入 `--sandbox-provider NAME --sandbox-template NAME`。Agent 循环仍留在 Roller 宿主机进程中，由沙箱执行命令并保存任务文件。
+若改用远程沙箱执行命令，安装已在 `roller.sandbox_providers` entry point 下注册的 provider 包（例如从 Roller 检出目录运行 `python -m pip install -e ./providers/rock` 安装 [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md)，配合 `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`），并传入 `--sandbox-provider NAME --sandbox-template NAME`。Agent 循环与模型调用仍留在 Roller 宿主机进程中，由沙箱执行命令并保存任务文件。
 
 ## 配置模型 API
 
