@@ -5,18 +5,31 @@ description: "Open Skydive 全双工语音控制、单脑与双脑决策基准�
 
 # 性能与全双工基准
 
+## v0.6.2 桌面工作流与验证边界
+
+下文基准测试记录了各次实测对应的具体版本与环境；**v0.6.2** 新增桌面能力的运行机制与真机验证状态如下：
+
+| 能力模块 | 运行时机制 | 验证与测量状态 |
+| --- | --- | --- |
+| **三档审批策略** | [三档审批](/open-skydive/start/models-and-privacy/#approval)作用于桌面视觉：`always` 对点击、拖动、键入和按键逐次确认；`smart` 自动放行经核验的低风险步骤（双脑自动点击还需无标记原图独立定位一致且获低风险票）；`turbo` 仅在单次单脑会话生效。敏感操作在所有档位均需确认。 | 单元与会话测试已覆盖审批判定与硬安全底线；跨应用人工确认次数分布尚未统计。 |
+| **虚拟指针与多屏选区** | 在 macOS、Windows 与 X11 上由透明叠加层显示蓝色目标指针；点击前复核焦点、显示器边界与接管状态，短暂借用系统光标并在未接管时归位（用户操作会取消归位）。拖动、滚动与悬停走原生路径。 | 光标借还位移耗时与点击分位数尚未单列测量（早期 X11 基准早于光标归位机制）。 |
+| **本机语音预热与离线播报** | 预热在不打开麦克风的前提下预加载已安装的 Sherpa-ONNX 识别器（`SKYDIVE_SPEECH_WARMUP=0` 可关闭）；可选离线播报调用 `say`、SAPI、`spd-say` 或 `espeak-ng`，外放模式暂停收音，耳机模式支持开口打断。 | 真机预热节省耗时与打断静音延迟尚未单列测量；`SKYDIVE_TIMINGS=1` 会记录 `ttsStop`。 |
+| **Gemini Vision 与 Codex CLI** | Gemini Vision 默认 `gemini-2.5-flash`（支持流式反馈与单脑 AX）；Codex 通过只读本机 `codex app-server` 发送图片与任务上下文并消耗账号额度（禁用流式预览与 AX）。 | 暂无横向时延对比；Codex CLI 已在 macOS 验证 `codex-cli 0.172.0`（Windows 与 Linux 待验证）。 |
+| **Gemini Live** | 主动开启后将麦克风音频流式发往 Google；执行桌面动作需另行授权屏幕共享，并遵循当前审批档位与双脑设置。 | 真机实时语音、打断与动作延迟尚未测量。 |
+| **Linux Wayland 与 AppImage** | Wayland 默认通过 XDG Desktop Portal ScreenCast 共享画面用于标注；指针注入需经验证的全局急停快捷键与 RemoteDesktop 权限，禁用键盘注入、光标归位与 XWayland 回退。[AppImage 打包](/open-skydive/start/packaging/#build-from-source)独立于显示后端。 | 已由协议与包结构测试覆盖；全新 Linux x64 主机上的 GNOME/KDE Wayland 会话与 AppImage 启动仍待真机验证，完整控制请使用 X11。 |
+
 ## 全双工控制链路
 
 语音识别、画面采集与动作规划并发运行。**单脑**与**双脑**模式均使用本机流式语音识别（Sherpa ONNX）与原生视觉模型；仅打开应用不会启动麦克风或屏幕共享。
 
 1. **音频采集：** [AudioWorklet](https://github.com/Valen-Team/open-skydive/blob/main/ui/audio-worklet.js) 每次投递 160 个 16 kHz 单声道采样点（10 ms 音频），本机实时产出局部转写。
 2. **提前规划：** [增量规划器](https://github.com/Valen-Team/open-skydive/blob/main/desktop/incremental.mjs) 可在说话结束前发送稳定的局部转写与最新截图；指令改口、画面变化或焦点切换会使旧草稿立即作废。
-3. **边说边执行：** 草稿本身不会触发点击。[步骤控制器](https://github.com/Valen-Team/open-skydive/blob/main/desktop/voice-flow.mjs) 最多支持 8 个分句，遇到明确连接词（如 “then” 或 “然后”）且前缀稳定后可提前放行前序步骤；最后一句仍等待语音结束，且每次桌面点击都需人工审批。
+3. **边说边执行：** 草稿本身不会触发点击。[步骤控制器](https://github.com/Valen-Team/open-skydive/blob/main/desktop/voice-flow.mjs) 最多支持 8 个分句，遇到明确连接词（如 “then” 或 “然后”）且前缀稳定后可提前放行前序步骤；最后一句仍等待语音结束，连续执行遵循当前审批策略。
 4. **双脑独立核验：** [决策模型入口](https://github.com/Valen-Team/open-skydive/blob/main/desktop/decision-provider.mjs) 读取无标记原图（不看规划模型的建议点），并行完成目标定位与风险评估。只有画面哈希、手势与落点严格一致时才复用提前风险判断；两边分歧时直接阻止点击。
 5. **语音接管：** 持续人声活动（RMS 0.015 持续 50 ms，静音 200 ms 复位）在首字转写到达前即可冻结待审批点击，并交给意图分类器判断是否改口；驱动会在恢复前重查目标并拦截已中断的按下操作。
-6. **结果反馈与流式规划：** 在 **Fast** 模式下，DeepSeek、Chat Completions、Responses 与 Anthropic 支持 [SSE 流式动作反馈](https://github.com/Valen-Team/open-skydive/blob/main/desktop/action-stream.mjs)，提前预览标注并让点击审核与尾包生成重叠；输入后立即采样观察（必要时 50 / 150 ms 重试），画面无变化时阻止提前宣称完成。
+6. **结果反馈与流式规划：** 在 **Fast** 模式下，DeepSeek、Chat Completions、Responses、Anthropic 与 Gemini Vision 均支持 [SSE 流式动作反馈](https://github.com/Valen-Team/open-skydive/blob/main/desktop/action-stream.mjs)，提前预览标注并让点击审核与尾包生成重叠；输入后立即采样观察（必要时 50 / 150 ms 重试），画面无变化时阻止提前宣称完成。
 
-启动前设置 `SKYDIVE_TIMINGS=1` 可输出各阶段毫秒日志（`firstPartial`、`speechEndpoint`、`clauseLead`、`rollingStart`、`streamFirstAction`、`approval`、`visualReviewer`、`decisionSpeech`、`decisionTarget`、`decisionRisk`、`decisionReplan`、`riskReused`）。
+启动前设置 `SKYDIVE_TIMINGS=1` 可输出各阶段毫秒日志（`firstPartial`、`speechEndpoint`、`clauseLead`、`rollingStart`、`streamFirstAction`、`approval`、`visualReviewer`、`decisionSpeech`、`decisionTarget`、`decisionRisk`、`decisionReplan`、`riskReused`、`ttsStop`）。
 
 ## 决策服务商 {#decision-providers}
 
@@ -87,17 +100,19 @@ TodoMVC 与 Chrome 设置各 3 次单脑对比（中位数 ms，两版本均完�
 
 ## macOS 辅助功能混合规划（单脑视觉） {#macos-accessibility}
 
-在 macOS 上，桌面 **单脑** 视觉会话支持按会话主动开启 **共享可见控件信息（辅助功能）**，在脱敏截图之外附带过滤后的可见控件元数据（`uiControls`）。该开关默认关闭，跨重启不持久化，切换共享范围、模型或连接时自动复位，也可通过 `SKYDIVE_AX_TREE=0` 强制关闭并隐藏选项。
+在 macOS 上，支持 AX 的桌面 **单脑** 视觉会话可按会话主动开启 **共享可见控件信息（辅助功能）**，在遮罩截图之外附带过滤后的可见控件元数据（`uiControls`），并支持与流式规划同时开启（实际执行仍等待最终控件 ID 与画面复核）。授权默认关闭，切换共享范围、模型或连接时自动清除，重启后失效，也可通过 `SKYDIVE_AX_TREE=0` 强制禁用。双脑模式不支持 AX。
 
 | 规划路径 | 是否附带 `uiControls` | 流式 + JSON 回退 | 说明 |
 | --- | --- | --- | --- |
 | Responses（`primary`、非 `textOnly` 的 `alternate`） | 是 | 是 | 复用 `desktop/vision.mjs` 统一提示词与 `requestText` |
 | Chat Completions（`chat`） | 是 | 是 | 走 `desktop/chat-vision.mjs` |
 | Anthropic（`anthropic`） | 是 | 是 | 走 `desktop/anthropic.mjs` |
+| Gemini Vision（`gemini`） | 是 | 是 | 走 `desktop/gemini-vision.mjs` |
 | DeepSeek 常规视觉（`deepseek`） | 是 | 是 | 覆盖完整提示词与 `directInstructions`；不含 `landmarks`、`indexDeepSeek` 与 `reviewing` |
+| Codex CLI | 否 | 否 | 单次只读规划返回 |
 | Valen bbox、本地 OCR（`textOnly`）、双脑、练习画布、语音预定位、MCP | 否 | 不变 | 保持原有协议，零辅助功能读取 |
 
-每个符合条件的规划轮次会截取一张最新遮罩截图，并在独立 Worker 线程执行一次有界（150 ms）辅助功能快照，校验采样前后前台窗口一致并将截图遮罩外扩回投过滤。点击辅助功能目标时强制逐次人工确认：清除预览标注后校验最新像素，在鼠标按下前对指针实际落点执行实时 AX `hitTest`，并在输入后验证出现有效视觉变化（排除右上角时钟刷新等无关重绘）。当未授辅助功能权限、Worker 超时或目标不在 `uiControls` 中（如无标签图标或未暴露 AX 树的网页正文）时，自动沿截图坐标路径继续规划。
+每个符合条件的规划轮次会截取一张最新遮罩截图，并在独立 Worker 线程执行一次有界（150 ms）辅助功能快照，校验采样前后前台窗口一致并将截图遮罩外扩回投过滤。点击辅助功能目标时会清除预览标注并校验最新像素，在鼠标按下前对指针实际落点执行实时 AX `hitTest`，并在输入后验证出现有效视觉变化（排除右上角时钟刷新等无关重绘）。v0.6.1 安装包对每次 AX 点击均要求手动确认；自 v0.6.2 起，经核验的低风险 AX 点击遵循当前审批档位，敏感操作仍需人工确认。当未授辅助功能权限、Worker 超时或目标不在 `uiControls` 中（如无标签图标或未暴露 AX 树的网页正文）时，自动沿截图坐标路径继续规划。
 
 ## 早期 v0.4.0 与 v0.3.0 基线实测
 

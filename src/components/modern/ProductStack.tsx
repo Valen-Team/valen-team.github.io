@@ -34,7 +34,7 @@ const products: Product[] = [
   {
     id: 'open-skydive',
     stage: ['ACT', '桌面 Agent'],
-    version: 'v0.6.1',
+    version: 'v0.6.2',
     name: 'Open Skydive',
     summary: [
       'Interruptible desktop agent for macOS, Windows and Linux with local streaming speech, Valen 4B dual-brain checks, click approvals and MCP for coding agents.',

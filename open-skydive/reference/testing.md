@@ -5,15 +5,15 @@ description: "Run Open Skydive automated unit, UI, desktop, Single/Dual and X11 
 
 # Testing & demos
 
-Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electron`. Desktop tests use an isolated temporary application profile. [CI](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/ci.yml) runs on PRs and pushes to `main`, executing `npm test`, checking generated HTML files against Git and running browser checks in Chrome with no API keys, speech packs or desktop permissions required.
+Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electron`. Desktop tests use an isolated temporary application profile. [CI](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/ci.yml) runs on PRs and pushes to `main`, executing `npm test`, checking both field guides against Git and testing the freshly built offline canvas in Chrome with no API keys, speech packs or desktop permissions required. The [release workflow](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) builds `out/open-skydive.html` from the tagged source and publishes it with its `.sha256` digest on GitHub Releases.
 
 ## Automated test suite
 
 | Command | Coverage |
 | --- | --- |
 | `npm test` | Protocol validation, cancellation, replay protection, provider isolation, OCR, incremental speech and visual checks |
-| `npm run doctor` | Checks Node, Electron, speech pack, Tesseract OCR, display environment and configured endpoints (pass `-- --json` for machine-readable output) |
-| `npm run build:demo` | Rebuilds standalone HTML under `out/` (add `-- --docs` to refresh `docs/open-skydive.html`) |
+| `npm run doctor` | Checks Node, Electron, speech pack, offline TTS, Tesseract OCR, display environment and configured endpoints (pass `-- --json` for machine-readable output) |
+| `npm run build:demo` | Builds `out/open-skydive.html` (add `-- --docs` to also refresh `docs/field-guide.html` and `docs/field-guide-zh.html`) |
 | `npx playwright-core install chromium && npm run test:ui` | English and Chinese UI, desktop and narrow screens, guide mode and takeover |
 | `npm run test:moon` | Moon Beat language switching, one-command poster edits, seat updates, music and session isolation (`SKYDIVE_POSTER_WAV=...` adds virtual mic replay) |
 | `npm run test:desktop` | Electron practice canvas and click-through annotation layer (`SKYDIVE_TEST_WAV=...` adds speech; `SKYDIVE_TEST_MODEL=1` adds a billable model call) |

@@ -1,26 +1,26 @@
 ---
 title: "安装包与系统权限"
-description: "下载与校验 Open Skydive v0.6.1 三平台安装包（或通过一行终端命令与 Homebrew 安装），使用应用内更新、了解 macOS 首次打开步骤、桌面权限、语音包镜像下载与从源码打包。"
+description: "下载与校验 Open Skydive v0.6.2 三平台安装包（含 Linux X11 与 Wayland 门户），通过一行终端命令、Homebrew 或应用内更新安装，了解 macOS 首次打开步骤、桌面权限、语音包镜像与从源码打包。"
 ---
 
-# 安装包与系统权限（v0.6.1）
+# 安装包与系统权限（v0.6.2）
 
-在 [v0.6.1 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动和语音识别运行时；启动后点 **一键体验** 或 **进入练习画布** 即可离线体验，无需 API 密钥、麦克风、语音包或单独安装 Node.js。
+在 [v0.6.2 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.2) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动和语音识别运行时；启动后点 **一键体验** 或 **进入练习画布** 即可离线体验，无需 API 密钥、麦克风、语音包或单独安装 Node.js。
 
 | 系统 | 下载文件 | 安装与启动 |
 | --- | --- | --- |
-| Apple 芯片 Mac | [`Open-Skydive-0.6.1-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-mac-arm64.dmg) 或 [`Open-Skydive-0.6.1-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-mac-arm64.pkg) | 推荐用 DMG 并参考 [macOS 首次打开](#macos-first-launch)；未签名 PKG 适合受管或测试安装。 |
-| Windows x64 | [`Open-Skydive-0.6.1-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。未签名，可能显示 SmartScreen 提示。 |
-| Debian / Ubuntu x64 | [`open-skydive_0.6.1_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive_0.6.1_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.6.1_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
-| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
+| Apple 芯片 Mac | [`Open-Skydive-0.6.2-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-mac-arm64.dmg) 或 [`Open-Skydive-0.6.2-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-mac-arm64.pkg) | 推荐用 DMG 并参考 [macOS 首次打开](#macos-first-launch)；未签名 PKG 适合受管或测试安装。 |
+| Windows x64 | [`Open-Skydive-0.6.2-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。未签名，可能显示 SmartScreen 提示。 |
+| Debian / Ubuntu x64 | [`open-skydive_0.6.2_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/open-skydive_0.6.2_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.6.2_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
+| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
 
 ## 校验 SHA-256
 
-打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
+打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
 
-- **macOS：** `shasum -a 256 -c Open-Skydive-0.6.1-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
-- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.1-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.1-windows-x64.exe.sha256` 首列
-- **Linux：** `sha256sum -c open-skydive_0.6.1_amd64.deb.sha256`
+- **macOS：** `shasum -a 256 -c Open-Skydive-0.6.2-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
+- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.2-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.2-windows-x64.exe.sha256` 首列
+- **Linux：** `sha256sum -c open-skydive_0.6.2_amd64.deb.sha256`
 
 ## 一行命令安装、Homebrew 与应用内更新 {#one-line-install}
 
@@ -66,11 +66,13 @@ cd open-skydive-linux-x64
 
 [安装包 CI 工作流](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) 会校验包哈希、验证 macOS DMG 与 PKG 启动、测试 Windows EXE 安装与卸载、在启用 Chromium 沙盒的 Ubuntu 上检查 DEB，并在隔离 X11 会话中运行便携版 Linux。
 
-- **Linux 桌面控制：** 需要 X11、`libX11` 和 `libXtst`；Wayland 环境请使用练习画布。
-- **macOS 权限：** 桌面控制需授 **辅助功能**，截屏需授 **录屏**，使用语音时再授 **麦克风**。
-- **Windows 权限与改进：** v0.5.0–v0.6.1 持续加固高分屏截图（无法确定主屏时安全停止截图）、虚拟桌面 `SendInput` 指针移动与拖拽、UIPI 下的人工接管保持、窗口焦点恢复与子进程环境变量处理；在 macOS 和 Windows 上尝试真实桌面控制时，建议先在测试文档上开启 **只标注，不操作**。
+<a id="linux"></a>
+
+- **Linux X11 与 Wayland：** **X11**（需 `libX11` 与 `libXtst`）是完整桌面控制的已验证路径。**Wayland** 通过 XDG Desktop Portal 工作（需安装桌面对应的门户后端、Python 3 和 PyGObject；直接采集 PipeWire 流还需安装 GStreamer 与 PipeWire 插件）：默认仅申请 ScreenCast 权限用于屏幕标注；指针控制还需经过验证的全局急停快捷键与 RemoteDesktop 指针权限，键盘注入和光标归位均已禁用；设置 `SKYDIVE_WAYLAND_PORTAL=0` 可关闭门户（不会回退到 XWayland）。
+- **macOS 权限：** 桌面控制需授 **辅助功能**，截屏需授 **录屏**，使用语音时再授 **麦克风**（可在应用内的 **环境与权限自检** 中查看状态；锁屏状态下自动阻止桌面截屏）。
+- **Windows 权限与改进：** v0.5.0–v0.6.2 持续加固高分屏与多屏截屏（目标窗口跨屏移出共享范围或无法确定目标显示器时安全停止）、虚拟桌面 `SendInput` 指针移动/拖拽与光标借还归位、UIPI 下的人工接管保持、窗口焦点恢复与子进程环境变量处理；请使用普通权限目标窗口，首次尝试建议先在测试文档上开启 **只标注，不操作**。
 - **本地 OCR：** 需在 PATH 中安装 Tesseract 与英文语言包；中英双语识别请同时安装简体中文语言包并在启动前设置 `SKYDIVE_OCR_LANG=eng+chi_sim`。
-- **远程模型：** 在欢迎页选择 **连接真实桌面**，即可选 **OpenAI**（默认）、**DeepSeek** 或 **自定义服务**（支持 Responses 和 Chat Completions）并在共享屏幕前测试连接；其他服务商可在 **更多设置 → 模型连接**（或画布的 **设置 → 模型连接**）中配置。卸载前如需清理已保存密钥，请在应用内先清除连接（Windows 卸载程序保留用户数据与已下载语音包）。
+- **远程与本机模型：** 在欢迎页选择 **连接真实桌面**，即可选 **OpenAI**（默认）、**DeepSeek**、**Gemini**、**本机模型**（Ollama / LM Studio 自动发现）、**Codex** 或 **自定义服务**（支持 Responses 和 Chat Completions）并在共享屏幕前测试连接；全部服务商（含 **Google Gemini** 与 **Codex（本机 CLI）**）也可在 **更多设置 → 模型连接** 中配置。卸载前如需清理已保存密钥，请在应用内先清除连接（Windows 卸载程序保留用户数据与已下载语音包）。
 
 ## 可选语音包 {#optional-speech-pack}
 
@@ -131,5 +133,7 @@ npx install-electron
 npm run package:linux
 (cd out && sha256sum -c open-skydive-linux-x64.tar.gz.sha256)
 ```
+
+如需构建源码版可选的 Linux x64 **AppImage**，将 `appimagetool` 加入 `PATH`（或设置 `APPIMAGETOOL`），安装依赖后执行 `npm run package:linux -- --appimage`（全新 Linux 主机上的 AppImage 启动与 GNOME/KDE Wayland 会话仍待真机验证）。
 
 四种包统一使用 [`tools/stage-app.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/stage-app.mjs) 清单，自动排除 `.env`、开发适配器、测试配置、录像、测试脚本和语音模型。随包附带 [Apache 2.0](https://github.com/Valen-Team/open-skydive/blob/main/tools/licenses/Apache-2.0.txt) 与 [ONNX Runtime 许可声明](https://github.com/Valen-Team/open-skydive/blob/main/docs/licenses/onnxruntime.txt)。

@@ -5,18 +5,31 @@ description: "Measured duplex voice steering, Single vs Dual decision benchmarks
 
 # Performance & duplex checks
 
+## Desktop workflows in v0.6.2
+
+The benchmarks further below describe the exact builds and environments used for each measured run. Features added in **v0.6.2** carry explicit verification boundaries:
+
+| Capability | Runtime mechanism | Verification & measurement status |
+| --- | --- | --- |
+| **Three-tier approval** | [Approval tiers](/open-skydive/start/models-and-privacy/#approval) apply to desktop vision: `always` prompts for clicks, drags, typing and key presses; `smart` auto-runs verified low-risk steps (Dual automatic clicks also require independent unmarked-frame location agreement and a low-risk verdict); `turbo` lasts one Single session. Sensitive actions require confirmation in every tier. | Unit and session tests cover policy decisions and the safety floor; cross-app confirmation counts remain unmeasured. |
+| **Virtual pointer & display selection** | On macOS, Windows and X11, a transparent overlay shows the blue target pointer. Clicks recheck focus, display bounds and takeover before briefly moving and returning the system pointer; user input cancels cursor return. Drags, scrolls and hovers use native paths. | Pointer displacement time and click latency percentiles with cursor return are unmeasured (earlier X11 benchmarks predate cursor return). |
+| **Local speech warmup & offline TTS** | Warmup preloads an installed Sherpa-ONNX recognizer without opening the mic (`SKYDIVE_SPEECH_WARMUP=0` disables it). Optional offline prompts use `say`, SAPI, `spd-say` or `espeak-ng`; speaker mode pauses mic input while headphone mode allows voice barge-in. | Warmup savings and time-to-silence on real hardware are unmeasured; `SKYDIVE_TIMINGS=1` logs `ttsStop`. |
+| **Gemini Vision & Codex CLI** | Gemini Vision defaults to `gemini-2.5-flash` (with streaming and Single AX support). Codex uses a read-only local `codex app-server` session to send images and task context using your Codex quota (streaming previews and AX disabled). | No comparative latency benchmarks; Codex CLI was verified on macOS with `codex-cli 0.172.0` (Windows and Linux remain unverified). |
+| **Gemini Live** | Opting in streams microphone audio to Google; desktop actions require separate screen-sharing consent and follow the active approval and Dual settings. | Live voice, interruption and action latencies are unmeasured on real devices. |
+| **Linux Wayland & AppImage** | Wayland defaults to XDG Desktop Portal ScreenCast for annotations; pointer injection requires a verified global stop shortcut and RemoteDesktop permission, while keyboard injection, cursor return and XWayland fallback are disabled. [AppImage packaging](/open-skydive/start/packaging/#build-from-source) is independent of the display backend. | Covered by protocol and package-structure tests; GNOME/KDE Wayland sessions and AppImage startup on a clean Linux x64 host still need real-machine verification. Use X11 for full desktop control. |
+
 ## Duplex controls
 
 Speech recognition, image capture and action planning run concurrently. Both **Single** and **Dual** use local streaming speech recognition (Sherpa ONNX) and a native vision model. Opening the app starts neither microphone capture nor screen sharing.
 
 1. **Audio:** The [worklet](https://github.com/Valen-Team/open-skydive/blob/main/ui/audio-worklet.js) delivers 160 mono samples at 16 kHz per message (10 ms of audio). Recognition runs locally and emits partial transcripts while the microphone remains open.
 2. **Early planning:** The [incremental planner](https://github.com/Valen-Team/open-skydive/blob/main/desktop/incremental.mjs) can send a stable transcript fragment with a current screenshot before the speaker finishes. Each turn owns its own draft; a changed instruction, scene or foreground window invalidates it.
-3. **Early execution:** A draft never clicks on its own. The [step controller](https://github.com/Valen-Team/open-skydive/blob/main/desktop/voice-flow.mjs) accepts up to eight bounded clauses and can release a clearly delimited prefix (such as “then” or “然后”) while the next instruction is still being spoken. The final clause waits for the speech endpoint, and every desktop click still requires approval.
+3. **Early execution:** A draft never clicks on its own. The [step controller](https://github.com/Valen-Team/open-skydive/blob/main/desktop/voice-flow.mjs) accepts up to eight bounded clauses and can release a clearly delimited prefix (such as “then” or “然后”) while the next instruction is still being spoken. The final clause waits for the speech endpoint, and continuous execution follows the active approval policy.
 4. **Dual verification:** The [decision provider](https://github.com/Valen-Team/open-skydive/blob/main/desktop/decision-provider.mjs) reads the unmarked frame without the planner's proposed point, locating named click targets in parallel with the planner and assessing risk early when a spoken step resolves to a unique landmark. Reuse requires the exact frame digest, gesture and point. A disagreement blocks the click.
 5. **Takeover:** Sustained voice activity (0.015 RMS for 50 ms, 200 ms quiet to rearm) can hold a pending approval before the first transcript arrives, handing off to the intent classifier so revisions cancel stale actions. The input driver rechecks targets after a hold and blocks any interrupted mouse-down.
-6. **Feedback & streamed actions:** In **Fast** mode, DeepSeek, Chat Completions, Responses and Anthropic support [streamed SSE action feedback](https://github.com/Valen-Team/open-skydive/blob/main/desktop/action-stream.mjs) so leading shapes preview and click review can overlap with tail generation. After input, observation starts immediately (with 50 ms and 150 ms retries if needed), and an unchanged screen blocks completion claims.
+6. **Feedback & streamed actions:** In **Fast** mode, DeepSeek, Chat Completions, Responses, Anthropic and Gemini Vision support [streamed SSE action feedback](https://github.com/Valen-Team/open-skydive/blob/main/desktop/action-stream.mjs) so leading shapes preview and click review can overlap with tail generation. After input, observation starts immediately (with 50 ms and 150 ms retries if needed), and an unchanged screen blocks completion claims.
 
-Set `SKYDIVE_TIMINGS=1` to log per-stage timings (`firstPartial`, `speechEndpoint`, `clauseLead`, `rollingStart`, `streamFirstAction`, `approval`, `visualReviewer`, `decisionSpeech`, `decisionTarget`, `decisionRisk`, `decisionReplan`, `riskReused`).
+Set `SKYDIVE_TIMINGS=1` to log per-stage timings (`firstPartial`, `speechEndpoint`, `clauseLead`, `rollingStart`, `streamFirstAction`, `approval`, `visualReviewer`, `decisionSpeech`, `decisionTarget`, `decisionRisk`, `decisionReplan`, `riskReused`, `ttsStop`).
 
 ## Decision providers {#decision-providers}
 
@@ -87,17 +100,19 @@ Measured from an in-memory JPEG to a validated click proposal for “Click Morni
 
 ## macOS accessibility hybrid planning (Single vision) {#macos-accessibility}
 
-On macOS, desktop **Single** vision sessions can opt in per session (**Share visible control metadata (Accessibility)**) to attach filtered visible control metadata (`uiControls`) alongside the masked screenshot. The toggle defaults to off, is never persisted across restarts, resets when switching scope, model or connection, and can be force-disabled with `SKYDIVE_AX_TREE=0`.
+On macOS, supported desktop **Single** vision sessions can opt in per session (**Share visible control metadata (Accessibility)**) to attach filtered visible control metadata (`uiControls`) alongside the masked screenshot, including during streaming (execution waits for the final control ID and frame checks). Consent starts off, resets when switching scope, model or connection, expires on restart, and can be force-disabled with `SKYDIVE_AX_TREE=0`. Dual sessions do not support AX.
 
 | Route | `uiControls` attached | Streaming + JSON fallback | Notes |
 | --- | --- | --- | --- |
 | Responses (`primary`, `alternate` non-`textOnly`) | Yes | Yes | Uses `desktop/vision.mjs` shared instructions and `requestText` |
 | Chat Completions (`chat`) | Yes | Yes | Uses `desktop/chat-vision.mjs` |
 | Anthropic (`anthropic`) | Yes | Yes | Uses `desktop/anthropic.mjs` |
+| Gemini Vision (`gemini`) | Yes | Yes | Uses `desktop/gemini-vision.mjs` |
 | DeepSeek regular vision (`deepseek`) | Yes | Yes | Covers both full and `directInstructions`; excludes `landmarks`, `indexDeepSeek` and `reviewing` |
-| Valen bbox, OCR (`textOnly`), Dual, Canvas, voice prelocation, MCP | No | Unchanged | Keeps original protocol with zero AX reads |
+| Codex CLI | No | No | Uses a single read-only planning response |
+| Valen bbox, OCR (`textOnly`), Dual, Canvas, voice prelocation, MCP | No | Unchanged | Keeps the original protocol with zero AX reads |
 
-Each eligible round captures one fresh masked screenshot and runs one bounded (150 ms) Worker-thread AX snapshot with matching start/end window verification and padded screenshot mask back-projection. Clicking an AX target forces manual per-click approval, verifies fresh pixels after clearing preview, runs live AX `hitTest` at the settled pointer position before mouse-down, and verifies a relevant visual change after input (rejecting clock-only corner repaints). When permission is absent, the Worker times out, or a target is absent from `uiControls` (such as unlabeled icons or Chromium page bodies without AX trees), planning continues on the screenshot coordinate path.
+Each eligible round captures one fresh masked screenshot and runs one bounded (150 ms) Worker-thread AX snapshot with matching start/end window verification and padded screenshot mask back-projection. Clicking an AX target verifies fresh pixels after clearing preview, runs live AX `hitTest` at the settled pointer position before mouse-down, and verifies a relevant visual change after input (rejecting clock-only corner repaints). In v0.6.1, AX clicks always require manual per-click confirmation; starting with v0.6.2, verified low-risk AX clicks follow the active approval tier while sensitive actions still require confirmation. When permission is absent, the Worker times out, or a target is absent from `uiControls` (such as unlabeled icons or Chromium page bodies without AX trees), planning continues on the screenshot coordinate path.
 
 ## Earlier v0.4.0 & v0.3.0 baseline checks
 

@@ -1,14 +1,14 @@
 ---
 title: "Open Skydive"
 slug: /
-description: "边说边操作，随时接管桌面。用中文或英文控制桌面，也可以打字；语音在本机识别，支持单脑与双脑视觉模式，点击前由你确认，移动鼠标立即接管。"
+description: "边说边操作真实桌面，关键一步始终由你把关。本机语音识别、蓝色虚拟指针瞄准、按证据放行低风险操作，随时人工接管。"
 mdx:
   format: mdx
 ---
 
 # Open Skydive 文档
 
-Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流式语音识别、单脑 / 双脑视觉规划与核验、本地 OCR 和屏幕可视标注。你可以用中文或英文说话，也可以直接打字：常用快捷操作在本地直接执行，触及桌面的点击会先高亮标出并等待确认，执行中移动鼠标或按 **Esc** 可随时接管。
+Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流式语音识别、蓝色虚拟指针叠加预览、单脑 / 双脑视觉规划与核验、三档证据审批策略和屏幕可视标注。你可以用中文或英文说话，也可以直接打字：常用快捷操作在本地直接执行，**智能审批**自动放行经核验的低风险步骤并拦截敏感操作等待你确认，按 **Esc**（或开启**移动鼠标即接管**后移动鼠标）可随时中断任务。
 
 ![连续切换 Chrome 设置，打开电音模式，把两人连座改成三人连座，最后移动鼠标接管桌面](/img/open-skydive/open-skydive-demo-zh.gif)
 
@@ -17,9 +17,9 @@ Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流�
 <Cards>
 <Card title="在线体验 Demo" href="pathname:///open-skydive/demo/" icon="zap">直接在浏览器打开交互画布，免下载、免账号、免 API Key 体验「夜航现场」海报和选座练习。</Card>
 <Card title="快速上手与语音实录" href="/open-skydive/start/quickstart/" icon="rocket">一分钟离线体验、无密钥本地控制浏览器，以及 Impress、JupyterLab 与 Calc 语音操作实录。</Card>
-<Card title="模型、单双脑与隐私" href="/open-skydive/start/models-and-privacy/" icon="bot">配置 OpenAI、DeepSeek 视觉、Claude、OpenRouter、Ollama 或 LM Studio，了解单脑/双脑与源码运行。</Card>
-<Card title="接入 Coding Agent（MCP）" href="/open-skydive/start/mcp/" icon="wrench">通过零依赖 stdio MCP 让 Claude Code、Codex、Cursor 或 OpenCode 看屏、调用 Valen-Decision 定位、核验结果并受控操作桌面。</Card>
-<Card title="安装包与系统权限（v0.6.1）" href="/open-skydive/start/packaging/" icon="list-checks">下载校验 v0.6.1 三平台安装包（或通过一行终端脚本与 Homebrew 安装）、应用内检查更新、配置语音包镜像或从源码打包。</Card>
+<Card title="模型、单双脑与隐私" href="/open-skydive/start/models-and-privacy/" icon="bot">配置 OpenAI、DeepSeek、Gemini Vision、Claude、OpenRouter、Codex CLI、自动发现本机 Ollama/LM Studio 模型或按需开启 Gemini Live，并选择三档审批策略。</Card>
+<Card title="接入 Coding Agent（MCP）" href="/open-skydive/start/mcp/" icon="wrench">通过零依赖 stdio MCP 配合按需开启的本机桥接自动发现、`--status` / `--print-config`，让 Claude Code、Codex、Cursor 或 OpenCode 看屏、定位并受控操作桌面。</Card>
+<Card title="安装包与系统权限（v0.6.2）" href="/open-skydive/start/packaging/" icon="list-checks">下载校验 v0.6.2 三平台安装包（含 Linux X11 与 Wayland 门户标注）、使用一行终端脚本 / Homebrew / 应用内更新或从源码打包。</Card>
 <Card title="性能与全双工基准" href="/open-skydive/reference/performance/" icon="trophy">全双工流式语音、单双脑决策基准、打包版 Chrome 实测、X11 点击延迟与本地 OCR 复用耗时。</Card>
 <Card title="测试与实录复现" href="/open-skydive/reference/testing/" icon="database">自动化测试套件、语音回放与独立 Chromium 浏览器及桌面工作流录像复现命令。</Card>
 <Card title="分析证据与实现边界" href="/open-skydive/reference/observations/" icon="book-open">公开行为目标、REA 静态检查记录与 Open Skydive 的独立重实现边界。</Card>
@@ -27,26 +27,27 @@ Open Skydive 是一款支持随时中断的开源桌面 Agent，内置本机流�
 
 ## 版本动态
 
+- **[v0.6.2](/release/open-skydive-0.6.2/)** · 2026-12-19 — 支持选择副屏或框选工作区并用蓝色虚拟指针预览目标，新增**每次询问**、**智能审批**与仅本次生效的 **Turbo** 三档审批，支持本机 Ollama / LM Studio 自动发现、**Gemini Vision**、**Codex CLI** 与可选 **Gemini Live**，并提供语音预热、离线播报、托盘常驻与按住说话、Wayland 门户标注及本机 MCP 自动发现。
 - **[v0.6.1](/release/open-skydive-0.6.1/)** · 2026-12-18 — 欢迎页支持离线一键体验、下载语音包与本机麦克风检测（已配置用户直接进入悬浮控制栏），新增一行终端命令安装、Homebrew Cask 与应用内更新，支持 macOS 单脑辅助功能控件信息可选共享、单双脑连续输入合并确认，以及 `skydive_verify` MCP 验收工具。
 - **[v0.6.0](/release/open-skydive-0.6.0/)** · 2026-12-17 — 首页直接配置 DeepSeek、OpenAI 或自定义服务（支持 Responses 与 Chat Completions），支持本地快捷直达网址与单脑连续键盘输入合并确认，并加固高分屏截图、MCP 与残缺语音包重装。
 - **[v0.5.0](/release/open-skydive-0.5.0/)** · 2026-12-17 — 用中文下指令时支持停顿后继续说或中途改口，改进 Windows 高分屏截图与输入焦点处理，新增语音包下载镜像选项与 80 秒双语产品演示。
 - **[v0.4.1 预览版](/release/open-skydive-0.4.1/)** · 2026-12-16 — 启动页可选 **单脑** 或 **双脑** 模式，也可免密钥直接进入离线练习画布；新增本机全双工流式语音与多服务商接入。
 - **[v0.4.0](/release/open-skydive-0.4.0/)** · 2026-12-15 — 新增「夜航现场（Moon Beat）」互动场景、应用内语音包下载引导与模型连接测试。
 
-## 下载 v0.6.1
+## 下载 v0.6.2
 
-安装 **Open Skydive 0.6.1** 后点 **一键体验**（看画布换配色、改标题、圈出收藏）或 **进入练习画布**，离线练习无需 API 密钥或桌面权限。
+安装 **Open Skydive 0.6.2** 后点 **一键体验**（看画布换配色、改标题、圈出收藏）或 **进入练习画布**，离线练习无需 API 密钥或桌面权限。
 
-| 平台 | 下载 v0.6.1 | 首次打开说明 |
+| 平台 | 下载 v0.6.2 | 验证状态与说明 |
 | --- | --- | --- |
-| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-mac-arm64.pkg) | 把 **Open Skydive** 拖入「应用程序」。仅含临时签名；如遇 Gatekeeper 拦截，见 [macOS 首次打开步骤](/open-skydive/start/packaging/#macos-first-launch)。 |
-| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/Open-Skydive-0.6.1-windows-x64.exe) | 安装到当前用户目录，从「开始 → Open Skydive」启动。未签名，可能触发 SmartScreen 提示。 |
-| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive_0.6.1_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive-linux-x64.tar.gz) | 未签名。控制桌面需要 X11；Wayland 下可使用练习画布。 |
-| 浏览器体验 | [在线打开](pathname:///open-skydive/demo/) · [单文件 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/open-skydive.html) | 直接在浏览器体验「夜航现场」与练习画布，无需桌面权限。 |
+| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-mac-arm64.pkg) | 把 **Open Skydive** 拖入「应用程序」。仅含临时签名；如遇 Gatekeeper 拦截，见 [macOS 首次打开步骤](/open-skydive/start/packaging/#macos-first-launch)。桌面控制需授辅助功能与录屏权限，**单脑**视觉模式可选共享 AX 控件信息。 |
+| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/Open-Skydive-0.6.2-windows-x64.exe) | 安装到当前用户目录，从「开始 → Open Skydive」启动。未签名，可能触发 SmartScreen 提示；目标窗口需为普通权限。 |
+| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/open-skydive_0.6.2_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/open-skydive-linux-x64.tar.gz) | 未签名。**X11**（`libX11`、`libXtst`）为完整桌面控制已验证路径；**Wayland** 默认通过 XDG Desktop Portal 共享画面用于标注。 |
+| 浏览器体验 | [在线打开](pathname:///open-skydive/demo/) · [单文件 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/open-skydive.html) | 直接在浏览器体验「夜航现场」与练习画布，无需桌面权限。 |
 
-[0.6.1 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.1/SHA256SUMS.txt) · [代码签名策略（Code signing policy）](/open-skydive/start/packaging/#code-signing-policy) · [隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
+[0.6.2 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.2) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.2/SHA256SUMS.txt) · [代码签名策略（Code signing policy）](/open-skydive/start/packaging/#code-signing-policy) · [隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
 
-终端一行命令安装（自动校验 Release 的 SHA-256 摘要后落盘）：
+终端一行命令安装（默认获取最新发行版并在安装前校验 SHA-256）：
 
 ```sh
 # macOS（Apple 芯片）或 Linux（x64）
@@ -76,9 +77,9 @@ Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供�
 | --- | --- |
 | 全双工边说边操作 | 12/12 次打包版 Chrome 实测均在语音结束前完成首击（相对语音结束 `−1,655` 至 `−737 ms`）；中英文均支持中途停顿与改口 |
 | 单脑与双脑模式 | **单脑**由一个视觉模型直接规划；**双脑**默认叠加 **Valen-Decision 4B** 独立复核意图、无标记截图定位、风险与操作结果（12/12 次 Chrome 双脑检查通过） |
-| Coding Agent MCP | 零依赖 stdio 服务（`desktop/mcp.mjs`），支持 **Claude Code**、**Codex**、**Cursor** 和 **OpenCode**，内置免 Key 的 Valen-Decision `bbox` 定位与回环审批桥 |
+| Coding Agent MCP | 零依赖 stdio 服务（`desktop/mcp.mjs`），支持 `--status`、`--print-config` 与按需开启的本机桥接自动发现（`bridge.json`），为 **Claude Code**、**Codex**、**Cursor** 和 **OpenCode** 提供免 Key 的 Valen-Decision `bbox` 定位与回环审批桥 |
 | 低延迟点击与 OCR 复用 | 隔离 Linux X11 下审批到点击中位数 **59.1 → 25.9 ms**（12/12 命中）；画面不变时 OCR 缓存复用 **278.7 → 0.09 ms**（不含截图） |
-| 审批与瞬时接管 | 点击、输入与快捷键默认需核对确认；移动鼠标立即暂停，按一次 **Esc** 中断任务，1 秒内连按两次 **Esc** 退出桌面控制 |
+| 蓝色指针、三档审批与接管 | 蓝色叠加指针预览落点并在点击时短暂借还系统光标；支持**每次询问**、**智能审批**与仅本次生效的 **Turbo**（三档均受硬安全底线保护）；按一次 **Esc** 中断任务，1 秒内连按两次 **Esc** 退出桌面控制，也可开启**移动鼠标即接管** |
 
 ## 社区与链接
 

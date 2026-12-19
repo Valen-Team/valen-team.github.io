@@ -5,15 +5,15 @@ description: "运行 Open Skydive 单元、UI、桌面、单/双脑与隔离 X11
 
 # 测试与实录复现
 
-使用 Node.js 22.12+（推荐 Node 24），运行 `npm ci` 和 `npx install-electron`。桌面测试均使用临时应用配置目录。[CI](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/ci.yml) 在 PR 和 `main` 推送时自动运行 `npm test`、校验生成的 HTML 与 Git 一致，并在 Chrome 中执行界面测试（无需 API 密钥、语音包或桌面权限）。
+使用 Node.js 22.12+（推荐 Node 24），运行 `npm ci` 和 `npx install-electron`。桌面测试均使用临时应用配置目录。[CI](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/ci.yml) 在 PR 和 `main` 推送时自动运行 `npm test`、校验两份示例手册 HTML 与 Git 一致，并在 Chrome 中构建测试最新离线画布（无需 API 密钥、语音包或桌面权限）。[发版流水线](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml)会从打标源码构建 `out/open-skydive.html` 并连同 `.sha256` 一并发布到 GitHub Releases。
 
 ## 自动化测试套件
 
 | 命令 | 覆盖范围 |
 | --- | --- |
 | `npm test` | 动作协议校验、任务取消、重放保护、服务商隔离、OCR、增量语音与视觉检查 |
-| `npm run doctor` | 检查 Node、Electron、语音包、Tesseract OCR、显示环境与已配置服务商（加 `-- --json` 输出机器可读 JSON） |
-| `npm run build:demo` | 在 `out/` 重新构建单文件离线 HTML（加 `-- --docs` 同步更新 `docs/open-skydive.html`） |
+| `npm run doctor` | 检查 Node、Electron、语音包、离线语音播报、Tesseract OCR、显示环境与已配置服务商（加 `-- --json` 输出机器可读 JSON） |
+| `npm run build:demo` | 构建 `out/open-skydive.html`（加 `-- --docs` 同步刷新 `docs/field-guide.html` 与 `docs/field-guide-zh.html`） |
 | `npx playwright-core install chromium && npm run test:ui` | 中英文界面、宽屏/窄屏、只标注模式与人工接管 |
 | `npm run test:moon` | 夜航现场语言切换、一句话改海报、换连座、音乐与会话隔离（配合 `SKYDIVE_POSTER_WAV=...` 可回放虚拟麦克风） |
 | `npm run test:desktop` | Electron 练习画布与穿透标注层（`SKYDIVE_TEST_WAV=...` 测语音；`SKYDIVE_TEST_MODEL=1` 测真实模型） |
