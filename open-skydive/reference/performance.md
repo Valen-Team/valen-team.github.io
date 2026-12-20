@@ -1,11 +1,55 @@
 ---
 title: "Performance & duplex checks"
-description: "Measured duplex voice steering, Single vs Dual decision benchmarks, streamed action feedback, packaged Chromium trials, Linux X11 click latency and local OCR reuse."
+description: "30-task public benchmark suite, measured duplex voice steering, Single vs Dual decision benchmarks, streamed action feedback, packaged Chromium trials, Linux X11 click latency and local OCR reuse."
 ---
 
 # Performance & duplex checks
 
-## Desktop workflows in v0.6.2
+## 30-task public benchmark (v0.6.3)
+
+Run [`tools/benchmark-suite.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/benchmark-suite.mjs) with Node 24 after `npm ci` to reproduce provenance-separated coverage and latency checks (pass `--skip-speech` to omit speech timings, or `--baseline <v0.6.2.json>` to compare against an earlier build on the same machine):
+
+```sh
+node tools/benchmark-suite.mjs --out-json out/bench.json --out-md out/bench.md
+```
+
+### Same-machine macOS comparison (v0.6.2 vs v0.6.3 feature tree)
+
+Measured on macOS 26.7.3 (`arm64`, Apple M2, 16 GiB RAM, Node v24.2.0, 134 MB local Zipformer pack), comparing the **v0.6.2 release tag** (`359eb29`) against the post-[#165](https://github.com/Valen-Team/open-skydive/pull/165) tree (`9e99be9`, shipped in **v0.6.3**):
+
+| Category | Tasks | v0.6.2 passed | v0.6.3 tree passed | Evidence |
+| --- | ---: | ---: | ---: | --- |
+| Local short voice commands | 5 | 5 | 5 | 4 controlled fixtures, 1 simulated protocol |
+| Control numbers and duplicate names | 5 | 0 | 5 | 5 simulated protocols |
+| Single-step visual or control grounding | 5 | 3 | 5 | 1 controlled fixture, 4 simulated protocols |
+| Pauses, self-repair and cancellation | 5 | 5 | 5 | 3 controlled fixtures, 2 simulated protocols |
+| Multi-step tasks and workflow replay | 6 | 3 | 6 | 6 simulated protocols |
+| Guided walkthroughs and background search | 4 | 0 | 4 | 2 controlled fixtures, 2 simulated protocols |
+| **Total** | **30** | **16** | **30** | **0 failures in either run (14 unsupported in v0.6.2)** |
+
+`controlled_fixture` passed **8/10 → 10/10** and `simulated_protocol` passed **8/20 → 20/20**, with **0 duplicate inputs** and **0 post-cancel actions** (averaging **0.5 confirmations** across two simulated sequences). Neither run counts `real_device` or `external_service` tasks; these totals measure automated coverage, while real desktop success rates remain unmeasured.
+
+| Timing (ms) | Source | Samples / build | v0.6.2 P50 / P95 | v0.6.3 tree P50 / P95 |
+| --- | --- | ---: | ---: | ---: |
+| First local command plan | `controlled_fixture` | 1 | 0.77 / 0.77 | 1.87 / 1.87 |
+| Speech cold start (ONNX load) | `real_device` | 1 | 1499.83 / 1499.83 | 1730.67 / 1730.67 |
+| Speech warm start (stream reset) | `real_device` | 9 | 0.40 / 0.45 | 0.37 / 0.63 |
+| End of synthetic audio to first correct local proposal | `controlled_fixture` | 3 | 110.18 / 128.78 | 115.49 / 125.17 |
+| Pointer borrow and return | `simulated_protocol` | 15 | 17.19 / 17.44 | 17.17 / 17.60 |
+| Esc or stop from the review state | `simulated_protocol` | 15 | 0.11 / 0.29 | 0.18 / 0.31 |
+
+### v0.6.3 capability verification & pending real-device evidence
+
+| Capability (v0.6.3) | Verified evidence (automated / fixture / same-host) | Pending real-device verification |
+| --- | --- | --- |
+| **Windows UIA collector** (`#144`) | Automated unit & protocol tests for COM/UIA filtering, password redaction, protected rects, 150 ms budget, cloaked/occluded checks and separation from `ValuePattern`/`TextPattern` (`simulated_protocol`). | Physical Windows 10/11 x64 desktop across Win32, UWP, Chromium/Electron apps, high-DPI multi-monitor setups and UAC/elevated-window boundaries. |
+| **Multilingual Whisper Base + Silero VAD pack** (`#145`) | Automated catalog, SHA-256, atomic install/rollback, offline `.tar.bz2` + `silero_vad.onnx` import and routing tests (`simulated_protocol` / `controlled_fixture`); uses VAD-segmented offline decoding (`streaming: false`). | Live microphone WER and P50/P95 latency for Bengali (`বাংলা`), Hindi (`हिन्दी`) and code-switched utterances across real macOS, Windows and Linux hardware. |
+| **Linux AT-SPI runtime wiring** (`#146`) | Automated unit & protocol tests for AT-SPI collector lifecycle, budget enforcement, sensitive-field redaction and local-read vs model-share isolation (`simulated_protocol`). | Physical Linux x64 X11 and GNOME/KDE Wayland desktops across GTK, Qt, Firefox and Chromium apps with `AT-SPI` enabled. |
+| **Experimental background browser search** (`#147`) | Automated unit, protocol and local loopback fixture checks for per-request domain/query approval, signed-out isolation, zero focus/clipboard impact, CAPTCHA/login/POST/download/redirect blocking and no foreground fallback (`controlled_fixture` / `simulated_protocol`). | Packaged desktop sessions against live public HTTPS websites under real network latency and anti-bot challenges. |
+| **Guided walkthroughs in `Guide only`** (`#148`) | Automated state-machine, zero-input guard, pause/**Resume guide**, scope-change stop and controlled HTML fixture checks (`controlled_fixture`). | Real third-party desktop apps with live vision providers and spontaneous human pacing. |
+| **OpenAI Realtime & Gemini Live** | Automated protocol, disclosure, separate screen-consent and `AudioCoordinator` mutual-exclusion tests. | Live paid cloud endpoints (`wss://api.openai.com/v1/realtime`, Gemini Live) and cross-app confirmation counts under **Smart** / **Turbo** on physical desktops. |
+
+## Desktop workflows (v0.6.2–v0.6.3)
 
 The benchmarks further below describe the exact builds and environments used for each measured run. Features added in **v0.6.2** carry explicit verification boundaries:
 
@@ -14,7 +58,7 @@ The benchmarks further below describe the exact builds and environments used for
 | **Three-tier approval** | [Approval tiers](/open-skydive/start/models-and-privacy/#approval) apply to desktop vision: `always` prompts for clicks, drags, typing and key presses; `smart` auto-runs verified low-risk steps (Dual automatic clicks also require independent unmarked-frame location agreement and a low-risk verdict); `turbo` lasts one Single session. Sensitive actions require confirmation in every tier. | Unit and session tests cover policy decisions and the safety floor; cross-app confirmation counts remain unmeasured. |
 | **Virtual pointer & display selection** | On macOS, Windows and X11, a transparent overlay shows the blue target pointer. Clicks recheck focus, display bounds and takeover before briefly moving and returning the system pointer; user input cancels cursor return. Drags, scrolls and hovers use native paths. | Pointer displacement time and click latency percentiles with cursor return are unmeasured (earlier X11 benchmarks predate cursor return). |
 | **Local speech warmup & offline TTS** | Warmup preloads an installed Sherpa-ONNX recognizer without opening the mic (`SKYDIVE_SPEECH_WARMUP=0` disables it). Optional offline prompts use `say`, SAPI, `spd-say` or `espeak-ng`; speaker mode pauses mic input while headphone mode allows voice barge-in. | Warmup savings and time-to-silence on real hardware are unmeasured; `SKYDIVE_TIMINGS=1` logs `ttsStop`. |
-| **Gemini Vision & Codex CLI** | Gemini Vision defaults to `gemini-2.5-flash` (with streaming and Single AX support). Codex uses a read-only local `codex app-server` session to send images and task context using your Codex quota (streaming previews and AX disabled). | No comparative latency benchmarks; Codex CLI was verified on macOS with `codex-cli 0.172.0` (Windows and Linux remain unverified). |
+| **Gemini Vision & Codex CLI** | Gemini Vision defaults to `gemini-helium` in v0.6.3 (`gemini-2.5-flash` in v0.6.2, with streaming and Single AX support). Codex uses a read-only local `codex app-server` session (isolated `HOME` in v0.6.3) to send images and task context using your Codex quota (streaming previews and AX disabled). | No comparative latency benchmarks; Codex CLI was verified on macOS with `codex-cli 0.172.0` (Windows and Linux remain unverified). |
 | **Gemini Live** | Opting in streams microphone audio to Google; desktop actions require separate screen-sharing consent and follow the active approval and Dual settings. | Live voice, interruption and action latencies are unmeasured on real devices. |
 | **Linux Wayland & AppImage** | Wayland defaults to XDG Desktop Portal ScreenCast for annotations; pointer injection requires a verified global stop shortcut and RemoteDesktop permission, while keyboard injection, cursor return and XWayland fallback are disabled. [AppImage packaging](/open-skydive/start/packaging/#build-from-source) is independent of the display backend. | Covered by protocol and package-structure tests; GNOME/KDE Wayland sessions and AppImage startup on a clean Linux x64 host still need real-machine verification. Use X11 for full desktop control. |
 
@@ -98,9 +142,9 @@ Measured from an in-memory JPEG to a validated click proposal for “Click Morni
 | Official `deepseek-flash`, local OCR + text | 582, 481, 564, 476 | 522.5 ms | 4/4 |
 | `deepseek-v4.1-flash` text route with OCR | 499, 331, 329, 319 | 330 ms | 4/4 |
 
-## macOS accessibility hybrid planning (Single vision) {#macos-accessibility}
+## Accessibility hybrid planning (Single vision) {#macos-accessibility}
 
-On macOS, supported desktop **Single** vision sessions can opt in per session (**Share visible control metadata (Accessibility)**) to attach filtered visible control metadata (`uiControls`) alongside the masked screenshot, including during streaming (execution waits for the final control ID and frame checks). Consent starts off, resets when switching scope, model or connection, expires on restart, and can be force-disabled with `SKYDIVE_AX_TREE=0`. Dual sessions do not support AX.
+In **v0.6.3**, **Allow local control reading (Accessibility)** (used by offline 1–48 control numbers and local workflows) is strictly separated from **Share visible control metadata (Accessibility)** (per-session opt-in that attaches filtered visible `uiControls` alongside the masked screenshot in supported **Single** vision sessions, including streaming). Read-only Windows UIA and Linux AT-SPI collectors join macOS AX (physical Windows and Linux host verification pending). Model-sharing consent starts off, resets when switching scope, model or connection, expires on restart, and can be force-disabled with `SKYDIVE_AX_TREE=0`. Dual sessions do not support AX.
 
 | Route | `uiControls` attached | Streaming + JSON fallback | Notes |
 | --- | --- | --- | --- |

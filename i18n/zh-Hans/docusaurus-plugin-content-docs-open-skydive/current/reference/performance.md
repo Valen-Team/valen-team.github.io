@@ -1,11 +1,55 @@
 ---
 title: "性能与全双工基准"
-description: "Open Skydive 全双工语音控制、单脑与双脑决策基准、流式动作反馈、打包版 Chrome 实测、Linux X11 点击延迟与本地 OCR 复用实测数据。"
+description: "Open Skydive 30 项公开基准套件、全双工语音控制、单脑与双脑决策基准、流式动作反馈、打包版 Chrome 实测、Linux X11 点击延迟与本地 OCR 复用实测数据。"
 ---
 
 # 性能与全双工基准
 
-## v0.6.2 桌面工作流与验证边界
+## 30 项公开基准套件（v0.6.3）
+
+在 `npm ci` 后使用 Node 24 运行 [`tools/benchmark-suite.mjs`](https://github.com/Valen-Team/open-skydive/blob/main/tools/benchmark-suite.mjs)，可按证据来源分层复现自动化覆盖与耗时检查（加 `--skip-speech` 跳过语音计时，或加 `--baseline <v0.6.2.json>` 在同机对比早期版本）：
+
+```sh
+node tools/benchmark-suite.mjs --out-json out/bench.json --out-md out/bench.md
+```
+
+### 同机 macOS 对比（v0.6.2 vs v0.6.3 特性树）
+
+在 macOS 26.7.3（`arm64`，Apple M2，16 GiB RAM，Node v24.2.0，134 MB 本地 Zipformer 语音包）上对比 **v0.6.2 发布标签**（`359eb29`）与 [#165](https://github.com/Valen-Team/open-skydive/pull/165) 合入后的源码树（`9e99be9`，已随 **v0.6.3** 发布）：
+
+| 类别 | 任务数 | v0.6.2 通过 | v0.6.3 特性树通过 | 证据来源 |
+| --- | ---: | ---: | ---: | --- |
+| 本地短语音指令 | 5 | 5 | 5 | 4 项受控夹具，1 项协议模拟 |
+| 控件编号与同名消歧 | 5 | 0 | 5 | 5 项协议模拟 |
+| 单步视觉或控件定位 | 5 | 3 | 5 | 1 项受控夹具，4 项协议模拟 |
+| 停顿、改口与取消 | 5 | 5 | 5 | 3 项受控夹具，2 项协议模拟 |
+| 多步任务与工作流重放 | 6 | 3 | 6 | 6 项协议模拟 |
+| 逐步教学与后台检索 | 4 | 0 | 4 | 2 项受控夹具，2 项协议模拟 |
+| **合计** | **30** | **16** | **30** | **两次运行均 0 失败（v0.6.2 有 14 项未支持）** |
+
+其中 `controlled_fixture` 由 **8/10 升至 10/10**，`simulated_protocol` 由 **8/20 升至 20/20**，**重复输入为 0**、**取消后误动作数为 0**（两组模拟序列平均 **0.5 次确认**）。两轮运行均不含 `real_device` 或 `external_service` 任务；上述总数反映自动化覆盖率，真实桌面成功率仍待实测。
+
+| 耗时指标（ms） | 证据来源 | 每版样本数 | v0.6.2 P50 / P95 | v0.6.3 特性树 P50 / P95 |
+| --- | --- | ---: | ---: | ---: |
+| 首次本地指令规划 | `controlled_fixture` | 1 | 0.77 / 0.77 | 1.87 / 1.87 |
+| 语音冷启动（加载 ONNX） | `real_device` | 1 | 1499.83 / 1499.83 | 1730.67 / 1730.67 |
+| 语音热启动（重置流） | `real_device` | 9 | 0.40 / 0.45 | 0.37 / 0.63 |
+| 合成语音结束到首个正确本地提案 | `controlled_fixture` | 3 | 110.18 / 128.78 | 115.49 / 125.17 |
+| 光标借用与归位 | `simulated_protocol` | 15 | 17.19 / 17.44 | 17.17 / 17.60 |
+| 审核态按 Esc 或停止 | `simulated_protocol` | 15 | 0.11 / 0.29 | 0.18 / 0.31 |
+
+### v0.6.3 新增能力验证与待真机实测矩阵
+
+| 能力模块（v0.6.3） | 已验证证据（自动化 / 夹具 / 同机） | 待真机实测项 |
+| --- | --- | --- |
+| **Windows UIA 采集器**（`#144`） | 单元与协议测试覆盖 COM/UIA 属性过滤、密码脱敏、受保护区域、150 ms 预算、遮挡检查及与 `ValuePattern`/`TextPattern` 隔离（`simulated_protocol`）。 | 物理 Windows 10/11 x64 桌面下的 Win32、UWP、Chromium/Electron 应用、高分多屏与 UAC 提权窗口边界。 |
+| **多语言 Whisper Base + Silero VAD 语音包**（`#145`） | 覆盖清单、SHA-256 校验、原子安装回滚、`.tar.bz2` + `silero_vad.onnx` 离线导入与路由测试（`simulated_protocol` / `controlled_fixture`）；采用 VAD 分段离线解码（`streaming: false`）。 | 真实 macOS / Windows / Linux 硬件上的孟加拉语（`বাংলা`）、印地语（`हिन्दी`）及多语混说麦克风词错率（WER）与 P50/P95 延迟。 |
+| **Linux AT-SPI 运行时接入**（`#146`） | 单元与协议测试覆盖 AT-SPI 生命周期、预算控制、敏感字段脱敏与本地读取/模型共享隔离（`simulated_protocol`）。 | 启用 `AT-SPI` 的物理 Linux x64 X11 及 GNOME/KDE Wayland 桌面上的 GTK、Qt、Firefox 与 Chromium 应用。 |
+| **实验性后台浏览器检索**（`#147`） | 单元、协议与本地回环夹具测试覆盖逐次域名/查询词审批、无登录隔离、零焦点与剪贴板影响、验证码/登录墙/POST/下载/越域重定向拦截及禁止回退前台（`controlled_fixture` / `simulated_protocol`）。 | 打包版应用在真实网络延迟与反爬挑战下访问公开 HTTPS 网站。 |
+| **逐步教学（`只标注，不操作`）**（`#148`） | 状态机、零输入护栏、暂停/**继续引导**、切换共享区停止与受控 HTML 夹具测试（`controlled_fixture`）。 | 真实第三方桌面应用配合云端视觉模型与自然人工节奏。 |
+| **OpenAI Realtime 与 Gemini Live** | 协议、隐私说明、独立屏幕共享确认与 `AudioCoordinator` 音频互斥自动化测试。 | 真实计费云端端点（`wss://api.openai.com/v1/realtime`、Gemini Live）及物理桌面上的跨应用 **Smart** / **Turbo** 确认次数统计。 |
+
+## v0.6.2–v0.6.3 桌面工作流与验证边界
 
 下文基准测试记录了各次实测对应的具体版本与环境；**v0.6.2** 新增桌面能力的运行机制与真机验证状态如下：
 
@@ -14,7 +58,7 @@ description: "Open Skydive 全双工语音控制、单脑与双脑决策基准�
 | **三档审批策略** | [三档审批](/open-skydive/start/models-and-privacy/#approval)作用于桌面视觉：`always` 对点击、拖动、键入和按键逐次确认；`smart` 自动放行经核验的低风险步骤（双脑自动点击还需无标记原图独立定位一致且获低风险票）；`turbo` 仅在单次单脑会话生效。敏感操作在所有档位均需确认。 | 单元与会话测试已覆盖审批判定与硬安全底线；跨应用人工确认次数分布尚未统计。 |
 | **虚拟指针与多屏选区** | 在 macOS、Windows 与 X11 上由透明叠加层显示蓝色目标指针；点击前复核焦点、显示器边界与接管状态，短暂借用系统光标并在未接管时归位（用户操作会取消归位）。拖动、滚动与悬停走原生路径。 | 光标借还位移耗时与点击分位数尚未单列测量（早期 X11 基准早于光标归位机制）。 |
 | **本机语音预热与离线播报** | 预热在不打开麦克风的前提下预加载已安装的 Sherpa-ONNX 识别器（`SKYDIVE_SPEECH_WARMUP=0` 可关闭）；可选离线播报调用 `say`、SAPI、`spd-say` 或 `espeak-ng`，外放模式暂停收音，耳机模式支持开口打断。 | 真机预热节省耗时与打断静音延迟尚未单列测量；`SKYDIVE_TIMINGS=1` 会记录 `ttsStop`。 |
-| **Gemini Vision 与 Codex CLI** | Gemini Vision 默认 `gemini-2.5-flash`（支持流式反馈与单脑 AX）；Codex 通过只读本机 `codex app-server` 发送图片与任务上下文并消耗账号额度（禁用流式预览与 AX）。 | 暂无横向时延对比；Codex CLI 已在 macOS 验证 `codex-cli 0.172.0`（Windows 与 Linux 待验证）。 |
+| **Gemini Vision 与 Codex CLI** | Gemini Vision 在 v0.6.3 默认升级为 `gemini-helium`（v0.6.2 为 `gemini-2.5-flash`，支持流式反馈与单脑 AX）；Codex 通过只读本机 `codex app-server`（v0.6.3 使用隔离 `HOME`）发送图片与任务上下文并消耗账号额度（禁用流式预览与 AX）。 | 暂无横向时延对比；Codex CLI 已在 macOS 验证 `codex-cli 0.172.0`（Windows 与 Linux 待验证）。 |
 | **Gemini Live** | 主动开启后将麦克风音频流式发往 Google；执行桌面动作需另行授权屏幕共享，并遵循当前审批档位与双脑设置。 | 真机实时语音、打断与动作延迟尚未测量。 |
 | **Linux Wayland 与 AppImage** | Wayland 默认通过 XDG Desktop Portal ScreenCast 共享画面用于标注；指针注入需经验证的全局急停快捷键与 RemoteDesktop 权限，禁用键盘注入、光标归位与 XWayland 回退。[AppImage 打包](/open-skydive/start/packaging/#build-from-source)独立于显示后端。 | 已由协议与包结构测试覆盖；全新 Linux x64 主机上的 GNOME/KDE Wayland 会话与 AppImage 启动仍待真机验证，完整控制请使用 X11。 |
 
@@ -98,9 +142,9 @@ TodoMVC 与 Chrome 设置各 3 次单脑对比（中位数 ms，两版本均完�
 | 官方 `deepseek-flash`（本地 OCR + 文本） | 582, 481, 564, 476 | 522.5 ms | 4/4 |
 | `deepseek-v4.1-flash` 文本路径（本地 OCR） | 499, 331, 329, 319 | 330 ms | 4/4 |
 
-## macOS 辅助功能混合规划（单脑视觉） {#macos-accessibility}
+## 辅助功能混合规划（单脑视觉） {#macos-accessibility}
 
-在 macOS 上，支持 AX 的桌面 **单脑** 视觉会话可按会话主动开启 **共享可见控件信息（辅助功能）**，在遮罩截图之外附带过滤后的可见控件元数据（`uiControls`），并支持与流式规划同时开启（实际执行仍等待最终控件 ID 与画面复核）。授权默认关闭，切换共享范围、模型或连接时自动清除，重启后失效，也可通过 `SKYDIVE_AX_TREE=0` 强制禁用。双脑模式不支持 AX。
+在 **v0.6.3** 中，**允许在本地读取控件（辅助功能）**（用于离线 1–48 控件编号与本地工作流）与 **共享可见控件信息（辅助功能）**（按会话单独开启，在支持 AX 的桌面 **单脑** 视觉会话中随遮罩截图附带过滤后的可见 `uiControls`，支持流式规划）严格分离；只读 Windows UIA 与 Linux AT-SPI 采集器已与 macOS AX 一并接入（物理 Windows / Linux 真机验证待实测）。模型共享授权默认关闭，切换共享范围、模型或连接时自动清除，重启后失效，也可通过 `SKYDIVE_AX_TREE=0` 强制禁用。双脑模式不支持 AX。
 
 | 规划路径 | 是否附带 `uiControls` | 流式 + JSON 回退 | 说明 |
 | --- | --- | --- | --- |

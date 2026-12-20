@@ -23,6 +23,7 @@ description: "运行 Open Skydive 单元、UI、桌面、单/双脑与隔离 X11
 | `npm run benchmark:streaming` | 离线配对对比普通 JSON 与流式 SSE 动作审核及派发时延 |
 | `npm run benchmark:x11` | 隔离 1440 × 900 Xvfb 审批到点击时延测试 |
 | `npm run benchmark:speech -- FILE.wav` | 在同一 PCM 上对比 Fast 与 Normal 语音判停位置 |
+| `node tools/benchmark-suite.mjs --out-md out/bench.md` | 30 项按证据来源分层的公开基准套件，对比自动化覆盖与耗时（支持 `--skip-speech` 与 `--baseline <json>`） |
 | `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | 运行双路径[动作耗时对比](/open-skydive/reference/benchmark/) |
 
 ## 隔离 X11 原生桌面测试

@@ -23,6 +23,7 @@ Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electr
 | `npm run benchmark:streaming` | Offline paired replay comparing buffered JSON vs streamed SSE action review and dispatch |
 | `npm run benchmark:x11` | Isolated 1440 × 900 Xvfb approval-to-click benchmark |
 | `npm run benchmark:speech -- FILE.wav` | Compare Fast vs Normal speech endpointing on identical PCM |
+| `node tools/benchmark-suite.mjs --out-md out/bench.md` | 30-task provenance-separated benchmark suite comparing automated coverage and timings (add `--skip-speech` or `--baseline <json>`) |
 | `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | Run the two-provider [action latency comparison](/open-skydive/reference/benchmark/) |
 
 ## Isolated X11 native test
