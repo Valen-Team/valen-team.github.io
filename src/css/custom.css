@@ -260,3 +260,10 @@ a.modern-project-card small {font:12px var(--font-doc);color:var(--text-muted);}
 .modern-doc-content .theme-doc-markdown .code-block--bare pre code {padding-right: 52px;}
 .theme-code-block.code-block--bare .code-block-buttons {position: absolute; top: 50%; right: 8px; transform: translateY(-50%);}
 .theme-code-block.code-block--bare .code-block-buttons button:first-child:not(:only-child) {display: none;}
+
+/* Keep the full viewport canvas matching --bg around the centered landing footer. */
+html[data-valen-modern='landing'],
+[data-valen-modern='landing'] #__docusaurus {
+  --ifm-background-color: var(--bg);
+  background: var(--bg);
+}

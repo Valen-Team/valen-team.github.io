@@ -158,6 +158,8 @@ Claude Code can run inside a remote sandbox via `--sandbox-provider NAME --sandb
 
 For sandboxes created without egress, a provider implementing `route_http` tunnels Claude Code's model requests back through the sandbox API to Roller's local request recording proxy on the collecting host, so `--wire-trace full`, `--capture-calls`, and `--token-ids` produce the same artifacts as under Docker. `--network` and `--keep-container-on-error` apply to Docker only.
 
+For [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md), install `python -m pip install -e ./providers/rock` from a Roller checkout, set `ROCK_BASE_URL` (and `ROCK_API_KEY` if required), and pass `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`. Because `roller-rock` does not relay HTTP to the collector, pass `--wire-trace off` and point `--claude-api-base` to an Anthropic Messages endpoint reachable from the sandbox; options that require the host recorder (`--capture-calls`, `--claude-chat-completions`, and `--token-ids`) are unavailable.
+
 ## Multimodal input
 
 The Claude Code Harness supports both text-only and vision-capable models. Images enter the workspace through `files.inputs`, and Claude Code can open local images with its native `Read` tool. Image tool results are preserved in the native trace, ACTF, and multimodal SFT, where SFT uses `<image>` placeholders and the top-level `images` field.

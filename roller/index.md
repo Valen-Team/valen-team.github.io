@@ -61,7 +61,7 @@ The first-run guide uses OpenClaw. That path is sufficient until one successful 
 | Claude Code | Anthropic <code>/v1/messages</code> | Claude Code tools, native thinking, and remote sandboxes |
 | Hermes | OpenAI Chat Completions | Native request and tool-message traces |
 | OpenCode | OpenAI Chat Completions | Native CLI sessions, file tools and remote sandboxes |
-| DeepSeek Harness | DeepSeek Chat Completions | Native SDK sessions, persistent Bash, and E2B sandboxes |
+| DeepSeek Harness | DeepSeek Chat Completions | Native SDK sessions, persistent Bash, and remote sandboxes |
 | Pi Agent | OpenAI Chat Completions | Native AgentSession and coding tools |
 | Stirrup | OpenAI Chat Completions | Host-side agent loop (`code_exec`, `view_image`, `finish`) with offline containers or remote sandboxes |
 

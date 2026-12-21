@@ -120,7 +120,7 @@ OpenCode 作为 Task Agent 或 User Simulator 时均使用这些参数。修改�
 
 <Steps>
 
-1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。
+1. 安装 provider。使用 E2B 时，在 Python 3.11 及以上运行 `python -m pip install 'roller-agent[e2b]'`，并设置 `E2B_API_KEY`。使用 [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md) 时，在 Roller 仓库检出目录用采集端 Python 环境运行 `python -m pip install -e ./providers/rock`，设置 `ROCK_BASE_URL`（如需鉴权再设置 `ROCK_API_KEY`），并传入 `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`。
 2. 按 [OpenCode 运行时说明](https://github.com/Valen-Team/Roller/blob/main/docker/opencode/README.md) 准备模板：固定版本的 OpenCode CLI 1.19.6 及其插件依赖，以及与采集端相同版本的 `roller-agent`。
 3. 带有显式输入的 task 需将 `files.input_mode` 设为 `copy`。
 4. 运行 task 清单：

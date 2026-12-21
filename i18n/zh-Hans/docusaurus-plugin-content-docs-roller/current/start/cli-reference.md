@@ -154,8 +154,8 @@ roller collect ... --retries 3 --retry-backoff 30
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
 | `--docker-image IMAGE` | 对应 Harness 固定镜像 | 覆盖本次运行使用的 Harness 镜像 |
-| `--sandbox-provider NAME` | `docker` | 选择 Docker、E2B 或已安装的 provider；远程沙箱可运行 Claude Code 和 Stirrup、单智能体 Codex 与 OpenCode task 清单，以及 DeepSeek 的 WildClawBench |
-| `--sandbox-template TEMPLATE` | — | 选择远程 provider 时使用的模板 |
+| `--sandbox-provider NAME` | `docker` | 选择 Docker、E2B 或已安装的 `roller.sandbox_providers` 插件（如 `rock`）；远程沙箱可运行 Claude Code 和 Stirrup、单智能体 Codex 与 OpenCode task 清单，以及 DeepSeek 的 WildClawBench |
+| `--sandbox-template TEMPLATE` | — | 选择远程 provider 时使用的模板或按摘要固定的镜像（如 ROCK 上的 `IMAGE@sha256:DIGEST`） |
 | `--container-user USER` | `0` | 设置一次性容器用户，`image` 表示沿用镜像默认用户 |
 | `--docker-binary PATH` | `docker` | 指定 Docker CLI 的名称或路径 |
 | `--network MODE` | `host` | 设置容器网络模式，部分 full wire trace 功能依赖 host network |

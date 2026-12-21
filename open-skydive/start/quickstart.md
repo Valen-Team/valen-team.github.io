@@ -1,56 +1,107 @@
 ---
-title: "Quick start & shortcuts"
-description: "Try Open Skydive in three steps, watch desktop workflow recordings, and configure local shortcuts, optional speech and approval rules."
+title: "Quick start & voice demos"
+description: "Try Open Skydive v0.6.3 offline in one minute, run a keyless desktop scroll trial, use offline 1–48 control numbers, bundled local speech, global push-to-talk, guided walkthroughs, saved workflows and desktop voice demos."
 ---
 
-# Quick start & shortcuts
+# Quick start & voice demos
 
-## Try it in three steps
+## 1. Try it offline in a minute
 
-1. **Run a browser demo.** Open the [online interactive canvas](pathname:///open-skydive/demo/) directly (or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/blob/main/docs/open-skydive.html)) and click **Run demo**. The poster switches to sunset, changes its title to *Golden Hour* and circles Favorite. No account, API key or desktop permission is required.
-2. **Point something out.** In the desktop app, choose **Annotate desktop**, select part of your primary display and confirm **Guide only**. Try `mark 500,500 Center` to circle the middle of the selection.
-3. **Control a browser.** Open the [illustrated field guide](https://github.com/Valen-Team/open-skydive/blob/main/docs/field-guide.html) in your browser. Choose **Control desktop** with **Local commands** and turn off **Guide only**. Try `find then type "Sunset Ridge"`, reviewing the shortcut and text separately. The final `circle "17:40"` step also needs **Find labels with local OCR** and Tesseract on your PATH.
+**No account, API key, speech download or desktop permissions needed.** Launch **Open Skydive 0.6.3** and click **Try the demo** — watch the canvas change colors, rename the poster to Golden Hour and circle the favorite button — or choose **Open practice canvas** to try your own commands. You can also open the [online interactive canvas](pathname:///open-skydive/demo/) or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.3/open-skydive.html) (in-page exercises only). The UI and local voice commands support English, Simplified Chinese and Spanish.
 
-**Take over** by moving the pointer during execution or clicking outside the bar during review. Press **Esc twice within one second** to exit desktop control. Stopping cannot undo input already delivered.
+![Welcome with the demo, speech setup and desktop connection options](/img/open-skydive/launch-en.png)
 
-## Desktop workflow recordings
+1. **Poster.** Open **♫ Moon Beat → Poster**, paste this command and press **Enter**:
 
-### Compare quotes across windows (25 s)
+   ```text
+   Make the poster butter yellow, move the date to August 24, and put the sticker on the record
+   ```
 
-![Compare quotes across windows](/img/open-skydive/quotes-en.gif)
+   Check the yellow background, **08.24** and the sticker on the record. Click **Export** to save an editable `.excalidraw` file, or **×** to return. This exercise uses local rules ([watch the first-run recording](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/first-run-en.mp4?raw=true)).
 
-Check four suppliers against a two-day deadline and a \$400 limit. The draft fills in eight Cedar kits at \$45 each plus \$27 delivery using local OCR and DeepSeek.
+2. **Seats.** Open **Seats** and enter `Two seats near the front`. Then enter `Three seats in row C` and check that the selection moves from **A4–A5** to **C4–C6**.
 
-[Watch full clip (25 s)](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/quotes-en.mp4) · [Unedited desktop capture](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/quotes-full.mp4)
+## 2. Control a browser without an API key
 
-### Change a booking before saving (26 s)
+Use macOS, Windows or Linux X11 for this keyboard exercise ([Wayland](/open-skydive/start/packaging/#linux) does not support keyboard injection).
 
-![Change a booking before saving](/img/open-skydive/workshop-en.gif)
+1. Download the [sample field guide](https://github.com/Valen-Team/open-skydive/blob/main/docs/field-guide.html?raw=true) and open it in a browser.
+2. In the desktop app, click **Control desktop**. Choose **Target display** if you have multiple monitors (**Display** on Welcome), then click **Select area** and drag around the page (if a display cannot be matched uniquely, select it again). Choose **Local commands**, turn off **Guide only** and click **Enable desktop**.
+3. Click the page to focus it. Enter `find then type "Sunset Ridge"` in the floating bar and press **Enter**.
+4. Check the target window, then **Approve** the Find shortcut and text separately. Look for “Sunset Ridge” highlighted beside **17:40**.
 
-A voice command selects the morning workshop. Six more people join, so the operator interrupts the save and switches to the 30-seat evening session.
+**Virtual pointer, focus and takeover:**
 
-[Watch full clip (26 s)](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/workshop-en.mp4) · [Unedited desktop capture](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/workshop-full.mp4)
+- The selected display or region limits screenshots, OCR and pointer targets, while keystrokes go to the currently focused window (a real click can change focus). If a tracked window moves outside the shared display or region on macOS, Windows or X11, Open Skydive stops and asks you to select it again.
+- During planning, a **blue pointer** on a transparent overlay previews the target while you keep control of your mouse. On macOS, Windows and X11, clicking briefly borrows the system pointer and returns it only if you haven't taken over.
+- Small mouse movements during planning are ignored by default; turn on **Move mouse to take over** to interrupt by moving the mouse while planning.
+- Press **Esc** once to interrupt the task and stop listening and playback, or **Esc twice within one second** to exit desktop control. Completed actions stay in effect.
 
-All recordings use sample data and scripted approvals on an isolated Linux X11 desktop. See [Testing & demos](/open-skydive/reference/testing/) for reproduction steps.
+**Direct browser URLs:** With desktop control and local shortcuts enabled, an explicit request such as `Open https://example.com in Edge` sends that URL straight to the installed browser without asking a vision model to locate the address bar. Model-proposed clicks and typing still follow your [approval tier](/open-skydive/start/models-and-privacy/#approval).
 
-## Local shortcuts, speech and pointer speed
+**Keyless real-desktop trial & offline control numbers (v0.6.3):**
 
-**Local shortcuts** is enabled by default for desktop control. In local mode or with a non-Realtime model selected, exact single commands such as `scroll down`, `new tab`, `find on page`, `next tab` and `mark 500,500` run locally without a model request. With local OCR enabled, explicit quoted labels such as `circle "Save note"` also run locally. Review rules and **Guide only** still apply.
+- **Keyless real-desktop trial:** Choose **Try on your real desktop — no account** on Welcome. Step 1 (**Preview first: scroll down a little**) draws the blue virtual pointer, trajectory arrow and summary on the transparent overlay with zero OS mouse, keyboard, clipboard, external link or network activity and no Accessibility permission. Step 2 (**Run for real**) checks permissions and target window bounds only when you run one reversible scroll (with **Scroll back up (undo)** right beside it).
+- **Offline control numbers & by-name targeting:** Enable **Allow local control reading (Accessibility)** in Settings (kept strictly separate from model AX sharing). Say `show numbers` or press `CommandOrControl+Shift+G` to number up to `48` visible interactive controls in reading order and click by number or by name offline. Duplicate names (for example two `Save` buttons in different panels) prompt disambiguation with parent-panel context. Foreground focus changes, scrolling, scope changes or pressing **Esc** invalidate numbers immediately, and targets adjacent to password fields always require confirmation.
 
-Place the pointer over a scrollable page inside the selection, submit `scroll down` with Enter, and send `a little more` within **15 seconds** to scroll a shorter distance in the same direction. Turn off **Settings → Local shortcuts** to disable this matching and follow-up. Choose **Local commands** to keep tasks offline.
+## 3. Local shortcuts, speech, global PTT, walkthroughs & workflows
 
-**Voice is optional.** Return to **Practice canvas** in the desktop app and select **Settings → Download speech pack**. The installer fetches and verifies the [English and Mandarin speech model](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) (about 134 MB) using `curl` and `tar` with bzip2 support. Press the microphone to listen, **Stop** to cancel the task, and the waveform button to end listening.
+**Local shortcuts** run without a model call in local mode or with a non-vision shortcut match: exact commands such as `scroll down`, `a little more` (within 15 seconds of a scroll), `new tab`, `find on page`, `next tab` and `mark 500,500` execute locally. With **Find labels with local OCR** enabled (Tesseract on PATH; set `SKYDIVE_OCR_LANG=eng+chi_sim` for Simplified Chinese), explicit quoted labels such as `circle "Save note"` or `click "Save note"` also resolve locally and re-verify the label after moving the pointer.
 
-Muting local speech discards the current audio stream. The recognizer stays in memory for up to 45 seconds to speed up the next start.
+**Bundled English/Mandarin speech & optional multilingual pack:** **v0.6.3** release installers bundle the `134 MB` Apache-2.0 [Sherpa ONNX English + Mandarin streaming Zipformer pack](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) so offline voice works immediately without internet access (you can also use **Import archive** for a local `.tar.bz2`). Pick an input device if needed and click **Test mic** for a 6-second local volume check, then **Start test** to verify local transcription against a suggested phrase (stops after 12 seconds, keeps audio on device and runs no commands). Under **Offline speech pack**, you can also download or import the optional **Multilingual · Whisper Base + VAD (198 MB · MIT)** pack for offline Bengali (`বাংলা`, `bn`), Hindi (`हिन्दी`, `hi`) and multilingual auto-detect (`auto`) using VAD-segmented offline decoding (`streaming: false`). Skip speech setup if you prefer typing.
 
-**Settings → Pointer speed** also controls local speech endpointing: **Fast** uses a 320 ms trailing silence threshold; **Normal** and **Slow** use 550 ms. Switch back to **Normal** if mid-sentence pauses split commands.
+- **Speech warmup:** **Speech and action options → Preload local speech while ready** loads the installed recognizer in the background without opening the mic (disable there or launch with `SKYDIVE_SPEECH_WARMUP=0`).
+- **Local offline voice playback (off by default):** Enable under **Speech and action options** for short completion, interruption and approval prompts. Speaker mode pauses mic input during playback; enable **Headphone mode** with headphones to interrupt by speaking (**Esc** and **Stop speaking** also stop playback).
+- **Tray, global push-to-talk & customizable shortcuts (off by default):** Under **Tray & startup**, **Keep in system tray when closed** stops active tasks, mic input, capture, Live Voice, offline playback and desktop bridge access when hidden; reopening requires fresh screen consent (**Start listening when revealed** and macOS/Windows **Start silently at login** are separate opt-ins). Under **Speech and action options → Voice trigger**, choose **In-panel push-to-talk (PTT)** (hold the panel mic button or **Space**) or opt into **Enable global push-to-talk (no focus steal)** to hold and speak from any app (defaults: `CommandOrControl+Shift+Space` on macOS/Linux X11, `CommandOrControl+Alt+Space` on Windows; `Alt+Space` / `Alt+Shift+Space` toggle voice; `Alt+Shift+X` emergency stop; `CommandOrControl+Shift+G` control numbers). Single-key, Shift-only and reserved system/clipboard shortcuts are rejected; `Esc`, lock screen, sleep or a 60-second timeout cancels automatically (Wayland degrades to in-panel PTT or toggle listening).
+- **Guided walkthroughs (`Guide only`):** Turn on **Guide only** with a vision model to follow step-by-step highlights (**Read-only observation — never clicks or types**). Open Skydive waits for visible screen progress (**Your turn — waiting for visible change**), supports **Resume guide** after pausing, and stops on scope change.
+- **Parameterized saved workflows:** Click **Save as workflow** after finishing a task (or **Workflows → Save last task**) to preview semantic steps with `{{param}}` placeholders, and use **Import JSON** / **Export all** to transfer workflows. Review text for sensitive details before saving or sharing. Replays re-anchor controls semantically, prompt disambiguation on duplicate names, and still require confirmation on send or destructive steps even under **Turbo**.
+- **Experimental background browser search (off by default):** Enable **Experimental background browser search** in Settings. Every lookup prompts **Approve background search** with the exact domain and query, runs read-only in an isolated signed-out temporary browser without stealing focus or touching the clipboard, stops safely on CAPTCHAs, login walls, unapproved redirects, downloads or form POSTs, and never falls back to foreground input.
 
-## Desktop actions with approval
+If GitHub downloads for the optional multilingual pack or Codex component are slow, set `SKYDIVE_GITHUB_MIRRORS=auto` before launch or install offline — see [Speech packs & offline boundaries](/open-skydive/start/packaging/#optional-speech-pack).
 
-1. **Mark a real window.** Open a test document, choose **Control desktop → Select area** and drag around part of your primary display. Keep **Local commands** and **Guide only**, then try `mark 500,500` (each axis runs from 0 to 1000 within your selection).
-2. **Find a label.** Enable **Find labels with local OCR** (requires Tesseract on PATH with English data; for Chinese, install Simplified Chinese data and set `SKYDIVE_OCR_LANG=eng+chi_sim` before launch) and try `circle "Save note"`.
-3. **Approve an action.** Turn off **Guide only** and try `click "Save note"` or a sequence such as `click "Enter title" then type "Practical Color Theory"`. Verify the highlighted target before pressing **Approve**.
+## 4. Repeat the desktop voice demos
 
-**Check keyboard focus.** The selection restricts desktop capture, OCR and pointer targets, while keyboard input goes to the currently focused window. Typing, keyboard shortcuts, drags, double-clicks, right-clicks and OCR clicks always require desktop approval. For OCR clicks, Open Skydive re-verifies a unique label match after moving the pointer; a missing, duplicated or displaced label cancels the click.
+[View the timestamped commands and action counts](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/voice-commands.md). For the first two recordings, use the [current source](/open-skydive/start/models-and-privacy/#run-from-source), English menus and Tesseract with English data. Select the app window as in section 2, enable **Find labels with local OCR** under **Speech and action options**, turn off **Guide only**, drag the floating bar to the bottom right and start the microphone.
 
-After a pause, type a correction or choose **Resume**. Issue a fresh command after an interrupted click.
+### Edit a PPTX in LibreOffice Impress
+
+[Watch the recording](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/impress-voice.mp4?raw=true) — open a copy of [Studio.pptx](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/Studio.pptx?raw=true) in LibreOffice Impress and focus the first slide.
+
+1. Say `Press tab, then press enter, then select all`. With the title selected, say `Type chasing light, then page down`.
+2. Use **Slide → Move → Slide Down** to move the hiker after the lake (check the highlighted item, as menu order varies by version).
+3. Edit the remaining titles, save and start the slide show from the beginning. Say `Page down` to advance and compare with [Chasing-light.pptx](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/Chasing-light.pptx?raw=true).
+
+### Export a JupyterLab report
+
+[Watch the recording](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/jupyter-voice.mp4?raw=true) — download [Study.ipynb](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/Study.ipynb?raw=true) into an empty directory (requires `pandas` and `matplotlib`; the recording uses `Stocks.csv` from Matplotlib 3.10.1).
+
+1. Expand and review the helper cell at the top, then run it if you trust the code. Click the left margin of cell `# 01`.
+2. Say `Press up then press enter then select all`, followed by `Type market review, then click run, then press down, then press enter`.
+3. Say `Click Run, then click Run Selected Cell` to load the data. In the empty cell, say `Press enter, then type prices, then click run, then press down, then press enter`. Check that the variable is lowercase `prices`.
+4. Run the remaining cells one at a time until two charts and **Saved** appear. Open `Report.html` and compare with the [recorded export](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/Report.html?raw=true).
+
+### Calculate averages in LibreOffice Calc
+
+[Watch the recording](https://github.com/Valen-Team/open-skydive/blob/main/docs/media/calc-averages.mp4?raw=true) — choose **DeepSeek Vision** in **Single** mode, open [browser-timings.xlsx](https://github.com/Valen-Team/open-skydive/blob/main/docs/examples/browser-timings.xlsx?raw=true) and select **B12**. Try:
+
+1. `Calculate the average time for Single in the selected cell`
+2. `Press Right once and finish the task`
+3. Check that **C12** is selected, then say `Calculate the average time for Dual in the selected cell`
+
+Look for `=AVERAGE(B6:B11)` and `=AVERAGE(C6:C11)` (**5665.33** and **5650.67** ms across the [12 packaged browser trials](https://github.com/Valen-Team/open-skydive/blob/main/docs/benchmarks/native-browser.json)).
+
+## Earlier workflow recordings (v0.3.0)
+
+- **Compare quotes across windows (25 s):** check four suppliers against a two-day deadline and a \$400 limit using local OCR and DeepSeek ([edited clip](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/quotes-en.mp4) · [unedited capture](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/quotes-full.mp4)).
+- **Change a booking before saving (26 s):** interrupt a morning workshop save mid-flow and switch to the 30-seat evening session ([edited clip](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/workshop-en.mp4) · [unedited capture](https://github.com/Valen-Team/open-skydive/releases/download/v0.3.0/workshop-full.mp4)).
+
+See [Testing & demos](/open-skydive/reference/testing/) for reproduction scripts.
+
+## Troubleshooting
+
+- **Window won't respond:** On macOS, use the guided first-launch prompt or **System & permission check** (with native permission prompts and per-permission reauthorization) to grant **Accessibility** and **Screen Recording** under Privacy & Security. Use a non-elevated target window on Windows. On Linux, use **X11** (`libX11`, `libXtst`) for full desktop control; see [Linux X11, Wayland & AppImage](/open-skydive/start/packaging/#linux).
+- **Connection fails or local model rejected:** Check network access, the API key, quota and model permissions. Local Ollama / LM Studio models must pass the built-in blue-square vision probe (text-only models are rejected).
+- **Codex works in Terminal but Open Skydive can't find it on macOS:** Quit Open Skydive with **⌘Q**. In the shell where `codex --version` works, run `open -a "Open Skydive" --env "PATH=$PATH" --env "SKYDIVE_CODEX_PATH=$(command -v codex)"`, then click **Refresh status**.
+- **Codex account unavailable:** Confirm the CLI is signed in (or use **Use ChatGPT account → Prepare official sign-in component**). Set `SKYDIVE_CODEX_PATH` in the launch environment if needed. Planning is blocked if read-only isolation cannot be verified.
+- **Wrong target:** Narrow the selection with **Select area** while keeping nearby labels visible.
+- **Speech download fails:** Downloads use GitHub directly by default. Set `SKYDIVE_GITHUB_MIRRORS=auto` or follow the [offline speech pack instructions](/open-skydive/start/packaging/#optional-speech-pack).

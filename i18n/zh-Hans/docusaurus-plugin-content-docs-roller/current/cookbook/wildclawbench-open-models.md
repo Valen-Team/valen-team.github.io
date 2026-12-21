@@ -177,9 +177,9 @@ Docker 路径从 Roller 仓库根目录构建任务镜像，然后进入示例�
 
 ```bash
 docker build --build-arg BASE_IMAGE=ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
-  -t roller-wildclaw-deepseek:1.3-deepseek0.1.5rc1 docker/deepseek
+  -t roller-wildclaw-deepseek:1.3-deepseek0.2.2rc2 docker/deepseek
 cd examples/cookbook/wildclawbench-open-models
-export DEEPSEEK_IMAGE=roller-wildclaw-deepseek:1.3-deepseek0.1.5rc1
+export DEEPSEEK_IMAGE=roller-wildclaw-deepseek:1.3-deepseek0.2.2rc2
 export MODEL=your-model-id
 export MODEL_BASE=https://model.example/v1
 ./collect-deepseek.sh --dry-run
@@ -191,14 +191,14 @@ export MODEL_BASE=https://model.example/v1
 ## 使用 OpenCode 采集
 
 使用[准备环境](#准备环境)中的 Git 检出，以及支持流式响应、工具调用和图片的 OpenAI Chat Completions
-服务。若服务需要鉴权，请设置 `OPENAI_API_KEY`。在示例目录构建带 OpenCode 1.18.30 的
+服务。若服务需要鉴权，请设置 `OPENAI_API_KEY`。在示例目录构建带 OpenCode 1.19.6 的
 WildClawBench 任务镜像，每次运行一个模型。
 
 ```bash
 docker build --platform linux/amd64 \
   --build-arg BASE_IMAGE=ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
-  -t roller-wildclaw-opencode:1.3-opencode1.18.30 ../../../docker/opencode
-export OPENCODE_IMAGE=roller-wildclaw-opencode:1.3-opencode1.18.30
+  -t roller-wildclaw-opencode:1.3-opencode1.19.6 ../../../docker/opencode
+export OPENCODE_IMAGE=roller-wildclaw-opencode:1.3-opencode1.19.6
 export MODEL=your-model-id
 export MODEL_BASE=https://model.example/v1
 export MODEL_CONTEXT_WINDOW=98304

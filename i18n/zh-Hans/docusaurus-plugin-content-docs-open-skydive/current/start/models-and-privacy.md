@@ -1,45 +1,105 @@
 ---
-title: "模型、隐私与源码构建"
-description: "接入 Gemini Live、DeepSeek 或 OpenAI 兼容服务，了解各模式的数据发送范围，并从源码运行和构建安装包。"
+title: "模型、单双脑与隐私"
+description: "配置 OpenAI、DeepSeek、Gemini 4 / gemini-helium、Claude、OpenRouter、NVIDIA NIM、Codex 登录引导、本机 Ollama/LM Studio 自动发现或按需开启 Gemini Live 与 OpenAI Realtime，选择单双脑与三档审批策略，了解数据流向并从源码运行。"
 ---
 
-# 模型、隐私与源码构建
+# 模型、单双脑与隐私
 
-## 连接模型
+## 配置视觉模型 {#model-setup}
 
-1. 在桌面版点击 **连接模型**。选择 **Gemini Live** 或 **DeepSeek 视觉** 时只需填写对应 API Key；也可接入 OpenAI 或兼容接口并填写模型 ID 与基础地址。
-2. 连接默认仅在本次运行期间有效。若系统支持加密存储，可勾选「使用系统加密存储」后点「应用连接」持久化保存；macOS 下次启动可点「解锁已保存的连接」。如不希望访问钥匙串，取消勾选即可。应用临时连接会清除此前已保存的连接。
-3. 在「输入方式」中切换模型并核对服务地址与发送范围。文字请求失败时，应用不会自动回退到截图模型。
+在欢迎页点 **连接真实桌面**（若在练习画布中，先点 **返回首页**）。切换服务商会清空尚未保存的密钥。在 **v0.6.3** 中，连接配置改为四意图卡片——**使用 ChatGPT 账号**、**使用 API Key**、**连接已有本机服务** 与 **自定义端点**——中途取消或不勾选记住开关都会保留原已保存连接。应用会在本机根据密钥前缀推荐服务商；遇到 `sk-` 等多个服务共用的前缀时，会在测试前请你确认接收方。打开 **更多设置 → 模型连接** 可查看全部服务商：
 
-## 各模式发送给服务商的数据
+- **OpenAI（首次连接默认）：** 默认使用 `gpt-6.1-terra` 并启用 `low` 推理档（`SKYDIVE_EFFORT=low`）。点 **创建 OpenAI API 密钥**，粘贴来自 [OpenAI API 密钥页面](https://platform.openai.com/api-keys) 的密钥并确认该项目能访问所选模型，再点 **测试连接**。如需改选 `gpt-6-luna`、`gpt-6.2-sol` 或 **手动输入模型 ID**（需支持 Responses API 的图片输入与 JSON 输出），打开 **更多设置 → 模型连接**。
+- **DeepSeek：** 自动选择 DeepSeek V4.1 Flash（`deepseek-flash`）。从 [DeepSeek API 密钥页面](https://platform.deepseek.com/api_keys) 复制密钥粘贴并点击 **测试连接**。
+- **Gemini Vision：** 粘贴 Google AI Studio 密钥并点击 **测试连接**（也可配置 `GEMINI_API_KEY` 与可选 `GEMINI_MODEL`）。v0.6.3 内置 `gemini-helium`（默认）、`gemini-4-hydrogen`、`gemini-4-neon` 和 `gemini-4-carbon` 预设，并启用 `LOW`/`MINIMAL` 推理档。
+- **Anthropic Claude、OpenRouter 与 NVIDIA NIM：** 均在 **模型连接** 中提供独立选项（`ANTHROPIC_API_KEY` 默认 `claude-sonnet-4-5`、`OPENROUTER_API_KEY` 与 **NVIDIA NIM** 视觉预设）。
+- **本机模型（Ollama / LM Studio）：**
+  - **自动发现：** 在欢迎页点 **连接已有本机服务**（或在 **更多设置 → 模型连接** 点 **检测本机模型**），应用直接只读探测回环 `127.0.0.1:11434`（Ollama）与 `127.0.0.1:1234`（LM Studio），不经过代理、不跟随重定向，也绝不代你下载模型或启停本机服务。点 **重新检测** 刷新，点 **验证并选用** 使用内置蓝方块图片测试视觉输入。
+  - **手动设置：** 先在本机启动 Ollama 或 LM Studio，填入已安装的视觉模型 ID 并沿用预填本机地址，无需鉴权时密钥可留空。如需纯本机处理，请选用本地部署模型、切换为 **单脑** 并关闭云端功能（远端 **双脑** 复核会把截图发给界面显示的复核方）。
+- **ChatGPT / Codex 账号：** 选择 **使用 ChatGPT 账号** 可手动触发 **准备官方登录组件**（按需下载固定版本的官方 `openai/codex` CLI 并校验 SHA-256 写入应用私有目录及隔离 `HOME`，绝不修改系统 `PATH` 或 `~/.codex`）或 **离线导入组件包**，随后点 **登录 ChatGPT 账号**（已登录时可直接 **沿用已有登录**）。连接测试会向 OpenAI 发送内置蓝方块测试图与提示词；执行任务时通过本机 `codex app-server` 将截图和任务上下文发往 Codex 服务并消耗账号额度（默认 `SKYDIVE_CODEX_EFFORT=low`）。只读会话禁用外部工具、MCP、网页搜索与本地历史记录（不支持流式预览与 AX；已在 macOS 验证 `codex-cli 0.172.0`，Windows 和 Linux 待验证）。
+- **自定义服务：** 填写 **服务地址**（例如 `https://api.example.com/v1`）、准确 **主模型** ID、**API 密钥** 并选择 **API 协议**：**Responses**（`/v1/responses`）或 **Chat Completions**（`/v1/chat/completions`）。选择 **Responses** 时，`deepseek-v4.1-flash`（及带四位数字后缀如 `deepseek-v4.1-flash-1214`）沿用本地 OCR 文本路径；若该部署支持图片输入，改选 **Chat Completions** 启用视觉。连接免密钥本机服务请选择 Ollama 或 LM Studio。
 
-| 模式 | 发送给服务商的数据 |
+已配置视觉模型的用户下次启动通常会直接显示**悬浮控制栏**。需要时点 **解锁已保存的连接**，核对接收方后可先输入指令再点授权按钮；启动和解锁都不会自动截屏或录音（唤出面板时是否自动收音由托盘设置控制）。点 **返回首页** 可回到欢迎页。
+
+**HTTP 与内网端点说明：** 公网远程服务必须使用 HTTPS；明文 HTTP 仅限 `localhost` / `127.0.0.1` 与私网 IP 字面量（`10.x.x.x`、`172.16–31.x.x`、`192.168.x.x`）。
+
+### 测试连接、选择共享范围与密钥存储
+
+1. 点击 **测试连接**。视觉通道会发送内置测试图和固定短文本验证图片输入与 JSON 输出（不会截取你的桌面，云端接口可能产生 API 费用）。
+2. 连接多块显示器时可选择 **目标显示器**（欢迎页上为 **共享屏幕**）。共享整块所选屏幕时，核对服务商与权限后点击 **允许截图并开启桌面控制**；只共享部分画面时，打开 **更多设置** 应用连接，再点 **框选工作区** 框住目标窗口并点 **允许截图并控制**。
+3. 界面中填写的密钥默认仅在本次运行有效；系统支持加密存储时可勾选记住密钥。从源码运行时可将 [`.env.example`](https://github.com/Valen-Team/open-skydive/blob/main/.env.example) 复制为 `.env` 配置模型（应用内已保存并加载的连接优先于 `.env` 模型配置；文件末尾的 `SKYDIVE_AX_TREE=0`、`SKYDIVE_CODEX_PATH`、`SKYDIVE_SPEECH_WARMUP=0`、`SKYDIVE_MCP_*`、`SKYDIVE_WAYLAND_PORTAL=0` 等进程级开关需在启动环境中设置）。
+
+![欢迎页可一键体验、设置语音或连接真实桌面](/img/open-skydive/launch-zh.png)
+
+## 选择单脑/双脑与三档审批策略 {#approval}
+
+在连接页展开 **执行选项**（也可在此开启 **只标注，不操作**），或在设置的 **执行模式** 中切换：
+
+- **单脑（Single）：** 由一个视觉模型直接规划下一步，配置最简单、请求次数最少，建议初次使用时优先尝试。
+- **双脑（Dual）：** 在视觉规划模型之外，默认将无标记工作区截图和语音转写发送给独立决策模型 **Valen 4B**（`valen-4b`），并行判断语音意图、独立定位点击目标、评估操作风险并核验可见结果。两边定位不一致时会直接拦截点击，切换主规划模型时保留独立决策服务配置。
+
+使用桌面视觉模型且关闭 **只标注，不操作** 时，可选择 **审批档位**（全新配置默认为 **智能审批**；本地指令与 MCP 操作各有独立审批规则）：
+
+| 审批档位 | 行为说明 |
 | --- | --- |
-| 本地指令 | 无模型请求。语音识别与可选 OCR 均在本机运行。 |
-| Valen-Decision（`valen-2b`，默认免费免密） | 向 `https://api.valen-team.workers.dev`（或自定义 `VALEN_API_URL`）发送截图与当前指令，单次前向完成 `bbox` 图标定位、动作选择与风险评估。默认免费接口无需 API Key，高危点击始终需要确认。 |
-| Gemini Live（实验） | 向 Google 发送任务信息与画面。开启麦克风后在本机检测讲话，发送语音及前后短暂环境声。桌面单击必须确认，可开启本地 OCR 复核。 |
-| DeepSeek 视觉（`deepseek-flash`） | 向 DeepSeek 发送画面、指令和近期动作，语音在本机转写。 |
-| DeepSeek Flash（`deepseek-v4.1-flash`） | 发送指令、近期记录与本地 OCR 提取的文字及坐标（或画布控件与文字）。桌面操作需安装 Tesseract。 |
-| 其他模型 ID（Responses） | 发送指令、近期记录与每次决策时的截图。 |
-| OpenAI Realtime | 发送指令，开启麦克风后持续传输音频（含静音）；仅在检测到讲话或任务执行中采样画面，等待确认时暂停采样。直连 OpenAI，在线端点尚待实测。 |
+| **每次询问**（`always`） | 每次真实点击、拖动、键入和按键都需明确确认，禁用自动倒计时与合并批准。 |
+| **智能审批（推荐）**（`smart`） | 自动执行经核验的低风险步骤。**双脑**模式下，自动点击还需复核方在无标记截图上独立定位到同一目标并判定为低风险；输入文字需单独判定，复核失败绝不降级为单脑自动点击。 |
+| **Turbo（仅本次生效）**（`turbo`） | 仅限**单脑**。处理文字指令时，可直接点击发送、按 Enter 或 Shift+Enter，自动发送普通单行消息，并加快编辑、导航和非敏感拖动。切换共享范围、退出桌面控制或重启都会清除 Turbo。 |
 
-OCR 文本可能包含敏感内容，请选用可信服务并先用测试数据验证。Linux X11 输入文字时会临时使用剪贴板并尽量恢复原纯文本内容。
+**三档共用的硬安全底线：** **智能审批**与**每次询问**在发送消息前均需确认；**全部三档（含 Turbo）**对以下操作始终要求人工确认：通过语音指令发送消息、通过保存工作流发送消息、群发或发送含密钥的草稿、删除、支付、发布、授权、终端输入、操作敏感控件或受保护区域、使用危险快捷键以及输入多行文本。
 
-展开任务摘要可查看耗时、动作数与服务商上报的 token 用量。[任务报告](https://github.com/Valen-Team/open-skydive/blob/main/src/activity.mjs)仅驻留内存，与近期对话分开。「重置记忆」清空近期对话；「清除连接」移除已保存连接并恢复启动环境配置。
+启动前通过环境变量 `SKYDIVE_DUAL_DECIDER`（源码版也可写入 `.env`）并重启可切换双脑决策复核方：
 
-## 接入 Coding Agent（MCP 服务）
+| `SKYDIVE_DUAL_DECIDER` | 接收方与模型 |
+| --- | --- |
+| `valen`（默认） | 托管 Valen 服务（`https://api.valen-team.workers.dev`）或自定义 `VALEN_API_URL`，默认使用 `VALEN_MODEL=valen-4b`，支持可选 `VALEN_API_KEY`。 |
+| `decisions` | 任意兼容 `/v1/decisions`（`choice` 与 `bbox`）的独立服务，配置 `DECISION_BASE_URL`、`DECISION_MODEL` 及可选 `DECISION_API_KEY`。 |
+| `jev` | 直连 TypeSafe 官方 `/v1/systemone`，需配置自己的 `TYPESAFE_API_KEY`（或 `JEV_API_KEY`）和 `JEV_MODEL`（默认 `jev-latest`）。 |
+| `planner` | 使用同一视觉规划模型在无标记截图上独立复核点击位置，不依赖额外决策服务。 |
 
-Open Skydive 内置零依赖的 stdio MCP 服务（`desktop/mcp.mjs`），让 **Claude Code**、**Codex** 与 **Cursor** 直接看屏、调用免 Key 的 Valen-Decision 定位图标与按钮、在桌面上实时画圈，并经审批门控执行操作：
+任务进行中可以说 **「改口，标题照旧，改选晚场」**（英文 `Revise: keep the title but use the evening slot.`），识别为改口后会作废待确认的旧动作并基于当前画面重新规划。
 
-```sh
-claude mcp add open-skydive -- node /path/to/open-skydive/desktop/mcp.mjs
-```
+## 可选 Gemini Live 与 OpenAI Realtime 实时语音 {#gemini-live}
 
-6 个 MCP 工具与本机回环桥接配置（`SKYDIVE_MCP_PORT` / `SKYDIVE_MCP_TOKEN`）见 [`docs/mcp.md`](https://github.com/Valen-Team/open-skydive/blob/main/docs/mcp.md)。
+云端实时语音引擎**默认关闭**，独立于本机 Sherpa-ONNX 离线语音识别：
 
-## 从源码运行
+1. **Gemini Live：** 配置 `GEMINI_API_KEY`（可选 `GEMINI_LIVE_MODEL`，默认 `gemini-live-1`）。打开 **实时语音**，阅读数据共享说明后点 **开启实时语音**。麦克风音频将持续发往 Google（可能产生 API 费用）；纯语音模式不会发送画面，也不能操作桌面。
+2. **OpenAI Realtime（v0.6.3）：** 需配置官方 `OPENAI_API_KEY`（不支持代理 `AUTH_TOKEN`、自定义 `OPENAI_BASE_URL` 或 ChatGPT 订阅登录；可选 `OPENAI_REALTIME_MODEL=gpt-realtime`、`OPENAI_REALTIME_VOICE=alloy`）。确认数据共享说明后通过原生 WebSocket 直连 `wss://api.openai.com/v1/realtime`，经 `AudioCoordinator` 与本机麦克风、PTT 和离线播报严格互斥。
+3. **单独授权共享画面：** 如需让实时语音看到屏幕，先开启桌面视觉或 **只标注，不操作**，核对所选显示器或框选区域，再单独授权 **共享选区画面（允许受控桌面动作）**。只标注模式禁止输入；控制模式下的操作仍需通过会话核验，并遵守当前审批档位与双脑设置。
+4. 点 **关闭实时语音**（或隐藏到系统托盘）即可立即结束连接。
 
-需要图形桌面、Node.js 22.12+ 与 npm（保留可选平台依赖）：
+## 隐私策略（Privacy policy） {#privacy-policy}
+
+Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用户或安装/运行该程序的人员明确请求，本程序不会向任何其他网络系统传输信息：
+
+- **离线练习、本地指令与本机语音/播报：** 安装包内置的 Sherpa-ONNX 中英语音识别（含后台预热与 12 秒短语自测）、可选本机 Whisper Base + Silero VAD 多语言离线解码、本地控件编号（**允许在本地读取控件（辅助功能）**）、本地 Tesseract OCR 与可选系统离线语音播报均在本机运行，不发起任何网络请求。
+- **可选组件下载与更新检查：** 按需下载可选 `198 MB` 多语言 Whisper 语音包（或从源码下载 `134 MB` 语音包）、手动触发 **准备官方登录组件**（Codex CLI）或点击 **设置 → 检查更新**（含 **自动检查更新**）时，仅从 [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（或用户自行配置的 `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL` / `SKYDIVE_MULTILINGUAL_VOICE_URL` / `SKYDIVE_CODEX_DOWNLOAD_URL`）拉取公开归档/清单并校验固定 SHA-256。
+- **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点——例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。API 密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
+
+### 各模式发送的数据
+
+| 连接 / 模式 | 发送给服务商的数据 |
+| --- | --- |
+| 离线画布、本地指令、免 Key 试用与控件编号 | 无。截图、本地 AX 控件读取、麦克风音频、可选 Tesseract OCR、内置 Sherpa-ONNX 语音、可选 Whisper Base 语音包与离线播报均留在本机。 |
+| Valen-Decision（双脑默认 & MCP） | 向 `https://api.valen-team.workers.dev`（或自定义 `VALEN_API_URL`）发送无标记工作区截图与指令/转写，用于意图路由、`bbox` 定位、风险评估与结果核验。默认托管接口无需 API Key。 |
+| OpenAI / Gemini Vision / Anthropic / OpenRouter / NVIDIA NIM / 自定义视觉服务 | 向所选服务端点（Gemini Vision 为 `generativelanguage.googleapis.com`）发送所选屏幕或选区截图、指令、转写片段与近期操作。语音留在本机。 |
+| DeepSeek 视觉（`deepseek-flash`） | 同上发往 DeepSeek；若开启提前定位，打开麦克风即发送一张截图。语音留在本机。 |
+| ChatGPT / Codex 账号（`codex app-server`） | 通过本机官方 Codex CLI（隔离 `HOME`）将共享截图和任务上下文发往 Codex 服务并消耗账号额度；只读会话禁用外部工具、MCP、网页搜索与本地历史记录。 |
+| Gemini Live 与 OpenAI Realtime（按需开启，默认关闭） | 开启期间向 Google（Gemini Live）或 `wss://api.openai.com/v1/realtime`（OpenAI Realtime）实时发送麦克风音频；仅在另行确认画面共享后才发送所选屏幕或选区帧。 |
+| 实验性后台浏览器检索（按需开启，默认关闭） | 独立无登录临时浏览器仅访问用户逐次批准的域名与查询词执行只读检索；不复用个人登录态，不抢焦点、不改剪贴板，遇验证码/登录墙/越域重定向/下载/POST 写入立即停止，绝不回退前台。 |
+| 本机 Ollama / LM Studio | 自动发现仅只读扫描本机回环 `127.0.0.1:11434` 与 `127.0.0.1:1234`（不走代理、不跟随重定向，绝不代为下载或启停服务）。在**单脑**且关闭云端功能时，截图与指令仅发往本机服务。 |
+| 辅助功能控件元数据（本地读取与单脑模型共享分离） | **允许在本地读取控件（辅助功能）**仅留在本机用于离线 1–48 控件编号与本地工作流。**共享可见控件信息（辅助功能）**需按会话单独开启（默认关闭，重启或切换范围/模型/连接时清除，`SKYDIVE_AX_TREE=0` 可禁用），在**单脑**视觉模式（含流式）下跨 macOS AX、Windows UIA 与 Linux AT-SPI（物理 Windows/Linux 真机验证待实测）附带过滤后的控件名称、父级上下文、角色、状态与归一化几何信息；AX 元数据会过滤输入值，但截图中仍可能包含可见文字，共享前请将敏感窗口排除在选区外。 |
+| DeepSeek Flash 文本模式（`deepseek-v4.1-flash`） | 发送指令、近期历史及本地 Tesseract OCR 识别的文字与坐标（或画布控件）；可选任务核验通过 `SKYDIVE_GOAL_DECIDER` 配置（默认关闭）。 |
+
+文本请求失败绝不会自动回退到截图模式。隐藏到系统托盘会立即停止收音、抓屏、播报、实时语音和桌面桥接访问。展开任务摘要可查看耗时、动作数与 Token 用量；**重置记忆** 清理近期对话记录，**清除连接** 移除已保存密钥并恢复启动配置。
+
+## 接入 Coding Agent（MCP）
+
+Open Skydive 内置零依赖 stdio MCP 服务（`desktop/mcp.mjs`），提供 `--status`、`--print-config` 与按需开启的本机桥接自动发现（`bridge.json`），支持 **Claude Code**、**Codex**、**Cursor** 和 **OpenCode**。完整配置与权限边界见[接入 Coding Agent（MCP）](/open-skydive/start/mcp/)。
+
+## 从源码运行 {#run-from-source}
+
+需要图形桌面、**Node.js 22.12+** 与 npm（保持可选平台依赖启用）：
 
 ```sh
 git clone https://github.com/Valen-Team/open-skydive.git
@@ -49,26 +109,15 @@ npx install-electron
 npm start
 ```
 
-常用脚本：
+常用命令：
 
-- `npm run demo`：启动浏览器练习画布
-- `npm run build:demo`：构建单文件离线 HTML
-- `npm run voice:install`：安装本地语音包
-- 启动环境变量说明见 [`.env.example`](https://github.com/Valen-Team/open-skydive/blob/main/.env.example)，请勿将密钥提交进仓库或分发包。
+- `node tools/doctor.mjs --json`（或 `npm run doctor`）— 只读检查 Node、Electron、语音包、离线播报、Tesseract OCR、显示后端与已配置服务商，不截屏也不输出密钥（macOS 实时系统权限请在应用内的 **环境与权限自检** 中查看）
+- `node desktop/mcp.mjs --status` / `node desktop/mcp.mjs --print-config claude` — 检查 MCP 桥接状态并生成客户端配置片段（`npm run mcp` 启动 stdio 服务）
+- `npm run demo` — 在本地启动浏览器练习画布
+- `npm run build:demo` — 生成 `out/open-skydive.html`（加 `-- --docs` 同步刷新 `docs/field-guide.html` 与 `docs/field-guide-zh.html`）
+- `npm run voice:install` — 下载并校验本地中英文语音包
+- 启动环境变量说明见 [`.env.example`](https://github.com/Valen-Team/open-skydive/blob/main/.env.example)，请勿将密钥提交进仓库或安装包。
 
-单元测试、UI 测试与 X11 隔离测试见[测试与实录复现](/zh-Hans/open-skydive/reference/testing/)。
+测试套件与回放工具见[测试与实录复现](/open-skydive/reference/testing/)；Linux X11 / Wayland 说明、三平台安装包与可选源码 AppImage 构建见[从源码打包](/open-skydive/start/packaging/#build-from-source)。
 
-## 构建安装包
-
-[安装包构建脚本](https://github.com/Valen-Team/open-skydive/blob/main/tools/build-installers.mjs)需要目标平台标识以及与 [`package.json`](https://github.com/Valen-Team/open-skydive/blob/main/package.json) 匹配的 Electron 官方 ZIP，校验锁定哈希后在 `out/` 生成安装包与 `.sha256` 文件。
-
-| 构建环境 | 命令 |
-| --- | --- |
-| macOS（`codesign`、`pkgbuild`、`hdiutil`） | `npm run package:installer -- darwin-arm64 electron-v45.7.0-darwin-arm64.zip` |
-| Linux（`unzip`、NSIS `makensis`） | `npm run package:installer -- win32-x64 electron-v45.7.0-win32-x64.zip` |
-| Linux x64（`unzip`、`dpkg-deb`） | `npm run package:installer -- linux-x64 electron-v45.7.0-linux-x64.zip` |
-| Linux x64 便携包 | `npm run package:linux` |
-
-跨平台构建需通过 `SKYDIVE_NATIVE_MODULES` 指定对应平台的 Koffi 与 Sherpa ONNX 依赖目录；在 ZIP 参数后加 `--check` 可仅校验输入不打包。完整说明见[安装包与系统权限](/zh-Hans/open-skydive/start/packaging/)。
-
-[会话控制器](https://github.com/Valen-Team/open-skydive/blob/main/src/session.mjs)会拒绝过期确认，并将单次模型任务限制在 12 轮规划与 36 个动作以内；[动作协议](https://github.com/Valen-Team/open-skydive/blob/main/src/actions.mjs)在派发前校验模型输出。
+[会话控制器](https://github.com/Valen-Team/open-skydive/blob/main/src/session.mjs) 会拒绝过期审批并将单次模型任务限制在 12 轮规划、36 个动作内；[动作协议校验](https://github.com/Valen-Team/open-skydive/blob/main/src/actions.mjs) 与[硬安全底线](https://github.com/Valen-Team/open-skydive/blob/main/src/safety-floor.mjs)会在派发前严格检查每一条模型输出。

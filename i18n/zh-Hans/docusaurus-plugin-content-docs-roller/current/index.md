@@ -61,7 +61,7 @@ Roller 需要 Python 3.10+。项目目前使用 Task schema <code>roller.task/v1
 | Claude Code | Anthropic <code>/v1/messages</code> | Claude Code 工具、native thinking 和远程沙箱 |
 | Hermes | OpenAI Chat Completions | 原生请求与工具消息轨迹 |
 | OpenCode | OpenAI Chat Completions | 原生 CLI session、文件工具和远程沙箱 |
-| DeepSeek Harness | DeepSeek Chat Completions | 原生 SDK session、持久 Bash 和 E2B 沙箱 |
+| DeepSeek Harness | DeepSeek Chat Completions | 原生 SDK session、持久 Bash 和远程沙箱 |
 | Pi Agent | OpenAI Chat Completions | 原生 AgentSession 和编程工具 |
 | Stirrup | OpenAI Chat Completions | 宿主机 Agent 循环（`code_exec`、`view_image`、`finish`），配合离线容器或远程沙箱 |
 

@@ -59,7 +59,7 @@ The `stirrup` extra cannot be installed together with the `pdf` extra in the sam
 
 The default Docker image is `python:3.13-slim`. Any image that includes `bash`, GNU coreutils and the packages required by the task works; no Stirrup runtime needs to be installed inside the container.
 
-To run commands in a remote sandbox instead of Docker, install a provider package registered under the `roller.sandbox_providers` entry point and pass `--sandbox-provider NAME --sandbox-template NAME`. The Stirrup agent loop stays in the Roller host process while the sandbox executes commands and stores task files.
+To run commands in a remote sandbox instead of Docker, install a provider package registered under the `roller.sandbox_providers` entry point — such as [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock/README.md) (`python -m pip install -e ./providers/rock` from a Roller checkout, with `--sandbox-provider rock --sandbox-template IMAGE@sha256:DIGEST`) — and pass `--sandbox-provider NAME --sandbox-template NAME`. The Stirrup agent loop and model calls stay in the Roller host process while the sandbox executes commands and stores task files.
 
 ## Configure the model API
 

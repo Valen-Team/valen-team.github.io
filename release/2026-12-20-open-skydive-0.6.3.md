@@ -1,0 +1,21 @@
+---
+slug: open-skydive-0.6.3
+title: "Open Skydive 0.6.3 — Bundled offline speech, keyless desktop trial, global push-to-talk, offline control numbers, guided walkthroughs, saved workflows, OpenAI Realtime and 30-task benchmark"
+description: "Open Skydive 0.6.3 bundles the 134 MB offline Mandarin/English speech pack in release installers and adds guided macOS first launch with native permission prompts, a keyless desktop scroll trial, focus-preserving global push-to-talk, local AX reading across macOS/Windows/Linux, offline 1–48 control numbers, Spanish UI, optional multilingual Whisper Base + Silero VAD, opt-in OpenAI Realtime, guided walkthroughs, parameterized saved workflows, experimental background search, 4-intent model setup with Codex login bootstrap, NVIDIA NIM, Gemini 4 / gemini-helium defaults and a 30-task public benchmark suite."
+date: 2026-12-20T15:02:22Z
+tags: [open-skydive]
+product: Open Skydive
+version: "0.6.3"
+github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.3
+---
+
+## Highlights
+
+- **Bundled offline speech, optional multilingual Whisper & Spanish UI.** Tagged release installers now bundle the `134 MB` Apache-2.0 Mandarin/English streaming Zipformer pack so offline speech works immediately without internet access (with **Import archive** and `--with-voice` packaging support). Added an optional `198 MB` MIT **Whisper Base + Silero VAD** offline multilingual pack (`bn`, `hi`, `auto`), full **Spanish** UI and local voice commands, and opt-in mirror retry controls for voice downloads.
+- **Guided macOS first launch, keyless desktop trial & focus-preserving global PTT.** Streamlined macOS first launch with native Accessibility/Screen Recording permission prompts, automatic status refresh after permission changes, per-permission reauthorization and Finder `PATH` discovery for `codex` / Node.js. Added **Try on your real desktop — no account** (zero-input overlay preview followed by one reversible scroll with **Scroll back up**) and opt-in focus-preserving **Global push-to-talk** (`CommandOrControl+Shift+Space` on macOS/Linux X11, `CommandOrControl+Alt+Space` on Windows) with customizable shortcuts and automatic cancellation on `Esc`, lock screen, sleep or 60 s timeout.
+- **Cross-platform local AX, offline 1–48 control numbers, guided walkthroughs & saved workflows.** Separated **Allow local control reading (Accessibility)** from model AX sharing and wired read-only **Windows UIA** and **Linux AT-SPI** collectors alongside macOS AX (physical Windows/Linux verification pending). Added offline **1–48 control numbering** (`CommandOrControl+Shift+G` / `show numbers`) with duplicate-name disambiguation, step-by-step **Guide only** walkthroughs with visible progress verification, parameterized **Saved workflows** (`{{param}}`, JSON import/export, semantic re-anchoring and send/destructive confirmation even under Turbo), and opt-in **Experimental background browser search** (signed-out temporary browser with per-request domain/query approval).
+- **4-intent model setup, OpenAI Realtime, Gemini 4 / NVIDIA NIM & 30-task benchmark.** Organized setup into four explicit paths (**Use ChatGPT account** with user-triggered SHA-256 verified Codex CLI bootstrap and isolated `HOME`, **Use API Key**, read-only **Connect local service** and **Custom endpoint**). Added opt-in native WebSocket **OpenAI Realtime** voice (`wss://api.openai.com/v1/realtime`, `AudioCoordinator` mutual exclusion, separate screen-sharing consent), **NVIDIA NIM** vision preset, **Gemini 4 / `gemini-helium`** default (`LOW`/`MINIMAL` thinking levels), `low` reasoning effort defaults for OpenAI presets, and the 30-task provenance-separated public benchmark suite (`tools/benchmark-suite.mjs`, advancing automated coverage from 16/30 in v0.6.2 to 30/30).
+
+## Downloads & verification
+
+Installers for macOS (Apple silicon `.dmg` / `.pkg` and Homebrew cask), Windows x64 (`.exe`), Linux x64 (`.deb` / portable `.tar.gz`), standalone offline HTML and `SHA256SUMS.txt` are on the [v0.6.3 GitHub release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.3). See [Packages & permissions](/open-skydive/start/packaging/) for one-line install commands, SHA-256 verification, offline speech/Codex boundaries and macOS first-launch steps.
