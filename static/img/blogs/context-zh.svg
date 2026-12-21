@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="768" viewBox="0 0 960 768" lang="zh" role="img" aria-labelledby="title desc">
+<title id="title">两种使原点击失效的变化</title><desc id="desc">指针位置固定。A 中导出按钮右移，B 中按钮未动，用户把指令改为仅标注。下表展示依据静态分析推测的字段关联。</desc>
+<rect width="960" height="768" fill="#f8f1e3"/>
+<g font-family="Avenir Next, Avenir, Helvetica Neue, Arial, PingFang SC, Microsoft YaHei, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<text x="36" y="44" font-size="20" font-weight="600" fill="#625c53" text-anchor="start">假设场景</text>
+<text x="397" y="44" font-size="25" font-weight="700" fill="#22201c" text-anchor="middle">定位时</text>
+<text x="769" y="44" font-size="25" font-weight="700" fill="#22201c" text-anchor="middle">执行前</text>
+<g transform="translate(36 72)"><g transform="translate(2 2)"><path d="M8 0 Q20 -0.2 32 0 Q40 0 40 8
+      Q39.6 18 40 28 Q40 36 32 36
+      Q20 35.2 8 36 Q0 36 0 28
+      Q1.0 18 0 8 Q0 0 8 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M8 0 Q20 -0.2 32 0 Q40 0 40 8
+      Q39.6 18 40 28 Q40 36 32 36
+      Q20 35.2 8 36 Q0 36 0 28
+      Q1.0 18 0 8 Q0 0 8 0Z" fill="#8fb0de" stroke="#22201c" stroke-width="2.3"/></g><text x="56" y="98" font-size="23" font-weight="750" fill="#22201c" text-anchor="middle">A</text><text x="36" y="146" font-size="22" font-weight="700" fill="#22201c" text-anchor="start">按钮移动</text><text x="36" y="177" font-size="20" font-weight="550" fill="#625c53" text-anchor="start">指令不变</text><text x="36" y="218" font-size="20" font-weight="650" fill="#2f5597" text-anchor="start">原坐标落空</text><g transform="translate(242 70)"><g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q155 0.7 297 0 Q310 0 310 13
+      Q310.9 71 310 129 Q310 142 297 142
+      Q155 141.8 13 142 Q0 142 0 129
+      Q-0.3 71 0 13 Q0 0 13 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M13 0 Q155 0.7 297 0 Q310 0 310 13
+      Q310.9 71 310 129 Q310 142 297 142
+      Q155 141.8 13 142 Q0 142 0 129
+      Q-0.3 71 0 13 Q0 0 13 0Z" fill="#fff" stroke="#22201c" stroke-width="2.3"/></g><path d="M1 27 L1 13 Q1 1 13 1 H297 Q309 1 309 13 V27Z" fill="#f1e5cb" stroke="none" stroke-width="2.4"/><path d="M1 28 Q155 27.7 309 28" fill="none" stroke="#22201c" stroke-width="2"/><circle cx="17" cy="14" r="4.6" fill="#e7a6a0" stroke="#22201c" stroke-width="1.6"/><circle cx="34" cy="14" r="4.6" fill="#edc25e" stroke="#22201c" stroke-width="1.6"/><circle cx="51" cy="14" r="4.6" fill="#8fc2a0" stroke="#22201c" stroke-width="1.6"/><path d="M233 14 Q261.5 13.2 290 14" fill="none" stroke="#625c53" stroke-width="2"/><path d="M82 33 V133 M10 80 H300" fill="none" stroke="#aaa294" stroke-width="1.6" stroke-dasharray="4 6"/><g transform="translate(26 57)"><g transform="translate(3 3)"><path d="M9 0 Q56 -1.0 103 0 Q112 0 112 9
+      Q112.9 23 112 37 Q112 46 103 46
+      Q56 46.9 9 46 Q0 46 0 37
+      Q0.4 23 0 9 Q0 0 9 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M9 0 Q56 -1.0 103 0 Q112 0 112 9
+      Q112.9 23 112 37 Q112 46 103 46
+      Q56 46.9 9 46 Q0 46 0 37
+      Q0.4 23 0 9 Q0 0 9 0Z" fill="#edc25e" stroke="#22201c" stroke-width="2.3"/></g><text x="82" y="87" font-size="21" font-weight="700" fill="#22201c" text-anchor="middle">导出</text><g transform="translate(119 90)"><path d="M2 2 L8 34 L15 26 L22 39 L29 35 L21 22 L32 21 Z" fill="#22201c" stroke="#22201c" stroke-width="2.4"/><path d="M0 0 Q2 15 6 32 L13 24 L20 37 L27 33 L19 20 L30 19 Z" fill="#fff" stroke="#22201c" stroke-width="2.6"/></g></g><g transform="translate(564 147)"><path d="M0 -6 L19 -6 L19 -15 L38 0 L19 15 L19 6 L0 6Z" fill="#edc25e" stroke="#22201c" stroke-width="2.4"/></g><g transform="translate(614 70)"><g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q155 -0.9 297 0 Q310 0 310 13
+      Q309.7 71 310 129 Q310 142 297 142
+      Q155 142.8 13 142 Q0 142 0 129
+      Q-0.3 71 0 13 Q0 0 13 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M13 0 Q155 -0.9 297 0 Q310 0 310 13
+      Q309.7 71 310 129 Q310 142 297 142
+      Q155 142.8 13 142 Q0 142 0 129
+      Q-0.3 71 0 13 Q0 0 13 0Z" fill="#fff" stroke="#22201c" stroke-width="2.3"/></g><path d="M1 27 L1 13 Q1 1 13 1 H297 Q309 1 309 13 V27Z" fill="#f1e5cb" stroke="none" stroke-width="2.4"/><path d="M1 28 Q155 29.1 309 28" fill="none" stroke="#22201c" stroke-width="2"/><circle cx="17" cy="14" r="4.6" fill="#e7a6a0" stroke="#22201c" stroke-width="1.6"/><circle cx="34" cy="14" r="4.6" fill="#edc25e" stroke="#22201c" stroke-width="1.6"/><circle cx="51" cy="14" r="4.6" fill="#8fc2a0" stroke="#22201c" stroke-width="1.6"/><path d="M233 14 Q261.5 14.2 290 14" fill="none" stroke="#625c53" stroke-width="2"/><path d="M82 33 V133 M10 80 H300" fill="none" stroke="#aaa294" stroke-width="1.6" stroke-dasharray="4 6"/><g transform="translate(26 57)"><path d="M9 0 Q56 0.7 103 0 Q112 0 112 9
+      Q111.7 23 112 37 Q112 46 103 46
+      Q56 45.9 9 46 Q0 46 0 37
+      Q0.0 23 0 9 Q0 0 9 0Z" fill="none" stroke="#968c79" stroke-width="2.3" stroke-dasharray="6 5"/></g><path d="M74 72 L90 88 M74 88 L90 72" fill="none" stroke="#a84a22" stroke-width="3.5"/><path d="M143 63 Q163 45 187 53 M179 43 L188 53 L175 58" fill="none" stroke="#2f5597" stroke-width="2.6"/><g transform="translate(176 57)"><g transform="translate(3 3)"><path d="M9 0 Q56 -0.9 103 0 Q112 0 112 9
+      Q111.2 23 112 37 Q112 46 103 46
+      Q56 45.0 9 46 Q0 46 0 37
+      Q0.8 23 0 9 Q0 0 9 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M9 0 Q56 -0.9 103 0 Q112 0 112 9
+      Q111.2 23 112 37 Q112 46 103 46
+      Q56 45.0 9 46 Q0 46 0 37
+      Q0.8 23 0 9 Q0 0 9 0Z" fill="#edc25e" stroke="#22201c" stroke-width="2.3"/></g><text x="232" y="87" font-size="21" font-weight="700" fill="#22201c" text-anchor="middle">导出</text><g transform="translate(119 90)"><path d="M2 2 L8 34 L15 26 L22 39 L29 35 L21 22 L32 21 Z" fill="#22201c" stroke="#22201c" stroke-width="2.4"/><path d="M0 0 Q2 15 6 32 L13 24 L20 37 L27 33 L19 20 L30 19 Z" fill="#fff" stroke="#22201c" stroke-width="2.6"/></g></g><text x="397" y="251" font-size="22" font-weight="600" fill="#22201c" text-anchor="middle">“点击导出”</text><text x="769" y="251" font-size="22" font-weight="650" fill="#22201c" text-anchor="middle">“点击导出”</text>
+<path d="M36 273 Q480 271.9 924 273" fill="none" stroke="#c8baa0" stroke-width="1.8"/>
+<g transform="translate(36 297)"><g transform="translate(2 2)"><path d="M8 0 Q20 0.2 32 0 Q40 0 40 8
+      Q41.1 18 40 28 Q40 36 32 36
+      Q20 35.3 8 36 Q0 36 0 28
+      Q-0.6 18 0 8 Q0 0 8 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M8 0 Q20 0.2 32 0 Q40 0 40 8
+      Q41.1 18 40 28 Q40 36 32 36
+      Q20 35.3 8 36 Q0 36 0 28
+      Q-0.6 18 0 8 Q0 0 8 0Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.3"/></g><text x="56" y="323" font-size="23" font-weight="750" fill="#22201c" text-anchor="middle">B</text><text x="36" y="371" font-size="22" font-weight="700" fill="#22201c" text-anchor="start">指令改变</text><text x="36" y="402" font-size="20" font-weight="550" fill="#625c53" text-anchor="start">画面不变</text><text x="36" y="443" font-size="20" font-weight="650" fill="#2f6e48" text-anchor="start">原点击应取消</text><g transform="translate(242 295)"><g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q155 1.2 297 0 Q310 0 310 13
+      Q309.3 71 310 129 Q310 142 297 142
+      Q155 142.4 13 142 Q0 142 0 129
+      Q0.5 71 0 13 Q0 0 13 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M13 0 Q155 1.2 297 0 Q310 0 310 13
+      Q309.3 71 310 129 Q310 142 297 142
+      Q155 142.4 13 142 Q0 142 0 129
+      Q0.5 71 0 13 Q0 0 13 0Z" fill="#fff" stroke="#22201c" stroke-width="2.3"/></g><path d="M1 27 L1 13 Q1 1 13 1 H297 Q309 1 309 13 V27Z" fill="#f1e5cb" stroke="none" stroke-width="2.4"/><path d="M1 28 Q155 27.6 309 28" fill="none" stroke="#22201c" stroke-width="2"/><circle cx="17" cy="14" r="4.6" fill="#e7a6a0" stroke="#22201c" stroke-width="1.6"/><circle cx="34" cy="14" r="4.6" fill="#edc25e" stroke="#22201c" stroke-width="1.6"/><circle cx="51" cy="14" r="4.6" fill="#8fc2a0" stroke="#22201c" stroke-width="1.6"/><path d="M233 14 Q261.5 13.8 290 14" fill="none" stroke="#625c53" stroke-width="2"/><path d="M82 33 V133 M10 80 H300" fill="none" stroke="#aaa294" stroke-width="1.6" stroke-dasharray="4 6"/><g transform="translate(26 57)"><g transform="translate(3 3)"><path d="M9 0 Q56 -0.6 103 0 Q112 0 112 9
+      Q112.6 23 112 37 Q112 46 103 46
+      Q56 46.7 9 46 Q0 46 0 37
+      Q0.4 23 0 9 Q0 0 9 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M9 0 Q56 -0.6 103 0 Q112 0 112 9
+      Q112.6 23 112 37 Q112 46 103 46
+      Q56 46.7 9 46 Q0 46 0 37
+      Q0.4 23 0 9 Q0 0 9 0Z" fill="#edc25e" stroke="#22201c" stroke-width="2.3"/></g><text x="82" y="87" font-size="21" font-weight="700" fill="#22201c" text-anchor="middle">导出</text><g transform="translate(119 90)"><path d="M2 2 L8 34 L15 26 L22 39 L29 35 L21 22 L32 21 Z" fill="#22201c" stroke="#22201c" stroke-width="2.4"/><path d="M0 0 Q2 15 6 32 L13 24 L20 37 L27 33 L19 20 L30 19 Z" fill="#fff" stroke="#22201c" stroke-width="2.6"/></g></g><g transform="translate(564 372)"><path d="M0 -6 L19 -6 L19 -15 L38 0 L19 15 L19 6 L0 6Z" fill="#edc25e" stroke="#22201c" stroke-width="2.4"/></g><g transform="translate(614 295)"><g transform="translate(0 0)"><g transform="translate(4 4)"><path d="M13 0 Q155 0.8 297 0 Q310 0 310 13
+      Q308.9 71 310 129 Q310 142 297 142
+      Q155 141.0 13 142 Q0 142 0 129
+      Q-0.8 71 0 13 Q0 0 13 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M13 0 Q155 0.8 297 0 Q310 0 310 13
+      Q308.9 71 310 129 Q310 142 297 142
+      Q155 141.0 13 142 Q0 142 0 129
+      Q-0.8 71 0 13 Q0 0 13 0Z" fill="#fff" stroke="#22201c" stroke-width="2.3"/></g><path d="M1 27 L1 13 Q1 1 13 1 H297 Q309 1 309 13 V27Z" fill="#f1e5cb" stroke="none" stroke-width="2.4"/><path d="M1 28 Q155 28.4 309 28" fill="none" stroke="#22201c" stroke-width="2"/><circle cx="17" cy="14" r="4.6" fill="#e7a6a0" stroke="#22201c" stroke-width="1.6"/><circle cx="34" cy="14" r="4.6" fill="#edc25e" stroke="#22201c" stroke-width="1.6"/><circle cx="51" cy="14" r="4.6" fill="#8fc2a0" stroke="#22201c" stroke-width="1.6"/><path d="M233 14 Q261.5 13.3 290 14" fill="none" stroke="#625c53" stroke-width="2"/><path d="M82 33 V133 M10 80 H300" fill="none" stroke="#aaa294" stroke-width="1.6" stroke-dasharray="4 6"/><g transform="translate(26 57)"><g transform="translate(3 3)"><path d="M9 0 Q56 1.1 103 0 Q112 0 112 9
+      Q111.8 23 112 37 Q112 46 103 46
+      Q56 46.7 9 46 Q0 46 0 37
+      Q-0.1 23 0 9 Q0 0 9 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M9 0 Q56 1.1 103 0 Q112 0 112 9
+      Q111.8 23 112 37 Q112 46 103 46
+      Q56 46.7 9 46 Q0 46 0 37
+      Q-0.1 23 0 9 Q0 0 9 0Z" fill="#edc25e" stroke="#22201c" stroke-width="2.3"/></g><text x="82" y="87" font-size="21" font-weight="700" fill="#22201c" text-anchor="middle">导出</text><g transform="translate(119 90)"><path d="M2 2 L8 34 L15 26 L22 39 L29 35 L21 22 L32 21 Z" fill="#22201c" stroke="#22201c" stroke-width="2.4"/><path d="M0 0 Q2 15 6 32 L13 24 L20 37 L27 33 L19 20 L30 19 Z" fill="#fff" stroke="#22201c" stroke-width="2.6"/></g></g><text x="397" y="476" font-size="22" font-weight="600" fill="#22201c" text-anchor="middle">“点击导出”</text><text x="769" y="476" font-size="22" font-weight="650" fill="#2f6e48" text-anchor="middle">“只圈出导出按钮”</text>
+<g transform="translate(29 504)"><g transform="translate(4 4)"><path d="M14 0 Q449 0.0 884 0 Q898 0 898 14
+      Q899.1 100.5 898 187 Q898 201 884 201
+      Q449 201.4 14 201 Q0 201 0 187
+      Q1.0 100.5 0 14 Q0 0 14 0Z" fill="#22201c" stroke="#22201c" stroke-width="2"/></g><path d="M14 0 Q449 0.0 884 0 Q898 0 898 14
+      Q899.1 100.5 898 187 Q898 201 884 201
+      Q449 201.4 14 201 Q0 201 0 187
+      Q1.0 100.5 0 14 Q0 0 14 0Z" fill="#fffdf8" stroke="#22201c" stroke-width="2.3"/></g>
+<path d="M31 550 V518 Q31 505 44 505 H912 Q926 506 926 518 V550Z" fill="#f2d6a2" stroke="none" stroke-width="2.4"/>
+<text x="47" y="535" font-size="19" font-weight="700" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">AppEventQueues.Action</text>
+<text x="310" y="535" font-size="19" font-weight="700" fill="#22201c" text-anchor="start">校验内容</text>
+<text x="540" y="535" font-size="19" font-weight="700" fill="#22201c" text-anchor="start">关联状态字段</text>
+<path d="M30 551 Q478 552.2 926 551" fill="none" stroke="#22201c" stroke-width="2"/>
+<g transform="translate(61 579)"><path d="M-17 0 Q-2 -20 17 0 Q0 19 -17 0Z" fill="#e4ecf7" stroke="#22201c" stroke-width="2.4"/><circle cx="0" cy="0" r="4.6" fill="#8fb0de" stroke="#22201c" stroke-width="1.6"/></g><text x="91" y="585" font-size="19" font-weight="600" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">observation</text><text x="310" y="585" font-size="19" font-weight="550" fill="#22201c" text-anchor="start">目标是否仍在原处</text><text x="540" y="585" font-size="18" font-weight="500" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">SkydiveAppSession.recentPictures</text>
+<path d="M47 602 Q478.5 601.2 910 602" fill="none" stroke="#d6ccb8" stroke-width="1.4"/>
+<g transform="translate(61 629)"><path d="M-15 -6 Q-15 -12 -9 -12 H9 Q15 -12 15 -6 V3 Q15 9 9 9 H-2 L-10 15 L-9 9 Q-15 9 -15 3Z" fill="#8fc2a0" stroke="#22201c" stroke-width="2.4"/><path d="M-8 -4 Q0 -5.2 8 -4" fill="none" stroke="#22201c" stroke-width="1.8"/><path d="M-8 1 Q-2.5 0.6 3 1" fill="none" stroke="#22201c" stroke-width="1.8"/></g><text x="91" y="635" font-size="19" font-weight="600" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">steering</text><text x="310" y="635" font-size="19" font-weight="550" fill="#22201c" text-anchor="start">指令版本是否一致</text><text x="540" y="635" font-size="18" font-weight="500" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">SkydiveAppSession.steeringRevision</text>
+<path d="M47 652 Q478.5 652.9 910 652" fill="none" stroke="#d6ccb8" stroke-width="1.4"/>
+<g transform="translate(61 679)"><path d="M-6 -14 H6 L14 -6 V6 L6 14 H-6 L-14 6 V-6Z" fill="#e7a6a0" stroke="#22201c" stroke-width="2.4"/><path d="M-6 0 Q0 -1.0 6 0" fill="none" stroke="#22201c" stroke-width="3"/></g><text x="91" y="685" font-size="19" font-weight="600" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">stopGate</text><text x="310" y="685" font-size="19" font-weight="550" fill="#22201c" text-anchor="start">是否仍可执行</text><text x="540" y="685" font-size="18" font-weight="500" fill="#22201c" text-anchor="start" font-family="Menlo, Consolas, monospace">ReplyProgress.isCurrentSubmission</text>
+<text x="480" y="745" font-size="18" font-weight="550" fill="#625c53" text-anchor="middle">表中各项校验与状态字段的对应关系由静态分析推断。</text>
+</g></svg>

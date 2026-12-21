@@ -1,0 +1,118 @@
+---
+slug: open-skydive-duplex
+title: "Full-duplex interaction in Skydive"
+description: "Skydive can start a task before the user finishes speaking. We examine the mechanisms behind this behavior with REA and present our own open-source desktop agent, Open Skydive."
+authors: [valen]
+tags: [research, open-skydive, engineering]
+image: /img/blogs/duplex-en.svg
+---
+
+import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
+
+On December 14, 2026, OpenAI introduced [Skydive](https://openai.com/index/meet-skydive/) in the ChatGPT desktop app. This desktop agent follows spoken or written instructions to locate controls, click and type across applications. It can start the first step while the user describes the next one. As the results appear on screen, the user can revise the instructions while the task is running.
+
+We reverse engineered the Skydive client with [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) to uncover several mechanisms behind **full-duplex interaction**. The model can return incremental action updates while receiving live audio and desktop video. The action queue retains both visual observations and instruction context. This lets the executor check whether a target has moved and whether the instruction still applies.
+
+These findings informed the design of **[Open Skydive](/open-skydive/)**, our [open-source](https://github.com/Valen-Team/open-skydive) desktop agent. It runs across platforms and supports local speech recognition in Mandarin and English. In continuous execution mode, Open Skydive processes one clause at a time. It can locate a target and submit an action for approval while the user continues to describe or revise later steps.
+
+{/* truncate */}
+
+## Concurrent media and action streams
+
+Skydive streams audio tokens to the model alongside live desktop video. The client’s `LocalPeer` holds separate audio and video senders. `TransceiverPeer` manages an audio queue and an event decoder. The model returns action updates, the client executes them, and subsequent screen frames carry the effects back to the model.
+
+![A reserved WebRTC answer may be reused. Audio and video travel upstream while action updates enter a client queue. Later frames show the results.](/img/blogs/duplex-en.svg)
+
+*Figure 1. WebRTC reservation and full-duplex data flow. Audio and video are scheduled separately. The event decoder passes action updates to the execution queue.*
+
+Connection setup also affects the first interaction. `WebRTCReservation` tracks a reservation and `ReservedOffer` records its expiry. Reusing a reserved answer can move some WebRTC negotiation off the critical path of the first request. If the reserved channel fails to open, the client initiates a fresh negotiation.
+
+Audio and video have separate schedules. On the video side, `ModelVideoCadence` tracks the frame interval, early allowance and next submission time. Frames accumulate when capture outpaces the model queue. Even at a high capture rate, the model may locate a target in an older frame. The relevant interval for execution is **the time from frame capture to action**.
+
+Two audio settings use a 10 ms interval. The input buffer of `DirectAudioDevice` operates at 48 kHz. The initialization parameters of `ScreenAudioEncoding` specify 24 kHz. These rates correspond to 480 and 240 samples per channel, respectively, over the same interval.
+
+![A 10 ms window holds 480 samples per channel at the device input rate of 48 kHz and 240 at the encoder initialization rate of 24 kHz.](/img/blogs/audio-en.svg)
+
+*Figure 2. Device input and encoder settings. Each strip spans 10 ms, with 24 samples per channel in each block.*
+
+Sample rate determines how many samples arrive per unit of time. The encoder groups samples into frames, and the transport can combine [multiple Opus frames in a single RTP packet](https://www.rfc-editor.org/rfc/rfc7587.html#section-4.2). Device buffering, encoding and packet transmission each contribute to streaming latency on their own schedule.
+
+## Incremental actions and source frames
+
+Text entry illustrates the role of the return stream. As the model generates more text, the client tracks how much it has already sent. An interruption requires the executor to distinguish text already entered in the application from text still waiting to be sent.
+
+`SkydiveAppEvent.Update` identifies an action by `id` and supports previews and appended content. `LiveTyping` tracks the number of bytes sent in `sentBytes` and records interruptions in `interrupted`. The two structures describe the evolving content of an action and its execution progress.
+
+![Update supports begin, delta, ready and cancelled. LiveTyping records progress and interruptions. The capture timestamp is optional in Update and required in FrameTelemetry.](/img/blogs/schema-en.svg)
+
+*Figure 3. Incremental actions and source frames. The upper panels show operation types, payloads and typing progress. The lower panel compares capture timestamp types.*
+
+An action that depends on screen coordinates also needs a visual reference. `FrameTelemetry` and `Update` share a field named `inputVideoCaptureNTPMilliseconds`. The field is non-optional in frame telemetry. In an action update, its type encoding carries [Swift’s `Sg` suffix for an optional value](https://github.com/swiftlang/swift/blob/main/docs/ABI/Mangling.rst).
+
+The choice of timestamp affects the estimated age of the observation. Consider an action update that arrives 300 ms after the source frame was captured. Using the arrival time as a substitute for a missing capture timestamp would omit 300 ms of potential interface changes.
+
+## Two checks before execution
+
+`AppEventQueues.Action` places the visual observation (`observation`), instruction context (`steering`) and stopping condition (`stopGate`) in the same record. Consider an export operation. The position of the control and the user’s intent can change independently.
+
+![The original coordinates miss a relocated Export button. If the user asks only to highlight it, the previous click is invalid even when the button stays in place.](/img/blogs/context-en.svg)
+
+*Figure 4. Two changes that can invalidate a click. With the pointer held fixed, A varies the layout and B varies the instruction.*
+
+**Target position.** A layout change can move the Export button away from its original coordinates. The client retains recent frames and uses `displayGeneration` to distinguish display states. Capture timing also matters when assessing the result of an action. A frame that finishes encoding after a click may have been captured before it.
+
+**Instruction revision.** A request can change from exporting a file to highlighting the button without a single pixel changing. Both the session and the reply carry `steeringRevision`, providing a basis for checking an incoming action against the current instruction.
+
+The effect of an interruption depends on how far the action has progressed. Clearing an audio buffer discards pending audio. Cancelling a queued action can prevent subsequent input. Reversing a click that the target application has already handled requires an operation supported by that application.
+
+## From readiness to click delivery
+
+Skydive’s `AVASTiming.Stage` defines 12 timing fields. Grouping them by event boundaries separates model response time, client queueing and execution.
+
+![Acceptance splits the interval from submission to readiness. The lower panels list other stage timers and the speech-to-first-frame and speech-to-first-action metrics.](/img/blogs/timing-en.svg)
+
+*Figure 5. Twelve stage timers and two session metrics in Skydive. Brackets show nested intervals. Their lengths are schematic.*
+
+For a single submission on a common clock with matching event boundaries, `submitToReady` already includes `submitToAccepted` and `acceptedToReady`. Summing all three would count the interval twice. After the action becomes ready, `readyToStart` and `execution` distinguish the wait for execution from execution itself.
+
+For a click, the observable outcome is the event reaching the target window. We measured both endpoint detection and click delivery in [Open Skydive](/open-skydive/) to study two ways of reducing first-action latency. One shortens the wait to detect the end of speech. The other lets individual actions proceed before speech ends.
+
+## Two experiments in Open Skydive
+
+### Audio block size and endpoint detection
+
+In an offline experiment, we varied the duration of a 16 kHz synthetic signal from 1,000 to 1,039 ms in 1 ms increments. We measured the interval from the end of the active segment to the local endpoint callback. Fast mode requires 400 ms of continuous silence and Normal mode requires 500 ms.
+
+*Table 1. Mean time to the endpoint callback across 40 end positions per condition. All values are in ms.*
+
+| Block size | Fast mode | Normal mode |
+| ---: | ---: | ---: |
+| 10 | 404.5 | 504.5 |
+| 20 | 409.5 | 509.5 |
+| 40 | 419.5 | 539.5 |
+
+Reducing the block size from 20 to 10 ms shortened the mean wait by **5 ms** in both modes. The detector counts silence in whole blocks. In Normal mode, twelve 40 ms blocks account for 480 ms of silence. Crossing the 500 ms threshold requires a thirteenth block, bringing the total to 520 ms. The mean wait for the first complete silent block to begin adds 19.5 ms, giving the 539.5 ms reported in Table 1.
+
+Smaller blocks improve the time resolution of endpoint detection. For the first action to take effect during speech, the system also needs a rule for deciding when part of the instruction is complete.
+
+### Acting on a stable instruction prefix
+
+Open Skydive’s [speech controller](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/desktop/voice-flow.mjs#L166-L235) identifies clauses eligible for early execution. For example, “then click” provides both a separator and the next action type. If the preceding clause specifies a supported action and has remained stable for at least 140 ms, it can enter review. The last clause waits for the speech endpoint, leaving time to revise its target.
+
+We used the same host clock to record the arrival of the last [voiced PCM packet](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/tools/benchmark-voice-desktop.mjs#L212-L227) at the main process, t<sub>voice</sub>, and click receipt by the target window, t<sub>click</sub>. We define **Δt = t<sub>click</sub> − t<sub>voice</sub>**. Negative values indicate clicks before speech ended.
+
+<DuplexTimeline/>
+
+The long instruction specifies Sunset, Forest and Inbox in that order. In the replay combining local speech recognition with DeepSeek Vision, the first proposal entered review 1,975 ms before speech ended. Scripted approval and click dispatch took 127 ms, so the window received the first click **1,848 ms before the end of speech**. The second click arrived 248 ms before the endpoint and the third 662 ms after it.
+
+In the Gemini Live replay of the same instruction, the first click arrived 791 ms after speech ended. This path requires a formal transcript from the provider before a step can enter review. In the [recorded replay](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/performance.md#continuous-execution), the transcript arrived after endpoint detection.
+
+The revision experiment illustrates a second benefit of processing individual steps. The speaker specified Sunset and Search, then changed the second target to Help. Both paths clicked Sunset and Help exactly once each. The revision replaced the pending second step while preserving the first.
+
+The position check occurs later. After approval, Open Skydive [clears its visual marker and captures a fresh frame](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/performance.md#continuous-execution). If the target has moved or disappeared, the executor blocks the click.
+
+**Full-duplex interaction moves the execution decision to the level of individual actions.** The client can locate, preview and confirm a stable action while later steps remain open to revision. A final check against the latest screen determines whether the target is still valid at dispatch.
+
+---
+
+**Research materials**　[Skydive analysis index](pathname:///blogs/open-skydive-duplex/research-evidence.json) · [Desktop replay data](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/benchmarks/continuous-voice.json) · [Test methods](https://github.com/Valen-Team/open-skydive/blob/e8ddd24913525aaa6e98cf9a5015a9bdd0b22de3/docs/testing.md#continuous-voice-on-a-private-x11-desktop) · [Endpoint test script](pathname:///blogs/open-skydive-duplex/probe-voice-boundaries.mjs) · [Results](pathname:///blogs/open-skydive-duplex/voice-boundaries.json)

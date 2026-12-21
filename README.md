@@ -24,9 +24,24 @@ Complete tutorials live in `cookbook/` and the matching Chinese docs-plugin loca
 
 Immutable real-model outputs, failed attempts, runtime integrity and benchmark records are under `static/cookbook/validation/`; `versions.json` is the shared version/scope manifest. Update recorded hashes only after real execution of changed code. Never use synthetic checks to mark real-model validation passed.
 
+## Technical blogs
+
+The `/blogs/` section is independent of news (`blog/`) and releases. Add a dated post in
+`blogs/YYYY-MM-DD-<slug>.mdx` and the matching translation in
+`i18n/zh-Hans/docusaurus-plugin-content-blog-blogs/`. Give both files the same explicit
+`slug`, author keys and tag keys. Set a localized title, description and cover image.
+Register new topics in both `tags.yml` files with matching permalinks. Place
+`{/* truncate */}` after the introduction. Search, feeds, topic listings and Markdown
+exports are generated on build. Keep the key result in prose so it survives without JavaScript.
+
+Run `node scripts/draw-duplex.mjs` to regenerate the five Skydive figures in both languages.
+The static evidence index in `static/blogs/open-skydive-duplex/research-evidence.json` records
+the client build and sources for the figures. The interactive timeline uses separate Open Skydive
+trials, identified by revision and record in `src/components/blogs/DuplexTimeline.tsx`.
+
 ## Releases
 
-`/release/` is a second blog instance: each release is one Markdown file per locale, `release/YYYY-MM-DD-<product>-<version>.md` and the same name under `i18n/zh-Hans/docusaurus-plugin-content-blog-release/`. Copy the newest file of the same product and change `slug`, `title`, `description`, `date` (the GitHub publish date), `version`, `github`, `registry` and the notes, which come only from the published release notes and changelog. The product is the post's single tag (`release/tags.yml`); the index, current versions, sidebar, product pages, feeds, search and llms.txt pick the file up on the next build.
+Each release under `/release/` is one Markdown file per locale, `release/YYYY-MM-DD-<product>-<version>.md` and the same name under `i18n/zh-Hans/docusaurus-plugin-content-blog-release/`. Copy the newest file of the same product and change `slug`, `title`, `description`, `date` (the GitHub publish date), `version`, `github`, `registry` and the notes, which come only from the published release notes and changelog. The product is the post's single tag (`release/tags.yml`); the index, current versions, sidebar, product pages, feeds, search and llms.txt pick the file up on the next build.
 
 ## Documentation ownership
 

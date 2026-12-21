@@ -1,0 +1,165 @@
+{
+  "module": "desktop/gemini-live.mjs",
+  "sha256": "1b8d46601138d9f998726b925573c36c57f3765f2e369d9b61e86b7dcc0a5435",
+  "node": "v22.23.4",
+  "units": "ms on synthetic PCM timeline. No network or wall-clock latency measurement.",
+  "signal": "16 kHz mono Float32, 0.12 or 0. Single burst ends at each integer ms from 1000 through 1039. Pause test uses [0,600) and [1040,1440).",
+  "trials": [
+    {
+      "speed": "fast",
+      "blockMs": 10,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          10
+        ],
+        "voice": [
+          1400
+        ]
+      },
+      "trailingSilence": {
+        "min": 400,
+        "mean": 404.5,
+        "max": 409
+      },
+      "pause440ms": {
+        "bargeIn": [
+          10,
+          1050
+        ],
+        "voice": [
+          1000,
+          1840
+        ]
+      }
+    },
+    {
+      "speed": "fast",
+      "blockMs": 20,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          20
+        ],
+        "voice": [
+          1400
+        ]
+      },
+      "trailingSilence": {
+        "min": 400,
+        "mean": 409.5,
+        "max": 419
+      },
+      "pause440ms": {
+        "bargeIn": [
+          20,
+          1060
+        ],
+        "voice": [
+          1000,
+          1840
+        ]
+      }
+    },
+    {
+      "speed": "fast",
+      "blockMs": 40,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          40
+        ],
+        "voice": [
+          1400
+        ]
+      },
+      "trailingSilence": {
+        "min": 400,
+        "mean": 419.5,
+        "max": 439
+      },
+      "pause440ms": {
+        "bargeIn": [
+          40,
+          1080
+        ],
+        "voice": [
+          1000,
+          1840
+        ]
+      }
+    },
+    {
+      "speed": "normal",
+      "blockMs": 10,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          10
+        ],
+        "voice": [
+          1500
+        ]
+      },
+      "trailingSilence": {
+        "min": 500,
+        "mean": 504.5,
+        "max": 509
+      },
+      "pause440ms": {
+        "bargeIn": [
+          10
+        ],
+        "voice": [
+          1940
+        ]
+      }
+    },
+    {
+      "speed": "normal",
+      "blockMs": 20,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          20
+        ],
+        "voice": [
+          1500
+        ]
+      },
+      "trailingSilence": {
+        "min": 500,
+        "mean": 509.5,
+        "max": 519
+      },
+      "pause440ms": {
+        "bargeIn": [
+          20
+        ],
+        "voice": [
+          1940
+        ]
+      }
+    },
+    {
+      "speed": "normal",
+      "blockMs": 40,
+      "singleBurst1000ms": {
+        "bargeIn": [
+          40
+        ],
+        "voice": [
+          1520
+        ]
+      },
+      "trailingSilence": {
+        "min": 520,
+        "mean": 539.5,
+        "max": 559
+      },
+      "pause440ms": {
+        "bargeIn": [
+          40
+        ],
+        "voice": [
+          1960
+        ]
+      }
+    }
+  ]
+}

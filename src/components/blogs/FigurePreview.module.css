@@ -1,0 +1,56 @@
+.trigger {cursor: zoom-in;}
+
+.dialog {
+  width: min(96vw, 1440px);
+  max-width: none;
+  max-height: 94vh;
+  max-height: 94dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bg-doc);
+  color: var(--heading);
+  font: 500 15px/1.5 var(--font-doc);
+}
+.dialog[open] {display: flex; flex-direction: column;}
+.dialog::backdrop {background: rgb(10 16 24 / 70%);}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 3px 6px 3px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.hint {display: none; font-size: 13px; color: var(--text-muted);}
+@media (max-width: 1125px) {
+  .hint {display: inline;}
+}
+.toolbar button {
+  display: grid;
+  place-items: center;
+  margin-left: auto;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.toolbar button:hover {background: var(--surface);}
+.viewport {
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: white;
+}
+.viewport:focus-visible, .toolbar button:focus-visible {outline-offset: -3px;}
+.viewport img {
+  display: block;
+  width: max(100%, 1080px);
+  max-width: none;
+  height: auto;
+}
