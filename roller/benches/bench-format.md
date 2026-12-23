@@ -1,6 +1,6 @@
 ---
 title: "Bench integration and scoring"
-description: "How Roller exports a benchmark as Tasks, grades each sample in its container before teardown, keeps answers out of the Agent workspace, and aggregates scores; and how to add a bench."
+description: "How Roller exports a benchmark as Tasks, grades each sample before teardown, keeps answers out of the Agent workspace, and aggregates scores; and how to add a bench."
 ---
 
 # Bench integration and scoring
@@ -11,7 +11,7 @@ task export and scoring before that teardown:
 1. Convert a checked-out benchmark into a `roller.task/v1` task list
    (`roller bench export`);
 2. After the Agent's last turn and before the container is destroyed, run that
-   bench's own grader in the same container, and write the score to
+   bench's own grader and write the score to
    `score.json`.
 
 `roller collect --bench NAME --bench-root ROOT` performs translation,
@@ -20,12 +20,13 @@ export` / ordinary `collect` / `bench report` interface remains available for
 inspecting or editing the intermediate task JSONL. Registered adapters
 are listed by `roller bench list`.
 
-## Why the grader must run inside the container
+## Grading before teardown
 
-Bench scoring almost always requires files written by the Agent during the task (generated scripts,
-rendered figures, downloaded data), and `session.finish()` runs
-`rm -f <container>`. Therefore the grader cannot run after `collect` returns. The grader
-must run at this point:
+`session.finish()` removes the container, so Roller grades while the workspace is still available.
+By default the grader runs in the container. If `bench.grade.collector_files` is nonempty,
+Roller copies the listed files to a temporary directory on the collector and runs the grader there.
+For example, [VIALS](/roller/benches/vials/) retrieves only `/task/answer.txt`. The collector calls
+the judge and keeps the judge key out of the container.
 
 ```text
 session.start() → per-turn send() → [grader runs here] → session.finish() (destroy the container)
@@ -49,7 +50,7 @@ The bench layer uses three existing interfaces:
 | `finish()` | Destroys the container and is memoized | Use `GradedHarness` to score before teardown without changing the harness |
 
 These mechanisms are additive: ordinary `--tasks` collection retains its
-semantics, while bench mode adds per-task timeouts, in-container grading, a
+semantics, while bench mode adds per-task timeouts, grading before teardown, a
 task snapshot, and an automatic report.
 
 ## The `bench` block (`roller.bench/v1`)
@@ -99,11 +100,12 @@ standard task fields:
 | `env` | `[]` | Environment variable names to pass from the host into the grading container |
 | `timeout_seconds` | `120` | Grading timeout, 1 to 3600 |
 | `needs_transcript` | `true` | Whether the session record must be passed to the grader |
-| `workspace_path` | harness default | Grader working directory (absolute path inside the container) |
+| `workspace_path` | harness default | Absolute workspace path in the container, also the base for collecting files |
 | `transcript_path` | derived automatically | Set only when the harness cannot report the session file location itself |
 | `score_key` | `overall_score` | Key in the grader return value that is used as the total score |
 | `grade_on_agent_failure` | `false` | Grade the live workspace when the Agent timed out or exited with an error; by default such a sample is recorded as unscored |
-| `stage` | `[]` | Host paths copied into the container only before grading; see [`stage`](#stage) |
+| `stage` | `[]` | Host paths copied to the grading workspace before scoring. See [`stage`](#stage) |
+| `collector_files` | `[]` | File paths relative to the container workspace. A nonempty list selects grading on a copy on the collector |
 
 Grader calling convention:
 
@@ -115,10 +117,9 @@ def grade(
     return {"overall_score": 0.75, "detail": {...}}  # must return a dict
 ```
 
-A non-dict return raises an error. Roller wraps the function in a runner, copies
-it into the container with `docker cp`, and marks the score on stdout with a
-`__ROLLER_SCORE__` prefix. The prefix separates the result from progress output
-and judge request logs.
+The function must return a dict. By default Roller copies the runner into the container
+with `docker cp`. For collector grading the runner executes in the temporary directory.
+Both modes use the `__ROLLER_SCORE__` prefix to distinguish scores from logs on stdout.
 
 ### A grading failure is not a 0 score {#grading-failure}
 
@@ -136,7 +137,7 @@ Many benches keep ground truth and seed files in the same directory. If the
 whole directory is mounted into the container, the Agent can read the answers.
 This exposes ground truth to the model and invalidates the evaluation setup.
 
-`stage` copies files from the host to the container after the Agent's last turn
+`stage` copies host files to the container workspace or the temporary directory on the collector after the Agent's last turn
 and before grading. Files supplied through `stage` are therefore unavailable
 to the model while it works on the task.
 
@@ -245,11 +246,9 @@ Account for the following when implementing an adapter:
 - Preserve prompt prefixes and suffixes added by the upstream runner, including
   content absent from task files. For example, omitting WildClawBench's
   277-character prefix changes the task input.
-- Report required external dependencies at export time. WildClawBench
-  `web_search` uses a local shim rather than calling Brave directly. If the shim
-  is not configured, searches return `fetch failed`, but the Agent continues
-  and the run produces scores. Check for these errors before interpreting
-  search behavior or evaluation results.
+- Document required external services at export time. For example, WildClawBench
+  `web_search` needs a working search service. A task can still produce a score
+  after `fetch failed`. Check [search settings](/roller/benches/wildclawbench/#search) and tool logs before interpreting results.
 
 ### Every bench needs a README {#bench-readme}
 
@@ -261,9 +260,7 @@ behavior. It should include:
 1. Commands from cloning upstream through `bench report`;
 2. A table mapping upstream options to Roller settings, including CLI flags and
    environment variables;
-3. Unsupported upstream options and why other flags cannot replace them (for example, WCB's timeout multiplier rewrites
-   the task file and therefore also changes the budget stated to the Agent in the
-   prompt; `--timeout` changes only the wall-clock time and is not equivalent);
+3. Unsupported upstream options and the differences between similar flags. For example, Roller's WildClawBench timeout multiplier adjusts both the task limit and the budget in the prompt. `--timeout` leaves the prompt unchanged.
 4. Required environment variables and whether they need `--pass-env`;
 5. Known issues, especially those that affect validity without raising errors,
    with commands to check for them after a run.
@@ -273,51 +270,43 @@ Roller and upstream runs use the same evaluation conditions.
 
 ## CLI
 
+Follow the [WildClawBench guide](/roller/benches/wildclawbench/) to prepare the data, image, model configuration and environment variables.
+
 ```bash
 # List adapters
 roller bench list
 
 # Recommended: translate, collect, grade, and report in one command
-roller collect --bench wildclawbench --bench-root /path/to/WildClawBench \
-    --bench-category 03_Social_Interaction --model <provider>/<model> \
-    --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-    --parallel 4 --pass-env JUDGE_MODEL --pass-env OPENROUTER_API_KEY
+roller collect --bench wildclawbench --bench-root ~/WildClawBench \
+    --bench-category 03_Social_Interaction --model my-openai-proxy/my-model \
+    --model-config ~/WildClawBench/my_api.json \
+    --harness openclaw --openclaw-image ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
+    --parallel 4
 
 # Advanced three-step workflow: translate without executing
-roller bench export wildclawbench /path/to/WildClawBench --output tasks/wcb.jsonl
-roller bench export wildclawbench /path/to/WildClawBench -o /tmp/one.jsonl \
-    --category 03_Social_Interaction --task-id 03_Social_Interaction_task_2_group_chat_zh
+roller bench export wildclawbench ~/WildClawBench --output tasks/wcb.jsonl
+roller bench export wildclawbench ~/WildClawBench -o /tmp/one.jsonl \
+    --category 03_Social_Interaction --task-id 03_Social_Interaction_task_2_chat_action_extraction
 roller bench export qwenclawbench /path/to/QwenClawBench -o /tmp/qcb.jsonl \
     --runs-per-task 3
 
 # Collect and grade; --task-timeouts honors each row's timeout_seconds
-roller collect --tasks tasks/wcb.jsonl --model <provider>/<model> \
-    --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-    --task-timeouts --parallel 4 \
-    --pass-env JUDGE_MODEL --pass-env OPENROUTER_API_KEY --pass-env OPENROUTER_BASE_URL
+roller collect --tasks tasks/wcb.jsonl --model my-openai-proxy/my-model \
+    --model-config ~/WildClawBench/my_api.json \
+    --harness openclaw --openclaw-image ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
+    --task-timeouts --parallel 4 --run-name wcb-manual
 
 # Aggregate (run_dir is positional, not --run)
-roller bench report runs/<run-name>
-roller bench report runs/<run-name> --output report.json
+roller bench report runs/wcb-manual
+roller bench report runs/wcb-manual --output report.json
 ```
 
-`--category` and `--task-id` can both be repeated. `--task-timeouts` is the key
-flag for a bench run: each bench task carries its own timeout (WildClawBench
-has five measured values: 300/360/600/900/1200), while `build_requests`
-normally uses only one global `--timeout`. Without this flag, short tasks
-receive too much time and long tasks are cut off by the wall clock. A task that is cut off
-closely resembles a task that the model cannot complete.
-One-command `collect --bench` enables per-task timeouts automatically and saves
-`tasks.jsonl` and `bench-report.json` in the run directory. It therefore requires neither
-`--task-timeouts` nor a separate `bench report` invocation.
+Repeat `--category` and `--task-id` to select more tasks. `collect --bench` automatically uses per-task timeouts and saves `tasks.jsonl` and `bench-report.json` in the run directory. After a manual export, add `--task-timeouts` to `collect --tasks` to honor each task’s `timeout_seconds`. Otherwise one `--timeout` applies to all tasks.
 
 `roller bench run --config FILE` starts the same `collect --bench` run from a YAML description;
 see [Benchmark run configuration](/roller/benches/benchmark-standard/).
 
-Environment variables required by the grader must be passed with `--pass-env`; the
-bench's task definition declares which variables are required. When a variable is
-missing, Roller issues a warning and continues. Before a real run, confirm that the logs do not contain
-`grading environment variable ... is unset`.
+Set the grader’s required environment variables on the collector. Missing required variables stop collection before containers start. Roller supplies the declared variables at grading time. There is no need to pass judge credentials to the Agent with `--pass-env`.
 
 ## Supported benches
 

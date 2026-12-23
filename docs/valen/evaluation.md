@@ -13,6 +13,8 @@ Use the same independent test before and after fine-tuning.
 Keep candidates, order, temperature, media budgets and backend fixed. Select settings on validation before inspecting test results.
 :::
 
+Use `valen.evaluate` for Choice, Noul and Score. Evaluate localization questions separately. This command does not measure errors for `bbox` or `point` targets.
+
 ```bash
 python -m valen.evaluate --checkpoint output/domain/run/latest \
   --data test.jsonl --output output/evaluation
@@ -26,8 +28,8 @@ Let y be the label distribution and p the predicted distribution. The implementa
 
 | Metric | Applies to | Definition |
 | --- | --- | --- |
-| `nll` | All labeled questions | `-sum(y[k] * log(p[k]))`, using the natural log |
-| `brier` | All labeled questions | `sum((p[k] - y[k])²)`, not divided by the number of candidates |
+| `nll` | Labeled candidate distributions | `-sum(y[k] * log(p[k]))`, using the natural log |
+| `brier` | Labeled candidate distributions | `sum((p[k] - y[k])²)`, not divided by the number of candidates |
 | `accuracy` | Strict one-hot labels | 1 when the predicted argmax equals the label argmax; Score is also judged on discrete grades |
 | `expected_score_mae` | Score, including soft labels | `abs(sum(k*p[k]) - sum(k*y[k]))` |
 | `rps` | Score, including soft labels | Mean of the squared differences between the first K−1 cumulative distributions |

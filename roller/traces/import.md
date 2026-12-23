@@ -118,7 +118,6 @@ A session has no SFT record when:
 
 - the model context was compacted, since one record cannot represent the context before and after;
 - a tool result holds a `document` block;
-- the text already contains a literal `<image>`, which the multimodal record format reserves;
 - the model called a tool whose definition the session never loaded.
 
 The reason of each sample is in `runtime.trajectory_conversion` of its `info.json`, and `roller export --format sft` counts the samples it left out.

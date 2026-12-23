@@ -70,7 +70,7 @@ Choice 的候选名也会作为输入文本，问题 ID 不会。默认的 `ques
 
 `probabilities` 必须恰好覆盖当前题的全部候选键。每个值是有限、非负的数字；总和按 `abs_tol=1e-6` 校验为 1。单个候选为 1、其余为 0 是硬标签；部分场景可以保留软标签。`bbox` 题的 target 用 `bbox` 或 `point` 代替 `probabilities`，并满足 `x1 < x2`、`y1 < y2`（见 [bbox 问题](./bbox.md#训练目标)）。
 
-以下写法都表示该题无标签：省略对应的 target、target 为 `null`、省略 `probabilities`、`probabilities` 为 `null`。若完全没有标签，省略 `targets` 或使用 `{}`，不要把整个 `targets` 写成 `null`。
+省略某题的 target 或将其设为 `null`，该题就没有标签。对于 Choice、Noul 和 Score，缺少 `probabilities` 或其值为 `null` 也表示无标签。对于 `bbox`，只要有有效的 `bbox` 或 `point` 就有标签。整条记录都无标签时，可省略 `targets` 或写成 `{}`，请勿将 `targets` 设为 `null`。
 
 - 训练、评估：无标签问题不计入 loss 和指标。`question` 模式下直接跳过这些问题；`shared_state` 模式下它们仍作为上下文保留在输入序列中。整条记录无标签时不读取其 媒体。
 - 推理：返回所有问题的答案，即使没有标签。若提供了标签，读取器仍会校验它们。

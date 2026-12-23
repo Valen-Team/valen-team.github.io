@@ -15,30 +15,41 @@ WildClawBench 包含 60 个真实场景 OpenClaw 任务，分 6 个类别。上�
 
 <Steps>
 
-1. 检出上游仓库：
+1. 按[入门指南](/roller/start/getting-started/)安装 Roller。首次检出 WildClawBench 时，创建 `.env` 并拉取任务镜像。
 
    ```bash
    git clone https://github.com/InternLM/WildClawBench ~/WildClawBench
+   cp ~/WildClawBench/.env.example ~/WildClawBench/.env
+   docker pull ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1
    ```
 
-2. 按原有方式 source 上游的环境变量；Roller 复用同一批变量名，见[环境变量如何进入容器](#environment-variables)：
+2. 准备任务数据。请先安装 `hf` CLI、`yt-dlp`、`ffmpeg` 和 `modelscope`。Git 仓库包含任务说明和脚本，运行完整套件还需要[上游工作区](https://huggingface.co/datasets/internlm/WildClawBench/tree/main/workspace)和视频等素材。
 
    ```bash
-   set -a; . ~/WildClawBench/.env; set +a
+   hf download internlm/WildClawBench --repo-type dataset --include "workspace/*" --local-dir ~/WildClawBench
+   bash ~/WildClawBench/script/prepare.sh
    ```
 
-3. 一条命令完成转换、采集、判分和汇总：
+3. 在 `~/WildClawBench/my_api.json` 中填写容器可访问的模型地址、提供商和模型 ID。示例使用 `my-openai-proxy/my-model`。在 `~/WildClawBench/.env` 中设置配置文件引用的 `MY_PROXY_API_KEY`，以及评分和搜索所需的 `OPENROUTER_API_KEY`、`OPENROUTER_BASE_URL`、`JUDGE_MODEL` 和 `BRAVE_API_KEY`。在当前 shell 加载这些变量。
+
+   ```bash
+   set -a
+   source ~/WildClawBench/.env
+   set +a
+   ```
+
+4. 将 `--model` 换成配置文件中的提供商和模型 ID，然后启动采集和评分。
 
    ```bash
    roller collect --bench wildclawbench --bench-root ~/WildClawBench \
-     --model <provider>/<model> \
-     --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-     --model-config my_api.json --parallel 4 \
-     --output /tmp/wcb --run-name run1 \
-     --pass-env NODE_EXTRA_CA_CERTS
+     --model my-openai-proxy/my-model \
+     --model-config ~/WildClawBench/my_api.json --parallel 4 \
+     --harness openclaw \
+     --openclaw-image ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
+     --output /tmp/wcb --run-name run1
    ```
 
-   任务快照与报告分别保存在 `run1/tasks.jsonl` 和 `run1/bench-report.json`。
+   任务快照和报告保存在 `/tmp/wcb/run1/tasks.jsonl` 和 `/tmp/wcb/run1/bench-report.json`。
 
 </Steps>
 
@@ -59,12 +70,11 @@ roller bench run --config examples/benchmarks/base.yaml \
 | `--task` / `--category` | `collect --bench-task-id` / `--bench-category` | Roller 中两者均可重复传入；无效的 id 会报错，不会静默产生空运行 |
 | `--model` | `collect --model` | 可重复，多模型笛卡尔展开 |
 | `--parallel` | `collect --parallel` | |
-| `--agent-backend` | `collect --harness` | adapter 写入 `openclaw`；`codex`/`claude-code`/`hermes` 可用 `--harness` 覆盖，原 `hermesagent` 可使用 `--harness hermes` |
+| `--agent-backend` | `collect --harness` | 默认使用 `openclaw`。除 `codex`、`claude-code` 和 `hermes` 外，Roller 还支持 `opencode`、`deepseek` 和 `pi`。请为所选 Harness 配置对应镜像 |
 | `--models-config` | `collect --model-config` | 两者均支持 `${ENV}` 展开 |
 | `--thinking` | `collect --thinking` | adapter 不在 task 中固定 thinking，避免覆盖命令行设置 |
 | `--lobster-env` | `collect --pass-env` | |
 | `--lobster-name` | `collect --run-name` | 仅影响产物目录名 |
-| `--global-parallel` | 无（Roller 只有一个全局池） | 相当于始终启用上游的 `--global-parallel`；上游默认按类别串行执行，完成一个池后再执行下一个 |
 | `--lobster-workspace` | 未支持 | 上游用于注入 SOUL.md / USER.md 等角色配置。Roller 中须在 task 的 `files.context` 中显式声明 |
 | `--openclaw-image-model` | 部分：`--set-image-model` / `--no-set-image-model` | Roller 支持使用同一个 chat model 或不设置 image model，暂不支持为 image tool 单独指定模型 |
 
@@ -78,10 +88,8 @@ roller bench run --config examples/benchmarks/base.yaml \
 | `OUTPUT_SUBDIR` | `collect --output` + `--run-name` | |
 | `DEFAULT_MODEL` / `DEFAULT_PARALLEL` | 无默认值机制 | 显式传入 `--model` / `--parallel` |
 | `HTTP_PROXY_INNER` / `HTTPS_PROXY_INNER` / `NO_PROXY_INNER` | 宿主机 `http_proxy` / `https_proxy` / `no_proxy` | OpenClaw harness 默认透传这些变量名，见[环境变量如何进入容器](#environment-variables) |
-| `BRAVE_API_KEY` | 同名，默认透传 | 同时用作 search shim 的 token |
-| `SEARCH_SHIM_HOST_IP` / `SEARCH_SHIM_HOSTNAME` / `SEARCH_SHIM_CERT` | export 时读取同名变量 | 见 [Search](#search) |
-| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | 同名 | 46/60 个任务的 grader 依赖这些变量评分，见[环境变量如何进入容器](#environment-variables) |
-| `WILDCLAW_TIMEOUT_MULTIPLIER` | export 时读取同名变量 | 见[超时](#timeouts) |
+| `BRAVE_API_KEY` | OpenClaw 默认透传同名变量 | 用于 [Brave 搜索](#search) |
+| `OPENROUTER_API_KEY` / `OPENROUTER_BASE_URL` / `JUDGE_MODEL` | 同名 | 按任务的 `## Env` 声明设置，见[环境变量如何进入容器](#environment-variables) |
 
 ## 环境变量如何进入容器 {#environment-variables}
 
@@ -89,67 +97,40 @@ roller bench run --config examples/benchmarks/base.yaml \
 
 | 来源 | 缺失时 |
 | --- | --- |
-| 任务 `## Env` → `runtime.env`（名字清单） | 任务失败，报错 `requires missing environment variable X` |
+| 任务 `## Env` → `runtime.env`（名字清单） | 预检失败，报错 `requires missing environment variable X` |
 | OpenClaw harness 默认清单（`OPENROUTER_*`、`BRAVE_API_KEY`、`TAVILY_API_KEY`、大小写两种形式的 proxy 变量） | 静默跳过（值为空时不传递） |
 | `--pass-env NAME` | 静默跳过 |
 | `bench.grade.env`（同样来自 `## Env`） | 仅警告：`grading environment variable X is unset` |
 
 评分时，host 环境变量通过 `-e` 传给 `docker exec`，无需额外设置 `--pass-env`。
 
-60 个任务中有 46 个由 judge 评分。比较两个 run 前，应确认 `OPENROUTER_BASE_URL`
+60 个任务中有 46 个声明了 OpenRouter 凭据。比较两个 run 前，应确认 `OPENROUTER_BASE_URL`
 和 `JUDGE_MODEL` 一致；不同的评分网关或 judge 模型会影响分数可比性。
 
 ## 超时 {#timeouts}
 
-每个任务自带 `timeout_seconds`（实测 300/360/600/900/1200 五档），因此
-必须启用 `--task-timeouts`，否则所有任务均回退到单一的 `--timeout`。
+`roller collect --bench wildclawbench` 自动使用每个任务的 `timeout_seconds`。在上述命令中加入 `--bench-timeout-multiplier 2` 可将每个任务的时限翻倍，并同步调整[提示词中的预算](#prompt-prefix)。
 
-如需延长超时，请设置与上游同名的环境变量，该变量在 export 时读取：
+如果分两步执行，在导出时设置倍数。
 
 ```bash
-WILDCLAW_TIMEOUT_MULTIPLIER=2 roller bench export wildclawbench ~/WildClawBench -o /tmp/wcb_x2.jsonl
+roller bench export wildclawbench ~/WildClawBench --timeout-multiplier 2 -o /tmp/wcb_x2.jsonl
 ```
 
-取值为 `ceil(base × multiplier)`，与上游 `tools/run_with_timeout_multiplier.py` 一致；
-非法值（非数字、0、负数）会直接报错，不会静默按 1× 运行。
+采集时将上例的 `--bench wildclawbench --bench-root ~/WildClawBench` 替换为 `--tasks /tmp/wcb_x2.jsonl --task-timeouts`，保留模型、镜像和输出参数。省略 `--task-timeouts` 会使用统一的 `--timeout`，提示词中的预算不变。
 
-`--timeout` 不能替代超时乘数。上游乘数修改任务文件中的 `timeout_seconds`，
-该值也会写入 prompt 前缀（见 [Prompt 前缀](#prompt-prefix)），使提示中的时间预算与实际时限一致。
-`--timeout` 仅改变实际时限，例如 Agent 可能被告知有 300 秒，实际却有 600 秒。
-Adapter 在构建任务行之前应用乘数，prompt 和运行配置使用同一个调整后的值。
+当命令行倍数为默认值 `1.0` 时，Roller 会读取 `WILDCLAW_TIMEOUT_MULTIPLIER`。倍数必须为正数，调整后的秒数向上取整。导出不修改上游任务文件。
 
-## Search：上游不调用真实的 Brave {#search}
+## 可选的搜索代理 {#search}
 
-上游将 `api.search.brave.com` 指向本地 shim，该 shim 兼容 Brave 协议并使用 Serper 后端
-（`tools/serper_brave_shim.py`，443 端口自签 TLS），通过 `docker run --add-host` 和挂载的
-证书实现。Roller 没有 `--add-host` 或额外挂载参数，因此 adapter 通过两条
-`runtime.setup` 命令完成相同配置，以 root 身份在 Agent 启动前执行：
+使用 Brave 搜索时，请配置 `BRAVE_API_KEY` 并确认容器可以访问搜索服务。即使搜索失败，任务仍可能有分数，请在工具日志中检查 `fetch failed`。
 
-1. 向 `/etc/hosts` 写入 `<SEARCH_SHIM_HOST_IP> <SEARCH_SHIM_HOSTNAME>`；
-2. 将 `SEARCH_SHIM_CERT` 的内容内联写入
-   `/usr/local/share/ca-certificates/wildclaw-search-shim.crt`，运行
-   `update-ca-certificates`，并追加到 certifi 的 bundle（requests/httpx 不读取系统证书库）。
-
-这些设置在 export 时读取，名称和默认值与上游相同。`SEARCH_SHIM_CERT` 的相对路径
-按 checkout 根目录解析，因此 export 前应先 source `.env`。未配置时会跳过，并记录日志。
-
-OpenClaw 的 `web_search` 通过 Node 发起请求，Node 不读取系统证书库，因此还需要设置：
+如果使用自建的 Brave 兼容代理，在 Roller 导出任务前设置 `SEARCH_SHIM_HOST_IP`。适配器会向容器的 `/etc/hosts` 写入该地址与 `SEARCH_SHIM_HOSTNAME`（默认 `api.search.brave.com`）的映射。
+如需自定义 CA，请用 `SEARCH_SHIM_CERT` 指定证书文件，相对路径从基准仓库根目录解析。在采集前运行以下命令，并在 `roller collect` 中加入 `--pass-env NODE_EXTRA_CA_CERTS`。
 
 ```bash
 export NODE_EXTRA_CA_CERTS=/usr/local/share/ca-certificates/wildclaw-search-shim.crt
-roller collect ... --pass-env NODE_EXTRA_CA_CERTS
 ```
-
-:::warning[缺少这一步时搜索会静默失败]
-每次搜索都会返回 `{"status":"error","tool":"web_search","error":"fetch failed"}`，但 Agent 仍会继续执行，run 也会产生分数。
-:::运行后可用以下命令检查搜索是否失败：
-
-```bash
-grep -c '"toolName": "web_search"' <run>/samples/*/*/trace.jsonl
-grep -c 'fetch failed'             <run>/samples/*/*/trace.jsonl
-```
-
-`web_fetch` 经由 proxy 访问，与 shim 无关，因此"`web_fetch` 返回 200"不能证明搜索可用。
 
 ## Prompt：上游 runner 会添加前缀 {#prompt-prefix}
 
@@ -188,16 +169,12 @@ Adapter 保留这段前缀，使导出的 prompt 与上游逐字节一致；遗�
 
 - 镜像可能预设 `http_proxy`。例如 `wildclawbench-ubuntu:v1.3` 设置了代理，却未配置
   `no_proxy`，可能使自建 gateway 的请求超时，出现 `request_count=0` 和全部任务
-  在同一秒退出的情况。可使用 WCB `.env` 中的 `*_INNER` 代理配置，其 `NO_PROXY_INNER`
-  已包含内网地址。容器内 `curl` 请求失败也不能单独证明服务不可达：OpenClaw 的 HTTP
+  在同一秒退出的情况。请按需在采集端设置 `http_proxy`、`https_proxy` 和 `no_proxy`，并在 `no_proxy` 中列出直连的网关地址。容器内 `curl` 请求失败也不能单独证明服务不可达：OpenClaw 的 HTTP
   客户端不读取 `http_proxy`，可能仍能连接。
 - 输出预算需要覆盖 reasoning。返回 `reasoning_content` 的模型先生成推理，再生成正文。
   `maxTokens` 过小时可能返回 `finish_reason: length` 和空 `content`。已有测试中，
   同一模型在 `max_tokens=16` 时 `content` 为空，设为 400 后正常结束。
   应按长任务需求设置 `--model-config` 中的 `maxTokens`。
-- `SEARCH_SHIM_CERT` 在上游 `.env` 中是相对路径（相对于 WCB checkout 根目录）。
-  Roller 在 export 时按 `ROOT` 解析该路径；若通过 `--pass-env` 将其传入容器，该
-  相对路径在容器内没有意义。
 - 不能仅凭 `info.json` 的 `status` 统计失败率。`bench report` 读取 `score.json`。
   四种常见的 `status: error` 情况中，有三种仍有有效分数：observation 包含图片、
   工具调用中途超时、末轮只有工具调用而没有收尾文本。见

@@ -29,6 +29,8 @@ Task 消息目前不能直接包含图片内容块。图片须先通过 `files.i
 - OpenClaw Docker 镜像（见下方第一步）。
 - 模型服务所需的 API 地址与凭证。
 
+使用 OpenClaw 2026.11.10 时，请按[安装指南](/roller/start/getting-started/)从 Git 安装 Roller，获取 PyPI 0.8.0 缺少的会话读取修复。
+
 <Steps>
 
 ## 准备镜像
@@ -222,7 +224,7 @@ roller collect ... \
 
 默认情况下，Roller 还会尝试将 task model 设置为 OpenClaw 的 image model。旧版 OpenClaw 不支持该设置时仅记录 warning。如需关闭，请使用 `--no-set-image-model`。
 
-User message 中的原生 image block 会保留在 ACTF，并在 SFT 中转为按顺序对齐的 `<image>` 占位符和顶层 `images`。OpenClaw 的 `image` 工具通过独立的模型请求发送图片，session 中只记录文字答案。使用 `--wire-trace actf` 或 `full` 时，Roller 从 wire trace 读取该请求的图片输入，并补到对应的 tool result；`actf` 模式下每张图片只保存一次，不保留其他请求正文。使用 `--wire-trace off` 时，tool result 只保留文字答案。
+User message 中的原生 image block 会保留在 ACTF，并按顺序写入 SFT 消息 `content` 中的 `image_url` 块。OpenClaw 的 `image` 工具通过独立的模型请求发送图片，session 中只记录文字答案。使用 `--wire-trace actf` 或 `full` 时，Roller 从 wire trace 读取该请求的图片输入，并补到对应的 tool result；`actf` 模式下每张图片只保存一次，不保留其他请求正文。使用 `--wire-trace off` 时，tool result 只保留文字答案。
 
 ## Thinking {#thinking}
 

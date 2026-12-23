@@ -70,7 +70,7 @@ Choice candidate names are also part of the input text; question IDs are not. In
 
 `probabilities` must cover exactly the full set of candidate keys for the question. Each value is a finite, non-negative number, and the sum is checked to equal 1 with `abs_tol=1e-6`. One candidate at 1 and the rest at 0 is a hard label; soft labels can be kept where a task calls for them. A `bbox` target uses `bbox` or `point` in place of `probabilities`, with `x1 < x2` and `y1 < y2` ([bbox questions](./bbox.md#training-targets)).
 
-Any of the following marks a question as unlabeled: omitting its target, setting the target to `null`, omitting `probabilities`, or setting `probabilities` to `null`. If there are no labels at all, omit `targets` or use `{}`; do not set the whole `targets` to `null`.
+Omit a question’s target or set it to `null` to leave it unlabeled. For Choice, Noul and Score, a missing or null `probabilities` field also means the question is unlabeled. A `bbox` question is labeled when its target contains a valid `bbox` or `point`. For a record with no labels, omit `targets` or use `{}`. The whole `targets` object cannot be `null`.
 
 - Training and evaluation: unlabeled questions do not count toward the loss or metrics. In `question` mode they are skipped; in `shared_state` mode they stay in the input sequence as context. If a record has no labels at all, its media is never read.
 - Inference: answers are returned for every question, labeled or not. Labels that are provided are still validated by the reader.

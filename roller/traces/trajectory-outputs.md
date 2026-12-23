@@ -348,8 +348,7 @@ Generation conditions:
   embedded base64 bytes.
 
 Codex preserves native Responses tool definitions, namespaces, and custom grammars.
-Other harnesses normalize flat/nested functions to nested function schemas. An image in a user message or tool result is exported as an `<image>`
-placeholder plus a top-level `images` data-URI list; see
+Other harnesses normalize flat/nested functions to nested function schemas. Each user or tool image is stored as an `image_url` block in that message’s `content` list. See
 [SFT data format](/roller/traces/sft-format/) for the alignment contract. Content that
 cannot be exported losslessly still fails conversion: audio or other unknown block types,
 unsupported media types, malformed base64, or an image block that only

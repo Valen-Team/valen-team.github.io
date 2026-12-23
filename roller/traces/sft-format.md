@@ -165,13 +165,13 @@ The following rules apply:
 
 - The first message is always `system`. When no system prompt was captured,
   `content` is `""`.
-- `user` contains only `role` and string `content`.
+- `user` contains only `role` and `content` (a string or a list of content blocks).
 - `assistant` always contains `role`, `reasoning_content`, `content`, and
   `tool_calls`. When there is no reasoning, visible text, or tool call, the
   values are `""`, `""`, and `[]` respectively.
 - `tool_calls[*]` uses the function-call structure. `function.arguments` is a
   compact JSON string.
-- `tool` contains only `role`, `tool_call_id`, and string `content`.
+- `tool` contains only `role`, `tool_call_id`, and `content` (a string or a list of content blocks).
 - The assistant message after a tool call directly follows the matching tool
   message. No empty user message is inserted.
 - `tools` keeps captured tool definitions. Codex preserves the native Responses list (flat functions, namespaces, custom grammars, and built-in tools), including unused tools and all original schema fields; consumers must support this format. Other Harnesses keep the existing nested function representation. Codex requires captured definitions even when no tools were called; a missing capture is never replaced with an empty list.
@@ -182,10 +182,10 @@ The following rules apply:
 | ACTF | SFT |
 | --- | --- |
 | `system_prompt` | First system message |
-| `steps[*].user_content` | user message (when non-empty); image blocks become `<image>` plus top-level `images` entries |
+| `steps[*].user_content` | user message (when non-empty); images become `image_url` blocks in `content` |
 | `steps[*].assistant_content` | assistant message |
 | `steps[*].observation` | tool message |
-| `steps[*].observation[*].content[*]` image block | `<image>` placeholder in the tool message plus one top-level `images` entry |
+| `steps[*].observation[*].content[*]` image block | `image_url` block in the corresponding tool message’s `content` |
 | Top-level `tools` | Top-level `tools` |
 
 `metric`, `started_at`, `finished_at`, and observation `toolName`, `isError`,
@@ -235,7 +235,7 @@ Harness can invoke vision at runtime. Image inputs are handled as follows:
 | Claude Code | `files.attach_images` or `Read` image result | Preserved |
 | OpenCode | `files.attach_images` or `read` attachment with an inline data URL | Preserved; non-image attachments retain bounded audit metadata |
 | Hermes | Roller enables the pinned profile's `vision_analyze` toolset | Preserved |
-| DeepSeek | Text-oriented Bash profile | Image content is rejected explicitly |
+| DeepSeek | `read_image` with `--deepseek-profile sdk --deepseek-input-modalities text,image` | Tool images are preserved. The default `sdk-minimal` is text-only. Direct `files.attach_images` is unsupported. |
 | Pi | `files.attach_images` or native `read` image result with image-capable model registration | Preserved |
 | Stirrup | `view_image` tool result | Preserved |
 
@@ -267,7 +267,7 @@ simulated user's own SFT is at `user_simulator/trace_SFT.json`. Run-level
 
 Tools called in one assistant message may finish in any order. SFT export pairs results by `tool_call_id` and emits tool messages in that assistant message's `tool_calls` array order. It does not sort by tool name or lexicographic ID, or move results across steps. Duplicate, missing, unmatched and name-mismatched results still fail conversion.
 
-Images are appended to the top-level `images` list after ordering results, so the Nth `<image>` still maps to `images[N-1]`. Raw traces and ACTF observation order remain unchanged, so the actual completion order can still be inspected. This rule makes the order of training output canonical; results in reversed order were not necessarily mispaired when consumed by ID. Existing SFT files are not rewritten automatically; re-export them to apply this ordering.
+Each `image_url` block moves with its tool result when the results are reordered. Raw traces and ACTF observation order remain unchanged, so the actual completion order can still be inspected. This rule makes the order of training output canonical; results in reversed order were not necessarily mispaired when consumed by ID. Existing SFT files are not rewritten automatically; re-export them to apply this ordering.
 
 ## Scores and record indexes
 

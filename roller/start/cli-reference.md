@@ -32,7 +32,7 @@ Choose the command for the job first, then add that command's flags.
 | `roller init [DIRECTORY]` | Writes the example tasks, configuration templates, and benchmark run configurations to `DIRECTORY/examples` (default: the current directory); existing files are kept |
 | `roller view RUN_DIR` | Opens an existing run in the Viewer |
 | `roller import [PATH ...]` | Imports the local Claude Code, Codex, OpenCode and Pi sessions as a run, with flags in [Import flags](#import-flags) |
-| `roller export RUN_DIR` | Exports an existing run as ATIF, the trajectory format Harbor reads, or as a Hugging Face dataset folder, with flags in [Export flags](#export-flags) |
+| `roller export RUN_DIR` | Exports a run as ATIF, a Hugging Face dataset, SFT records, token sequences or an XTuner dataset. See [Export flags](#export-flags) |
 | `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in [Bench flags](#bench-flags) |
 | `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check |
 | `roller clean [PATH]` | Removes the containers and bundle directories that stopped collectors left behind; `--dry-run` lists them first |
@@ -312,7 +312,7 @@ Prefer `collect --bench`. It converts tasks, runs containers, grades results, an
 | `RUN_DIR` | Required for report | Path to the run directory containing the bench samples |
 | `--rebuild-task-images` | Off | Rebuilds task-specific benchmark images even when they already exist |
 
-`collect --bench` automatically uses each benchmark task's timeout. For a manual export followed by collect, add `--task-timeouts` to collect. Both workflows can use `--pass-env` for environment variables required by the grader.
+`collect --bench` automatically uses each benchmark task's timeout. For a manual export followed by collect, add `--task-timeouts` to collect. Set the grader’s required variables on the collector. Roller supplies them during grading.
 
 `bench run` takes its settings from files instead of flags:
 
@@ -331,13 +331,16 @@ See [Bench integration and scoring](/roller/benches/bench-format/) for field sem
 Export flags select the run to convert, the target format, and the directory that receives the result.
 
 ```bash
-roller export RUN_DIR [--format atif|hf|sft|tokens] [--output DIR] [--min-score X] [--no-redact] [--include-runs] [--redact-rules FILE]
+roller export RUN_DIR [--format atif|hf|sft|tokens|xtuner] [--output DIR] [--min-score X] [--inline-images] [--preserve-task-keys] [--no-redact] [--include-runs] [--redact-rules FILE]
 ```
 
 | Flag | Default | Purpose |
 | --- | --- | --- |
 | `RUN_DIR` | Required | Selects a Roller run containing `samples/` |
-| `--format` | `atif` | Selects the target format: `atif`, the Agent Trajectory Interchange Format that Harbor reads, `hf`, a Hugging Face dataset folder, `sft`, training records with aligned indexes, or `tokens`, the token sequences of a run collected with `--token-ids` |
+| `--format` | `atif` | `atif` targets Harbor, `hf` writes a Hugging Face dataset folder, `sft` writes indexed training records, `tokens` exports sequences collected with `--token-ids`, and `xtuner` writes `xtuner.jsonl` and its line-aligned `xtuner_index.jsonl` |
+| `--min-score X` | None | For `sft` and `xtuner`, keep only samples scoring at least X. Skip unscored samples |
+| `--inline-images` | Off | For `xtuner`, keep base64 data URIs inline. By default images go into `media/` |
+| `--preserve-task-keys` | Off | For `hf`, preserve keys deliberately included as benchmark fixtures. Default redaction still removes known collection credentials and paths |
 | `--output` / `-o` | `RUN_DIR/<format>` | Sets the directory to write |
 | `--redact` / `--no-redact` | On | With `--format hf`, replaces the model endpoints, `NO_PROXY` hosts, machine name, host paths, and credential values of the run in the exported files |
 | `--include-runs` | Off | With `--format hf`, also writes `runs/<harness>-<model>/`, a Roller run directory with every file of the samples |

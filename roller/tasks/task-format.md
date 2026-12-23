@@ -240,7 +240,7 @@ An input file reaches the model only when the Agent opens it with a tool. To sen
 - Each path must be a `.png`, `.jpg`, `.jpeg`, `.webp`, or `.gif` file that is declared in `files.inputs`, either directly or inside a declared directory. The images are sent in the listed order.
 - The images accompany the first message of the task only. Later messages, including messages after a `new_session` boundary, are sent as text.
 - OpenClaw, Codex, Claude Code, OpenCode, and Pi support this field. A task that uses it with Hermes, DeepSeek, or Stirrup is rejected before the run starts. The selected model and API service must accept image input.
-- ACTF keeps the images on the first user message, and SFT exports them as `<image>` placeholders with top-level `images` entries.
+- ACTF keeps the images on the first user message, and SFT exports them in order as `image_url` blocks in that message’s `content` list.
 - The list is part of the Task Bundle identity; therefore changing it makes `--resume` rerun the task.
 
 ## Context and system files

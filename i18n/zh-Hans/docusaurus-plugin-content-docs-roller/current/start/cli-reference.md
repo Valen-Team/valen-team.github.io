@@ -32,7 +32,7 @@ roller view --help
 | `roller init [DIRECTORY]` | 将示例 task、配置模板和 benchmark 运行配置写入 `DIRECTORY/examples`（默认当前目录），已存在的文件保持不变 |
 | `roller view RUN_DIR` | 在 Viewer 中浏览已有 run |
 | `roller import [PATH ...]` | 把本机 Claude Code、Codex、OpenCode 和 Pi 会话导入成 run，参数见 [Import 参数](#import-参数) |
-| `roller export RUN_DIR` | 把已有 run 导出为 Harbor 读取的轨迹格式 ATIF，或导出为 Hugging Face 数据集目录，参数见 [Export 参数](#export-参数) |
+| `roller export RUN_DIR` | 将已有 run 导出为 ATIF、Hugging Face 数据集、SFT、token 序列或 XTuner 数据集，见 [Export 参数](#export-参数) |
 | `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见 [Bench 参数](#bench-参数) |
 | `roller doctor` | 报告 Python 与 `roller-agent` 版本、Docker 是否可用、已安装的可选 extra 和发现的沙箱 provider；`--docker-binary` 指定要检查的 Docker CLI |
 | `roller clean [PATH]` | 清理已停止的采集进程留下的容器和 bundle 目录；`--dry-run` 先列出要清理的内容 |
@@ -312,7 +312,7 @@ roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json|
 | `RUN_DIR` | report 时必填 | 指定包含 bench 样本的 run 目录 |
 | `--rebuild-task-images` | 关闭 | 即使 task-specific benchmark 镜像已经存在也重新构建 |
 
-`collect --bench` 会自动使用每条 benchmark task 的 timeout。采用先 export 再 collect 的手动流程时，须为 collect 添加 `--task-timeouts`。两种流程均可使用 `--pass-env` 传入 grader 所需的环境变量。
+`collect --bench` 会自动使用每条 benchmark task 的 timeout。采用先 export 再 collect 的手动流程时，须为 collect 添加 `--task-timeouts`。在采集端设置 grader 所需的环境变量，Roller 会在评分时提供这些变量。
 
 `bench run` 从文件而非命令行参数读取设置：
 
@@ -331,13 +331,16 @@ roller bench report RUN_DIR [--output REPORT.json] [--json | --format text|json|
 Export 参数用于选择要转换的 run、目标格式和结果的写入目录。
 
 ```bash
-roller export RUN_DIR [--format atif|hf|sft|tokens] [--output DIR] [--min-score X] [--no-redact] [--include-runs] [--redact-rules FILE]
+roller export RUN_DIR [--format atif|hf|sft|tokens|xtuner] [--output DIR] [--min-score X] [--inline-images] [--preserve-task-keys] [--no-redact] [--include-runs] [--redact-rules FILE]
 ```
 
 | 参数 | 默认值 | 用途 |
 | --- | --- | --- |
 | `RUN_DIR` | 必填 | 指定包含 `samples/` 的 Roller run |
-| `--format` | `atif` | 选择目标格式：`atif` 是 Harbor 读取的 Agent Trajectory Interchange Format，`hf` 是 Hugging Face 数据集目录，`sft` 是带逐行索引的训练数据，`tokens` 是用 `--token-ids` 采集的 run 的 token 序列 |
+| `--format` | `atif` | `atif` 供 Harbor 读取，`hf` 生成 Hugging Face 数据集目录，`sft` 生成带逐行索引的训练数据，`tokens` 导出用 `--token-ids` 采集的 token 序列，`xtuner` 生成 `xtuner.jsonl` 和逐行对应的 `xtuner_index.jsonl` |
+| `--min-score X` | 无 | 仅用于 `sft` 和 `xtuner`。只保留分数不低于 X 的样本，跳过无分数的样本 |
+| `--inline-images` | 关闭 | 仅用于 `xtuner`。开启时保留内联的 base64 数据 URI，默认将图片写到 `media/` |
+| `--preserve-task-keys` | 关闭 | 仅用于 `hf`。保留基准任务刻意设置的示例密钥，默认脱敏仍会移除已知的采集凭据和路径 |
 | `--output` / `-o` | `RUN_DIR/<format>` | 设置写入目录 |
 | `--redact` / `--no-redact` | 开启 | 与 `--format hf` 配合，在导出的文件中替换 run 的模型端点、`NO_PROXY` 主机、机器名、主机路径和凭据取值 |
 | `--include-runs` | 关闭 | 与 `--format hf` 配合，额外写入 `runs/<harness>-<model>/`，即包含 sample 全部文件的 Roller run 目录 |

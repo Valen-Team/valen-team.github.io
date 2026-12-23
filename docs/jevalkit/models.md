@@ -8,7 +8,7 @@ description: "The registered model families, how each one runs, the dependencies
 
 [Project overview](/docs/jevalkit/) · [Running evaluations](/docs/jevalkit/quickstart/) · [Scoring protocols](/docs/jevalkit/benchmarks/)
 
-Twenty-four families are registered, plus the Uniform and general LLM baselines; size variants do not increase that count.
+Twenty-six families are registered, plus the Uniform and general LLM baselines; size variants do not increase that count.
 Native adapters invoke the author release. HTTP adapters require the author server or hosted API.
 Registration is not evidence of a successful weight-level evaluation: consult the leaderboard and its manifests.
 
@@ -39,6 +39,7 @@ Registration is not evidence of a successful weight-level evaluation: consult th
 | Visual-Jev | Visual-Jev | native | author vdm package; `--option source=<checkout>/code` `--option base_model=<Qwen3-VL weights>` | [source](https://github.com/guanxuyu-sv/Visual-Jev) |
 | Amos-1-Large | Amos | native | Python 3.12+; transformers 5.17; author serve/pyproject.toml | [source](https://huggingface.co/mukaddamzaid/amos-1-large) |
 | vLLM-SR-d3-turbo | vLLM-SR-d3 | native | Python 3.12+; transformers 5.17; author requirements.txt | [source](https://huggingface.co/vllm-sr/d3-turbo) |
+| VisionJEV-v0.2-9B | VisionJEV | native | Python 3.12+, author requirements.txt, jevalkit[decision-index] | [source](https://huggingface.co/taoszhang/VisionJEV-v0.2-9B) |
 | WeMM-JEV | WeMM-JEV | native | Python 3.12+; transformers 5.17; author requirements.txt | [source](https://huggingface.co/Rover00/WeMM-JEV) |
 | Xing-VL2.0-Decision | Xing-VL | native | Python 3.12+; transformers 5.17; author requirements.txt | [source](https://huggingface.co/RBDash-Team/Xing-VL2.0-Decision) |
 | Jev | Jev | http | Jev API access and JEV_ENDPOINT (full /v1/systemone URL) | [source](https://typesafe.ai) |
@@ -49,6 +50,7 @@ Registration is not evidence of a successful weight-level evaluation: consult th
 | Kev | Kev | http | author kev.serve instance; KEV_ENDPOINT (full /v1/systemone URL) | [source](https://github.com/jaredpalmer/kev) |
 | H2O-Lightning | H2O-Lightning | http | author serve.sh instance; H2O_ENDPOINT (full /v1/systemone URL) | [source](https://huggingface.co/h2oai/h2o-lightning-4b) |
 | OpenJev | OpenJev | http | author helper/shim.py instance; OPENJEV_ENDPOINT (full /v1/systemone URL) | [source](https://huggingface.co/openjev/openjev) |
+| KnowLine-{0.8B-Gen1,2B-Gen1,4B-Gen5.5,9B-Gen1,26B-A4B-Gen2.5,31B-Gen1.5,35B-A3B-Gen1.5} | KnowLine | http | the model repo's serve_knowline.sh instance, KNOWLINE_ENDPOINT (full /v1/systemone URL) | [source](https://huggingface.co/PelaAI) |
 
 Model overrides use `--option model=/path/to/checkpoint`; external author packages can use
 `--option source=/path/to/checkout`. OmniJev and Visual Jev additionally require `--option base_model=/path/to/base`.
@@ -76,8 +78,8 @@ probabilities for closed-set benchmark scoring are explicitly conditioned on the
 supplied candidates, after validating the full native distribution. A completely
 abstained answer is recorded as a refusal. This policy is recorded in run metadata.
 
-Kev, H2O-Lightning and OpenJev use their published Jev-compatible server contracts.
-Set KEV_ENDPOINT, H2O_ENDPOINT or OPENJEV_ENDPOINT to a complete `/v1/systemone` URL.
+Kev, H2O-Lightning, OpenJev and KnowLine use their published Jev-compatible server contracts.
+Set KEV_ENDPOINT, H2O_ENDPOINT, OPENJEV_ENDPOINT or KNOWLINE_ENDPOINT to a complete `/v1/systemone` URL.
 Jev uses JEV_ENDPOINT and TYPESAFE_API_KEY (or `--option token_env=JEV_API_KEY`).
 The registered release is `jev-1.14.0`; each response is checked against that version.
 Images use native TypeSafe assets with the required image header.
@@ -139,6 +141,10 @@ StartLux v1.1 Instant uses the author’s `startlux-decide serve` with `STARTLUX
 the selected checkpoint; a custom service name requires `--option expected_response_model=NAME`.
 Requests fix `think_mode=never`, `allow_none=false` and `none_check=true`, recorded in the manifest.
 Use the [managed-service example](https://github.com/Valen-Team/JevalKit/blob/main/examples/served-model.json) to record weights and author source.
+
+## VisionJEV-v0.2-9B
+
+In a separate Python 3.12 CUDA environment, install `requirements.txt` from the [pinned VisionJEV revision](https://huggingface.co/taoszhang/VisionJEV-v0.2-9B/tree/6facb3988b98d2d04ad5d3bf675f57f8c0927933) and `jevalkit[decision-index]`. The adapter uses the checkpoint’s `d3_engine.py` for Choice, Noul and Score (2–10 levels) on text and images. Video is unsupported.
 
 ## Tested runtimes
 

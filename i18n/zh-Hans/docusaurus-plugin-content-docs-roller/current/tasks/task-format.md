@@ -239,7 +239,7 @@ dataset/
 - 每个路径必须是 `files.inputs` 中声明的 `.png`、`.jpg`、`.jpeg`、`.webp` 或 `.gif` 文件，可以直接声明，也可以位于已声明的目录内。图片按列出的顺序发送。
 - 图片只随 task 的首条消息发送；后续消息（包括 `new_session` 边界之后的消息）只发送文本。
 - OpenClaw、Codex、Claude Code、OpenCode 和 Pi 支持该字段。task 在 Hermes、DeepSeek 或 Stirrup 上使用该字段时，会在 run 启动前报错。所选模型和 API 服务须支持图片输入。
-- ACTF 在首条用户消息中保留这些图片，SFT 将其导出为 `<image>` 占位符和顶层 `images` 条目。
+- ACTF 在首条用户消息中保留这些图片，SFT 将其按顺序写入该消息 `content` 列表的 `image_url` 块。
 - 该列表属于 Task Bundle 身份的一部分，因此修改后 `--resume` 会重新运行该 task。
 
 ## Context 与系统文件

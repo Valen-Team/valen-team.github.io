@@ -290,8 +290,7 @@ SFT 表达的是从 session 事件重建的逻辑对话，不是每次 provider 
 - user content 与 tool result 是字符串、text blocks 或内嵌 base64 字节的 image blocks。
 
 Codex 保留原始 Responses 工具定义、namespace 和 custom grammar。其他 harness 的 function
-定义继续统一为嵌套 function schema。user message 或 tool result 中的 image 会导出为 `<image>` 占位符加顶层 `images` data-URI 列表，对齐
-约定见 [SFT 数据格式](/roller/traces/sft-format/)。其余无法无损导出的内容仍会令 SFT 转换失败，包括 audio
+定义继续统一为嵌套 function schema。用户消息和工具结果中的图片以 `image_url` 块保存在 `content` 列表中。详见 [SFT 数据格式](/roller/traces/sft-format/)。其余无法无损导出的内容仍会令 SFT 转换失败，包括 audio
 等未知 block 类型、不支持的 media type、损坏的 base64，以及只引用路径而没有字节的
 image block。Collector 在 `runtime.trajectory_conversion` 中记录
 `target: "sft"`、`status: "unavailable"` 和原因，保留采集状态及 raw/ACTF；

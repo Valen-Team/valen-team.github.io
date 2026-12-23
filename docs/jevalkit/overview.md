@@ -14,7 +14,7 @@ JevalKit is open source. Its unified model interfaces and prepared evaluation da
 
 - A common evaluation command across **eight benchmark families**.
 - Prepared evaluation data in **ten TSV views**, plus Decision Index 0.4.1 public Text/Vision tracks prepared locally.
-- Adapters for **twenty-four model families**, including Valen-Decision-1.5.
+- Adapters for **twenty-six model families**, including Valen-Decision-1.5.
 - Saved predictions, manifests, probability metrics, and leaderboard exports.
 
 

@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 本页以 OpenClaw 为例，带一批示例 Task 走完从安装到生成轨迹的完整流程。其他 Harness 可沿用相同的主流程：准备配置、dry-run、正式采集、验收结果和打开 Viewer。各 Harness 的镜像、API 配置和专属参数不完全相同，实际使用时请同时参考对应的 Harness 指南。若不熟悉 Task、Harness、rollout、run 或 trace 等术语，可先阅读 [Roller 简介](/zh-Hans/roller/start/introduction/)。
 
 :::info[开始之前]
-- Python 3.10+。
+- Python 3.10+ 和 Git。
 - Docker（需自行安装并启动）：`docker version` 会显示 Client 和 Server 信息。
 - 支持 OpenAI Responses 或 Chat Completions 的模型 API，及其地址和 Key。
 - OpenClaw 镜像，第 2 步拉取。
@@ -27,15 +27,15 @@ import TabItem from '@theme/TabItem';
 
 建议使用独立的 Python 环境。以下命令使用 Python 3.11：
 
+本例使用 OpenClaw 2026.11.10。请从 Git 安装包含[会话读取修复 #239](https://github.com/Valen-Team/Roller/pull/239) 的 Roller。PyPI 0.8.0 可能把成功的回复误报为没有可见输出。
+
 <Tabs groupId="python-installer">
 <TabItem value="uv" label="uv">
 
 ```console
 $ uv venv --python 3.11
 $ source .venv/bin/activate
-$ uv pip install roller-agent
-$ roller --version
-Roller 0.8.0
+$ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```
 
 </TabItem>
@@ -44,9 +44,7 @@ Roller 0.8.0
 ```console
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-$ python -m pip install roller-agent
-$ roller --version
-Roller 0.8.0
+$ python -m pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```
 
 </TabItem>
@@ -63,9 +61,9 @@ Next: cp examples/env/api.env.example examples/env/api.env and set the model ser
 `roller init` 创建 `examples/tasks`、`examples/config`、`examples/benchmarks` 和 `examples/env`，已存在的文件保持不变。
 
 <details>
-<summary>改为从源码安装</summary>
+<summary>使用可编辑安装</summary>
 
-如需使用最新改动或参与开发，请从源码安装。克隆的仓库已包含 `examples/`，无需执行 `roller init`：
+如需修改源码，可克隆仓库并使用可编辑安装。克隆的仓库已包含 `examples/`，无需执行 `roller init`：
 
 ```bash
 git clone https://github.com/Valen-Team/Roller.git

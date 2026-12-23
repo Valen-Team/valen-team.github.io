@@ -5,20 +5,20 @@ description: "Roller 如何把 benchmark 导出为 Task、在容器销毁前逐�
 
 # Bench 接入与评分
 
-Roller 在 task 结束后销毁容器。Bench 层为采集流程增加任务导出和容器内评分：
+Roller 在 task 结束后销毁容器。Bench 层为采集流程增加任务导出和销毁前评分：
 
 1. 将已检出的 benchmark 转换为 `roller.task/v1` 任务清单（`roller bench export`）；
-2. 在 Agent 最后一轮之后、容器销毁之前，在同一容器内执行该 bench 自带的 grader，并将分数写入 `score.json`。
+2. 在 Agent 最后一轮之后、容器销毁之前，执行该 bench 自带的 grader，并将分数写入 `score.json`。
 
 `roller collect --bench NAME --bench-root ROOT` 通过一条命令完成转换、采集、评分和聚合。
 如需检查或修改中间 task JSONL，仍可使用
 `bench export` / 普通 `collect` / `bench report` 三步接口。已注册的 adapter 见 `roller bench list`。
 
-## 为什么 grader 必须在容器内运行
+## 容器销毁前的评分
 
-Bench 评分几乎总是需要读取 Agent 在任务中写入的文件（生成的脚本、渲染的图、下载的数据），
-而 `session.finish()` 会执行 `rm -f <container>`。因此 grader 无法在 `collect` 返回之后运行，
-grader 必须在以下时点执行：
+`session.finish()` 会销毁容器。Roller 在工作区仍可访问时评分，默认在容器内运行 grader。
+如果 `bench.grade.collector_files` 非空，Roller 会将列出的文件取回采集端的临时目录，在那里运行 grader。
+例如 [VIALS](/roller/benches/vials/) 只取回 `/task/answer.txt`，由采集端调用 judge，容器无需持有 judge 密钥。
 
 ```text
 session.start() → 逐轮 send() → [grader 在这里] → session.finish()（销毁容器）
@@ -41,7 +41,7 @@ Bench 层复用以下三个接口：
 | `finish()` | 销毁容器，且已做记忆化 | 用 `GradedHarness` 在销毁容器前执行评分，无需修改 harness |
 
 这些机制是加法式扩展：普通 `--tasks` 采集仍保持原语义；bench 模式额外启用逐题 timeout、
-容器内评分、任务快照和自动报告。
+销毁前评分、任务快照和自动报告。
 
 ## `bench` 块（`roller.bench/v1`）
 
@@ -89,11 +89,12 @@ Bench 层复用以下三个接口：
 | `env` | `[]` | 需从 host 透传到 grading 容器的环境变量名 |
 | `timeout_seconds` | `120` | grading 超时，1~3600 |
 | `needs_transcript` | `true` | 是否需要将会话记录传给 grader |
-| `workspace_path` | harness 默认 | grader 的工作目录（容器内绝对路径） |
+| `workspace_path` | harness 默认 | 容器内工作区的绝对路径，也是采集端取回文件的起点 |
 | `transcript_path` | 自动推导 | 仅在 harness 无法自行报告会话文件位置时需要显式指定 |
 | `score_key` | `overall_score` | grader 返回值中用作总分的键 |
 | `grade_on_agent_failure` | `false` | Agent 超时或报错退出后仍对存活的 workspace 评分；默认将此类样本记为未评分 |
-| `stage` | `[]` | 仅在评分前复制到容器的 host 路径，见 [`stage`](#stage) |
+| `stage` | `[]` | 评分前复制到评分工作区的 host 路径，见 [`stage`](#stage) |
+| `collector_files` | `[]` | 相对于容器工作区的文件路径列表。非空时在采集端的副本上评分 |
 
 grader 的调用约定：
 
@@ -103,9 +104,8 @@ def grade(transcript, workspace_path):  # transcript 仅在 needs_transcript 时
     return {"overall_score": 0.75, "detail": {...}}  # 必须返回 dict
 ```
 
-返回值不是 dict 时将报错。Roller 通过自带的 runner 调用该函数，用 `docker cp` 将
-runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 中的分数。
-该前缀用于将评分结果与 grader 输出的进度和 judge 请求日志区分开。
+返回值必须是 dict。默认情况下，Roller 用 `docker cp` 把 runner 复制到容器中。
+在采集端评分时，runner 在临时目录中执行。两种方式都用 `__ROLLER_SCORE__` 前缀区分 stdout 中的分数和日志。
 
 ### grading 失败 ≠ 0 分 {#grading-failure}
 
@@ -120,7 +120,7 @@ runner 复制到容器内执行，并以 `__ROLLER_SCORE__` 前缀标记 stdout 
 很多 bench 将 ground truth 和种子文件放在同一目录。若将整个目录挂载到容器中，Agent 即可
 读取答案，导致评测信息泄漏。
 
-`stage` 将 host 文件复制到容器，仅在 Agent 最后一轮结束后、grader 启动前执行。
+`stage` 将 host 文件复制到容器工作区或采集端的临时目录，仅在 Agent 最后一轮结束后、grader 启动前执行。
 因此 Agent 执行任务时无法读取 `stage` 中的文件。
 
 `source` 必须是 host 绝对路径，`target` 必须是 workspace 内的相对路径。
@@ -207,9 +207,8 @@ class MyBenchAdapter(BenchAdapter):
 - 解析器应接收字符串而非 `Path`，以便在不访问文件系统的情况下测试解析逻辑。
 - 保留上游 runner 添加的 prompt 前缀和后缀，包括未写在任务文件中的内容。
   例如 WildClawBench 有一段 277 字符的前缀，遗漏后会改变任务输入。
-- Export 时报告必需的外部依赖。WildClawBench 的 `web_search` 使用本地 shim，
-  不直接访问 Brave。未配置时，搜索会返回 `fetch failed`，但 Agent 仍会继续执行并
-  产生分数。检查这类错误后，才能判断搜索失败对评测结果的影响。
+- 导出时说明需要哪些外部服务。例如，WildClawBench 的 `web_search` 依赖可用的搜索服务。
+  即使搜索返回 `fetch failed`，任务仍可能有分数。分析结果前请检查[搜索配置](/roller/benches/wildclawbench/#search)和工具日志。
 
 ### 每个 bench 须附带 README {#bench-readme}
 
@@ -218,9 +217,7 @@ class MyBenchAdapter(BenchAdapter):
 
 1. 从 clone 上游到 `bench report` 的可复制命令；
 2. 上游参数与 Roller 配置的对应表，包括 CLI 参数和环境变量；
-3. 尚未支持的上游参数，以及其他参数无法替代它的原因
-   （例如：WCB 的超时乘数会改写任务文件，因此也会改变 prompt 中告知 Agent 的预算；
-   `--timeout` 仅改变墙钟时间，二者不等价）；
+3. 尚未支持的上游参数及相似选项的差异。例如，Roller 的 WildClawBench 超时倍数同时调整任务时限和提示词中的预算，`--timeout` 不会改写提示词。
 4. 必需的环境变量，以及是否需要 `--pass-env`；
 5. 已知问题，尤其是不报错却影响结果有效性的情况，并附运行后的检查命令。
 
@@ -228,47 +225,43 @@ class MyBenchAdapter(BenchAdapter):
 
 ## CLI
 
+先按 [WildClawBench 指南](/roller/benches/wildclawbench/)准备任务数据、镜像、模型配置和环境变量。
+
 ```bash
 # 列出 adapter
 roller bench list
 
 # 推荐：转换、采集、评分、汇总一条命令完成
-roller collect --bench wildclawbench --bench-root /path/to/WildClawBench \
-    --bench-category 03_Social_Interaction --model <provider>/<model> \
-    --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-    --parallel 4 --pass-env JUDGE_MODEL --pass-env OPENROUTER_API_KEY
+roller collect --bench wildclawbench --bench-root ~/WildClawBench \
+    --bench-category 03_Social_Interaction --model my-openai-proxy/my-model \
+    --model-config ~/WildClawBench/my_api.json \
+    --harness openclaw --openclaw-image ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
+    --parallel 4
 
 # 高级三步流程：仅转换为任务清单，不执行任务
-roller bench export wildclawbench /path/to/WildClawBench --output tasks/wcb.jsonl
-roller bench export wildclawbench /path/to/WildClawBench -o /tmp/one.jsonl \
-    --category 03_Social_Interaction --task-id 03_Social_Interaction_task_2_group_chat_zh
+roller bench export wildclawbench ~/WildClawBench --output tasks/wcb.jsonl
+roller bench export wildclawbench ~/WildClawBench -o /tmp/one.jsonl \
+    --category 03_Social_Interaction --task-id 03_Social_Interaction_task_2_chat_action_extraction
 roller bench export qwenclawbench /path/to/QwenClawBench -o /tmp/qcb.jsonl \
     --runs-per-task 3
 
 # 采集并评分；--task-timeouts 使每行使用各自的 timeout_seconds
-roller collect --tasks tasks/wcb.jsonl --model <provider>/<model> \
-    --harness openclaw --openclaw-image wildclawbench-ubuntu:v1.3 \
-    --task-timeouts --parallel 4 \
-    --pass-env JUDGE_MODEL --pass-env OPENROUTER_API_KEY --pass-env OPENROUTER_BASE_URL
+roller collect --tasks tasks/wcb.jsonl --model my-openai-proxy/my-model \
+    --model-config ~/WildClawBench/my_api.json \
+    --harness openclaw --openclaw-image ghcr.io/valen-team/roller-wildclaw-base:1.3-clean.1 \
+    --task-timeouts --parallel 4 --run-name wcb-manual
 
 # 汇总（run_dir 为位置参数，而非 --run）
-roller bench report runs/<run-name>
-roller bench report runs/<run-name> --output report.json
+roller bench report runs/wcb-manual
+roller bench report runs/wcb-manual --output report.json
 ```
 
-`--category` 和 `--task-id` 均可重复指定。`--task-timeouts` 是 bench 运行的关键开关：
-bench 的每个任务自带超时（WildClawBench 实测有 300/360/600/900/1200 五档），
-而 `build_requests` 通常只使用一个全局 `--timeout`。不启用该开关时，
-短任务会获得过多时间，长任务会被墙钟超时中断，而被中断的结果与模型无法完成任务的结果十分相似。
-单条命令 `collect --bench` 会自动启用逐题 timeout，并在 run 目录保存 `tasks.jsonl` 和
-`bench-report.json`，因此无需再传入 `--task-timeouts` 或单独执行 `bench report`。
+`--category` 和 `--task-id` 均可重复。`collect --bench` 自动使用逐题时限，并在 run 目录保存 `tasks.jsonl` 和 `bench-report.json`。手动导出任务再用 `collect --tasks` 采集时，需加 `--task-timeouts` 才会使用各题的 `timeout_seconds`，否则统一使用 `--timeout`。
 
 `roller bench run --config FILE` 根据 YAML 描述启动同一个 `collect --bench` 运行，见
 [Benchmark 运行配置](/roller/benches/benchmark-standard/)。
 
-grader 所需的环境变量须通过 `--pass-env` 透传（所需变量由 bench 的任务定义声明）。
-缺少变量时，Roller 发出警告并继续运行。正式采集前，请确认日志中没有
-`grading environment variable ... is unset`。
+在采集端设置 grader 声明的必需环境变量。缺少必需变量时，Roller 在启动容器前停止。评分时 Roller 自动提供声明的变量，无需通过 `--pass-env` 将评分密钥额外传给 Agent。
 
 ## 已支持的 bench
 

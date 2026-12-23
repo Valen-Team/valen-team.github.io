@@ -98,9 +98,7 @@ Roller 不会静默改写模型输入。
 
 ### 多模态 record
 
-当 user message 或工具结果携带图片，且 ACTF 层已将其无损捕获为 base64 字节时，record 额外包含顶层
-`images` 列表。图片不内联保留：其在消息文本中的位置替换为保留占位符 `<image>`，
-归一化后的 data URI 追加至 `images`：
+ACTF 无损捕获的图片保留在对应用户消息或工具结果的 `content` 列表中。`image_url.url` 保存内嵌图片的 data URI。新记录不写顶层 `images` 字段。
 
 ```json
 {
@@ -146,11 +144,11 @@ Roller 不会静默改写模型输入。
 ## Message 规则
 
 - 第一条消息固定为 `system`；未捕获 system prompt 时，`content` 为 `""`。
-- `user` 只包含 `role` 和字符串 `content`。
+- `user` 只包含 `role` 和 `content`（字符串或内容块列表）。
 - `assistant` 始终包含 `role`、`reasoning_content`、`content` 和 `tool_calls`；
   没有 reasoning、可见文本或工具调用时分别使用 `""`、`""`、`[]`。
 - `tool_calls[*]` 使用 function-call 结构，`function.arguments` 是紧凑 JSON 字符串。
-- `tool` 只包含 `role`、`tool_call_id` 和字符串 `content`。
+- `tool` 只包含 `role`、`tool_call_id` 和 `content`（字符串或内容块列表）。
 - 工具调用之后的 assistant message 紧接在对应的 tool message 之后，不插入空 user message。
 - `tools` 保留捕获的工具定义。Codex 使用原始 Responses 列表（扁平 function、namespace、custom grammar、内置工具），包含未调用工具及原始 schema 全部字段；训练端须支持该格式。其他 Harness 保持原有的嵌套 function 表示。Codex 即使未调用工具也必须捕获定义，缺失的捕获不会被替换为空列表。
 - Codex custom call 使用 `{"id":"...","type":"custom","custom":{"name":"...","input":"原始字符串"}}`，function/custom call 的 namespace 字段保留。工具定义跨请求变化或存在 programmatic `additional_tools` item 时，ACTF 保留完整快照，SFT 明确不可用。
@@ -160,10 +158,10 @@ Roller 不会静默改写模型输入。
 | ACTF | SFT |
 | --- | --- |
 | `system_prompt` | 第一条 system message |
-| `steps[*].user_content` | user message（非空时）；image block 变为 `<image>` 并追加顶层 `images` |
+| `steps[*].user_content` | user message（非空时）；图片保存为 `content` 中的 `image_url` 块 |
 | `steps[*].assistant_content` | assistant message |
 | `steps[*].observation` | tool message |
-| `steps[*].observation[*].content[*]` 的 image block | tool message 中的 `<image>` 占位符，外加一条顶层 `images` 记录 |
+| `steps[*].observation[*].content[*]` 的 image block | 对应 tool 消息 `content` 中的 `image_url` 块 |
 | 顶层 `tools` | 顶层 `tools` |
 
 `metric`、`started_at`、`finished_at`、observation 的 `toolName`、`isError` 和
@@ -208,7 +206,7 @@ Roller 不会静默删除内容。转换器本身不读取文件，也不访问
 | Claude Code | `files.attach_images` 或 `Read` 图片结果 | 保留 |
 | OpenCode | `files.attach_images`，或 `read` 返回内嵌 data URL 附件 | 保留；非图片附件只保留有界审计元数据 |
 | Hermes | Roller 为固定 profile 启用 `vision_analyze` 工具集 | 保留 |
-| DeepSeek | 面向文本的 Bash profile | 显式拒绝 image 内容 |
+| DeepSeek | `sdk` 配合 `--deepseek-input-modalities text,image` 可用 `read_image` | 保留工具返回的图片。默认 `sdk-minimal` 只支持文本，不支持 `files.attach_images` |
 | Pi | `files.attach_images` 或 `read` 原生图片结果，并将所选模型注册为支持图片 | 保留 |
 | Stirrup | `view_image` 工具返回的图片结果 | 保留 |
 
@@ -237,7 +235,7 @@ User Simulator rollout 的 Task Agent SFT 位于根 sample，模拟用户自身�
 
 同一条 assistant 消息中的多个工具调用可能按任意顺序完成。SFT 导出按 `tool_call_id` 配对，然后按该消息的 `tool_calls` 数组顺序输出 tool 消息；不会按工具名或 ID 字典序排序，也不会跨 step 移动结果。重复、缺失、无对应调用或工具名不匹配的结果仍会导致转换失败。
 
-图片在结果重排后按消息顺序加入顶层 `images`，因此第 N 个 `<image>` 仍对应 `images[N-1]`。原始轨迹和 ACTF 的 observation 顺序保持不变，可用于检查实际完成顺序。此规则统一训练数据顺序，不表示原来的逆序结果在按 ID 配对时发生了内容错配。已生成的 SFT 文件不会自动重写，重新导出后才会应用此规则。
+重排时，`image_url` 块随所属的工具结果一起移动。原始轨迹和 ACTF 的 observation 顺序保持不变，可用于检查实际完成顺序。此规则统一训练数据顺序，不表示原来的逆序结果在按 ID 配对时发生了内容错配。已生成的 SFT 文件不会自动重写，重新导出后才会应用此规则。
 
 ## 得分与记录索引
 

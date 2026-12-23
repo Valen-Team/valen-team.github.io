@@ -29,6 +29,8 @@ Task messages cannot contain image blocks directly. Add images through `files.in
 - An OpenClaw Docker image (the first step below).
 - The API endpoint and credentials required by the model service.
 
+For OpenClaw 2026.11.10, use the [Git installation instructions](/roller/start/getting-started/) to get the session store fix missing from PyPI 0.8.0.
+
 <Steps>
 
 ## Prepare the image
@@ -220,7 +222,7 @@ Images enter the task workspace through `files.inputs` and are then opened with 
 
 By default, Roller also attempts to set the task model as OpenClaw's image model. Older OpenClaw versions that do not support this setting only log a warning. To disable this behavior, use `--no-set-image-model`.
 
-Native image blocks on user messages are kept in ACTF and become ordered `<image>` placeholders plus top-level `images` entries in SFT. OpenClaw's `image` tool sends the image in a separate model request and writes only the text answer to the session. With `--wire-trace actf` or `full`, Roller reads the image inputs of that request from the wire trace and attaches them to the matching tool result; in `actf` mode each image is stored once and other request text is not kept. With `--wire-trace off`, the tool result keeps only the text answer.
+Native image blocks on user messages are kept in ACTF and become ordered `image_url` blocks in the SFT message’s `content` list. OpenClaw's `image` tool sends the image in a separate model request and writes only the text answer to the session. With `--wire-trace actf` or `full`, Roller reads the image inputs of that request from the wire trace and attaches them to the matching tool result; in `actf` mode each image is stored once and other request text is not kept. With `--wire-trace off`, the tool result keeps only the text answer.
 
 ## Thinking {#thinking}
 

@@ -8,7 +8,7 @@ description: "已注册的模型家族、各自的运行方式、所需依赖与
 
 [项目概览](/zh-Hans/docs/jevalkit/) · [使用指南](/zh-Hans/docs/jevalkit/quickstart/) · [评分协议](/zh-Hans/docs/jevalkit/benchmarks/)
 
-当前注册了 24 个模型家族，另有 Uniform 和通用 LLM 基线；同一家族的尺寸变体不重复计数。
+当前注册了 26 个模型家族，另有 Uniform 和通用 LLM 基线；同一家族的尺寸变体不重复计数。
 原生适配器调用作者发布的实现，HTTP 适配器连接作者服务或托管 API。
 注册只表示接入了接口，实际权重评测情况需查看排行榜及对应 manifest。
 
@@ -39,6 +39,7 @@ description: "已注册的模型家族、各自的运行方式、所需依赖与
 | Visual-Jev | Visual-Jev | 原生接口 | 作者的 vdm 包； `--option source=<checkout>/code` `--option base_model=<Qwen3-VL weights>` | [源码](https://github.com/guanxuyu-sv/Visual-Jev) |
 | Amos-1-Large | Amos | 原生接口 | Python 3.12+; transformers 5.17; 作者的 serve/pyproject.toml | [源码](https://huggingface.co/mukaddamzaid/amos-1-large) |
 | vLLM-SR-d3-turbo | vLLM-SR-d3 | 原生接口 | Python 3.12+; transformers 5.17; 作者的 requirements.txt | [源码](https://huggingface.co/vllm-sr/d3-turbo) |
+| VisionJEV-v0.2-9B | VisionJEV | 原生接口 | Python 3.12+, 作者的 requirements.txt, jevalkit[decision-index] | [源码](https://huggingface.co/taoszhang/VisionJEV-v0.2-9B) |
 | WeMM-JEV | WeMM-JEV | 原生接口 | Python 3.12+; transformers 5.17; 作者的 requirements.txt | [源码](https://huggingface.co/Rover00/WeMM-JEV) |
 | Xing-VL2.0-Decision | Xing-VL | 原生接口 | Python 3.12+; transformers 5.17; 作者的 requirements.txt | [源码](https://huggingface.co/RBDash-Team/Xing-VL2.0-Decision) |
 | Jev | Jev | HTTP | Jev API 访问权限及 JEV_ENDPOINT (完整 /v1/systemone 地址) | [源码](https://typesafe.ai) |
@@ -49,6 +50,7 @@ description: "已注册的模型家族、各自的运行方式、所需依赖与
 | Kev | Kev | HTTP | 作者的 kev.serve 服务； KEV_ENDPOINT (完整 /v1/systemone 地址) | [源码](https://github.com/jaredpalmer/kev) |
 | H2O-Lightning | H2O-Lightning | HTTP | 作者的 serve.sh 服务； H2O_ENDPOINT (完整 /v1/systemone 地址) | [源码](https://huggingface.co/h2oai/h2o-lightning-4b) |
 | OpenJev | OpenJev | HTTP | 作者的 helper/shim.py 服务； OPENJEV_ENDPOINT (完整 /v1/systemone 地址) | [源码](https://huggingface.co/openjev/openjev) |
+| KnowLine-{0.8B-Gen1,2B-Gen1,4B-Gen5.5,9B-Gen1,26B-A4B-Gen2.5,31B-Gen1.5,35B-A3B-Gen1.5} | KnowLine | HTTP | 模型仓库自带的 serve_knowline.sh 服务，KNOWLINE_ENDPOINT (完整 /v1/systemone 地址) | [源码](https://huggingface.co/PelaAI) |
 
 已有权重可通过 `--option model=/path/to/checkpoint` 指定，外部作者包可通过
 `--option source=/path/to/checkout` 指定。OmniJev 和 Visual Jev 还需要 `--option base_model=/path/to/base`。
@@ -70,8 +72,8 @@ Choice 描述缺省时使用候选项 ID。已知的历史输入约定错误保�
 OmniJev 额外的弃答概率保留在 `native_answers` 中。验证完整原生分布后，
 闭集基准使用给定候选项上的条件概率评分；完全弃答的结果记为 refusal。运行元信息记录这一处理方式。
 
-Kev、H2O-Lightning 和 OpenJev 使用作者发布的 Jev 兼容服务协议。
-将 KEV_ENDPOINT、H2O_ENDPOINT 或 OPENJEV_ENDPOINT 设置为完整的 `/v1/systemone` 地址。
+Kev、H2O-Lightning、OpenJev 和 KnowLine 使用作者发布的 Jev 兼容服务协议。
+将 KEV_ENDPOINT、H2O_ENDPOINT、OPENJEV_ENDPOINT 或 KNOWLINE_ENDPOINT 设置为完整的 `/v1/systemone` 地址。
 Jev 使用 JEV_ENDPOINT 和 TYPESAFE_API_KEY，也可通过 `--option token_env=JEV_API_KEY` 指定密钥环境变量。
 当前注册版本为 `jev-1.14.0`，每次响应都会核验实际版本。
 图像通过 TypeSafe 原生 assets 字段及必需的图像请求头传输。
@@ -121,6 +123,10 @@ StartLux v1.1 Instant 使用作者的 `startlux-decide serve` 服务，通过 `S
 自定义服务名称需设置 `--option expected_response_model=NAME`。请求固定使用
 `think_mode=never`、`allow_none=false`、`none_check=true`，并写入运行记录。
 权重和作者源码指纹可通过现有的[托管服务示例](https://github.com/Valen-Team/JevalKit/blob/main/examples/served-model.json)保存。
+
+## VisionJEV-v0.2-9B
+
+请在独立的 Python 3.12 CUDA 环境中安装 [VisionJEV 固定版本](https://huggingface.co/taoszhang/VisionJEV-v0.2-9B/tree/6facb3988b98d2d04ad5d3bf675f57f8c0927933)的 `requirements.txt` 和 `jevalkit[decision-index]`。适配器使用模型自带的 `d3_engine.py`，支持文本和图像上的 Choice、Noul 和 Score（2–10 级），不支持视频。
 
 <a id="tested-runtimes"></a>
 

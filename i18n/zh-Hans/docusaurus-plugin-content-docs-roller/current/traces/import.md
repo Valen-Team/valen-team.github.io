@@ -118,7 +118,6 @@ Claude Code、Codex 和 OpenCode 会话各生成一条线性记录。OpenCode �
 
 - 模型上下文被压缩过，一条记录无法同时表示压缩前后的上下文；
 - 工具结果里有 `document` 块；
-- 文本里本来就有字面的 `<image>`，这是多模态记录格式的保留标记；
 - 模型调用了会话从未加载过定义的工具。
 
 每个 sample 的原因写在 `info.json` 的 `runtime.trajectory_conversion`，`roller export --format sft` 会统计被排除的 sample 数。

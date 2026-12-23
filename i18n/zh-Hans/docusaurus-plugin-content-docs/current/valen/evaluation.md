@@ -13,6 +13,8 @@ mdx:
 保持候选、顺序、温度、媒体预算与后端一致。用 validation 选参数，最后再看 test。
 :::
 
+`valen.evaluate` 计算 Choice、Noul 和 Score 的候选概率指标。请将定位题单独评测。该命令不计算 `bbox` 或 `point` 的定位误差。
+
 ```bash
 python -m valen.evaluate --checkpoint output/domain/run/latest \
   --data test.jsonl --output output/evaluation
@@ -26,8 +28,8 @@ python -m valen.evaluate --checkpoint output/domain/run/latest \
 
 | 指标 | 适用范围 | 定义 |
 | --- | --- | --- |
-| `nll` | 全部有标签题 | `-sum(y[k] * log(p[k]))`，使用自然对数 |
-| `brier` | 全部有标签题 | `sum((p[k] - y[k])²)`，不除候选数 |
+| `nll` | 有标签的候选概率题 | `-sum(y[k] * log(p[k]))`，使用自然对数 |
+| `brier` | 有标签的候选概率题 | `sum((p[k] - y[k])²)`，不除候选数 |
 | `accuracy` | 严格 one-hot 标签 | 预测 argmax 与标签 argmax 相同记为 1；Score 也按离散等级判断 |
 | `expected_score_mae` | Score，包括软标签 | `abs(sum(k*p[k]) - sum(k*y[k]))` |
 | `rps` | Score，包括软标签 | 前 K−1 个累积分布差的平方平均 |

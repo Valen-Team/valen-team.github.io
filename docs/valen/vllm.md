@@ -8,7 +8,7 @@ mdx:
 
 # vLLM deployment
 
-Both routes serve the same SystemOne and Decisions endpoints and run on the official vLLM 0.33.0 runtime; they differ in how that runtime reaches your machine. Choose the one that fits your environment:
+Both routes serve SystemOne and Decisions. The prebuilt image and the plugin example use vLLM 0.33.0. For an existing vLLM 0.35.0 environment, build the plugin from Valen’s `main` branch to include the [model runner compatibility changes](https://github.com/Valen-Team/Valen/pull/55).
 
 <Cards>
 <Card title="Image deployment" href="/docs/valen/vllm-image/" icon="rocket">Docker with the complete serving runtime: build one image and start it.</Card>

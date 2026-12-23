@@ -8,7 +8,7 @@ mdx:
 
 # vLLM 部署
 
-两种方式提供相同的 SystemOne 和 Decisions 接口，都运行在官方 vLLM 0.33.0 运行环境上，区别只在于这个环境如何到达你的机器。选择适合现有环境的方式：
+两种部署方式都提供 SystemOne 和 Decisions 接口。预构建镜像和下文的插件示例使用 vLLM 0.33.0。在已有的 vLLM 0.35.0 环境中，请从 Valen 的 `main` 分支构建插件，以包含[模型运行器兼容改动](https://github.com/Valen-Team/Valen/pull/55)。
 
 <Cards>
 <Card title="镜像部署" href="/zh-Hans/docs/valen/vllm-image/" icon="rocket">使用 Docker，打包完整服务运行环境：构建一个镜像后直接启动。</Card>

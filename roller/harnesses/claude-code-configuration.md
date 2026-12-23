@@ -162,7 +162,7 @@ For [Alibaba ROCK](https://github.com/Valen-Team/Roller/blob/main/providers/rock
 
 ## Multimodal input
 
-The Claude Code Harness supports both text-only and vision-capable models. Images enter the workspace through `files.inputs`, and Claude Code can open local images with its native `Read` tool. Image tool results are preserved in the native trace, ACTF, and multimodal SFT, where SFT uses `<image>` placeholders and the top-level `images` field.
+The Claude Code Harness supports both text-only and vision-capable models. Images enter the workspace through `files.inputs`, and Claude Code can open local images with its native `Read` tool. Image tool results are preserved in the native trace, ACTF, and multimodal SFT. SFT stores each image as an `image_url` block in the tool message’s `content` list.
 
 Vision tasks also require the selected model and Anthropic-compatible API service to support image content blocks. Task `messages[].content` currently accepts strings only and cannot contain image blocks directly. To send an input image with the first user message, list it in [`files.attach_images`](/roller/tasks/task-format/). Text-only models can still process text and ordinary files, but they cannot complete tasks that require understanding image content.
 

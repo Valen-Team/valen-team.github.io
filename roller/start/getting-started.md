@@ -13,7 +13,7 @@ import TabItem from '@theme/TabItem';
 This guide uses OpenClaw as the example and follows one batch of example Tasks from installation to saved trajectories. Other Harnesses follow the same main workflow: prepare the configuration, run a dry-run, collect trajectories, check the results, and open the Viewer. Images, API configuration, and Harness-specific options differ; refer to the corresponding Harness guide when adapting this workflow. If the terms Task, Harness, rollout, run, or trace are unfamiliar, read the [Introduction](/roller/start/introduction/) first.
 
 :::info[Before you start]
-- Python 3.10+.
+- Python 3.10+ and Git.
 - Docker, installed separately and started: `docker version` shows both Client and Server information.
 - A model API that supports OpenAI Responses or Chat Completions, with its URL and API key.
 - The OpenClaw image, which step 2 pulls.
@@ -25,15 +25,15 @@ This guide uses OpenClaw as the example and follows one batch of example Tasks f
 
 Use an isolated Python environment. These commands use Python 3.11:
 
+This example uses OpenClaw 2026.11.10. Install Roller from Git for the [session store fix in #239](https://github.com/Valen-Team/Roller/pull/239). With PyPI 0.8.0, Roller can report a missing reply even when the agent responded.
+
 <Tabs groupId="python-installer">
 <TabItem value="uv" label="uv">
 
 ```console
 $ uv venv --python 3.11
 $ source .venv/bin/activate
-$ uv pip install roller-agent
-$ roller --version
-Roller 0.8.0
+$ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```
 
 </TabItem>
@@ -42,9 +42,7 @@ Roller 0.8.0
 ```console
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-$ python -m pip install roller-agent
-$ roller --version
-Roller 0.8.0
+$ python -m pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```
 
 </TabItem>
@@ -61,9 +59,9 @@ Next: cp examples/env/api.env.example examples/env/api.env and set the model ser
 `roller init` creates `examples/tasks`, `examples/config`, `examples/benchmarks` and `examples/env`, and leaves files that already exist untouched.
 
 <details>
-<summary>Install from source instead</summary>
+<summary>Use an editable checkout</summary>
 
-Install Roller from source if you want the latest changes or plan to contribute. A clone already contains `examples/`, so `roller init` is not needed there:
+For development, install an editable checkout. A clone already contains `examples/`, so `roller init` is not needed there:
 
 ```bash
 git clone https://github.com/Valen-Team/Roller.git
