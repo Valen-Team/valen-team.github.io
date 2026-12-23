@@ -26,6 +26,18 @@ Use Node.js 22.12+ (or Node 24) and run `npm ci` followed by `npx install-electr
 | `node tools/benchmark-suite.mjs --out-md out/bench.md` | 30-task provenance-separated benchmark suite comparing automated coverage and timings (add `--skip-speech` or `--baseline <json>`) |
 | `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | Run the two-provider [action latency comparison](/open-skydive/reference/benchmark/) |
 
+## Live interruption and Windows typing recovery {#recovery-tests}
+
+From the project root, run the following checks without a provider key. The first group simulates live events and checks read-only questions, pause controls and Qwen Live. The second covers local field verification, interrupted sessions and the recovery dialog in Chromium.
+
+```sh
+node --test tests/live-follow-up.test.mjs tests/live-interruption.test.mjs tests/live-paused-ui.test.mjs tests/qwen-live.test.mjs
+node --test tests/recovery-editor.test.mjs tests/windows-input-verifier.test.mjs tests/ax-windows.test.mjs tests/session.test.mjs tests/voice-input-guard.test.mjs
+node tools/check-recovery-ui.mjs
+```
+
+These checks use simulated providers and controls. For native Windows checks on a disposable interactive desktop, see [UIA integration probes](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/docs/windows-input-verifier.md#testing).
+
 ## Isolated X11 native test
 
 Install `Xvfb`, `xauth`, `xdotool`, `libXtst` and a compositor (`xcompmgr`). Always run against a dedicated empty display — never your active desktop:

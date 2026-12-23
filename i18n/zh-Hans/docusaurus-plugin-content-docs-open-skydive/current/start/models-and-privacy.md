@@ -1,6 +1,6 @@
 ---
 title: "模型、单双脑与隐私"
-description: "配置 OpenAI、DeepSeek、Gemini 4 / gemini-helium、Claude、OpenRouter、NVIDIA NIM、Codex 登录引导、本机 Ollama/LM Studio 自动发现或按需开启 Gemini Live 与 OpenAI Realtime，选择单双脑与三档审批策略，了解数据流向并从源码运行。"
+description: "配置视觉模型与 Codex 推理强度，选择单双脑和审批策略，了解 Gemini Live、OpenAI Realtime 与千问实时会话（Qwen Live）的数据共享范围。"
 ---
 
 # 模型、单双脑与隐私
@@ -16,8 +16,8 @@ description: "配置 OpenAI、DeepSeek、Gemini 4 / gemini-helium、Claude、Ope
 - **本机模型（Ollama / LM Studio）：**
   - **自动发现：** 在欢迎页点 **连接已有本机服务**（或在 **更多设置 → 模型连接** 点 **检测本机模型**），应用直接只读探测回环 `127.0.0.1:11434`（Ollama）与 `127.0.0.1:1234`（LM Studio），不经过代理、不跟随重定向，也绝不代你下载模型或启停本机服务。点 **重新检测** 刷新，点 **验证并选用** 使用内置蓝方块图片测试视觉输入。
   - **手动设置：** 先在本机启动 Ollama 或 LM Studio，填入已安装的视觉模型 ID 并沿用预填本机地址，无需鉴权时密钥可留空。如需纯本机处理，请选用本地部署模型、切换为 **单脑** 并关闭云端功能（远端 **双脑** 复核会把截图发给界面显示的复核方）。
-- **ChatGPT / Codex 账号：** 选择 **使用 ChatGPT 账号** 可手动触发 **准备官方登录组件**（按需下载固定版本的官方 `openai/codex` CLI 并校验 SHA-256 写入应用私有目录及隔离 `HOME`，绝不修改系统 `PATH` 或 `~/.codex`）或 **离线导入组件包**，随后点 **登录 ChatGPT 账号**（已登录时可直接 **沿用已有登录**）。连接测试会向 OpenAI 发送内置蓝方块测试图与提示词；执行任务时通过本机 `codex app-server` 将截图和任务上下文发往 Codex 服务并消耗账号额度（默认 `SKYDIVE_CODEX_EFFORT=low`）。只读会话禁用外部工具、MCP、网页搜索与本地历史记录（不支持流式预览与 AX；已在 macOS 验证 `codex-cli 0.172.0`，Windows 和 Linux 待验证）。
-- **自定义服务：** 填写 **服务地址**（例如 `https://api.example.com/v1`）、准确 **主模型** ID、**API 密钥** 并选择 **API 协议**：**Responses**（`/v1/responses`）或 **Chat Completions**（`/v1/chat/completions`）。选择 **Responses** 时，`deepseek-v4.1-flash`（及带四位数字后缀如 `deepseek-v4.1-flash-1214`）沿用本地 OCR 文本路径；若该部署支持图片输入，改选 **Chat Completions** 启用视觉。连接免密钥本机服务请选择 Ollama 或 LM Studio。
+- **ChatGPT / Codex 账号：** 选择 **使用 ChatGPT 账号** 可手动触发 **准备官方登录组件**（按需下载固定版本的官方 `openai/codex` CLI 并校验 SHA-256 写入应用私有目录及隔离 `HOME`，绝不修改系统 `PATH` 或 `~/.codex`）或 **离线导入组件包**，随后点 **登录 ChatGPT 账号**（已登录时可直接 **沿用已有登录**）。连接测试会向 OpenAI 发送内置蓝方块测试图与提示词；执行任务时通过本机 `codex app-server` 将截图和任务上下文发往 Codex 服务并消耗账号额度（默认 `SKYDIVE_CODEX_EFFORT=low`）。只读会话禁用外部工具、MCP、网页搜索与本地历史记录（不支持流式预览与 AX；已在 macOS 验证 `codex-cli 0.172.0`，Windows 和 Linux 待验证）。 在 **更多设置 → 模型连接** 中先选 Codex 模型，再从该模型支持的选项中选择 **Codex 推理强度**。
+- **自定义端点。** 选择 **Responses**（`/v1/responses`）或 **Chat Completions**（`/v1/chat/completions`），填写服务地址、准确的模型 ID 和 API 密钥。若 Chat Completions 服务使用 `127.0.0.1` 等本机回环地址，可在 **更多设置 → 模型连接** 中留空密钥。公网服务须使用 HTTPS。点击 **测试连接** 时，应用向视觉端点发送内置蓝方块测试图和固定提示词，检查图片输入与 JSON 输出，不会截取桌面。Responses 下的 `deepseek-v4.1-flash` 及带四位数字后缀的变体沿用 OCR 文本路径。若该部署支持图片输入，可改选 Chat Completions。
 
 已配置视觉模型的用户下次启动通常会直接显示**悬浮控制栏**。需要时点 **解锁已保存的连接**，核对接收方后可先输入指令再点授权按钮；启动和解锁都不会自动截屏或录音（唤出面板时是否自动收音由托盘设置控制）。点 **返回首页** 可回到欢迎页。
 
@@ -44,7 +44,7 @@ description: "配置 OpenAI、DeepSeek、Gemini 4 / gemini-helium、Claude、Ope
 | --- | --- |
 | **每次询问**（`always`） | 每次真实点击、拖动、键入和按键都需明确确认，禁用自动倒计时与合并批准。 |
 | **智能审批（推荐）**（`smart`） | 自动执行经核验的低风险步骤。**双脑**模式下，自动点击还需复核方在无标记截图上独立定位到同一目标并判定为低风险；输入文字需单独判定，复核失败绝不降级为单脑自动点击。 |
-| **Turbo（仅本次生效）**（`turbo`） | 仅限**单脑**。处理文字指令时，可直接点击发送、按 Enter 或 Shift+Enter，自动发送普通单行消息，并加快编辑、导航和非敏感拖动。切换共享范围、退出桌面控制或重启都会清除 Turbo。 |
+| **Turbo（仅本次生效）**（`turbo`） | 支持单脑和已启用快脑风险复核的双脑。处理文字指令时，可自动执行编辑、导航、非敏感拖动和普通单行聊天消息发送。双脑下，每次点击、按键、输入或拖动都需单独判定为低风险，点击还需独立定位一致。点击发送或按 Enter 发送时，消息须与本次任务输入的草稿一致。切换范围、退出桌面控制或重启都会清除 Turbo。 |
 
 **三档共用的硬安全底线：** **智能审批**与**每次询问**在发送消息前均需确认；**全部三档（含 Turbo）**对以下操作始终要求人工确认：通过语音指令发送消息、通过保存工作流发送消息、群发或发送含密钥的草稿、删除、支付、发布、授权、终端输入、操作敏感控件或受保护区域、使用危险快捷键以及输入多行文本。
 
@@ -63,10 +63,16 @@ description: "配置 OpenAI、DeepSeek、Gemini 4 / gemini-helium、Claude、Ope
 
 云端实时语音引擎**默认关闭**，独立于本机 Sherpa-ONNX 离线语音识别：
 
-1. **Gemini Live：** 配置 `GEMINI_API_KEY`（可选 `GEMINI_LIVE_MODEL`，默认 `gemini-live-1`）。打开 **实时语音**，阅读数据共享说明后点 **开启实时语音**。麦克风音频将持续发往 Google（可能产生 API 费用）；纯语音模式不会发送画面，也不能操作桌面。
+1. **Gemini Live：** 配置 `GEMINI_API_KEY`（可选 `GEMINI_LIVE_MODEL`，默认 `gemini-live-1`）。打开 **实时语音**，阅读数据共享说明后点 **连接**。麦克风音频将持续发往 Google（可能产生 API 费用）；纯语音模式不会发送画面，也不能操作桌面。
 2. **OpenAI Realtime（v0.6.3）：** 需配置官方 `OPENAI_API_KEY`（不支持代理 `AUTH_TOKEN`、自定义 `OPENAI_BASE_URL` 或 ChatGPT 订阅登录；可选 `OPENAI_REALTIME_MODEL=gpt-realtime`、`OPENAI_REALTIME_VOICE=alloy`）。确认数据共享说明后通过原生 WebSocket 直连 `wss://api.openai.com/v1/realtime`，经 `AudioCoordinator` 与本机麦克风、PTT 和离线播报严格互斥。
 3. **单独授权共享画面：** 如需让实时语音看到屏幕，先开启桌面视觉或 **只标注，不操作**，核对所选显示器或框选区域，再单独授权 **共享选区画面（允许受控桌面动作）**。只标注模式禁止输入；控制模式下的操作仍需通过会话核验，并遵守当前审批档位与双脑设置。
-4. 点 **关闭实时语音**（或隐藏到系统托盘）即可立即结束连接。
+4. 点 **断开连接**（或隐藏到系统托盘）即可立即结束连接。
+
+### 千问实时会话（Qwen Live） {#qwen-live}
+
+1. 从源码运行时，在项目根目录的 `.env` 中填写北京地域的 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_WORKSPACE_ID`，保存后重启。请妥善保管该文件。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/README.zh-CN.md#qwen-live)。
+2. 如需控制桌面，先选显示器或工作区，将输入方式设为 **Qwen Live** 并应用。点 **连接 Live** 打开设置面板。在 **指令来源** 中选择 **文字**、**麦克风** 或 Windows 上的 **模拟语音**。核对数据共享说明后再点 **连接**。文字和模拟语音不会打开麦克风。
+3. 单独勾选 **共享选区画面**，直接关闭设置即可下达指令。再次应用设置会断开会话。请逐次确认动作。按 **Esc** 结束会话，重新连接后需要再次授权共享画面。
 
 ## 隐私策略（Privacy policy） {#privacy-policy}
 
@@ -74,7 +80,7 @@ Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用�
 
 - **离线练习、本地指令与本机语音/播报：** 安装包内置的 Sherpa-ONNX 中英语音识别（含后台预热与 12 秒短语自测）、可选本机 Whisper Base + Silero VAD 多语言离线解码、本地控件编号（**允许在本地读取控件（辅助功能）**）、本地 Tesseract OCR 与可选系统离线语音播报均在本机运行，不发起任何网络请求。
 - **可选组件下载与更新检查：** 按需下载可选 `198 MB` 多语言 Whisper 语音包（或从源码下载 `134 MB` 语音包）、手动触发 **准备官方登录组件**（Codex CLI）或点击 **设置 → 检查更新**（含 **自动检查更新**）时，仅从 [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（或用户自行配置的 `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL` / `SKYDIVE_MULTILINGUAL_VOICE_URL` / `SKYDIVE_CODEX_DOWNLOAD_URL`）拉取公开归档/清单并校验固定 SHA-256。
-- **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点——例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。API 密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
+- **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点——例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、阿里云百炼（Qwen Live）、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。在应用内填写的密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
 
 ### 各模式发送的数据
 
@@ -86,9 +92,11 @@ Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用�
 | DeepSeek 视觉（`deepseek-flash`） | 同上发往 DeepSeek；若开启提前定位，打开麦克风即发送一张截图。语音留在本机。 |
 | ChatGPT / Codex 账号（`codex app-server`） | 通过本机官方 Codex CLI（隔离 `HOME`）将共享截图和任务上下文发往 Codex 服务并消耗账号额度；只读会话禁用外部工具、MCP、网页搜索与本地历史记录。 |
 | Gemini Live 与 OpenAI Realtime（按需开启，默认关闭） | 开启期间向 Google（Gemini Live）或 `wss://api.openai.com/v1/realtime`（OpenAI Realtime）实时发送麦克风音频；仅在另行确认画面共享后才发送所选屏幕或选区帧。 |
+| [千问实时会话（Qwen Live）](#qwen-live) | 阿里云百炼接收文字或音频输入以及工具结果。共享显示器或选区需单独授权。共享期间默认每秒采样一次，跳过未变化的画面。输入文字指令时会重新采集画面。可能产生 API 费用。 |
 | 实验性后台浏览器检索（按需开启，默认关闭） | 独立无登录临时浏览器仅访问用户逐次批准的域名与查询词执行只读检索；不复用个人登录态，不抢焦点、不改剪贴板，遇验证码/登录墙/越域重定向/下载/POST 写入立即停止，绝不回退前台。 |
 | 本机 Ollama / LM Studio | 自动发现仅只读扫描本机回环 `127.0.0.1:11434` 与 `127.0.0.1:1234`（不走代理、不跟随重定向，绝不代为下载或启停服务）。在**单脑**且关闭云端功能时，截图与指令仅发往本机服务。 |
 | 辅助功能控件元数据（本地读取与单脑模型共享分离） | **允许在本地读取控件（辅助功能）**仅留在本机用于离线 1–48 控件编号与本地工作流。**共享可见控件信息（辅助功能）**需按会话单独开启（默认关闭，重启或切换范围/模型/连接时清除，`SKYDIVE_AX_TREE=0` 可禁用），在**单脑**视觉模式（含流式）下跨 macOS AX、Windows UIA 与 Linux AT-SPI（物理 Windows/Linux 真机验证待实测）附带过滤后的控件名称、父级上下文、角色、状态与归一化几何信息；AX 元数据会过滤输入值，但截图中仍可能包含可见文字，共享前请将敏感窗口排除在选区外。 |
+| Windows 输入恢复 | 逐次授权后，Windows UI 自动化接口在本机比对焦点输入框与已批准的文字。核验模块返回状态或匹配长度。共享画面中仍可能包含可见文字。 |
 | DeepSeek Flash 文本模式（`deepseek-v4.1-flash`） | 发送指令、近期历史及本地 Tesseract OCR 识别的文字与坐标（或画布控件）；可选任务核验通过 `SKYDIVE_GOAL_DECIDER` 配置（默认关闭）。 |
 
 文本请求失败绝不会自动回退到截图模式。隐藏到系统托盘会立即停止收音、抓屏、播报、实时语音和桌面桥接访问。展开任务摘要可查看耗时、动作数与 Token 用量；**重置记忆** 清理近期对话记录，**清除连接** 移除已保存密钥并恢复启动配置。

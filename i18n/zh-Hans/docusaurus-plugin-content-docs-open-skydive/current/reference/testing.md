@@ -26,6 +26,18 @@ description: "运行 Open Skydive 单元、UI、桌面、单/双脑与隔离 X11
 | `node tools/benchmark-suite.mjs --out-md out/bench.md` | 30 项按证据来源分层的公开基准套件，对比自动化覆盖与耗时（支持 `--skip-speech` 与 `--baseline <json>`） |
 | `SKYDIVE_TEST_MODEL=1 node tools/benchmark.mjs 5` | 运行双路径[动作耗时对比](/open-skydive/reference/benchmark/) |
 
+## 实时任务中断与 Windows 输入恢复 {#recovery-tests}
+
+在项目根目录运行以下检查，无需服务商密钥。第一组模拟实时会话事件，检查只读追问、暂停控件和 Qwen Live。第二组检查本机输入框核验、任务中断和 Chromium 中的恢复对话框。
+
+```sh
+node --test tests/live-follow-up.test.mjs tests/live-interruption.test.mjs tests/live-paused-ui.test.mjs tests/qwen-live.test.mjs
+node --test tests/recovery-editor.test.mjs tests/windows-input-verifier.test.mjs tests/ax-windows.test.mjs tests/session.test.mjs tests/voice-input-guard.test.mjs
+node tools/check-recovery-ui.mjs
+```
+
+上述检查使用模拟服务和控件。要在一次性 Windows 交互桌面上测试真实控件，请参阅 [UIA 集成测试（英文）](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/docs/windows-input-verifier.md#testing)。
+
 ## 隔离 X11 原生桌面测试
 
 安装 `Xvfb`、`xauth`、`xdotool`、`libXtst` 与合成器（`xcompmgr`），务必在独立空白显示器上运行，切勿直接对日常桌面运行：

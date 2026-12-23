@@ -49,17 +49,19 @@ node tools/benchmark-suite.mjs --out-json out/bench.json --out-md out/bench.md
 | **逐步教学（`只标注，不操作`）**（`#148`） | 状态机、零输入护栏、暂停/**继续引导**、切换共享区停止与受控 HTML 夹具测试（`controlled_fixture`）。 | 真实第三方桌面应用配合云端视觉模型与自然人工节奏。 |
 | **OpenAI Realtime 与 Gemini Live** | 协议、隐私说明、独立屏幕共享确认与 `AudioCoordinator` 音频互斥自动化测试。 | 真实计费云端端点（`wss://api.openai.com/v1/realtime`、Gemini Live）及物理桌面上的跨应用 **Smart** / **Turbo** 确认次数统计。 |
 
-## v0.6.2–v0.6.3 桌面工作流与验证边界
+## v0.6.4 桌面工作流与验证边界
 
 下文基准测试记录了各次实测对应的具体版本与环境；**v0.6.2** 新增桌面能力的运行机制与真机验证状态如下：
 
 | 能力模块 | 运行时机制 | 验证与测量状态 |
 | --- | --- | --- |
-| **三档审批策略** | [三档审批](/open-skydive/start/models-and-privacy/#approval)作用于桌面视觉：`always` 对点击、拖动、键入和按键逐次确认；`smart` 自动放行经核验的低风险步骤（双脑自动点击还需无标记原图独立定位一致且获低风险票）；`turbo` 仅在单次单脑会话生效。敏感操作在所有档位均需确认。 | 单元与会话测试已覆盖审批判定与硬安全底线；跨应用人工确认次数分布尚未统计。 |
+| **三档审批策略** | [三档审批](/open-skydive/start/models-and-privacy/#approval)作用于桌面视觉：`always` 对点击、拖动、键入和按键逐次确认；`smart` 自动放行经核验的低风险步骤（双脑自动点击还需无标记原图独立定位一致且获低风险票）；`turbo` 仅本次会话生效，支持单脑及启用快脑风险复核的双脑。敏感操作在所有档位均需确认。 | 单元与会话测试已覆盖审批判定与硬安全底线；跨应用人工确认次数分布尚未统计。 |
 | **虚拟指针与多屏选区** | 在 macOS、Windows 与 X11 上由透明叠加层显示蓝色目标指针；点击前复核焦点、显示器边界与接管状态，短暂借用系统光标并在未接管时归位（用户操作会取消归位）。拖动、滚动与悬停走原生路径。 | 光标借还位移耗时与点击分位数尚未单列测量（早期 X11 基准早于光标归位机制）。 |
 | **本机语音预热与离线播报** | 预热在不打开麦克风的前提下预加载已安装的 Sherpa-ONNX 识别器（`SKYDIVE_SPEECH_WARMUP=0` 可关闭）；可选离线播报调用 `say`、SAPI、`spd-say` 或 `espeak-ng`，外放模式暂停收音，耳机模式支持开口打断。 | 真机预热节省耗时与打断静音延迟尚未单列测量；`SKYDIVE_TIMINGS=1` 会记录 `ttsStop`。 |
 | **Gemini Vision 与 Codex CLI** | Gemini Vision 在 v0.6.3 默认升级为 `gemini-helium`（v0.6.2 为 `gemini-2.5-flash`，支持流式反馈与单脑 AX）；Codex 通过只读本机 `codex app-server`（v0.6.3 使用隔离 `HOME`）发送图片与任务上下文并消耗账号额度（禁用流式预览与 AX）。 | 暂无横向时延对比；Codex CLI 已在 macOS 验证 `codex-cli 0.172.0`（Windows 与 Linux 待验证）。 |
 | **Gemini Live** | 主动开启后将麦克风音频流式发往 Google；执行桌面动作需另行授权屏幕共享，并遵循当前审批档位与双脑设置。 | 真机实时语音、打断与动作延迟尚未测量。 |
+| **实时任务中断** | 追问期间保持暂停。继续前重新观察并确认动作。Qwen Live 需要单独授权画面共享并逐次审批。 | [离线测试](/open-skydive/reference/testing/#recovery-tests)覆盖模拟事件，尚无真实云端延迟数据。 |
+| **Windows 输入恢复** | 用户授权后，在本机核对支持的输入框，再提议补写缺失的文字。 | 模拟 UIA 与编辑器测试覆盖完整、部分及无法核验的输入。不同控件的支持情况有差异。 |
 | **Linux Wayland 与 AppImage** | Wayland 默认通过 XDG Desktop Portal ScreenCast 共享画面用于标注；指针注入需经验证的全局急停快捷键与 RemoteDesktop 权限，禁用键盘注入、光标归位与 XWayland 回退。[AppImage 打包](/open-skydive/start/packaging/#build-from-source)独立于显示后端。 | 已由协议与包结构测试覆盖；全新 Linux x64 主机上的 GNOME/KDE Wayland 会话与 AppImage 启动仍待真机验证，完整控制请使用 X11。 |
 
 ## 全双工控制链路
