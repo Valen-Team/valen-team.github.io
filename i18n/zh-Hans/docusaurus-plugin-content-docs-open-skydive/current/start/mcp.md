@@ -107,7 +107,7 @@ opencode mcp add open-skydive -- node /path/to/open-skydive/desktop/mcp.mjs
 
 | 工具 | 功能说明 |
 | --- | --- |
-| `skydive_observe` | 桥接时截取已共享区域（`desktop-shared`），独立时截取主屏（`full-screen`），或读取 `image_path` / `image_url`（`supplied-image`），返回 MCP 图片块与可选本机离线 Tesseract OCR 文字框（`include_ocr: true`）。 |
+| `skydive_observe` | 桥接时截取已共享区域（`desktop-shared`），独立时截取主屏（`full-screen`），或读取 `image_path` / `image_url`（`supplied-image`），返回 MCP 图片块、可选本机离线 Tesseract OCR 文字框（`include_ocr: true`）与按需开启的确认式 OCR 帧增量（`frame_delta: true`、`base_frame_ids`）。 |
 | `skydive_locate` | 调用 **Valen-Decision** `bbox` 按自然语言描述定位图标、按钮或控件，返回 `0..1000` 归一化坐标 `(x, y, width, height)` 与置信度；连接桌面桥且传 `annotate: true` 时在屏幕上实时画圈。 |
 | `skydive_decide` | 通过 **Valen-Decision** 单次前向对当前画面或文本回答 1–8 个类型化问题（`predicate`、`choice`、`score`、`bbox`）。 |
 | `skydive_annotate` | 绘制穿透屏幕标注（`mark`、`arrow`、`draw`、`clear`），不触发点击也不扩大屏幕共享范围。独立模式下为演练校验，连接桌面桥后在真实屏幕绘制。 |

@@ -29,7 +29,7 @@ Task messages cannot contain image blocks directly. Add images through `files.in
 - An OpenClaw Docker image (the first step below).
 - The API endpoint and credentials required by the model service.
 
-For OpenClaw 2026.11.10, use the [Git installation instructions](/roller/start/getting-started/) to get the session store fix missing from PyPI 0.8.0.
+For OpenClaw 2026.11.10, use Roller 0.8.1 or later from PyPI (`uv tool install "roller-agent>=0.8.1"`).
 
 <Steps>
 

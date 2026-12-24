@@ -80,11 +80,11 @@ Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供�
 
 | 维度 | 能力 / 实测表现 |
 | --- | --- |
-| 内置离线语音与多语言 | 发行版安装包默认内置 `134 MB` Apache-2.0 中英流式 Zipformer 语音包；另提供可选 `198 MB` MIT Whisper Base + Silero VAD 离线多语言语音包（`bn` / `hi` / 波兰语 `pl` / `auto`）；界面与本地指令支持中、英、西三语 |
+| 内置离线语音与多语言 | 发行版安装包默认内置 `134 MB` Apache-2.0 中英流式 Zipformer 语音包；另支持按需下载可选 `838 MB` Apache-2.0 Qwen3-ASR 0.6B + Silero VAD（`auto/zh/en/hi/pl` 与拼音热词）与 `198 MB` MIT Whisper Base + Silero VAD（`bn/hi/pl/auto`）离线语音包；界面与本地指令支持中、英、西三语 |
 | 全双工边说边操作 | 12/12 次打包版 Chrome 实测均在语音结束前完成首击（相对语音结束 `−1,655` 至 `−737 ms`）；支持中途停顿与改口、不抢焦点的全局按住说话，以及可选 **Gemini Live** / **OpenAI Realtime** / **Qwen Live** 云端实时语音 |
 | 单脑与双脑模式 | **单脑**由一个视觉模型直接规划；**双脑**默认叠加 **Valen-Decision 4B** 独立复核意图、无标记截图定位、风险与操作结果（12/12 次 Chrome 双脑检查通过） |
-| 离线控件、教学与工作流 | 免 Key 真实桌面零输入滚动预演；`1`–`48` 离线控件编号（`CommandOrControl+Shift+G`）与同名控件消歧；**只标注，不操作**多步教学；参数化保存工作流（`{{参数名}}`）与语义重锚定；30 项公开基准套件自动化覆盖 30/30 通过（v0.6.2 为 16/30） |
-| Coding Agent MCP | 零依赖 stdio 服务（`desktop/mcp.mjs`），支持 `--status`、`--print-config` 与按需开启的本机桥接自动发现（`bridge.json`），为 **Claude Code**、**Codex**、**Cursor** 和 **OpenCode** 提供免 Key 的 Valen-Decision `bbox` 定位与回环审批桥 |
+| 离线控件、指向操作与工作流 | 免 Key 真实桌面滚动预演；**指向并说话**（按住全局快捷键指向具名控件离线点击/拖放）；`1`–`48` 离线控件编号与九宫格定位；示范录制与参数化保存工作流（`{{参数名}}`）；`/budget`、`/undo`、`/watch`、`/window`、`/handoff`、`/dictate`、`/ask`、`/rewrite`、`/app`、`/prefs`；30 项公开基准套件 30/30 通过 |
+| Coding Agent MCP | v0.6.5+ 安装包内置 `--skydive-mcp` 启动器与 `/mcp` 客户端注册（Codex / Cursor），源码版 `desktop/mcp.mjs` 支持 **Claude Code**、**Codex**、**Cursor** 和 **OpenCode**，提供 `--status`、`--print-config`、`frame_delta`、免 Key Valen-Decision `bbox` 定位与回环审批桥 |
 | 低延迟点击与 OCR 复用 | 隔离 Linux X11 下审批到点击中位数 **59.1 → 25.9 ms**（12/12 命中）；画面不变时 OCR 缓存复用 **278.7 → 0.09 ms**（不含截图） |
 | 蓝色指针、三档审批与接管 | 蓝色叠加指针预览落点并在点击时短暂借还系统光标；支持**每次询问**、**智能审批**与仅本次生效的 **Turbo**（三档均受硬安全底线保护）；按一次 **Esc** 中断任务，1 秒内连按两次 **Esc** 退出桌面控制，也可开启**移动鼠标即接管** |
 

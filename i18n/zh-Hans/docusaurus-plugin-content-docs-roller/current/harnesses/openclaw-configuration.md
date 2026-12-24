@@ -29,7 +29,7 @@ Task 消息目前不能直接包含图片内容块。图片须先通过 `files.i
 - OpenClaw Docker 镜像（见下方第一步）。
 - 模型服务所需的 API 地址与凭证。
 
-使用 OpenClaw 2026.11.10 时，请按[安装指南](/roller/start/getting-started/)从 Git 安装 Roller，获取 PyPI 0.8.0 缺少的会话读取修复。
+使用 OpenClaw 2026.11.10 时，请安装 PyPI 上的 Roller 0.8.1 及以上版本（`uv tool install "roller-agent>=0.8.1"`）。
 
 <Steps>
 

@@ -36,7 +36,7 @@ node --test tests/recovery-editor.test.mjs tests/windows-input-verifier.test.mjs
 node tools/check-recovery-ui.mjs
 ```
 
-These checks use simulated providers and controls. For native Windows checks on a disposable interactive desktop, see [UIA integration probes](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/docs/windows-input-verifier.md#testing).
+These checks use simulated providers and controls. For native Windows checks on a disposable interactive desktop, see [UIA integration probes](https://github.com/Valen-Team/open-skydive/blob/v0.6.5/docs/windows-input-verifier.md#testing).
 
 ## Isolated X11 native test
 

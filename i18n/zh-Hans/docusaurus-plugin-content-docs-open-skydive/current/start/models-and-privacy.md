@@ -46,7 +46,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 | **智能审批（推荐）**（`smart`） | 自动执行经核验的低风险步骤。**双脑**模式下，自动点击还需复核方在无标记截图上独立定位到同一目标并判定为低风险；输入文字需单独判定，复核失败绝不降级为单脑自动点击。 |
 | **Turbo（仅本次生效）**（`turbo`） | 支持单脑和已启用快脑风险复核的双脑。处理文字指令时，可自动执行编辑、导航、非敏感拖动和普通单行聊天消息发送。双脑下，每次点击、按键、输入或拖动都需单独判定为低风险，点击还需独立定位一致。点击发送或按 Enter 发送时，消息须与本次任务输入的草稿一致。切换范围、退出桌面控制或重启都会清除 Turbo。 |
 
-**三档共用的硬安全底线：** **智能审批**与**每次询问**在发送消息前均需确认；**全部三档（含 Turbo）**对以下操作始终要求人工确认：通过语音指令发送消息、通过保存工作流发送消息、群发或发送含密钥的草稿、删除、支付、发布、授权、终端输入、操作敏感控件或受保护区域、使用危险快捷键以及输入多行文本。
+**三档共用的硬安全底线：** **智能审批**与**每次询问**在发送消息前均需确认；**全部三档**对通过保存工作流发送消息、群发或发送含密钥的草稿、删除、支付、发布、授权、终端输入、操作敏感控件或受保护区域、使用危险快捷键以及输入多行文本始终要求人工确认。自 **v0.6.5** 起，仅本次生效的 **Turbo** 模式下，单条已完成的离线语音指令（如“给小李发送晚上好”）在核对收件人与刚在同一窗口输入的单行草稿一致后可自动发送一次（双脑仍需通过风险/定位复核；实时语音或指令含糊仍需确认）。
 
 启动前通过环境变量 `SKYDIVE_DUAL_DECIDER`（源码版也可写入 `.env`）并重启可切换双脑决策复核方：
 
@@ -79,7 +79,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用户或安装/运行该程序的人员明确请求，本程序不会向任何其他网络系统传输信息：
 
 - **离线练习、本地指令与本机语音/播报：** 安装包内置的 Sherpa-ONNX 中英语音识别（含后台预热与 12 秒短语自测）、可选本机 Whisper Base + Silero VAD 多语言离线解码、本地控件编号（**允许在本地读取控件（辅助功能）**）、本地 Tesseract OCR 与可选系统离线语音播报均在本机运行，不发起任何网络请求。
-- **可选组件下载与更新检查：** 按需下载可选 `198 MB` 多语言 Whisper 语音包（或从源码下载 `134 MB` 语音包）、手动触发 **准备官方登录组件**（Codex CLI）或点击 **设置 → 检查更新**（含 **自动检查更新**）时，仅从 [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（或用户自行配置的 `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL` / `SKYDIVE_MULTILINGUAL_VOICE_URL` / `SKYDIVE_CODEX_DOWNLOAD_URL`）拉取公开归档/清单并校验固定 SHA-256。
+- **可选组件下载与更新检查：** 按需下载可选 `838 MB` Qwen3-ASR 0.6B 或 `198 MB` 多语言 Whisper 语音包（或从源码下载 `134 MB` 语音包）、手动触发 **准备官方登录组件**（Codex CLI）或点击 **设置 → 检查更新**（含 **自动检查更新**）时，仅从 [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（或用户自行配置的 `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL` / `SKYDIVE_MULTILINGUAL_VOICE_URL` / `SKYDIVE_QWEN3_VOICE_URL` / `SKYDIVE_CODEX_DOWNLOAD_URL`）拉取公开归档/清单并校验固定 SHA-256。
 - **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点——例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、阿里云百炼（Qwen Live）、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。在应用内填写的密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
 
 ### 各模式发送的数据
