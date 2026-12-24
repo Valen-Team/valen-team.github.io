@@ -3,7 +3,7 @@ mdx:
   format: mdx
 title: vLLM 插件部署
 sidebar_label: vLLM 插件
-description: "在官方 vLLM 0.33.0 镜像中安装 Valen 插件，用一张 GPU 提供 SystemOne 和 Decisions 服务。"
+description: "在官方 vLLM 0.33.0 镜像（或使用 main 源码适配 vLLM 0.35.0+）中安装 Valen 插件，用一张 GPU 提供 SystemOne 和 Decisions 服务。"
 ---
 
 import Tabs from '@theme/Tabs';
@@ -35,7 +35,7 @@ python serving/vllm/build_kit.py \
 
 ## 准备运行环境
 
-启动官方 vLLM 0.33.0 镜像，并挂载部署包和模型目录。替换两处宿主机路径：
+启动官方 vLLM 0.33.0 镜像，并挂载部署包和模型目录（已有 vLLM 0.35.0+ 环境可从 `Valen` `main` 构建插件安装）。替换两处宿主机路径：
 
 ```bash
 docker run --rm -it --gpus device=0 --ipc=host \

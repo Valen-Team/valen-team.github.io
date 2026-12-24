@@ -50,7 +50,7 @@ const config: Config = {
   }], ['@docusaurus/plugin-content-blog', {
     // Releases: one Markdown file per release and locale; the product is its tag.
     id: 'release', path: 'release', routeBasePath: 'release',
-    blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, the SDKs and integrations, newest first.',
+    blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, Open Skydive, the SDKs and integrations, newest first.',
     blogSidebarCount: 0, postsPerPage: 'ALL', archiveBasePath: null, onInlineTags: 'throw', onUntruncatedBlogPosts: 'ignore',
     feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Releases'},
     ...docSource,

@@ -12,7 +12,7 @@ Open Skydive 仓库内置零依赖的 stdio [Model Context Protocol](https://mod
 ## 源码检出与桌面安装包的区别
 
 - **源码检出（`desktop/mcp.mjs`）：** 需要 **Node.js 22.12+**，提供 stdio MCP 服务以及 `--status` 和 `--print-config <claude|codex|cursor|opencode>` 辅助命令；从源码启动桌面应用（`npm start`）同样包含设置页的本机自动发现开关（`bridge.json`）。
-- **桌面安装包（`Open Skydive.app`、Windows `.exe`、Linux `.deb` / `.tar.gz`）：** **不内置 `desktop/mcp.mjs` 或 `skills/`**，stdio 服务仍需从源码目录运行（`git clone https://github.com/Valen-Team/open-skydive.git`）。**v0.6.2 及之后版本**的桌面安装包支持按需开启本机自动发现（`bridge.json`）；**v0.6.0–v0.6.1** 安装包请为两端设置相同的 `SKYDIVE_MCP_PORT` 和 `SKYDIVE_MCP_TOKEN`。
+- **桌面安装包（v0.6.5+）：** 内置仅桥接模式的 stdio 服务（`--skydive-mcp`），支持在单脑模式下输入 `/mcp` 直接为 Codex 或 Cursor 预览并注册配置，无需克隆源码或单独安装 Node.js。v0.6.4 及更早安装包需从源码目录运行 `node /path/to/open-skydive/desktop/mcp.mjs`（`git clone https://github.com/Valen-Team/open-skydive.git`）。**v0.6.2 及之后版本**的桌面安装包支持按需开启本机自动发现（`bridge.json`）；**v0.6.0–v0.6.1** 安装包请为两端设置相同的 `SKYDIVE_MCP_PORT` 和 `SKYDIVE_MCP_TOKEN`。
 
 ## 检查桥接状态与生成客户端配置
 

@@ -43,14 +43,14 @@ const rollerGoals = [
 ];
 
 const rollerEntries = [
-  {id:'wildclawbench-open-models', goal:'collect', modality:'openclaw', date:'2026-11-16', title:['WildClawBench with two self-hosted models', '用两个自部署模型采集 WildClawBench'], summary:['Serve two open-weight models, collect and grade their WildClawBench trajectories in one run, and publish the run as a Hugging Face dataset.', '部署两个开源权重模型，在一次 run 中采集并评分它们的 WildClawBench 轨迹，再把 run 发布为 Hugging Face 数据集。']},
+  {id:'wildclawbench-open-models', goal:'collect', modality:'openclaw codex claude-code deepseek opencode', date:'2026-11-16', title:['WildClawBench with four models and five Harnesses', '用四个模型与五种 Harness 采集 WildClawBench'], summary:['Serve four open-weight models, collect and grade 1,680 WildClawBench attempts across five Harnesses, and publish the run as a Hugging Face dataset.', '部署四个开源权重模型，在五种 Harness 上采集并评分 1,680 次 WildClawBench 尝试，并发布为 Hugging Face 数据集。']},
 ];
 
 const collections = {
   valen: {goals, entries, base:'/cookbook/', covers:'/img/cookbook/',
     filters:[['all', 'All', '全部'], ['text', 'Text', '文本'], ['image', 'Image', '图片'], ['video', 'Video', '视频']]},
   roller: {goals:rollerGoals, entries:rollerEntries as typeof entries, base:'/roller/cookbook/', covers:'/img/roller/cookbook/',
-    filters:[['all', 'All', '全部'], ['openclaw', 'OpenClaw', 'OpenClaw']]},
+    filters:[['all', 'All', '全部'], ['openclaw', 'OpenClaw', 'OpenClaw'], ['codex', 'Codex', 'Codex'], ['claude-code', 'Claude Code', 'Claude Code'], ['deepseek', 'DeepSeek', 'DeepSeek'], ['opencode', 'OpenCode', 'OpenCode']]},
 };
 type Collection = typeof collections[keyof typeof collections];
 

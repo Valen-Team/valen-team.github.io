@@ -34,7 +34,8 @@ roller view --help
 | `roller import [PATH ...]` | 把本机 Claude Code、Codex、OpenCode 和 Pi 会话导入成 run，参数见 [Import 参数](#import-参数) |
 | `roller export RUN_DIR` | 将已有 run 导出为 ATIF、Hugging Face 数据集、SFT、token 序列或 XTuner 数据集，见 [Export 参数](#export-参数) |
 | `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见 [Bench 参数](#bench-参数) |
-| `roller doctor` | 报告 Python 与 `roller-agent` 版本、Docker 是否可用、已安装的可选 extra 和发现的沙箱 provider；`--docker-binary` 指定要检查的 Docker CLI |
+| `roller doctor` | 报告 Python 与 `roller-agent` 版本、Docker 是否可用、已安装的可选 extra 和发现的沙箱 provider；`--docker-binary` 指定要检查的 Docker CLI，`--json` 以 JSON 对象输出诊断结果 |
+| `roller completion bash\|zsh\|fish` | 输出子命令、参数及固定选项（如 `--harness`、`--bench`、`--format`）的 shell 自动补全脚本 |
 | `roller clean [PATH]` | 清理已停止的采集进程留下的容器和 bundle 目录；`--dry-run` 先列出要清理的内容 |
 | `roller --version` | 查看当前安装的 Roller 版本 |
 
@@ -282,11 +283,11 @@ Bench 参数用于将外部 benchmark 转换为 Roller task、运行采集、执
 
 | 命令 | 用途 |
 | --- | --- |
-| `roller bench list` | 查看当前可用的 benchmark adapter |
-| `roller collect --bench ...` | 转换、运行、评分并汇总 benchmark，推荐大多数用户使用 |
+| `roller bench list` | 查看当前可用的 benchmark adapter（`--json` 以 JSON 数组输出名称、说明、变体与 CLI 参数） |
+| `roller collect --bench ...` | 转换、运行、评分并汇总 benchmark，推荐大多数用户使用（可传 `--training-files-only` 仅保留已完成样本的训练文件、元数据与 token ID） |
 | `roller bench run --config FILE` | 根据分层的 YAML 或 JSON 文件启动同一个 `collect --bench` 运行 |
 | `roller bench export ...` | 仅将 benchmark 转换为 task JSONL，不运行 task |
-| `roller bench report RUN_DIR` | 输出已有 run 的评分汇总。使用 `--json` 或 `--format json` 可输出完整报告。如需 Markdown 和 CSV 表格，请[从源码安装当前 `main` 分支](./getting-started.md#安装-roller)。 |
+| `roller bench report RUN_DIR` | 输出已有 run 的评分汇总。支持 `--json` / `--format json`、`--format markdown` 与 `--format csv`（有重复运行时含 `avg@k` 与 `pass@k`）。 |
 
 常用命令形式如下：
 

@@ -27,15 +27,13 @@ import TabItem from '@theme/TabItem';
 
 建议使用独立的 Python 环境。以下命令使用 Python 3.11：
 
-本例使用 OpenClaw 2026.11.10。请从 Git 安装包含[会话读取修复 #239](https://github.com/Valen-Team/Roller/pull/239) 的 Roller。PyPI 0.8.0 可能把成功的回复误报为没有可见输出。
-
 <Tabs groupId="python-installer">
 <TabItem value="uv" label="uv">
 
 ```console
 $ uv venv --python 3.11
 $ source .venv/bin/activate
-$ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
+$ uv pip install roller-agent
 ```
 
 </TabItem>
@@ -44,7 +42,7 @@ $ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```console
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-$ python -m pip install "git+https://github.com/Valen-Team/Roller.git@main"
+$ python -m pip install roller-agent
 ```
 
 </TabItem>
@@ -244,7 +242,7 @@ info.json
 1. 本次运行目录下的 `info.json` 中，`state` 是否为 `finished`，`summary.failed` 是否为 `0`，`summary.completed` 是否等于预期执行数量。
 2. 每个 sample `info.json` 中的 `status` 是否为 `ok`，`usage.request_count` 是否大于 `0`。
 3. `trace_ACTF.json` 是否包含完整的用户输入和模型输出。若存在工具调用，调用与结果是否正确配对。
-4. 每条可用 SFT 是否包含 `messages` 和 `tools`；图片记录还包含 `images`，压缩分段还包含 `target_start_index`。
+4. 每条可用 SFT 是否包含 `messages` 和 `tools`；多模态记录在 `messages` 中使用 OpenAI `image_url` 内容块，压缩分段还包含 `target_start_index`。
 5. 需要文件交付的 task，其 sample `results/` 中是否包含预期文件。
 6. run `sft.jsonl` 中是否每条符合条件的线性 sample 各占一行。压缩 sample 保留在 `sft_segments/`，仅供支持 `target_start_index` 的训练读取器显式使用，不进入原有的 run 级训练集。
 

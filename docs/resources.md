@@ -40,10 +40,12 @@ Valen-Decision-1.0 ONNX: [0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ONN
 | [JevalKit Datasets](https://huggingface.co/datasets/Valen-Team/JevalKit_Datasets) | Ready-to-use TSV views of eight benchmark families |
 | [General 100k](https://huggingface.co/datasets/Valen-Team/Valen-Training-General-100k) | Earlier general training release |
 | [Valen Eval Game](https://huggingface.co/datasets/Valen-Team/Valen-Eval-Game) | Game training and evaluation data |
+| [Roller-WildClawBench-Trajectories](https://huggingface.co/datasets/Valen-Team/Roller-WildClawBench-Trajectories) | Graded multi-model, multi-harness agent trajectories collected with Roller |
 
 ## Interactive resources
 
 - [Valen demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
+- [Open Skydive online demo](https://valen-team.github.io/open-skydive/demo/)
 - [JevalKit Leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
 - [API cookbook](https://valen-team.github.io/cookbook/api-quickstart/)
 - [Local inference cookbook](https://valen-team.github.io/cookbook/local-inference/)
@@ -55,5 +57,5 @@ Valen-Decision-1.0 ONNX: [0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ONN
 
 ## Source repositories
 
-[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit)
+[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit) · [Awesome-RSI](https://github.com/Valen-Team/Awesome-RSI) · [valen-integrations](https://github.com/Valen-Team/valen-integrations) · [skills](https://github.com/Valen-Team/skills) · [design-system](https://github.com/Valen-Team/design-system) · [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io)
 

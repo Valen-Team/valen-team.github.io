@@ -34,7 +34,7 @@ const products: Product[] = [
   {
     id: 'open-skydive',
     stage: ['ACT', '桌面 Agent'],
-    version: 'v0.6.4',
+    version: 'v0.6.5',
     name: 'Open Skydive',
     summary: [
       'Interruptible desktop agent for macOS, Windows and Linux with local streaming speech, Valen 4B dual-brain checks, click approvals and MCP for coding agents.',
@@ -49,7 +49,7 @@ const products: Product[] = [
   {
     id: 'roller',
     stage: ['EVOLVE', '轨迹与评测'],
-    version: 'v0.8.0',
+    version: 'v0.8.1',
     name: 'Roller',
     summary: [
       'Run eight agent harnesses across seven benchmarks in isolated Docker or remote sandboxes, grade runs in place, and export SFT data and redacted datasets.',

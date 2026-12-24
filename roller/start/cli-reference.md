@@ -34,7 +34,8 @@ Choose the command for the job first, then add that command's flags.
 | `roller import [PATH ...]` | Imports the local Claude Code, Codex, OpenCode and Pi sessions as a run, with flags in [Import flags](#import-flags) |
 | `roller export RUN_DIR` | Exports a run as ATIF, a Hugging Face dataset, SFT records, token sequences or an XTuner dataset. See [Export flags](#export-flags) |
 | `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in [Bench flags](#bench-flags) |
-| `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check |
+| `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check, and `--json` prints the diagnostics as a JSON object |
+| `roller completion bash\|zsh\|fish` | Prints shell completion scripts for subcommands, flags and fixed choices such as `--harness`, `--bench` and `--format` |
 | `roller clean [PATH]` | Removes the containers and bundle directories that stopped collectors left behind; `--dry-run` lists them first |
 | `roller --version` | Shows the installed Roller version |
 
@@ -282,11 +283,11 @@ Bench flags convert an external benchmark into Roller tasks, run collection, gra
 
 | Command | Purpose |
 | --- | --- |
-| `roller bench list` | Lists the available benchmark adapters |
-| `roller collect --bench ...` | Converts, runs, grades, and summarizes a benchmark, recommended for most users |
+| `roller bench list` | Lists the available benchmark adapters (`--json` prints them as a JSON array with descriptions, variants and CLI options) |
+| `roller collect --bench ...` | Converts, runs, grades, and summarizes a benchmark, recommended for most users (pass `--training-files-only` to keep only training files, metadata and token IDs for finished samples) |
 | `roller bench run --config FILE` | Starts the same `collect --bench` run from layered YAML or JSON files |
 | `roller bench export ...` | Converts a benchmark to task JSONL without running tasks |
-| `roller bench report RUN_DIR` | Prints a grading summary for an existing run. Use `--json` or `--format json` for the full report. For Markdown and CSV, [install the current `main` branch from source](./getting-started.md#install-roller). |
+| `roller bench report RUN_DIR` | Prints a grading summary for an existing run. Use `--json` / `--format json`, `--format markdown`, or `--format csv` (with `avg@k` and `pass@k` when available). |
 
 Common command forms:
 

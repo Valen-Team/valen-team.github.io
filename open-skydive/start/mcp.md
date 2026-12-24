@@ -12,7 +12,7 @@ For agent-guided setup that inspects readiness and reviews permissions before wr
 ## Source checkout vs packaged desktop app
 
 - **Source checkout (`desktop/mcp.mjs`):** Requires **Node.js 22.12+**. Provides the stdio MCP server plus `--status` and `--print-config <claude|codex|cursor|opencode>`. Running the desktop app from source (`npm start`) also includes the opt-in Settings auto-discovery toggle (`bridge.json`).
-- **Packaged desktop installers (`Open Skydive.app`, Windows `.exe`, Linux `.deb` / `.tar.gz`):** Do **not** bundle `desktop/mcp.mjs` or `skills/`. Run `node /path/to/open-skydive/desktop/mcp.mjs` from a source checkout (`git clone https://github.com/Valen-Team/open-skydive.git`). Desktop **v0.6.2 and later** add opt-in local auto-discovery (`bridge.json`); for **v0.6.0–v0.6.1** installers, set matching `SKYDIVE_MCP_PORT` and `SKYDIVE_MCP_TOKEN` in both processes.
+- **Packaged desktop installers (v0.6.5+):** Bundle a bridge-only stdio server (`--skydive-mcp`) and support `/mcp` registration for Codex and Cursor without a source checkout or separate Node.js installation. Older installers through v0.6.4 need `node /path/to/open-skydive/desktop/mcp.mjs` from a source checkout (`git clone https://github.com/Valen-Team/open-skydive.git`). Desktop **v0.6.2 and later** add opt-in local auto-discovery (`bridge.json`); for **v0.6.0–v0.6.1** installers, set matching `SKYDIVE_MCP_PORT` and `SKYDIVE_MCP_TOKEN` in both processes.
 
 ## Check status & generate client config
 

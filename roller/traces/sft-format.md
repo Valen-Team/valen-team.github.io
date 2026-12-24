@@ -209,8 +209,8 @@ Image blocks are accepted in the base64 `source` form (Claude Code), the flat
 The media type must be `image/png`, `image/jpeg`, `image/webp`, or
 `image/gif`, and the payload must decode as strict base64. It is then re-encoded
 canonically, removing decodable redundant padding without changing the image
-bytes. Export, aggregation, and Resume share the same parser; saved `images`
-must use the canonical representation. Strict decoding follows the current Python
+bytes. Export, aggregation, and Resume share the same parser; saved image data
+URIs must use the canonical representation. Strict decoding follows the current Python
 standard library: some releases reject excess padding, so its acceptance is not
 guaranteed across versions. Rejected samples retain raw/ACTF, are marked as
 conversion failures, and are excluded from SFT aggregation without preventing

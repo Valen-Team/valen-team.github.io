@@ -36,7 +36,7 @@ node --test tests/recovery-editor.test.mjs tests/windows-input-verifier.test.mjs
 node tools/check-recovery-ui.mjs
 ```
 
-上述检查使用模拟服务和控件。要在一次性 Windows 交互桌面上测试真实控件，请参阅 [UIA 集成测试（英文）](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/docs/windows-input-verifier.md#testing)。
+上述检查使用模拟服务和控件。要在一次性 Windows 交互桌面上测试真实控件，请参阅 [UIA 集成测试（英文）](https://github.com/Valen-Team/open-skydive/blob/v0.6.5/docs/windows-input-verifier.md#testing)。
 
 ## 隔离 X11 原生桌面测试
 

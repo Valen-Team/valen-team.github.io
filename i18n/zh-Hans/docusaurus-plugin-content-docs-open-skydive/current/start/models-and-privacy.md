@@ -12,7 +12,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 - **OpenAI（首次连接默认）：** 默认使用 `gpt-6.1-terra` 并启用 `low` 推理档（`SKYDIVE_EFFORT=low`）。点 **创建 OpenAI API 密钥**，粘贴来自 [OpenAI API 密钥页面](https://platform.openai.com/api-keys) 的密钥并确认该项目能访问所选模型，再点 **测试连接**。如需改选 `gpt-6-luna`、`gpt-6.2-sol` 或 **手动输入模型 ID**（需支持 Responses API 的图片输入与 JSON 输出），打开 **更多设置 → 模型连接**。
 - **DeepSeek：** 自动选择 DeepSeek V4.1 Flash（`deepseek-flash`）。从 [DeepSeek API 密钥页面](https://platform.deepseek.com/api_keys) 复制密钥粘贴并点击 **测试连接**。
 - **Gemini Vision：** 粘贴 Google AI Studio 密钥并点击 **测试连接**（也可配置 `GEMINI_API_KEY` 与可选 `GEMINI_MODEL`）。v0.6.3 内置 `gemini-helium`（默认）、`gemini-4-hydrogen`、`gemini-4-neon` 和 `gemini-4-carbon` 预设，并启用 `LOW`/`MINIMAL` 推理档。
-- **Anthropic Claude、OpenRouter 与 NVIDIA NIM：** 均在 **模型连接** 中提供独立选项（`ANTHROPIC_API_KEY` 默认 `claude-sonnet-4-5`、`OPENROUTER_API_KEY` 与 **NVIDIA NIM** 视觉预设）。
+- **Anthropic Claude、OpenRouter 与 NVIDIA NIM：** 均在 **模型连接** 中提供独立选项（`ANTHROPIC_API_KEY` 默认 `claude-sonnet-4-6`、`OPENROUTER_API_KEY` 与 **NVIDIA NIM** 视觉预设）。
 - **本机模型（Ollama / LM Studio）：**
   - **自动发现：** 在欢迎页依次点 **连接真实桌面 → 连接已有本机服务**（或在 **更多设置 → 模型连接** 点 **检测本机模型**），应用直接只读探测回环 `127.0.0.1:11434`（Ollama）与 `127.0.0.1:1234`（LM Studio），不经过代理、不跟随重定向，也绝不代你下载模型或启停本机服务。点 **重新检测** 刷新，点 **验证并选用** 使用内置蓝方块图片测试视觉输入。
   - **手动设置：** 先在本机启动 Ollama 或 LM Studio，填入已安装的视觉模型 ID 并沿用预填本机地址，无需鉴权时密钥可留空。如需纯本机处理，请选用本地部署模型、切换为 **单脑** 并关闭云端功能（远端 **双脑** 复核会把截图发给界面显示的复核方）。
@@ -70,7 +70,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 
 ### 千问实时会话（Qwen Live） {#qwen-live}
 
-1. 从源码运行时，在项目根目录的 `.env` 中填写北京地域的 `DASHSCOPE_API_KEY` 和 `DASHSCOPE_WORKSPACE_ID`，保存后重启。请妥善保管该文件。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.4/README.zh-CN.md#qwen-live)。
+1. 打开 **设置 → 实时语音 → Qwen Live**，填写百炼 API 密钥与北京地域业务空间 ID 并点击 **测试连接**（仅检查握手，不开麦、不截屏也不控制桌面）；勾选 **使用系统加密存储** 可在重启后保留（源码运行也可在 `.env` 配置 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE_ID`）。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.5/README.zh-CN.md#qwen-live)。
 2. 如需控制桌面，先选显示器或工作区，将输入方式设为 **Qwen Live** 并应用。点 **连接 Live** 打开设置面板。在 **指令来源** 中选择 **文字**、**麦克风** 或 Windows 上的 **模拟语音**。核对数据共享说明后再点 **连接**。文字和模拟语音不会打开麦克风。
 3. 单独勾选 **共享选区画面**，直接关闭设置即可下达指令。再次应用设置会断开会话。请逐次确认动作。按 **Esc** 结束会话，重新连接后需要再次授权共享画面。
 

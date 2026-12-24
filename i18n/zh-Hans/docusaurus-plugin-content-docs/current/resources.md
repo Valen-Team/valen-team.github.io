@@ -40,10 +40,12 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 | [JevalKit Datasets](https://huggingface.co/datasets/Valen-Team/JevalKit_Datasets) | 8 类 Benchmark 的即用 TSV 视图 |
 | [General 100k](https://huggingface.co/datasets/Valen-Team/Valen-Training-General-100k) | 早期通用训练数据 |
 | [Valen Eval Game](https://huggingface.co/datasets/Valen-Team/Valen-Eval-Game) | 游戏训练与评测数据 |
+| [Roller-WildClawBench-Trajectories](https://huggingface.co/datasets/Valen-Team/Roller-WildClawBench-Trajectories) | 使用 Roller 采集并评分的多模型、多 Harness Agent 轨迹 |
 
 ## 交互资源
 
 - [Valen Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
+- [Open Skydive 在线体验](https://valen-team.github.io/open-skydive/demo/)
 - [JevalKit Leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
 - [API 教程](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/)
 - [本地推理教程](https://valen-team.github.io/zh-Hans/cookbook/local-inference/)
@@ -55,5 +57,5 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 
 ## 源码仓库
 
-[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit)
+[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit) · [Awesome-RSI](https://github.com/Valen-Team/Awesome-RSI) · [valen-integrations](https://github.com/Valen-Team/valen-integrations) · [skills](https://github.com/Valen-Team/skills) · [design-system](https://github.com/Valen-Team/design-system) · [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io)
 

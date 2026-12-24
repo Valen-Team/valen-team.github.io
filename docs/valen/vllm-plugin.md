@@ -3,7 +3,7 @@ mdx:
   format: mdx
 title: vLLM plugin deployment
 sidebar_label: vLLM plugin
-description: "Install the Valen plugin in the official vLLM 0.33.0 image and serve SystemOne and Decisions requests from one GPU."
+description: "Install the Valen plugin in the official vLLM 0.33.0 image (or vLLM 0.35.0+ from main) and serve SystemOne and Decisions requests from one GPU."
 ---
 
 import Tabs from '@theme/Tabs';
@@ -35,7 +35,7 @@ python serving/vllm/build_kit.py \
 
 ## Prepare the runtime
 
-Start the official vLLM 0.33.0 image with the kit and the checkpoint mounted. Replace both host paths:
+Start the official vLLM 0.33.0 image with the kit and the checkpoint mounted (for an existing vLLM 0.35.0+ environment, build the plugin from `Valen` `main`). Replace both host paths:
 
 ```bash
 docker run --rm -it --gpus device=0 --ipc=host \

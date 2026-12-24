@@ -25,15 +25,13 @@ This guide uses OpenClaw as the example and follows one batch of example Tasks f
 
 Use an isolated Python environment. These commands use Python 3.11:
 
-This example uses OpenClaw 2026.11.10. Install Roller from Git for the [session store fix in #239](https://github.com/Valen-Team/Roller/pull/239). With PyPI 0.8.0, Roller can report a missing reply even when the agent responded.
-
 <Tabs groupId="python-installer">
 <TabItem value="uv" label="uv">
 
 ```console
 $ uv venv --python 3.11
 $ source .venv/bin/activate
-$ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
+$ uv pip install roller-agent
 ```
 
 </TabItem>
@@ -42,7 +40,7 @@ $ uv pip install "git+https://github.com/Valen-Team/Roller.git@main"
 ```console
 $ python3 -m venv .venv
 $ source .venv/bin/activate
-$ python -m pip install "git+https://github.com/Valen-Team/Roller.git@main"
+$ python -m pip install roller-agent
 ```
 
 </TabItem>
@@ -242,7 +240,7 @@ Check the following items in order:
 1. Whether `state` in the top-level `info.json` for the run is `finished`, `summary.failed` is `0`, and `summary.completed` matches the expected number of executions.
 2. Whether `status` in every sample `info.json` is `ok` and `usage.request_count` is greater than `0`.
 3. Whether `trace_ACTF.json` contains the complete user input and model output. If tools were called, verify that each call is paired with its result.
-4. Whether each available SFT record has `messages` and `tools`; image records also have `images`, and compaction segments have `target_start_index`.
+4. Whether each available SFT record has `messages` and `tools`; multimodal records carry OpenAI `image_url` parts inside `messages`, and compaction segments have `target_start_index`.
 5. For tasks that must deliver files, whether the sample `results/` contains the expected files.
 6. Whether run `sft.jsonl` has one line per eligible linear SFT sample. Compacted samples stay in `sft_segments/` and require a training reader that honors `target_start_index`; they never enter the legacy run dataset.
 

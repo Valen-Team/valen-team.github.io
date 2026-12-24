@@ -183,7 +183,7 @@ image block 接受三种形态：base64 `source` 结构（Claude Code）、扁�
 `mimeType` 结构（OpenClaw/Pi 原生）和内联 data URI。media type 必须是
 `image/png`、`image/jpeg`、`image/webp` 或 `image/gif`，payload 必须能通过严格
 base64 解码，随后重新编码为规范形式（消除可解码的冗余 padding，图片字节不变）。
-导出、汇总与 Resume 使用同一套解析规则；保存的 `images` 必须采用规范形式。
+导出、汇总与 Resume 使用同一套解析规则；保存的图片 data URI 必须采用规范形式。
 严格解码沿用当前 Python 标准库的行为：部分版本会直接拒绝冗余 padding，
 因此不保证跨版本均可接受。被拒绝的 sample 保留 raw/ACTF，标记为转换失败且不计入
 SFT 汇总，不影响其他有效 sample 的汇总；Roller 不会为兼容异常 padding 放宽解码规则。
