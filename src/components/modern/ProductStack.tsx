@@ -34,11 +34,11 @@ const products: Product[] = [
   {
     id: 'open-skydive',
     stage: ['ACT', '桌面 Agent'],
-    version: 'v0.6.5',
+    version: 'v0.6.6',
     name: 'Open Skydive',
     summary: [
-      'Interruptible desktop agent for macOS, Windows and Linux with local streaming speech, Valen 4B dual-brain checks, click approvals and MCP for coding agents.',
-      '跨平台开源桌面 Agent，内置本机流式语音、Valen 4B 双脑独立核验、点击前确认与瞬时接管，并提供零依赖 MCP 接入 Coding Agent。',
+      'Open-source AI desktop assistant for macOS, Windows and Linux with a floating capsule, Skywing companion, per-app privacy masking, local document tools, offline speech, Valen 4B dual-brain checks and private IPC MCP.',
+      '跨平台开源 AI 桌面助手，提供悬浮胶囊与 Skywing 桌面伙伴、应用级隐私遮挡、本机文档直编、内置离线语音、Valen 4B 双脑复核与零端口私有 MCP 桥。',
     ],
     links: [
       {label: ['Online demo', '在线体验'], to: '/open-skydive/demo/', staticPath: true, primary: true},

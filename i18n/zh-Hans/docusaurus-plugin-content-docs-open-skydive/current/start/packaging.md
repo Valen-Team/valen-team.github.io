@@ -1,26 +1,26 @@
 ---
 title: "安装包与系统权限"
-description: "下载与校验内置 134 MB 离线语音包（另支持可选 838 MB Qwen3-ASR 0.6B 与 198 MB Whisper 包）的 Open Skydive v0.6.5 三平台安装包（含 Linux X11 与 Wayland 门户），通过一行终端命令、Homebrew 或应用内更新安装，了解 macOS 首次引导、桌面权限、可选语音包/Codex 组件与从源码打包。"
+description: "下载与校验内置 134 MB 离线语音包（另支持可选 838 MB Qwen3-ASR 0.6B 与 198 MB Whisper 包）的 Open Skydive v0.6.6 三平台安装包（含 Linux X11 与 Wayland 门户），通过一行终端命令、Homebrew 或空闲自动更新安装，了解 macOS 首次引导、桌面权限、可选语音包/Codex 组件与从源码打包。"
 ---
 
-# 安装包与系统权限（v0.6.5）
+# 安装包与系统权限（v0.6.6）
 
-在 [v0.6.5 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.5) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动、语音识别运行时与 `134 MB` Apache-2.0 中英离线语音包；启动后点 **一键体验**、**无需账号，试用真实桌面** 或 **进入练习画布** 即可直接试用，无需 API 密钥、麦克风或单独安装 Node.js。
+在 [v0.6.6 Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.6) 的 **Assets** 下载对应平台安装包及 `.sha256` 校验文件。桌面安装包已内置 Electron、原生输入驱动、语音识别运行时与 `134 MB` Apache-2.0 中英离线语音包；启动后点 **一键体验**、**无需账号，试用真实桌面** 或 **进入练习画布** 即可直接试用，无需 API 密钥、麦克风或单独安装 Node.js。
 
 | 系统 | 下载文件 | 安装与启动 |
 | --- | --- | --- |
-| Apple 芯片 Mac | [`Open-Skydive-0.6.5-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/Open-Skydive-0.6.5-mac-arm64.dmg) 或 [`Open-Skydive-0.6.5-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/Open-Skydive-0.6.5-mac-arm64.pkg) | Apple 芯片 Mac 的 DMG 和 PKG 均经 Developer ID 签名并通过 Apple 公证。详见[首次打开](#macos-first-launch)。 |
-| Windows x64 | [`Open-Skydive-0.6.5-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/Open-Skydive-0.6.5-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。未签名，可能显示 SmartScreen 提示。 |
-| Debian / Ubuntu x64 | [`open-skydive_0.6.5_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/open-skydive_0.6.5_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.6.5_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
-| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
+| Apple 芯片 Mac | [`Open-Skydive-0.6.6-mac-arm64.dmg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-mac-arm64.dmg) 或 [`Open-Skydive-0.6.6-mac-arm64.pkg`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-mac-arm64.pkg) | Apple 芯片 Mac 的 DMG 和 PKG 均经 Developer ID 签名并通过 Apple 公证。详见[首次打开](#macos-first-launch)。 |
+| Windows x64 | [`Open-Skydive-0.6.6-windows-x64.exe`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-windows-x64.exe) | 以当前用户运行，安装到 `%LOCALAPPDATA%\Programs\Open Skydive`，从「开始 → Open Skydive」启动。SignPath 证书审核中暂未签名，核对 SHA-256 后若 SmartScreen 提示请点**「更多信息 → 仍要运行」**。 |
+| Debian / Ubuntu x64 | [`open-skydive_0.6.6_amd64.deb`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive_0.6.6_amd64.deb) | 用包管理器打开或执行 `sudo apt install ./open-skydive_0.6.6_amd64.deb`，从应用菜单或运行 `open-skydive` 启动。 |
+| Linux x64 便携版 | [`open-skydive-linux-x64.tar.gz`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive-linux-x64.tar.gz) | 见下方[便携版 Linux](#portable-linux)，解压后以普通桌面用户运行。 |
 
 ## 校验 SHA-256
 
-打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
+打开安装包前请用同一 Release 的 `.sha256` 文件或 [`SHA256SUMS.txt`](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt) 校验，摘要不一致时请停止运行：
 
-- **macOS：** `shasum -a 256 -c Open-Skydive-0.6.5-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
-- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.5-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.5-windows-x64.exe.sha256` 首列
-- **Linux：** `sha256sum -c open-skydive_0.6.5_amd64.deb.sha256`
+- **macOS：** `shasum -a 256 -c Open-Skydive-0.6.6-mac-arm64.dmg.sha256`（PKG 用 `.pkg.sha256`）
+- **Windows PowerShell：** 对比 `(Get-FileHash .\Open-Skydive-0.6.6-windows-x64.exe -Algorithm SHA256).Hash` 与 `Get-Content .\Open-Skydive-0.6.6-windows-x64.exe.sha256` 首列
+- **Linux：** `sha256sum -c open-skydive_0.6.6_amd64.deb.sha256`
 
 ## 一行命令安装、Homebrew 与应用内更新 {#one-line-install}
 
@@ -29,11 +29,11 @@ description: "下载与校验内置 134 MB 离线语音包（另支持可选 838
 - **macOS 或 Linux：** `curl -fsSL https://raw.githubusercontent.com/Valen-Team/open-skydive/main/scripts/install.sh | sh`（Debian / Ubuntu 可追加 `-s -- --deb` 改装 `.deb` 系统包，默认安装至 `~/.local/opt/open-skydive`）。
 - **macOS Homebrew：** `brew tap valen-team/skydive https://github.com/Valen-Team/open-skydive && brew install --cask valen-team/skydive/open-skydive` 安装版本以 [Homebrew 配方](https://github.com/Valen-Team/open-skydive/blob/main/Casks/open-skydive.rb)为准。
 - **Windows PowerShell：** `irm https://raw.githubusercontent.com/Valen-Team/open-skydive/main/scripts/install.ps1 | iex`
-- **应用内更新：** 点击 **设置 → 检查更新**，或开启 **自动检查更新**（后台每天检查一次 GitHub Releases）。处于可写目录的 macOS、Windows 与便携版 Linux 安装包会自动校验新包 SHA-256 并在点击 **重启并更新** 后替换生效；系统级 `/opt/open-skydive` `.deb` 包或直接从磁盘映像启动的应用会引导跳转至 Release 下载页。
+- **应用内更新（v0.6.6+）：** 点击 **设置 → 检查更新** 可手动检查。自 v0.6.6 起，已安装的 Apple 芯片 Mac、Windows x64 与 Linux x64 版本默认会在空闲时自动检查 GitHub Releases（保留已保存的开关偏好）。发现新版本时，可选择 **更新并重启**、推迟 24 小时（**稍后**）或 **跳过本版**。Mac 版会校验 Developer ID、应用标识与版本号后再应用；Ubuntu `/opt/open-skydive` DEB 升级会对照官方清单校验并通过系统授权执行 APT 升级。只读目录或直接从 DMG 启动的应用会跳转至 Release 下载页。从 v0.6.5 升级时，Mac / Ubuntu DEB 请手动安装 v0.6.6，Windows 在 v0.6.5 中选 **检查更新 → 查看新版本** 下载运行。
 
 ## 代码签名策略（Code signing policy） {#code-signing-policy}
 
-**Windows x64 的 EXE 尚未签名**，SignPath 证书仍在等待签发。系统可能提示风险或阻止安装。打开前请核对 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.5/SHA256SUMS.txt)。校验和只能验证文件完整性，无法验证发布者身份。
+**Windows x64 的 EXE 尚未签名**，SignPath 证书仍在等待签发。系统可能提示风险或阻止安装。打开前请核对 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt)。校验和只能验证文件完整性，无法验证发布者身份。
 
 Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 签发（Free code signing provided by SignPath.io, certificate by SignPath Foundation）。Windows 发行安装包直接通过公开仓库的 [GitHub Actions](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) 构建，不使用开发者本机离线构建产物。
 
@@ -111,7 +111,7 @@ npm run package:installer -- darwin-arm64 electron-v45.7.0-darwin-arm64.zip --ch
 npm run package:installer -- darwin-arm64 electron-v45.7.0-darwin-arm64.zip
 ```
 
-本地默认构建的应用使用临时签名。需要分发时，按[开发者签名与公证指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.5/docs/packaging.md#developer-id-signing-and-notarization)准备证书和钥匙串配置，依次运行 `npm run package:mac:signed` 和 `npm run notarize:mac`。
+本地默认构建的应用使用临时签名。需要分发时，按[开发者签名与公证指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.6/docs/packaging.md#developer-id-signing-and-notarization)准备证书和钥匙串配置，依次运行 `npm run package:mac:signed` 和 `npm run notarize:mac`。
 
 ### 在 Linux 上交叉构建 Windows x64
 

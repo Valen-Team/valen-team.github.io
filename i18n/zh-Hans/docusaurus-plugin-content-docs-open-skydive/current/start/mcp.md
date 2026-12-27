@@ -12,7 +12,7 @@ Open Skydive 仓库内置零依赖的 stdio [Model Context Protocol](https://mod
 ## 源码检出与桌面安装包的区别
 
 - **源码检出（`desktop/mcp.mjs`）：** 需要 **Node.js 22.12+**，提供 stdio MCP 服务以及 `--status` 和 `--print-config <claude|codex|cursor|opencode>` 辅助命令；从源码启动桌面应用（`npm start`）同样包含设置页的本机自动发现开关（`bridge.json`）。
-- **桌面安装包（v0.6.5+）：** 内置仅桥接模式的 stdio 服务（`--skydive-mcp`），支持在单脑模式下输入 `/mcp` 直接为 Codex 或 Cursor 预览并注册配置，无需克隆源码或单独安装 Node.js。v0.6.4 及更早安装包需从源码目录运行 `node /path/to/open-skydive/desktop/mcp.mjs`（`git clone https://github.com/Valen-Team/open-skydive.git`）。**v0.6.2 及之后版本**的桌面安装包支持按需开启本机自动发现（`bridge.json`）；**v0.6.0–v0.6.1** 安装包请为两端设置相同的 `SKYDIVE_MCP_PORT` 和 `SKYDIVE_MCP_TOKEN`。
+- **桌面安装包（v0.6.5+）：** 内置仅桥接模式的 stdio 服务（`--skydive-mcp`），支持在单脑模式下输入 `/mcp` 直接为 Codex 或 Cursor 预览并注册配置，无需克隆源码或单独安装 Node.js。自 **v0.6.6** 起，按需开启的本机 MCP 自动发现默认走当前用户私有的 Unix 域套接字（macOS/Linux）或命名管道（Windows），带会话过期机制且零 TCP 监听端口（仅在显式设置 `SKYDIVE_MCP_PORT` 时启用旧版 localhost HTTP）。v0.6.4 及更早安装包需从源码目录运行 `node /path/to/open-skydive/desktop/mcp.mjs`（`git clone https://github.com/Valen-Team/open-skydive.git`）。
 
 ## 检查桥接状态与生成客户端配置
 
@@ -39,7 +39,7 @@ MCP 严格区分以下四类能力与抓屏范围：
 
 1. **观察范围（Observation scope）：**
    - **独立运行模式**（未配置或未连接桌面桥）：看屏工具可截取**整个主屏幕**（`captureScope: "full-screen"`）。若希望强制要求连接桌面桥并禁止独立全屏抓屏，可为 stdio 服务设置 `SKYDIVE_MCP_BRIDGE_ONLY=1`。
-   - **桌面桥接模式**：看屏工具**仅截取当前在 Open Skydive 中已共享的桌面区域**（`captureScope: "desktop-shared"`，无论是框选区域还是所选屏幕），绝不扩大范围。一旦配置了桥接——或发现文件过期、权限不安全、无法连接——MCP **拒绝静默回退**为独立全屏抓屏。
+   - **桌面桥接模式**：看屏工具**仅截取当前在 Open Skydive 中已共享的桌面区域**（`captureScope: "desktop-shared"`，无论是框选区域还是所选屏幕），绝不扩大范围。一旦配置了桥接，或发现文件过期、权限不安全、无法连接，MCP **拒绝静默回退**为独立全屏抓屏。
    - **外部传入图片**：传入 `image_path` 或 `image_url` 时跳过桌面截屏（`captureScope: "supplied-image"`）。
 2. **远端视觉核验（`skydive_locate`、`skydive_decide`、`skydive_verify`）：** 将观察到或传入的图片与提示词发往 `VALEN_API_URL`（默认托管服务）。纯文本判断只需传 `text` 并省略图片与截屏（需要附带屏幕时传 `include_screen: true`）。传 `include_ocr: true` 时在本机运行 Tesseract，`skydive_verify` 最多附带 80 个文字框的文本与坐标发往 Valen，并将完整 OCR 结果返回给 MCP 客户端。涉及敏感画面请将 `VALEN_API_URL` 指向本地部署服务。
 3. **穿透屏幕标注（`skydive_annotate`、带 `annotate: true` 的 `skydive_locate`）：** 在叠加层绘制可视标记，不触发点击或打字，也不扩大共享范围（独立模式下为 dry-run 演练校验）。

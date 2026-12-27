@@ -7,7 +7,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 
 ## 配置视觉模型 {#model-setup}
 
-在欢迎页点 **连接真实桌面**（若在练习画布中，先点 **返回首页**）。切换服务商会清空尚未保存的密钥。在 **v0.6.3** 中，连接配置改为四意图卡片——**使用 ChatGPT 账号**、**使用 API Key**、**连接已有本机服务** 与 **自定义端点**——中途取消或不勾选记住开关都会保留原已保存连接。应用会在本机根据密钥前缀推荐服务商；遇到 `sk-` 等多个服务共用的前缀时，会在测试前请你确认接收方。打开 **更多设置 → 模型连接** 可查看全部服务商：
+在欢迎页点 **连接真实桌面**（若在练习画布中，先点 **返回首页**）。切换服务商会清空尚未保存的密钥。在 **v0.6.3** 中，连接配置改为四意图卡片（**使用 ChatGPT 账号**、**使用 API Key**、**连接已有本机服务** 与 **自定义端点**），中途取消或不勾选记住开关都会保留原已保存连接。应用会在本机根据密钥前缀推荐服务商；遇到 `sk-` 等多个服务共用的前缀时，会在测试前请你确认接收方。打开 **更多设置 → 模型连接** 可查看全部服务商：
 
 - **OpenAI（首次连接默认）：** 默认使用 `gpt-6.1-terra` 并启用 `low` 推理档（`SKYDIVE_EFFORT=low`）。点 **创建 OpenAI API 密钥**，粘贴来自 [OpenAI API 密钥页面](https://platform.openai.com/api-keys) 的密钥并确认该项目能访问所选模型，再点 **测试连接**。如需改选 `gpt-6-luna`、`gpt-6.2-sol` 或 **手动输入模型 ID**（需支持 Responses API 的图片输入与 JSON 输出），打开 **更多设置 → 模型连接**。
 - **DeepSeek：** 自动选择 DeepSeek V4.1 Flash（`deepseek-flash`）。从 [DeepSeek API 密钥页面](https://platform.deepseek.com/api_keys) 复制密钥粘贴并点击 **测试连接**。
@@ -70,7 +70,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 
 ### 千问实时会话（Qwen Live） {#qwen-live}
 
-1. 打开 **设置 → 实时语音 → Qwen Live**，填写百炼 API 密钥与北京地域业务空间 ID 并点击 **测试连接**（仅检查握手，不开麦、不截屏也不控制桌面）；勾选 **使用系统加密存储** 可在重启后保留（源码运行也可在 `.env` 配置 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE_ID`）。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.5/README.zh-CN.md#qwen-live)。
+1. 打开 **设置 → 实时语音 → Qwen Live**，填写百炼 API 密钥与北京地域业务空间 ID 并点击 **测试连接**（仅检查握手，不开麦、不截屏也不控制桌面）；勾选 **使用系统加密存储** 可在重启后保留（源码运行也可在 `.env` 配置 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE_ID`）。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.6/docs/getting-started.zh-CN.md#qwen-live)。
 2. 如需控制桌面，先选显示器或工作区，将输入方式设为 **Qwen Live** 并应用。点 **连接 Live** 打开设置面板。在 **指令来源** 中选择 **文字**、**麦克风** 或 Windows 上的 **模拟语音**。核对数据共享说明后再点 **连接**。文字和模拟语音不会打开麦克风。
 3. 单独勾选 **共享选区画面**，直接关闭设置即可下达指令。再次应用设置会断开会话。请逐次确认动作。按 **Esc** 结束会话，重新连接后需要再次授权共享画面。
 
@@ -80,7 +80,7 @@ Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用�
 
 - **离线练习、本地指令与本机语音/播报：** 安装包内置的 Sherpa-ONNX 中英语音识别（含后台预热与 12 秒短语自测）、可选本机 Whisper Base + Silero VAD 多语言离线解码、本地控件编号（**允许在本地读取控件（辅助功能）**）、本地 Tesseract OCR 与可选系统离线语音播报均在本机运行，不发起任何网络请求。
 - **可选组件下载与更新检查：** 按需下载可选 `838 MB` Qwen3-ASR 0.6B 或 `198 MB` 多语言 Whisper 语音包（或从源码下载 `134 MB` 语音包）、手动触发 **准备官方登录组件**（Codex CLI）或点击 **设置 → 检查更新**（含 **自动检查更新**）时，仅从 [GitHub Releases](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)（或用户自行配置的 `SKYDIVE_GITHUB_MIRRORS` / `SKYDIVE_VOICE_URL` / `SKYDIVE_MULTILINGUAL_VOICE_URL` / `SKYDIVE_QWEN3_VOICE_URL` / `SKYDIVE_CODEX_DOWNLOAD_URL`）拉取公开归档/清单并校验固定 SHA-256。
-- **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点——例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、阿里云百炼（Qwen Live）、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。在应用内填写的密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
+- **用户主动连接的模型、实时语音与后台检索服务：** 当您连接并启用远程模型、实时语音或实验性后台检索后，Open Skydive 仅将当前模式所需的输入（见下表）发送至您选定的服务端点，例如 [OpenAI](https://openai.com/policies/privacy-policy/)（API、Realtime 或 Codex CLI）、[DeepSeek](https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html)、[Google Gemini](https://ai.google.dev/gemini-api/terms)、[Anthropic](https://www.anthropic.com/legal/privacy)、[OpenRouter](https://openrouter.ai/privacy)、阿里云百炼（Qwen Live）、NVIDIA NIM、双脑/MCP 模式下的托管 Valen-Decision 服务，或您自建的本地/自定义端点。在应用内填写的密钥默认仅驻留内存，除非您主动勾选操作系统加密保存。
 
 ### 各模式发送的数据
 
@@ -98,6 +98,9 @@ Open Skydive 不包含统计埋点、崩溃上报或后台遥测。除非由用�
 | 辅助功能控件元数据（本地读取与单脑模型共享分离） | **允许在本地读取控件（辅助功能）**仅留在本机用于离线 1–48 控件编号与本地工作流。**共享可见控件信息（辅助功能）**需按会话单独开启（默认关闭，重启或切换范围/模型/连接时清除，`SKYDIVE_AX_TREE=0` 可禁用），在**单脑**视觉模式（含流式）下跨 macOS AX、Windows UIA 与 Linux AT-SPI（物理 Windows/Linux 真机验证待实测）附带过滤后的控件名称、父级上下文、角色、状态与归一化几何信息；AX 元数据会过滤输入值，但截图中仍可能包含可见文字，共享前请将敏感窗口排除在选区外。 |
 | Windows 输入恢复 | 逐次授权后，Windows UI 自动化接口在本机比对焦点输入框与已批准的文字。核验模块返回状态或匹配长度。共享画面中仍可能包含可见文字。 |
 | DeepSeek Flash 文本模式（`deepseek-v4.1-flash`） | 发送指令、近期历史及本地 Tesseract OCR 识别的文字与坐标（或画布控件）；可选任务核验通过 `SKYDIVE_GOAL_DECIDER` 配置（默认关闭）。 |
+| 应用级隐私规则（允许 / 仅观察 / 排除） | 规则仅存于本机应用数据。被排除的应用窗口会自动遮挡像素并阻断辅助功能、OCR、选中文本、实时语音与 MCP 桥接；若无法可靠核验可见窗口，共享会自动暂停。 |
+| 本机文档工具（Excel / Word / PPT / PDF）与日历草稿 | 可选独立 Python 环境在本机运行（`~/.cache/open-skydive/document-runtime`），子进程自动剥离 API 密钥；源文件只读，修改经预览确认后另存副本。日历解析与 `.ics` 导出均在本机完成，macOS EventKit 仅在确认后写入。 |
+| 私有本机 MCP 桥（v0.6.6+） | 默认使用当前用户私有的 Unix 域套接字（macOS/Linux）或命名管道（Windows），带会话过期机制且零 TCP 监听端口；仅在外部 MCP 客户端主动发给其模型时传出工具结果。 |
 
 文本请求失败绝不会自动回退到截图模式。隐藏到系统托盘会立即停止收音、抓屏、播报、实时语音和桌面桥接访问。展开任务摘要可查看耗时、动作数与 Token 用量；**重置记忆** 清理近期对话记录，**清除连接** 移除已保存密钥并恢复启动配置。
 
