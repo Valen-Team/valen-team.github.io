@@ -37,9 +37,12 @@ for (const product of manifest.products) {
   const repoDir = resolveRepo(product);
   const enOk = mirror(join(repoDir, product.enSource), join(root, product.enTarget));
   if (!enOk) throw new Error(`[pull-product-docs] missing ${product.enSource} in ${product.repo}`);
-  // Tiered bilingual: zhSource is optional; Docusaurus falls back to EN for untranslated reference pages.
-  if (product.zhSource && product.zhTarget) {
-    mirror(join(repoDir, product.zhSource), join(root, product.zhTarget));
+  // Tiered bilingual: seed zhTarget with EN fallback so untranslated reference pages keep links, search, and llms.txt intact, then overlay zhSource.
+  if (product.zhTarget) {
+    mirror(join(repoDir, product.enSource), join(root, product.zhTarget));
+    if (product.zhSource && existsSync(join(repoDir, product.zhSource))) {
+      cpSync(join(repoDir, product.zhSource), join(root, product.zhTarget), {recursive: true});
+    }
   }
   pulled++;
   console.log(`[pull-product-docs] synced ${product.id} from ${repoDir}`);
