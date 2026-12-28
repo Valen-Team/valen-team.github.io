@@ -70,7 +70,7 @@ description: "配置视觉模型与 Codex 推理强度，选择单双脑和审�
 
 ### 千问实时会话（Qwen Live） {#qwen-live}
 
-1. 打开 **设置 → 实时语音 → Qwen Live**，填写百炼 API 密钥与北京地域业务空间 ID 并点击 **测试连接**（仅检查握手，不开麦、不截屏也不控制桌面）；勾选 **使用系统加密存储** 可在重启后保留（源码运行也可在 `.env` 配置 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE_ID`）。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.6/docs/getting-started.zh-CN.md#qwen-live)。
+1. 打开 **设置 → 实时语音 → Qwen Live**，填写百炼 API 密钥与北京地域业务空间 ID 并点击 **测试连接**（仅检查握手，不开麦、不截屏也不控制桌面）；勾选 **使用系统加密存储** 可在重启后保留（源码运行也可在 `.env` 配置 `DASHSCOPE_API_KEY` 与 `DASHSCOPE_WORKSPACE_ID`）。其他端点配置见[千问连接指南](https://github.com/Valen-Team/open-skydive/blob/v0.6.7/docs/getting-started.zh-CN.md#qwen-live)。
 2. 如需控制桌面，先选显示器或工作区，将输入方式设为 **Qwen Live** 并应用。点 **连接 Live** 打开设置面板。在 **指令来源** 中选择 **文字**、**麦克风** 或 Windows 上的 **模拟语音**。核对数据共享说明后再点 **连接**。文字和模拟语音不会打开麦克风。
 3. 单独勾选 **共享选区画面**，直接关闭设置即可下达指令。再次应用设置会断开会话。请逐次确认动作。按 **Esc** 结束会话，重新连接后需要再次授权共享画面。
 

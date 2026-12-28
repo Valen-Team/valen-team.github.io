@@ -34,7 +34,7 @@ const products: Product[] = [
   {
     id: 'open-skydive',
     stage: ['ACT', '桌面 Agent'],
-    version: 'v0.6.6',
+    version: 'v0.6.7',
     name: 'Open Skydive',
     summary: [
       'Open-source AI desktop assistant for macOS, Windows and Linux with a floating capsule, Skywing companion, per-app privacy masking, local document tools, offline speech, Valen 4B dual-brain checks and private IPC MCP.',
@@ -52,8 +52,8 @@ const products: Product[] = [
     version: 'v0.8.1',
     name: 'Roller',
     summary: [
-      'Run eight agent harnesses across seven benchmarks in isolated Docker or remote sandboxes, grade runs in place, and export SFT data and redacted datasets.',
-      '在隔离 Docker 或远程沙盒运行 8 种 Harness 与 7 大 Benchmark，统一采集轨迹、自动评分，并导出 SFT 训练数据与脱敏数据集。',
+      'Run eight agent harnesses across ten benchmarks in isolated Docker or remote sandboxes, grade runs in place, and export SFT data and redacted datasets.',
+      '在隔离 Docker 或远程沙盒运行 8 种 Harness 与 10 大 Benchmark，统一采集轨迹、自动评分，并导出 SFT 训练数据与脱敏数据集。',
     ],
     links: [
       {label: ['Documentation', '文档'], to: '/roller/', primary: true},

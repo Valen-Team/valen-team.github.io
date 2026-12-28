@@ -1,13 +1,13 @@
 ---
 title: "Quick start & voice demos"
-description: "Try Open Skydive v0.6.6 offline in one minute, use the floating capsule and Skywing companion, run a keyless desktop scroll trial, edit office documents locally, use offline 1–48 control numbers, bundled local speech, point and speak, global push-to-talk, guided walkthroughs and desktop voice demos."
+description: "Try Open Skydive v0.6.7 offline in one minute, use the floating capsule and Skywing companion, run a keyless desktop scroll trial, edit office documents locally, use offline 1–48 control numbers, bundled local speech, point and speak, global push-to-talk, guided walkthroughs and desktop voice demos."
 ---
 
 # Quick start & voice demos
 
 ## 1. Try it offline in a minute
 
-**No account, API key, speech download or desktop permissions needed.** Launch **Open Skydive 0.6.6** and click **Try the demo** — watch the canvas change colors, rename the poster to Golden Hour and circle the favorite button — or choose **Open practice canvas** to try your own commands. You can also open the [online interactive canvas](pathname:///open-skydive/demo/) or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive.html) (in-page exercises only). Switch between English, Simplified Chinese, Spanish and Brazilian Portuguese directly from the header.
+**No account, API key, speech download or desktop permissions needed.** Launch **Open Skydive 0.6.7** and click **Try the demo** — watch the canvas change colors, rename the poster to Golden Hour and circle the favorite button — or choose **Open practice canvas** to try your own commands. You can also open the [online interactive canvas](pathname:///open-skydive/demo/) or download the [standalone offline HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/open-skydive.html) (in-page exercises only). Switch between English, Simplified Chinese, Spanish and Brazilian Portuguese directly from the header.
 
 ![Welcome with the demo, speech setup and desktop connection options](/img/open-skydive/launch-en.png)
 
@@ -39,7 +39,7 @@ Use macOS, Windows or Linux X11 for this keyboard exercise ([Wayland](/open-skyd
 
 **Direct browser URLs:** With desktop control and local shortcuts enabled, an explicit request such as `Open https://example.com in Edge` sends that URL straight to the installed browser without asking a vision model to locate the address bar. Model-proposed clicks and typing still follow your [approval tier](/open-skydive/start/models-and-privacy/#approval).
 
-**Floating capsule, Skywing, local document tools & desktop controls (v0.6.6):**
+**Floating capsule, Skywing, local document tools & desktop controls (v0.6.6+):**
 
 - **Floating capsule, step drawer & Skywing companion:** Narrow the bar into a compact floating capsule showing live status, partial transcripts, inline approvals and a one-click **Stop** button; open the step progress drawer to inspect history, or enable the optional illustrated **Skywing** companion (light/dark themes, pointer avoidance and click-through).
 - **Local document & calendar tools:** Install the optional isolated Python runtime in **Settings** to inspect and edit Excel/CSV, Word, PowerPoint and PDF files locally—changes are previewed and saved as a new copy without touching originals. Extract calendar and reminder drafts and export `.ics` files (or write to macOS Calendar/Reminders after confirmation).
@@ -52,7 +52,7 @@ Use macOS, Windows or Linux X11 for this keyboard exercise ([Wayland](/open-skyd
 
 **Local shortcuts** run without a model call in local mode or with a non-vision shortcut match: exact commands such as `scroll down`, `a little more` (within 15 seconds of a scroll), `new tab`, `find on page`, `next tab` and `mark 500,500` execute locally. With **Find labels with local OCR** enabled (Tesseract on PATH; set `SKYDIVE_OCR_LANG=eng+chi_sim` for Simplified Chinese), explicit quoted labels such as `circle "Save note"` or `click "Save note"` also resolve locally and re-verify the label after moving the pointer.
 
-**Bundled English/Mandarin speech & optional packs:** **v0.6.6** release installers bundle the `134 MB` Apache-2.0 [Sherpa ONNX English + Mandarin streaming Zipformer pack](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) so offline voice works immediately without internet access (you can also use **Import archive** for a local `.tar.bz2`). Pick an input device if needed and click **Test mic** for a 6-second local volume check, then **Start test** to verify local transcription against a suggested phrase (stops after 12 seconds, keeps audio on device and runs no commands). Under **Offline speech pack**, you can also download (with pause/resume) or import the optional **High-accuracy · Qwen3-ASR 0.6B + VAD (838 MB · Apache-2.0)** pack (`auto`, `zh`, `en`, `hi`, `pl` with pinyin hotwords) or **Multilingual · Whisper Base + VAD (198 MB · MIT)** pack (`bn`, `hi`, `pl`, `auto`), both using VAD-segmented offline decoding (`streaming: false`). Skip speech setup if you prefer typing.
+**Bundled English/Mandarin speech & optional packs:** **v0.6.7** release installers bundle the `134 MB` Apache-2.0 [Sherpa ONNX English + Mandarin streaming Zipformer pack](https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models) so offline voice works immediately without internet access (you can also use **Import archive** for a local `.tar.bz2`). Pick an input device if needed and click **Test mic** for a 6-second local volume check, then **Start test** to verify local transcription against a suggested phrase (stops after 12 seconds, keeps audio on device and runs no commands). Under **Offline speech pack**, you can also download (with pause/resume) or import the optional **High-accuracy · Qwen3-ASR 0.6B + VAD (838 MB · Apache-2.0)** pack (`auto`, `zh`, `en`, `hi`, `pl` with pinyin hotwords) or **Multilingual · Whisper Base + VAD (198 MB · MIT)** pack (`bn`, `hi`, `pl`, `pt`, `auto`), both using VAD-segmented offline decoding (`streaming: false`). Skip speech setup if you prefer typing.
 
 - **Speech warmup:** **Speech and action options → Preload local speech while ready** loads the installed recognizer in the background without opening the mic (disable there or launch with `SKYDIVE_SPEECH_WARMUP=0`).
 - **Local offline voice playback (off by default):** Enable under **Speech and action options** for short completion, interruption and approval prompts. Speaker mode pauses mic input during playback; enable **Headphone mode** with headphones to interrupt by speaking (**Esc** and **Stop speaking** also stop playback).
@@ -69,7 +69,7 @@ If GitHub downloads for the optional multilingual pack or Codex component are sl
 2. Check the goal and pending action in the floating bar. Choose **Continue**, **Revise** or **Stop**, or follow the voice prompt. If an action may have partially completed, inspect the screen before giving another instruction.
 3. When you continue, check the proposed action against the new screen observation. After a correction, confirm that the target matches your latest instruction.
 
-**Interrupted typing on Windows** uses a separate opt-in check outside live sessions. When approving a single text entry into a supported empty field, allow local verification. After a takeover, select **Resume**. If all the text is present, nothing is retyped. If only an exact prefix is present, review and approve the missing suffix. If the field has changed or cannot be verified, stop the task and check the text yourself. [Supported fields and limits](https://github.com/Valen-Team/open-skydive/blob/v0.6.6/docs/windows-input-verifier.md).
+**Interrupted typing on Windows** uses a separate opt-in check outside live sessions. When approving a single text entry into a supported empty field, allow local verification. After a takeover, select **Resume**. If all the text is present, nothing is retyped. If only an exact prefix is present, review and approve the missing suffix. If the field has changed or cannot be verified, stop the task and check the text yourself. [Supported fields and limits](https://github.com/Valen-Team/open-skydive/blob/v0.6.7/docs/windows-input-verifier.md).
 
 ## 4. Repeat the desktop voice demos
 

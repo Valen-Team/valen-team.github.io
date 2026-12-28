@@ -70,7 +70,7 @@ Cloud real-time voice engines are **off by default** and separate from local She
 
 ### Qwen Live {#qwen-live}
 
-1. Open **Settings → Live Voice → Qwen Live**, enter your DashScope API key and Beijing workspace ID, and click **Test connection** (checks handshake only; mic, capture and control stay off). Check **Remember with system encryption** to keep it across restarts (or set `DASHSCOPE_API_KEY` and `DASHSCOPE_WORKSPACE_ID` in `.env` from source). See the [Qwen Live connection guide](https://github.com/Valen-Team/open-skydive/blob/v0.6.6/docs/getting-started.md#qwen-live) for endpoint options.
+1. Open **Settings → Live Voice → Qwen Live**, enter your DashScope API key and Beijing workspace ID, and click **Test connection** (checks handshake only; mic, capture and control stay off). Check **Remember with system encryption** to keep it across restarts (or set `DASHSCOPE_API_KEY` and `DASHSCOPE_WORKSPACE_ID` in `.env` from source). See the [Qwen Live connection guide](https://github.com/Valen-Team/open-skydive/blob/v0.6.7/docs/getting-started.md#qwen-live) for endpoint options.
 2. For desktop control, select a display or region, choose **Qwen Live** as the input mode and apply. Use **Connect Live** to open the settings panel. Under **Input**, choose **Text**, **Microphone** or, on Windows, **Simulated voice**. Review the disclosure, then click **Connect**. Text and synthesized input leave the microphone off.
 3. Share the selected screen separately. Close settings without applying again, then give a command. Review each proposed interaction. Press **Esc** to end the session. After reconnecting, grant screen access again.
 

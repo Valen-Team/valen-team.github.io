@@ -8,13 +8,13 @@ mdx:
 
 # Open Skydive 文档
 
-用语音或文字指挥 macOS、Windows 与 Linux 桌面完成跨应用任务。蓝色虚拟指针会先预览点击落点，关键一步在悬浮胶囊中由你把关；按 **Esc** 可随时暂停、追问刚才做了什么、中途改口或人工接管。可以先免安装体验浏览器练习画布，或直接下载内置中英文离线语音的 **v0.6.6** 桌面版。
+用语音或文字指挥 macOS、Windows 与 Linux 桌面完成跨应用任务。蓝色虚拟指针会先预览点击落点，关键一步在悬浮胶囊中由你把关；按 **Esc** 可随时暂停、追问刚才做了什么、中途改口或人工接管。可以先免安装体验浏览器练习画布，或直接下载内置中英文离线语音的 **v0.6.7** 桌面版。
 
 ![Open Skydive 从左边的报价表中选出供应商，切换到右边的窗口填写采购单，等用户确认后保存草稿。](/img/open-skydive/quote-to-draft-zh.gif)
 
 *Open Skydive 从左边的报价表中选出供应商，切换到右边的窗口填写采购单，由你确认后保存草稿 — [查看动图](pathname:///img/open-skydive/quote-to-draft-zh.gif) · [观看 64 秒中文字幕实录（MP4）](https://github.com/Valen-Team/open-skydive/raw/main/docs/media/quote-to-draft-zh.mp4)。*
 
-## 悬浮胶囊与 Skywing 桌面伙伴（v0.6.6）
+## 悬浮胶囊与 Skywing 桌面伙伴
 
 可将控制栏收窄为不挡窗口的悬浮胶囊，实时展示听写转写、执行步骤、内联审批卡、步骤历史抽屉与一键**停止**按钮；搭配可选的原创 **Skywing** 桌面伙伴，支持浅色/深色主题、指针自动避让与点击穿透。
 
@@ -32,7 +32,7 @@ mdx:
 <Card title="快速上手与语音实录" href="/open-skydive/start/quickstart/" icon="rocket">从离线画布、免密钥桌面试用、悬浮胶囊、只教我模式、本机文档处理开始，复现桌面语音操作。</Card>
 <Card title="模型、单双脑与隐私" href="/open-skydive/start/models-and-privacy/" icon="bot">连接本机或云端模型，配置应用级允许/仅观察/排除隐私规则与窗口遮挡，了解三档审批与数据流向。</Card>
 <Card title="接入 Coding Agent（MCP）" href="/open-skydive/start/mcp/" icon="wrench">通过零依赖 stdio MCP 配合私有 Unix 套接字 / 命名管道自动发现，让 Claude Code、Codex、Cursor 或 OpenCode 受控看屏与操作桌面。</Card>
-<Card title="安装包与系统权限（v0.6.6）" href="/open-skydive/start/packaging/" icon="list-checks">下载校验内置 134 MB 中英离线语音包（另支持可选 838 MB Qwen3-ASR 0.6B 与 198 MB Whisper 包）的 v0.6.6 三平台安装包，支持一行命令、Homebrew、空闲自动更新与 Ubuntu DEB 升级。</Card>
+<Card title="安装包与系统权限（v0.6.7）" href="/open-skydive/start/packaging/" icon="list-checks">下载校验内置 134 MB 中英离线语音包（另支持可选 838 MB Qwen3-ASR 0.6B 与 198 MB Whisper 包）的 v0.6.7 三平台安装包，支持一行命令、Homebrew、空闲自动更新与 Ubuntu DEB 升级。</Card>
 <Card title="性能与全双工基准" href="/open-skydive/reference/performance/" icon="trophy">30 项公开基准套件、全双工流式语音、单双脑决策基准、打包版 Chrome 实测、X11 点击延迟与本地 OCR 复用耗时。</Card>
 <Card title="测试与实录复现" href="/open-skydive/reference/testing/" icon="database">自动化测试套件、语音回放与独立 Chromium 浏览器及桌面工作流录像复现命令。</Card>
 <Card title="分析证据与实现边界" href="/open-skydive/reference/observations/" icon="book-open">公开行为目标、REA 静态检查记录与 Open Skydive 的独立重实现边界。</Card>
@@ -40,6 +40,7 @@ mdx:
 
 ## 版本动态
 
+- **[v0.6.7](/release/open-skydive-0.6.7/)** · 2026-12-28 — 稳定性与可靠性专项更新：区分「已发出操作」与「已验证结果」，无进展循环自动暂停，Windows 输入前重新核对目标窗口；新增按需本地保存暂停任务与重启恢复、任务摘要复用、工作流导入预览与示例值本地演练；可选 Whisper 语音包新增葡萄牙语；修复语音停止清理与文档/日历边界问题。
 - **[v0.6.6](/release/open-skydive-0.6.6/)** · 2026-12-27 — 全新悬浮胶囊、步骤进度抽屉与 **Skywing** 桌面伙伴；应用级隐私规则（**允许 / 仅观察 / 排除**）与敏感窗口遮挡；设置中一键安装可选本机文档工具（Excel/CSV/Word/PPT/PDF）与日历 `.ics` / EventKit 草稿；新增巴西葡萄牙语界面；MCP 本机自动发现默认切为私有 Unix 套接字 / 命名管道；语音包支持断点续传；空闲统一更新提示与 Ubuntu DEB 授权升级。
 - **[v0.6.5](/release/open-skydive-0.6.5/)** · 2026-12-24 — 新增全局按住说话“指向并说话”离线点击/拖放、可选 `838 MB` Qwen3-ASR 0.6B 高精度离线语音包、设置面板直连 Qwen Live、安装包内置 `--skydive-mcp` 与 `/mcp` 注册，原生 Anthropic 默认切换至 `claude-sonnet-4-6`。
 - **[v0.6.4](/release/open-skydive-0.6.4/)** · 2026-12-23 — 实时任务暂停后可以先追问，继续前再看最新画面并确认下一步。新增 Qwen Live、Windows 输入中断核对和波兰语听写。两种 Mac 安装包均已签名并通过 Apple 公证。
@@ -51,18 +52,18 @@ mdx:
 - **[v0.4.1 预览版](/release/open-skydive-0.4.1/)** · 2026-12-16 — 启动页可选单脑/双脑模式、免密钥离线练习画布与本机全双工流式语音。
 - **[v0.4.0](/release/open-skydive-0.4.0/)** · 2026-12-15 — 新增「夜航现场（Moon Beat）」互动场景、应用内语音包下载引导与模型连接测试。
 
-## 下载 v0.6.6
+## 下载 v0.6.7
 
-安装 **Open Skydive 0.6.6**（已内置 134 MB 中英离线语音包）后点 **一键体验**、**无需账号，试用真实桌面** 或 **进入练习画布**，离线练习与桌面试用无需 API 密钥或账号。
+安装 **Open Skydive 0.6.7**（已内置 134 MB 中英离线语音包）后点 **一键体验**、**无需账号，试用真实桌面** 或 **进入练习画布**，离线练习与桌面试用无需 API 密钥或账号。
 
-| 平台 | 下载 v0.6.6 | 验证状态与说明 |
+| 平台 | 下载 v0.6.7 | 验证状态与说明 |
 | --- | --- | --- |
-| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-mac-arm64.pkg) | 已签名并通过 Apple 公证。参阅[首次打开与授权](/open-skydive/start/packaging/#macos-first-launch)。 |
-| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/Open-Skydive-0.6.6-windows-x64.exe) | SignPath 证书审核中，暂未签名。打开前请先[核对校验和](#code-signing-policy)，SmartScreen 提示时点**「更多信息 → 仍要运行」**。安装到当前用户目录，目标窗口需为普通权限。 |
-| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive_0.6.6_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive-linux-x64.tar.gz) | **X11**（`libX11`、`libXtst`）为完整桌面控制已验证路径；**Wayland** 默认通过 XDG Desktop Portal 共享画面用于标注（验证全局急停快捷键后可开启指针控制）。 |
-| 浏览器体验 | [在线打开](pathname:///open-skydive/demo/) · [单文件 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/open-skydive.html) | 直接在浏览器体验「夜航现场」与练习画布，无需桌面权限。 |
+| macOS · Apple 芯片 | [DMG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/Open-Skydive-0.6.7-mac-arm64.dmg) · [PKG](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/Open-Skydive-0.6.7-mac-arm64.pkg) | 已签名并通过 Apple 公证。参阅[首次打开与授权](/open-skydive/start/packaging/#macos-first-launch)。 |
+| Windows · x64 | [EXE](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/Open-Skydive-0.6.7-windows-x64.exe) | SignPath 证书审核中，暂未签名。打开前请先[核对校验和](#code-signing-policy)，SmartScreen 提示时点**「更多信息 → 仍要运行」**。安装到当前用户目录，目标窗口需为普通权限。 |
+| Linux · x64 | [Debian / Ubuntu](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/open-skydive_0.6.7_amd64.deb) · [便携版](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/open-skydive-linux-x64.tar.gz) | **X11**（`libX11`、`libXtst`）为完整桌面控制已验证路径；**Wayland** 默认通过 XDG Desktop Portal 共享画面用于标注（验证全局急停快捷键后可开启指针控制）。 |
+| 浏览器体验 | [在线打开](pathname:///open-skydive/demo/) · [单文件 HTML](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/open-skydive.html) | 直接在浏览器体验「夜航现场」与练习画布，无需桌面权限。 |
 
-[0.6.6 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.6) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt) · [代码签名策略（Code signing policy）](/open-skydive/start/packaging/#code-signing-policy) · [隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
+[0.6.7 全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.7) · [SHA-256 校验和](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/SHA256SUMS.txt) · [代码签名策略（Code signing policy）](/open-skydive/start/packaging/#code-signing-policy) · [隐私策略](/open-skydive/start/models-and-privacy/#privacy-policy) · [技术报告（PDF）](https://github.com/Valen-Team/open-skydive/blob/main/assets/Open-Skydive.pdf) · [GitHub 仓库](https://github.com/Valen-Team/open-skydive)
 
 终端一行命令安装（默认获取最新发行版并在安装前校验 SHA-256）：
 
@@ -82,7 +83,7 @@ irm https://raw.githubusercontent.com/Valen-Team/open-skydive/main/scripts/insta
 
 ### 代码签名策略（Code signing policy） {#code-signing-policy}
 
-**Windows x64 的 EXE 尚未签名**（SignPath 证书审核中），打开前请核对 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt)。
+**Windows x64 的 EXE 尚未签名**（SignPath 证书审核中），打开前请核对 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/SHA256SUMS.txt)。
 
 Windows 免费代码签名由 [SignPath.io](https://about.signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 签发（Free code signing provided by SignPath.io, certificate by SignPath Foundation）。发行安装包均由公开的 [GitHub Actions 流水线](https://github.com/Valen-Team/open-skydive/blob/main/.github/workflows/installers.yml) 从源码自动构建。
 
