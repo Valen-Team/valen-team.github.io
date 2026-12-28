@@ -130,6 +130,10 @@ Grading failures are recorded separately from valid zero scores:
   source is missing on the host, `score.json` still contains a 0 and an `error`
   field. Aggregation counts the sample in `unscored_count` and lists it separately in
   the report.
+- In the Git version after 0.8.1, the default report ignores `NaN` and both
+  infinities. If the total is missing or non-finite, it averages the remaining
+  finite scores. With none left, the sample counts as unscored. Regenerating a
+  report from an existing run leaves the raw grader output unchanged.
 
 ## `stage`: do not put answers in the Agent workspace {#stage}
 

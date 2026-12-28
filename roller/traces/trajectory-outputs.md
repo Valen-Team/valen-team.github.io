@@ -419,6 +419,13 @@ The documents declare `ATIF-v1.7`. Their fields come from these sources:
 | `final_metrics` | Sums of the step metrics, and `cost_usd` from the sample `info.json` |
 | `extra.roller` | Task ID, sample index, status, error, and bench scores |
 
+In the Git version after 0.8.1, the exporter decodes tool argument strings that
+represent JSON objects. For example, a Stirrup `view_image` call with
+`"{\"path\":\"a.png\"}"` in ACTF has `{"path":"a.png"}` in ATIF
+`tool_calls[].arguments`. Other strings, including objects that cannot be
+written as valid UTF-8 JSON, keep their original text under `value`.
+To update an existing export, rerun `roller export RUN_DIR` on the original run.
+
 One ACTF step becomes one or two ATIF steps, so `step_id` values differ between
 the two files. Images are written to `images/`, named by content hash, and
 referenced by relative path. A content block that is neither text nor an image
