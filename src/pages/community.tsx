@@ -34,7 +34,7 @@ const WECHAT_GROUPS: WeChatGroup[] = [
       'Valen-Decision models, ONNX/GGUF/SGLang/vLLM serving, and Roller trajectory pipelines.',
       'Valen-Decision 决策模型、推理部署，以及 Roller Agent 轨迹采集与基准评测讨论。',
     ],
-    qr: '/img/community/wechat-valen.jpg',
+    qr: '/img/community/wechat-valen.png',
     expires: '2027-01-04',
     issueUrl: 'https://github.com/Valen-Team/Valen/issues',
   },
