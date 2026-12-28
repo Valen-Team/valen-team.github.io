@@ -350,6 +350,12 @@ Interchange Format。该命令在已有 run 上执行，读取 `trace_ACTF.json`
 | `final_metrics` | 各 step metrics 的合计，以及 sample `info.json` 中的 `cost_usd` |
 | `extra.roller` | task ID、sample index、状态、错误和 bench 得分 |
 
+0.8.1 之后的源码版会把表示 JSON 对象的工具参数字符串解析为对象。
+例如，Stirrup 调用 `view_image` 时，ACTF 中的 `"{\"path\":\"a.png\"}"` 在
+ATIF 的 `tool_calls[].arguments` 中写为 `{"path":"a.png"}`。
+其他字符串原样保存在 `value` 字段下，包括无法写成有效 UTF-8 JSON 的对象字符串。
+要更新已导出的轨迹，在原 run 上重新执行 `roller export RUN_DIR` 即可。
+
 一个 ACTF step 对应一到两个 ATIF step，因此两份文件的 `step_id` 不同。图片写入
 `images/`，以内容哈希命名，并用相对路径引用。既不是文本也不是图片的内容块以其
 JSON 文本保留。

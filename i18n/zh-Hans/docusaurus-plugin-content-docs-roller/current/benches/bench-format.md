@@ -114,6 +114,9 @@ def grade(transcript, workspace_path):  # transcript 仅在 needs_transcript 时
 - 若 grader 正常返回 `overall_score: 0.0`，则为有效的 0 分。
 - 若 grader 崩溃、超时或输出无法解析，或 `stage` 的源在 host 上不存在，则 `score.json`
   中除 0 分外还包含 `error` 字段。聚合时该样本计入 `unscored_count`，并在报告中单独列出。
+- 0.8.1 之后的源码版在生成默认报告时会忽略 `NaN` 和正负无穷大。
+  若总分缺失或不是有限数，则取其余有限分数的平均值。若没有可用分数，该样本计为未评分。
+  可以从已有 run 重新生成报告，原始评分记录保持不变。
 
 ## `stage`：答案不能放在 Agent 的工作目录里 {#stage}
 
