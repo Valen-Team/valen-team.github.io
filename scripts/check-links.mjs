@@ -9,7 +9,7 @@ const content = new Map(pages.map(p => [p,readFileSync(p,'utf8')]));
 const errors = new Set(); let checked = 0;
 // Search results and the Markdown copy action create these links only after hydration.
 for (const {path} of JSON.parse(readFileSync(join(root, 'search-index.json'), 'utf8'))) {
-  if (!/^\/(?:zh-Hans\/)?(?:blogs|news|release)\//.test(path)) continue;
+  if (!/^\/(?:zh-Hans\/)?(?:blog|release)\//.test(path)) continue;
   for (const target of [`${path}index.html`, `${path.replace(/\/$/, '')}.md`]) {
     checked++;
     if (!existsSync(join(root, target))) errors.add(`search-index.json → missing ${target}`);

@@ -25,13 +25,14 @@ const config: Config = {
   presets: [['classic', {
     docs: {sidebarPath: './sidebars.ts', ...docSource},
     blog: {
-      routeBasePath: 'news',
-      blogTitle: 'News & releases',
-      blogDescription: 'Models, benchmarks, tools, and research from Valen Team.',
+      routeBasePath: 'blog',
+      blogTitle: 'Blog',
+      blogDescription: 'Releases, research notes, benchmarks, and engineering deep dives from Valen Team.',
       blogSidebarCount: 0,
       postsPerPage: 'ALL',
       showReadingTime: true,
-      feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — News'},
+      onInlineTags: 'throw',
+      feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Blog'},
       onUntruncatedBlogPosts: 'throw',
       ...docSource,
     },
@@ -40,13 +41,6 @@ const config: Config = {
   plugins: ['./plugins/cookbook-redirects.cjs', './plugins/llms-txt.cjs', './plugins/news.cjs', ['@docusaurus/plugin-content-docs', {
     id: 'cookbook', path: 'cookbook', routeBasePath: 'cookbook',
     sidebarPath: './cookbook-sidebars.ts', ...docSource,
-  }], ['@docusaurus/plugin-content-blog', {
-    id: 'blogs', path: 'blogs', routeBasePath: 'blogs',
-    blogTitle: 'Blogs', blogDescription: 'Research and engineering notes from Valen Team on design decisions, experiments and failures.',
-    blogSidebarCount: 0, postsPerPage: 'ALL', archiveBasePath: null, showReadingTime: true,
-    onInlineTags: 'throw', onUntruncatedBlogPosts: 'throw',
-    feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Blogs'},
-    ...docSource,
   }], ['@docusaurus/plugin-content-blog', {
     // Releases: one Markdown file per release and locale; the product is its tag.
     id: 'release', path: 'release', routeBasePath: 'release',

@@ -30,8 +30,7 @@ for (const locale of ['en', 'zh-Hans']) {
   }
   // Every blog instance sets post slugs explicitly, without the filename's date prefix.
   for (const [route, dir, section] of [
-    ['blogs', 'blogs', locale === 'en' ? 'Blogs' : '技术博客'],
-    ['news', 'blog', locale === 'en' ? 'News' : '动态'],
+    ['blog', 'blog', locale === 'en' ? 'Blog' : '博客'],
     ['release', 'release', locale === 'en' ? 'Releases' : '发布'],
   ]) {
     for (const file of walk(join(root, locale === 'en' ? dir : `i18n/zh-Hans/docusaurus-plugin-content-blog${dir === 'blog' ? '' : `-${dir}`}`))) {

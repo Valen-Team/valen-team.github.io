@@ -1,6 +1,8 @@
-# Valen website
+# Valen Team website
 
-Website and documentation for Valen, JevalKit, Roller and Open Skydive: [valen-team.github.io](https://valen-team.github.io/).
+Organization portal, blog, releases, and aggregated documentation for Valen-Decision, Open Skydive, Roller, and JevalKit: [valen-team.github.io](https://valen-team.github.io/).
+
+See [AGENTS.md](./AGENTS.md) for architecture boundaries, single-source-of-truth rules, and anti-drift conventions.
 
 ## Local development
 
@@ -11,40 +13,29 @@ npm ci
 npm start
 ```
 
-## Build
+## Build & verification
 
 ```bash
+npm run typecheck
 npm run build
-npm run serve
+npm run check-links
 ```
 
-## Cookbook maintenance
+## Syncing releases and upstream product docs
 
-Complete tutorials live in `cookbook/` and the matching Chinese docs-plugin locale directory. Executable code/data live only in `static/cookbook/code/`. MDX imports those files through the built-in Webpack asset/source rule, without another loader dependency. `python3 scripts/check-cookbook.py --bundle` checks policies and real-execution source hashes, then creates the deterministic download ZIP. Build and links are checked by Pages CI.
+- **GitHub Releases**: run `npm run sync:releases` (runs automatically in Pages CI) to pull new public GitHub Releases into `release/`. Product cards, download tables, and recent release lists read directly from this data via `useReleases()` / `ReleaseWidgets`.
+- **Upstream product docs (A2)**: products enabled in `docs-sources.json` are pulled from their code repositories at build time via `npm run sync:docs` (prefers local sibling checkouts `../<repo>` during local dev; shallow-clones in CI).
 
-Immutable real-model outputs, failed attempts, runtime integrity and benchmark records are under `static/cookbook/validation/`; `static/cookbook/versions.json` is the shared version/scope manifest. Update recorded hashes only after real execution of changed code. Never use synthetic checks to mark real-model validation passed.
+## Unified blog (`/blog/`)
 
-## Technical blogs
+All announcements, release deep dives, research notes, and engineering essays live in `blog/` and `i18n/zh-Hans/docusaurus-plugin-content-blog/`.
 
-The `/blogs/` section is independent of news (`blog/`) and releases. Add a dated post in
-`blogs/YYYY-MM-DD-<slug>.mdx` and the matching translation in
-`i18n/zh-Hans/docusaurus-plugin-content-blog-blogs/`. Give both files the same explicit
-`slug`, author keys and tag keys. Set a localized title, description and cover image.
-Register new topics in both `tags.yml` files with matching permalinks. Place
-`{/* truncate */}` after the introduction. Search, feeds, topic listings and Markdown
-exports are generated on build. Keep the key result in prose so it survives without JavaScript.
+- Add `blog/YYYY-MM-DD-<slug>.mdx` (or `.md`) and its Chinese counterpart with matching `slug`, `authors`, and `tags` (registered in both `tags.yml` files).
+- Place `{/* truncate */}` (or `<!-- truncate -->`) after the opening summary.
+- Former `/news/*` and `/blogs/*` URLs redirect to `/blog/*` via `plugins/cookbook-redirects.cjs`.
+- Run `node scripts/draw-duplex.mjs` to regenerate the five Skydive duplex figures in both languages.
 
-Run `node scripts/draw-duplex.mjs` to regenerate the five Skydive figures in both languages.
-The static evidence index in `static/blogs/open-skydive-duplex/research-evidence.json` records
-the client build and sources for the figures. The interactive timeline uses separate Open Skydive
-trials, identified by revision and record in `src/components/blogs/DuplexTimeline.tsx`.
+## Navigation & Cookbook
 
-## Releases
-
-Each release under `/release/` is one Markdown file per locale, `release/YYYY-MM-DD-<product>-<version>.md` and the same name under `i18n/zh-Hans/docusaurus-plugin-content-blog-release/`. Copy the newest file of the same product and change `slug`, `title`, `description`, `date` (the GitHub publish date), `version`, `github`, `registry` and the notes, which come only from the published release notes and changelog. The product is the post's single tag (`release/tags.yml`); the index, current versions, sidebar, product pages, feeds, search and llms.txt pick the file up on the next build.
-
-## Documentation ownership
-
-The website is the sole user-facing documentation maintenance source. Edit `docs/` and its Chinese locale directly: six groups cover getting started, run and deploy, fine-tune and evaluate, concepts, reference and resources. Cookbook owns complete executable applications, including domain fine-tuning. The Roller handbook is a separate docs section: edit `roller/` and `i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current/`, and keep its navigation in `rollerGroups` (`src/components/modern/shared.tsx`) and `roller-sidebars.ts` in step. Open Skydive is also a separate docs section: edit `open-skydive/` and `i18n/zh-Hans/docusaurus-plugin-content-docs-open-skydive/current/`, and keep `openSkydiveGroups` and `open-skydive-sidebars.ts` in step. Protocol pages own fields; concepts own semantics; training/evaluation pages own methods and references. Code-adjacent implementation notes remain in code repositories.
-
-`scripts/sync-docs.mjs` is retired and refuses to restore upstream prose. `content-sources.json` is historical provenance only. Migration records are kept with delivery evidence and the code repository migration README.
+- **Navigation**: edit `src/data/navigation.ts` only; it generates `sidebars.ts`, `cookbook-sidebars.ts`, `roller-sidebars.ts`, `open-skydive-sidebars.ts`, and `ModernSidebar`.
+- **Cookbook**: tutorials live in `cookbook/` and its `zh-Hans` locale; executable code/data live only in `static/cookbook/code/`. `python3 scripts/check-cookbook.py --bundle` validates hashes and builds the download ZIP.

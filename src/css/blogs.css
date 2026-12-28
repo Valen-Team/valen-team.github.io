@@ -83,8 +83,8 @@ html[lang='zh-CN'] .blogs-index :is(h1,h2) {letter-spacing:0;line-height:1.35;}
   .modern-drawer .modern-doc-tabs {overflow-x:auto;}
 }
 @media(max-width:690px){
-  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>.modern-nav-link:not(:first-child):not([href$="/blogs/"]) {display:none;}
-  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>a.modern-nav-link[href$="/blogs/"] {display:flex;}
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>.modern-nav-link:not(:first-child):not([href$="/blog/"]) {display:none;}
+  .modern-nav:not(.modern-nav--docs) .modern-nav-actions>a.modern-nav-link[href$="/blog/"] {display:flex;}
 }
 @media(max-width:430px){
   .blogs-shell .news-post-header h1 {font-size:clamp(23px,7.4vw,32px);}

@@ -15,7 +15,9 @@
     "preview:local": "node scripts/preview-local.mjs",
     "test:ask": "node --test tests/ask-decision.test.mjs",
     "test:cookbook": "python3 scripts/check-cookbook.py",
-    "test:reliability": "python3 scripts/check-reliability.py"
+    "test:reliability": "python3 scripts/check-reliability.py",
+    "sync:docs": "node scripts/pull-product-docs.mjs",
+    "sync:releases": "node scripts/sync-releases.mjs"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",

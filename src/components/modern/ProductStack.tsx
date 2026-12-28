@@ -2,14 +2,15 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import {ArrowRight, ArrowUpRight} from 'lucide-react';
 import {useChinese} from '../Content';
-import {ModernMark, OpenSkydiveMark, RollerMark} from './shared';
+import {ModernMark, OpenSkydiveMark, RollerMark, useLatestRelease} from './shared';
 import './product-stack.css';
 
 type ActionLink = {label: [string, string]; to: string; external?: boolean; staticPath?: boolean; primary?: boolean};
 type Product = {
   id: string;
   stage: [string, string];
-  version: string;
+  releaseProduct?: string;
+  fallbackVersion: string;
   name: string;
   summary: [string, string];
   links: ActionLink[];
@@ -19,7 +20,7 @@ const products: Product[] = [
   {
     id: 'valen',
     stage: ['DECIDE', '决策底座'],
-    version: '1.5 · 0.8B–27B',
+    fallbackVersion: '1.5 · 0.8B–27B',
     name: 'Valen-Decision',
     summary: [
       'Open multimodal decision models returning calibrated probabilities and bounding boxes in a single forward pass—via free API, ONNX, GGUF, vLLM or SGLang.',
@@ -27,14 +28,15 @@ const products: Product[] = [
     ],
     links: [
       {label: ['Documentation', '文档'], to: '/docs/', primary: true},
-      {label: ['Reliability', '概率可靠性'], to: '/docs/valen/reliability/'},
+      {label: ['Cookbook', '教程'], to: '/cookbook/'},
       {label: ['GitHub', 'GitHub'], to: 'https://github.com/Valen-Team/Valen', external: true},
     ],
   },
   {
     id: 'open-skydive',
     stage: ['ACT', '桌面 Agent'],
-    version: 'v0.6.7',
+    releaseProduct: 'Open Skydive',
+    fallbackVersion: 'latest',
     name: 'Open Skydive',
     summary: [
       'Open-source AI desktop assistant for macOS, Windows and Linux with a floating capsule, Skywing companion, per-app privacy masking, local document tools, offline speech, Valen 4B dual-brain checks and private IPC MCP.',
@@ -49,7 +51,8 @@ const products: Product[] = [
   {
     id: 'roller',
     stage: ['EVOLVE', '轨迹与评测'],
-    version: 'v0.8.1',
+    releaseProduct: 'Roller',
+    fallbackVersion: 'latest',
     name: 'Roller',
     summary: [
       'Run eight agent harnesses across ten benchmarks in isolated Docker or remote sandboxes, grade runs in place, and export SFT data and redacted datasets.',
@@ -72,36 +75,46 @@ function ProductMark({id}: {id: string}) {
 export default function ProductStack() {
   const zh = useChinese();
   const lang = zh ? 1 : 0;
+  const openSkydiveRelease = useLatestRelease('Open Skydive');
+  const rollerRelease = useLatestRelease('Roller');
+  const latestVersions: Record<string, string | undefined> = {
+    'Open Skydive': openSkydiveRelease ? `v${openSkydiveRelease.version}` : undefined,
+    Roller: rollerRelease ? `v${rollerRelease.version}` : undefined,
+  };
+
   return <section className="product-stack" aria-labelledby="product-stack-title">
     <div className="product-stack-intro">
-      <span className="product-stack-kicker">{zh ? '开源技术栈' : 'OPEN STACK'}</span>
-      <h2 id="product-stack-title">{zh ? '快速决策，实时行动，持续进化。' : 'Decide, act, and evolve.'}</h2>
-      <p>{zh ? 'Valen Team 开源的三套核心项目：多模态决策模型、可随时接管的桌面 Agent，以及 Agent 轨迹采集与评测引擎。' : 'Three open-source projects from Valen Team: multimodal decision models, an interruptible desktop agent, and an agent trajectory engine.'}</p>
+      <span className="product-stack-kicker">{zh ? 'VALEN TEAM · 万澜开源技术栈' : 'VALEN TEAM · OPEN STACK'}</span>
+      <h1 id="product-stack-title">{zh ? '快速决策，实时行动，持续进化。' : 'Fast decisions. Real-time action. Continuous evolution.'}</h1>
+      <p>{zh ? 'Valen Team 开源三套相互闭环的核心项目：多模态决策模型、可随时接管的桌面 Agent，以及 Agent 轨迹采集与评测引擎。' : 'Valen Team builds three connected open-source projects: multimodal decision models, an interruptible desktop agent, and an agent trajectory engine.'}</p>
     </div>
     <div className="product-stack-grid">
-      {products.map(product => <article className="product-stack-card" key={product.id}>
-        <div className="product-stack-head">
-          <span className="product-stack-mark"><ProductMark id={product.id}/></span>
-          <div className="product-stack-meta">
-            <span className="product-stack-stage">{product.stage[lang]}</span>
-            <span className="product-stack-version">{product.version}</span>
+      {products.map(product => {
+        const version = (product.releaseProduct && latestVersions[product.releaseProduct]) || product.fallbackVersion;
+        return <article className="product-stack-card" key={product.id}>
+          <div className="product-stack-head">
+            <span className="product-stack-mark"><ProductMark id={product.id}/></span>
+            <div className="product-stack-meta">
+              <span className="product-stack-stage">{product.stage[lang]}</span>
+              <span className="product-stack-version">{version}</span>
+            </div>
           </div>
-        </div>
-        <h3>{product.name}</h3>
-        <p>{product.summary[lang]}</p>
-        <div className="product-stack-links">
-          {product.links.map(link => {
-            const cls = link.primary ? 'product-stack-link is-primary' : 'product-stack-link';
-            if (link.external) {
-              return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowUpRight size={14} aria-hidden="true"/></a>;
-            }
-            if (link.staticPath) {
-              return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></a>;
-            }
-            return <Link key={link.to} className={cls} to={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></Link>;
-          })}
-        </div>
-      </article>)}
+          <h2>{product.name}</h2>
+          <p>{product.summary[lang]}</p>
+          <div className="product-stack-links">
+            {product.links.map(link => {
+              const cls = link.primary ? 'product-stack-link is-primary' : 'product-stack-link';
+              if (link.external) {
+                return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowUpRight size={14} aria-hidden="true"/></a>;
+              }
+              if (link.staticPath) {
+                return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></a>;
+              }
+              return <Link key={link.to} className={cls} to={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></Link>;
+            })}
+          </div>
+        </article>;
+      })}
     </div>
     <p className="product-stack-loop">
       {zh

@@ -10,7 +10,7 @@ export default function MinimalHome() {
   const zh = useChinese();
   return <Layout
     title={zh ? '快速决策，持续进化。' : 'Fast Decisions. Continuous Evolution.'}
-    description={zh ? 'Valen-Decision 多模态决策模型、Open Skydive 开源桌面 Agent 与 Roller 轨迹评测引擎。' : 'Valen-Decision multimodal decision models, Open Skydive desktop agent, and Roller trajectory engine.'}
+    description={zh ? 'Valen Team 开源技术栈：Valen-Decision 多模态决策模型、Open Skydive 桌面 Agent 与 Roller 轨迹评测引擎。' : 'Valen Team open-source stack: Valen-Decision multimodal decision models, Open Skydive desktop agent, and Roller trajectory engine.'}
   >
     <Head>
       <link rel="preconnect" href="https://fonts.googleapis.com"/>
@@ -18,11 +18,11 @@ export default function MinimalHome() {
       <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Inter:wght@400;600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet"/>
     </Head>
     <main className="modern-landing ask-landing">
-      <div className="modern-hero">
-        <h1>{zh ? '问问 Valen' : 'Ask Valen'}</h1>
-        <LiveDecision/>
-      </div>
       <ProductStack/>
+      <section id="ask-valen" className="modern-hero" aria-labelledby="ask-valen-title">
+        <h2 id="ask-valen-title">{zh ? '在线体验 Valen-Decision' : 'Try Valen-Decision live'}</h2>
+        <LiveDecision/>
+      </section>
       <CommunityProjects/>
       <div className="modern-bottom-note"><span/>{zh ? '快速决策。持续进化。' : 'Fast decisions. Continuous evolution.'}<span/></div>
     </main>

@@ -10,7 +10,7 @@ mdx:
 
 Roller 记录每次 Agent 运行的完整过程，包括 prompt、reasoning、工具调用、工具结果、生成文件和运行信息，适用于在不同模型和 Agent 运行时之间重复采集与评测的场景。它在你的 Task 或 10 个 Benchmark 上运行 8 种 Harness，导入本机已有的 4 种 Harness 会话，并以同一种格式写出每次 run，供 Viewer、SFT 训练数据和数据集导出使用：
 
-<ThemedImage alt="Roller 的四种用法。训练数据：roller export --format sft 导出保留 reasoning、图片和上下文压缩分段的 SFT 记录。Benchmark 评测：roller collect --bench 用 8 种 Harness 运行 7 个 Benchmark 并完成各 sample 评分。本机会话：roller import 把本机的 Claude Code、Codex、OpenCode 和 Pi 会话导入成一次 run。数据集：roller export --format hf 导出脱敏后的 Hugging Face 数据集目录。四种用法写的是同一个运行目录，用 roller view 打开。" sources={{light: '/img/roller/hero-zh-Hans.svg', dark: '/img/roller/hero-zh-Hans-dark.svg'}}/>
+<ThemedImage alt="Roller 的四种用法。训练数据：roller export --format sft 导出保留 reasoning、图片和上下文压缩分段的 SFT 记录。Benchmark 评测：roller collect --bench 用 8 种 Harness 运行 10 个 Benchmark 并完成各 sample 评分。本机会话：roller import 把本机的 Claude Code、Codex、OpenCode 和 Pi 会话导入成一次 run。数据集：roller export --format hf 导出脱敏后的 Hugging Face 数据集目录。四种用法写的是同一个运行目录，用 roller view 打开。" sources={{light: '/img/roller/hero-zh-Hans.svg', dark: '/img/roller/hero-zh-Hans-dark.svg'}}/>
 
 初次使用 Roller 时，建议先阅读 [Roller 简介](/zh-Hans/roller/start/introduction/)。该页解释 Task、Harness、rollout、run 和 trace，无需配置环境。
 

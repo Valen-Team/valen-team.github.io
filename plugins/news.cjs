@@ -12,7 +12,7 @@ module.exports = function news() {
         // The cover is the frontmatter image, else the first image in the body.
         cover: metadata.frontMatter.image ?? /!\[[^\]]*\]\(([^)\s]+)/.exec(content)?.[1],
       }));
-      actions.setGlobalData({posts: posts(blogs.default), articles: posts(blogs.blogs), releases: listed(blogs.release).map(({metadata}) => ({
+      actions.setGlobalData({posts: posts(blogs.default), releases: listed(blogs.release).map(({metadata}) => ({
         title: metadata.title, permalink: metadata.permalink, date: metadata.date, description: metadata.description,
         product: metadata.frontMatter.product, version: metadata.frontMatter.version, tag: metadata.tags[0].permalink,
         github: metadata.frontMatter.github, registry: metadata.frontMatter.registry,

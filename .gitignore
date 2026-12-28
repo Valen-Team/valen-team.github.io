@@ -1,6 +1,7 @@
 node_modules/
 build/
 .docusaurus/
+.cache/
 .sites-runtime/
 .DS_Store
 *.log
