@@ -9,6 +9,12 @@
       "zhSource": "docs/site/zh-Hans",
       "enTarget": "open-skydive",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-open-skydive/current",
+      "assets": [
+        {"from": "docs/media/hero-en.gif", "to": "static/img/open-skydive/upstream/hero-en.gif"},
+        {"from": "docs/media/hero-zh.gif", "to": "static/img/open-skydive/upstream/hero-zh.gif"},
+        {"from": "docs/media/capsule-skywing-en.gif", "to": "static/img/open-skydive/upstream/capsule-skywing-en.gif"},
+        {"from": "docs/media/capsule-skywing-zh.gif", "to": "static/img/open-skydive/upstream/capsule-skywing-zh.gif"}
+      ],
       "enabled": true
     },
     {
@@ -20,6 +26,12 @@
       "zhSource": "docs/site/zh-Hans",
       "enTarget": "roller",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current",
+      "assets": [
+        {"from": "assets/diagrams/hero-en.gif", "to": "static/img/roller/upstream/hero-en.gif"},
+        {"from": "assets/diagrams/hero-zh.gif", "to": "static/img/roller/upstream/hero-zh.gif"},
+        {"from": "assets/diagrams/architecture-apple-en.png", "to": "static/img/roller/upstream/architecture-apple-en.png"},
+        {"from": "assets/diagrams/architecture-apple-zh.png", "to": "static/img/roller/upstream/architecture-apple-zh.png"}
+      ],
       "enabled": true
     },
     {
