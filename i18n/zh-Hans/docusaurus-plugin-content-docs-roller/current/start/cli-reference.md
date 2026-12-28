@@ -35,7 +35,7 @@ roller view --help
 | `roller export RUN_DIR` | 将已有 run 导出为 ATIF、Hugging Face 数据集、SFT、token 序列或 XTuner 数据集，见 [Export 参数](#export-参数) |
 | `roller bench ...` | 列出、运行、导出或汇总 benchmark，采集参数见 [Bench 参数](#bench-参数) |
 | `roller doctor` | 报告 Python 与 `roller-agent` 版本、Docker 是否可用、已安装的可选 extra 和发现的沙箱 provider；`--docker-binary` 指定要检查的 Docker CLI，`--json` 以 JSON 对象输出诊断结果 |
-| `roller completion bash\|zsh\|fish` | 输出子命令、参数及固定选项（如 `--harness`、`--bench`、`--format`）的 shell 自动补全脚本 |
+| `roller completion bash\|zsh\|fish` | 输出用于补全子命令、参数及固定选项（如 `--harness`、`--bench`、`--format`）的 [Shell 补全脚本](#shell-completion) |
 | `roller clean [PATH]` | 清理已停止的采集进程留下的容器和 bundle 目录；`--dry-run` 先列出要清理的内容 |
 | `roller --version` | 查看当前安装的 Roller 版本 |
 
@@ -43,6 +43,29 @@ roller view --help
 
 ```bash
 roller collect --tasks tasks.jsonl --model provider/model
+```
+
+## Shell 补全 {#shell-completion}
+
+从 Roller 0.8.1 起，运行对应 shell 的命令即可在当前会话中启用补全。要在每次启动时自动启用，请把命令写入下方标注的配置文件。
+
+**Bash**（`~/.bashrc`）
+
+```bash
+eval "$(roller completion bash)"
+```
+
+**Zsh**（`~/.zshrc`）。如果配置文件里已经运行了 `compinit`，只需在它后面加上 `eval` 这一行。
+
+```bash
+autoload -Uz compinit && compinit
+eval "$(roller completion zsh)"
+```
+
+**Fish**（`~/.config/fish/config.fish`）
+
+```sh
+roller completion fish | source
 ```
 
 ## 配置优先级

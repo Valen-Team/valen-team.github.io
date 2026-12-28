@@ -35,7 +35,7 @@ Choose the command for the job first, then add that command's flags.
 | `roller export RUN_DIR` | Exports a run as ATIF, a Hugging Face dataset, SFT records, token sequences or an XTuner dataset. See [Export flags](#export-flags) |
 | `roller bench ...` | Lists, runs, exports, or summarizes benchmarks, with collection flags in [Bench flags](#bench-flags) |
 | `roller doctor` | Reports the Python and `roller-agent` versions, whether Docker is reachable, the optional extras installed and the sandbox providers found; `--docker-binary` selects the Docker CLI to check, and `--json` prints the diagnostics as a JSON object |
-| `roller completion bash\|zsh\|fish` | Prints shell completion scripts for subcommands, flags and fixed choices such as `--harness`, `--bench` and `--format` |
+| `roller completion bash\|zsh\|fish` | Prints a [shell completion script](#shell-completion) for subcommands, flags and fixed choices such as `--harness`, `--bench` and `--format` |
 | `roller clean [PATH]` | Removes the containers and bundle directories that stopped collectors left behind; `--dry-run` lists them first |
 | `roller --version` | Shows the installed Roller version |
 
@@ -43,6 +43,29 @@ A minimal collect command requires a task list. Set the model with `--model` or 
 
 ```bash
 roller collect --tasks tasks.jsonl --model provider/model
+```
+
+## Shell completion {#shell-completion}
+
+With Roller 0.8.1 or later, run the snippet for your shell to enable completion for the current session. To enable it in future sessions, add the snippet to the indicated startup file.
+
+**Bash** (`~/.bashrc`)
+
+```bash
+eval "$(roller completion bash)"
+```
+
+**Zsh** (`~/.zshrc`). If your configuration already runs `compinit`, add only the `eval` line after it.
+
+```bash
+autoload -Uz compinit && compinit
+eval "$(roller completion zsh)"
+```
+
+**Fish** (`~/.config/fish/config.fish`)
+
+```sh
+roller completion fish | source
 ```
 
 ## Configuration precedence
