@@ -16,3 +16,9 @@ i18n/zh-Hans/docusaurus-plugin-content-docs-modern/
 
 static/cookbook/valen-cookbook.zip
 __pycache__/
+
+# Pulled at build time from upstream code repositories (docs-sources.json)
+/open-skydive/
+/roller/
+/i18n/zh-Hans/docusaurus-plugin-content-docs-open-skydive/
+/i18n/zh-Hans/docusaurus-plugin-content-docs-roller/

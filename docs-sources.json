@@ -9,7 +9,7 @@
       "zhSource": "docs/site/zh-Hans",
       "enTarget": "open-skydive",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-open-skydive/current",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "roller",
@@ -20,7 +20,7 @@
       "zhSource": "docs/site/zh-Hans",
       "enTarget": "roller",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current",
-      "enabled": false
+      "enabled": true
     },
     {
       "id": "jevalkit",

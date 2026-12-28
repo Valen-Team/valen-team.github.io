@@ -50,10 +50,14 @@ const config: Config = {
     ...docSource,
   }], ['@docusaurus/plugin-content-docs', {
     id: 'roller', path: 'roller', routeBasePath: 'roller',
-    sidebarPath: './roller-sidebars.ts', ...docSource,
+    sidebarPath: './roller-sidebars.ts',
+    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/Roller/edit/main/docs/site/${locale === 'zh-Hans' && /^(index\.md|start\/(introduction|getting-started)\.md|cookbook\/)/.test(docPath) ? 'zh-Hans' : 'en'}/${docPath}`,
+    showLastUpdateTime: false,
   }], ['@docusaurus/plugin-content-docs', {
     id: 'open-skydive', path: 'open-skydive', routeBasePath: 'open-skydive',
-    sidebarPath: './open-skydive-sidebars.ts', ...docSource,
+    sidebarPath: './open-skydive-sidebars.ts',
+    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/open-skydive/edit/main/docs/site/${locale === 'zh-Hans' && !docPath.startsWith('reference/') ? 'zh-Hans' : 'en'}/${docPath}`,
+    showLastUpdateTime: false,
   }]],
   themeConfig: {
     image: 'img/social-card.png',

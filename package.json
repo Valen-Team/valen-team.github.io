@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "prestart": "node scripts/check-design.mjs && node scripts/search-index.mjs",
+    "prestart": "node scripts/pull-product-docs.mjs --if-missing && node scripts/check-design.mjs && node scripts/search-index.mjs",
     "start": "docusaurus start --host 127.0.0.1",
-    "prebuild": "python3 scripts/check-cookbook.py --bundle && python3 scripts/check-reliability.py && node scripts/check-design.mjs && node scripts/search-index.mjs",
+    "prebuild": "node scripts/pull-product-docs.mjs --if-missing && python3 scripts/check-cookbook.py --bundle && python3 scripts/check-reliability.py && node scripts/check-design.mjs && node scripts/search-index.mjs",
     "build": "docusaurus build",
     "serve": "docusaurus serve --host 127.0.0.1",
     "typecheck": "tsc --noEmit",

@@ -8,6 +8,7 @@ const root = resolve(import.meta.dirname, '..');
 const cacheDir = join(root, '.cache/product-docs');
 const manifest = JSON.parse(readFileSync(join(root, 'docs-sources.json'), 'utf8'));
 const forceRemote = process.argv.includes('--remote') || Boolean(process.env.CI);
+const ifMissing = process.argv.includes('--if-missing');
 
 function resolveRepo(product) {
   const local = resolve(root, product.localDir);
@@ -34,6 +35,7 @@ function mirror(src, dst) {
 let pulled = 0;
 for (const product of manifest.products) {
   if (!product.enabled) continue;
+  if (ifMissing && existsSync(join(root, product.enTarget))) continue;
   const repoDir = resolveRepo(product);
   const enOk = mirror(join(repoDir, product.enSource), join(root, product.enTarget));
   if (!enOk) throw new Error(`[pull-product-docs] missing ${product.enSource} in ${product.repo}`);
