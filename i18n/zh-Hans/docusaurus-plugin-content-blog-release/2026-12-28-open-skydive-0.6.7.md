@@ -20,4 +20,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.7
 
 打开 **设置 → 检查更新**，在空闲时按提示升级；也可退出应用后用对应的 v0.6.7 安装包直接覆盖旧版（请保留用户数据目录）。Apple 芯片 Mac 的 DMG 和 PKG 均经 Developer ID 签名并通过 Apple 公证；Ubuntu DEB 升级需要系统授权。
 
-SignPath 正式证书仍在审核，**Windows x64 EXE 尚未签名**。打开前请对照 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/SHA256SUMS.txt) 核对校验和（仅能验证文件完整性，无法确认发布者身份），若 SmartScreen 提示请选择**「更多信息 → 仍要运行」**。详见[安装包与系统权限](/zh-Hans/open-skydive/start/packaging/)和[全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.7)。
+SignPath 正式证书仍在审核，**Windows x64 EXE 尚未签名**。打开前请对照 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.7/SHA256SUMS.txt) 核对校验和（仅能验证文件完整性，无法确认发布者身份），若 SmartScreen 提示请选择**「更多信息 → 仍要运行」**。详见[安装包与系统权限](/zh-Hans/valen-skydive/start/packaging/)和[全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.7)。

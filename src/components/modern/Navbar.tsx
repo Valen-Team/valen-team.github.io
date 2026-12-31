@@ -8,7 +8,7 @@ import SearchBar from '@theme/SearchBar';
 import {useChinese} from '../Content';
 import {
   ModernBrand, ModernSidebar, ProjectCards,
-  isBlog, isCommunity, isCookbook, isLanding, isOpenSkydive, isRelease, isRoller,
+  isBlog, isCommunity, isCookbook, isLanding, isValenSkydive, isRelease, isRoller,
 } from './shared';
 
 export default function ModernNavbar() {
@@ -37,8 +37,8 @@ export default function ModernNavbar() {
   const localePath = pathname.replace(/^\/zh-Hans/, '') + search + hash;
   const repoUrl = isRoller(pathname)
     ? 'https://github.com/Valen-Team/Roller'
-    : isOpenSkydive(pathname)
-    ? 'https://github.com/Valen-Team/open-skydive'
+    : isValenSkydive(pathname)
+    ? 'https://github.com/Valen-Team/valen-skydive'
     : 'https://github.com/Valen-Team';
 
   // Invariant global channels: destinations never mutate based on current product route.

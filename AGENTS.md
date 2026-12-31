@@ -9,13 +9,13 @@
   - Unified `/blog/` (merges former `/news/` and `/blogs/`; categorize via tags such as `release`, `research`, `engineering`, `papers`, `models`, `agents`). Legacy `/news/*` and `/blogs/*` redirects live in `plugins/cookbook-redirects.cjs`.
   - Valen-Decision `docs/` + `cookbook/` until migrated upstream.
 - **Owned in product code repositories (migrating via `docs-sources.json`)**:
-  - Once a product entry in `docs-sources.json` has `"enabled": true`, its source of truth lives exclusively in that code repository (`Valen-Team/open-skydive`, `Valen-Team/Roller`, `Valen-Team/JevalKit`) and is pulled at build time via `npm run sync:docs`. Never hand-edit pulled product copies in this repo.
+  - Once a product entry in `docs-sources.json` has `"enabled": true`, its source of truth lives exclusively in that code repository (`Valen-Team/valen-skydive`, `Valen-Team/Roller`, `Valen-Team/JevalKit`) and is pulled at build time via `npm run sync:docs`. Never hand-edit pulled product copies in this repo.
 
 ## 2. Hard Rules Against Context Drift
 
 1. **Never hardcode latest patch versions or download URLs in prose**:
    - Releases are synced from GitHub Releases (`npm run sync:releases`) and exposed through `useReleases()` / `useLatestRelease()`.
-   - Product cards (`ProductStack.tsx`), download tables (`<OpenSkydiveDownloads />`), and recent release lists (`<RecentReleases product="..." limit={3} />`) must read from release data—never hardcode `v0.6.x` / `v0.8.x` across Markdown or TSX.
+   - Product cards (`ProductStack.tsx`), download tables (`<ValenSkydiveDownloads />`), and recent release lists (`<RecentReleases product="..." limit={3} />`) must read from release data—never hardcode `v0.6.x` / `v0.8.x` across Markdown or TSX.
    - Static links to latest assets use GitHub's `/releases/latest/download/...` URL.
 2. **State-based docs, never changelog accretion**:
    - Product overview pages describe the **current state** only. Do not append patch-by-patch bullet histories into `index.md`; release history belongs to `/release/` (and major announcements to `/blog/`).

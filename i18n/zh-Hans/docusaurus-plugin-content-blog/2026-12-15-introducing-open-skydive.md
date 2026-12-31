@@ -4,7 +4,7 @@ title: "发布 Open Skydive：支持本地语音、OCR 与视觉引导的可打�
 description: "通过语音或文字在桌面上查找、标注与填表。常用指令本地执行，点击前高亮确认，移动鼠标即可随时接管。"
 authors: [valen]
 tags: [agents, release]
-image: /img/open-skydive/chromium-search-zh.gif
+image: /img/valen-skydive/chromium-search-zh.gif
 release: open-skydive-0.3.0
 ---
 
@@ -12,7 +12,7 @@ release: open-skydive-0.3.0
 
 <!-- truncate -->
 
-![在 Chromium 里查找“日落山脊”，再圈出集合时间 17:40](/img/open-skydive/chromium-search-zh.gif)
+![在 Chromium 里查找“日落山脊”，再圈出集合时间 17:40](/img/valen-skydive/chromium-search-zh.gif)
 
 ## 核心设计
 
@@ -29,6 +29,6 @@ release: open-skydive-0.3.0
 
 ## 开始使用
 
-- 阅读 [Open Skydive 完整文档](/zh-Hans/open-skydive/)
-- 下载 [v0.3.0 三平台安装包](/zh-Hans/open-skydive/start/packaging/) 或体验单文件离线练习画布
+- 阅读 [Open Skydive 完整文档](/zh-Hans/valen-skydive/)
+- 下载 [v0.3.0 三平台安装包](/zh-Hans/valen-skydive/start/packaging/) 或体验单文件离线练习画布
 - 访问 [GitHub 仓库](https://github.com/Valen-Team/open-skydive)

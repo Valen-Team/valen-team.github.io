@@ -45,7 +45,7 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 ## 交互资源
 
 - [Valen Demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
-- [Open Skydive 界面预览](https://valen-team.github.io/open-skydive/demo/?lang=zh)
+- [Valen Skydive 界面预览](https://valen-team.github.io/valen-skydive/demo/?lang=zh)
 - [JevalKit Leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
 - [API 教程](https://valen-team.github.io/zh-Hans/cookbook/api-quickstart/)
 - [本地推理教程](https://valen-team.github.io/zh-Hans/cookbook/local-inference/)
@@ -57,5 +57,5 @@ Valen-Decision-1.0 ONNX：[0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ON
 
 ## 源码仓库
 
-[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Open Skydive](https://github.com/Valen-Team/open-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit) · [Awesome-RSI](https://github.com/Valen-Team/Awesome-RSI) · [valen-integrations](https://github.com/Valen-Team/valen-integrations) · [skills](https://github.com/Valen-Team/skills) · [design-system](https://github.com/Valen-Team/design-system) · [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io)
+[Valen](https://github.com/Valen-Team/Valen) · [Roller](https://github.com/Valen-Team/Roller) · [Valen Skydive](https://github.com/Valen-Team/valen-skydive) · [JevalKit](https://github.com/Valen-Team/JevalKit) · [Awesome-RSI](https://github.com/Valen-Team/Awesome-RSI) · [valen-integrations](https://github.com/Valen-Team/valen-integrations) · [skills](https://github.com/Valen-Team/skills) · [design-system](https://github.com/Valen-Team/design-system) · [valen-team.github.io](https://github.com/Valen-Team/valen-team.github.io)
 

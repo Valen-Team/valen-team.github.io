@@ -17,15 +17,15 @@ type WeChatGroup = {
 // Update WeChat QR codes in this single place (images live in static/img/community/).
 const WECHAT_GROUPS: WeChatGroup[] = [
   {
-    id: 'open-skydive',
-    name: ['Open Skydive Group 2', 'Open Skydive 交流群（二群）'],
+    id: 'valen-skydive',
+    name: ['Valen Skydive Group 2', 'Valen Skydive 交流群（二群）'],
     desc: [
       'Desktop agent workflows, local voice & MCP setup, bug reports, and release feedback.',
       '桌面助手使用交流、本地语音与 MCP 桥接配置、问题反馈与版本体验。',
     ],
     qr: '/img/community/wechat-open-skydive.png',
     expires: '2027-01-03',
-    issueUrl: 'https://github.com/Valen-Team/open-skydive/issues',
+    issueUrl: 'https://github.com/Valen-Team/valen-skydive/issues',
   },
   {
     id: 'valen-roller',
@@ -56,11 +56,11 @@ const REPOS = [
     docs: ['/roller/', '/zh-Hans/roller/'],
   },
   {
-    name: 'Open Skydive',
+    name: 'Valen Skydive',
     desc: ['Interruptible cross-platform AI desktop assistant.', '随时可接管的开源跨平台桌面 AI 助手。'],
-    repo: 'https://github.com/Valen-Team/open-skydive',
-    issues: 'https://github.com/Valen-Team/open-skydive/issues',
-    docs: ['/open-skydive/', '/zh-Hans/open-skydive/'],
+    repo: 'https://github.com/Valen-Team/valen-skydive',
+    issues: 'https://github.com/Valen-Team/valen-skydive/issues',
+    docs: ['/valen-skydive/', '/zh-Hans/valen-skydive/'],
   },
 ];
 
@@ -83,8 +83,8 @@ export default function CommunityPage() {
           <h1>{zh ? '加入 Valen Team 社区' : 'Join the Valen Team Community'}</h1>
           <p className={styles.lede}>
             {zh
-              ? '所有项目的微信交流群二维码统一在此页维护，不再分散在各个代码仓库中。无论你在使用 Valen-Decision、Roller 还是 Open Skydive，都欢迎来这里交流想法、反馈问题。'
-              : 'We keep all WeChat group QR codes updated in this single place instead of scattering expiring images across repositories. Join us to share use cases, benchmarks, and feedback across Valen-Decision, Roller, and Open Skydive.'}
+              ? '所有项目的微信交流群二维码统一在此页维护，不再分散在各个代码仓库中。无论你在使用 Valen-Decision、Roller 还是 Valen Skydive，都欢迎来这里交流想法、反馈问题。'
+              : 'We keep all WeChat group QR codes updated in this single place instead of scattering expiring images across repositories. Join us to share use cases, benchmarks, and feedback across Valen-Decision, Roller, and Valen Skydive.'}
           </p>
           <div className={styles.actions}>
             <a className={styles.btnPrimary} href="https://github.com/Valen-Team">

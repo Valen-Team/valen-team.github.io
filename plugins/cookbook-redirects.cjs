@@ -48,6 +48,22 @@ module.exports = function cookbookRedirects(context) {
       for (const slug of LEGACY_BLOGS_SLUGS) {
         writeRedirect(outDir, join('blogs', slug), `${prefix}/blog/${slug}/`, zh);
       }
+      for (const sub of [
+        '',
+        'demo',
+        'start/packaging',
+        'start/quickstart',
+        'start/models-and-privacy',
+        'start/mcp',
+        'reference/performance',
+        'reference/benchmark',
+        'reference/testing',
+        'reference/observations',
+      ]) {
+        const fromRel = sub ? join('open-skydive', sub) : 'open-skydive';
+        const target = sub ? `${prefix}/valen-skydive/${sub}/` : `${prefix}/valen-skydive/`;
+        writeRedirect(outDir, fromRel, target, zh);
+      }
     },
   };
 };

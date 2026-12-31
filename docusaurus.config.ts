@@ -44,7 +44,7 @@ const config: Config = {
   }], ['@docusaurus/plugin-content-blog', {
     // Releases: one Markdown file per release and locale; the product is its tag.
     id: 'release', path: 'release', routeBasePath: 'release',
-    blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, Open Skydive, the SDKs and integrations, newest first.',
+    blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, Valen Skydive, the SDKs and integrations, newest first.',
     blogSidebarCount: 0, postsPerPage: 'ALL', archiveBasePath: null, onInlineTags: 'throw', onUntruncatedBlogPosts: 'ignore',
     feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Releases'},
     ...docSource,
@@ -54,9 +54,9 @@ const config: Config = {
     editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/Roller/edit/main/docs/site/${locale === 'zh-Hans' && /^(index\.md|start\/(introduction|getting-started)\.md|cookbook\/)/.test(docPath) ? 'zh-Hans' : 'en'}/${docPath}`,
     showLastUpdateTime: false,
   }], ['@docusaurus/plugin-content-docs', {
-    id: 'open-skydive', path: 'open-skydive', routeBasePath: 'open-skydive',
-    sidebarPath: './open-skydive-sidebars.ts',
-    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/open-skydive/edit/main/docs/site/${locale === 'zh-Hans' && !docPath.startsWith('reference/') ? 'zh-Hans' : 'en'}/${docPath}`,
+    id: 'valen-skydive', path: 'valen-skydive', routeBasePath: 'valen-skydive',
+    sidebarPath: './valen-skydive-sidebars.ts',
+    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/valen-skydive/edit/main/docs/site/${locale === 'zh-Hans' && !docPath.startsWith('reference/') ? 'zh-Hans' : 'en'}/${docPath}`,
     showLastUpdateTime: false,
   }]],
   themeConfig: {

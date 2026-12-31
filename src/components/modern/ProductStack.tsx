@@ -2,7 +2,7 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import {ArrowRight, ArrowUpRight} from 'lucide-react';
 import {useChinese} from '../Content';
-import {ModernMark, OpenSkydiveMark, RollerMark, useLatestRelease} from './shared';
+import {ModernMark, ValenSkydiveMark, RollerMark, useLatestRelease} from './shared';
 import './product-stack.css';
 
 type ActionLink = {label: [string, string]; to: string; external?: boolean; primary?: boolean};
@@ -33,19 +33,19 @@ const products: Product[] = [
     ],
   },
   {
-    id: 'open-skydive',
+    id: 'valen-skydive',
     stage: ['ACT', '桌面 Agent'],
-    releaseProduct: 'Open Skydive',
+    releaseProduct: 'Valen Skydive',
     fallbackVersion: 'latest',
-    name: 'Open Skydive',
+    name: 'Valen Skydive',
     summary: [
       'Speak or type to control desktop apps on macOS, Windows and Linux. Ask for a visual hint, approve each step or take over with Esc.',
       '用语音或文字操作 macOS、Windows 和 Linux 桌面。让助手标出位置，逐步确认操作，或按 Esc 随时接管。',
     ],
     links: [
-      {label: ['Quick start', '快速上手'], to: '/open-skydive/start/quickstart/', primary: true},
-      {label: ['Download', '下载'], to: '/open-skydive/start/packaging/'},
-      {label: ['GitHub', 'GitHub'], to: 'https://github.com/Valen-Team/open-skydive', external: true},
+      {label: ['Quick start', '快速上手'], to: '/valen-skydive/start/quickstart/', primary: true},
+      {label: ['Download', '下载'], to: '/valen-skydive/start/packaging/'},
+      {label: ['GitHub', 'GitHub'], to: 'https://github.com/Valen-Team/valen-skydive', external: true},
     ],
   },
   {
@@ -67,7 +67,7 @@ const products: Product[] = [
 ];
 
 function ProductMark({id}: {id: string}) {
-  if (id === 'open-skydive') return <OpenSkydiveMark/>;
+  if (id === 'valen-skydive') return <ValenSkydiveMark/>;
   if (id === 'roller') return <RollerMark/>;
   return <ModernMark/>;
 }
@@ -75,10 +75,10 @@ function ProductMark({id}: {id: string}) {
 export default function ProductStack() {
   const zh = useChinese();
   const lang = zh ? 1 : 0;
-  const openSkydiveRelease = useLatestRelease('Open Skydive');
+  const valenSkydiveRelease = useLatestRelease('Valen Skydive');
   const rollerRelease = useLatestRelease('Roller');
   const latestVersions: Record<string, string | undefined> = {
-    'Open Skydive': openSkydiveRelease ? `v${openSkydiveRelease.version}` : undefined,
+    'Valen Skydive': valenSkydiveRelease ? `v${valenSkydiveRelease.version}` : undefined,
     Roller: rollerRelease ? `v${rollerRelease.version}` : undefined,
   };
 
@@ -115,8 +115,8 @@ export default function ProductStack() {
     </div>
     <p className="product-stack-loop">
       {zh
-        ? '编程助手可以通过 Open Skydive 的独立 MCP 服务调用 Valen-Decision 定位界面元素；Roller 持续采集并评测运行轨迹，反哺下一代模型进化。'
-        : 'Coding agents can use Open Skydive’s standalone MCP server to locate controls with Valen-Decision. Roller collects and grades agent trajectories to train the next generation.'}
+        ? '编程助手可以通过 Valen Skydive 的独立 MCP 服务调用 Valen-Decision 定位界面元素；Roller 持续采集并评测运行轨迹，反哺下一代模型进化。'
+        : 'Coding agents can use Valen Skydive’s standalone MCP server to locate controls with Valen-Decision. Roller collects and grades agent trajectories to train the next generation.'}
     </p>
   </section>;
 }

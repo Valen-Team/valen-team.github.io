@@ -34,10 +34,10 @@ export function RecentReleases({product, limit = 3}: {product: string; limit?: n
   </>;
 }
 
-export function OpenSkydiveDownloads() {
+export function ValenSkydiveDownloads() {
   const zh = useChinese();
-  const latest = useLatestRelease('Open Skydive');
-  const releases = 'https://github.com/Valen-Team/open-skydive/releases';
+  const latest = useLatestRelease('Valen Skydive');
+  const releases = 'https://github.com/Valen-Team/valen-skydive/releases';
   if (!latest) return <p><a href={`${releases}/latest`}>{zh ? '下载最新版本' : 'Download the latest release'}</a></p>;
 
   const v = latest.version;
@@ -74,7 +74,7 @@ export function OpenSkydiveDownloads() {
         <tr>
           <td>{zh ? '浏览器界面预览' : 'Browser UI preview'}</td>
           <td>
-            <a href={`/open-skydive/demo/?lang=${zh ? 'zh' : 'en'}`}>{zh ? '在线打开' : 'Open preview'}</a>
+            <a href={`/valen-skydive/demo/?lang=${zh ? 'zh' : 'en'}`}>{zh ? '在线打开' : 'Open preview'}</a>
             {' · '}
             <a href={`${dl}/open-skydive.html`}>{zh ? '离线 HTML' : 'Offline HTML'}</a>
           </td>

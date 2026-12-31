@@ -9,7 +9,7 @@ import {
   Server, SlidersHorizontal, Tag, Trophy, Upload, Wrench, type LucideIcon,
 } from 'lucide-react';
 import {
-  docGroups, cookbookGroups, rollerGroups, openSkydiveGroups,
+  docGroups, cookbookGroups, rollerGroups, valenSkydiveGroups,
   type NavGroup, type NavIconKey, type NavItem,
 } from '../../data/navigation';
 
@@ -18,18 +18,18 @@ export const isLanding = (path: string) => /^\/(?:zh-Hans\/)?(?:minimal\/?)?$/.t
 export const isCookbook = (path: string) => /^\/(?:zh-Hans\/)?cookbook(?:\/|$)/.test(path);
 export const isRoller = (path: string) => /^\/(?:zh-Hans\/)?roller(?:\/|$)/.test(path);
 export const isRollerCookbook = (path: string) => /^\/(?:zh-Hans\/)?roller\/cookbook(?:\/|$)/.test(path);
-export const isOpenSkydive = (path: string) => /^\/(?:zh-Hans\/)?open-skydive(?:\/|$)/.test(path);
+export const isValenSkydive = (path: string) => /^\/(?:zh-Hans\/)?valen-skydive(?:\/|$)/.test(path);
 export const isBlog = (path: string) => /^\/(?:zh-Hans\/)?blog(?:\/|$)/.test(path);
 export const isRelease = (path: string) => /^\/(?:zh-Hans\/)?release(?:\/|$)/.test(path);
 export const isCommunity = (path: string) => /^\/(?:zh-Hans\/)?community(?:\/|$)/.test(path);
-export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller|open-skydive|blog|release|community)(?:\/|$)/.test(path);
+export const isModernDoc = (path: string) => /^\/(?:zh-Hans\/)?(?:docs|cookbook|roller|valen-skydive|blog|release|community)(?:\/|$)/.test(path);
 
 // A doc page's explicit frontmatter description, rendered under its H1 by the Heading wrapper.
 export const LedeContext = createContext<string | undefined>(undefined);
 export const docSection = (path: string) =>
   isCookbook(path) ? 'cookbook'
   : isRoller(path) ? 'roller'
-  : isOpenSkydive(path) ? 'open-skydive'
+  : isValenSkydive(path) ? 'valen-skydive'
   : isBlog(path) ? 'blog'
   : isRelease(path) ? 'release'
   : 'docs';
@@ -47,11 +47,11 @@ export const useLatestRelease = (product: string) => useReleases().find(r => r.p
 export function ModernMark(){const id=useId().replaceAll(':','');return <svg width="30" height="26" viewBox="140 210 740 580" fill="none" aria-hidden="true"><defs><filter id={`mark-filter-${id}`} colorInterpolationFilters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 -.2126 -.7152 -.0722 1 0"/><feComponentTransfer><feFuncA type="table" tableValues="0 1 1"/></feComponentTransfer></filter><mask id={`mark-mask-${id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1000"><image href="/img/valen-mark.png" width="1000" height="1000" filter={`url(#mark-filter-${id})`}/></mask></defs><path fill="currentColor" mask={`url(#mark-mask-${id})`} d="M0 0h1000v1000H0z"/></svg>;}
 export function ModernBrand(){return <Link className="modern-brand" to="/" aria-label="Valen Team"><ModernMark/><span>valen</span></Link>;}
 export function RollerMark(){return <><img className="roller-mark roller-mark--light" src="/img/roller/roller-logo.png" width="30" height="30" alt=""/><img className="roller-mark roller-mark--dark" src="/img/roller/roller-logo-dark.png" width="30" height="30" alt=""/></>;}
-export function OpenSkydiveMark(){return <img className="skydive-mark" src="/img/open-skydive/icon.svg" width="30" height="30" alt=""/>;}
+export function ValenSkydiveMark(){return <img className="skydive-mark" src="/img/valen-skydive/icon.svg" width="30" height="30" alt=""/>;}
 
 const projects = [
   {key: 'docs', to: '/docs/', name: 'Valen', about: ['Decision models', '决策模型']},
-  {key: 'open-skydive', to: '/open-skydive/', name: 'Open Skydive', about: ['Desktop agent', '桌面 Agent']},
+  {key: 'valen-skydive', to: '/valen-skydive/', name: 'Valen Skydive', about: ['Desktop agent', '桌面 Agent']},
   {key: 'roller', to: '/roller/', name: 'Roller', about: ['Agent trajectories', 'Agent 轨迹采集']},
 ];
 
@@ -59,12 +59,12 @@ export function ProjectCards({onNavigate}: {onNavigate?: () => void}) {
   const zh = useChinese();
   const {pathname} = useLocation();
   const current = isRoller(pathname) ? 'roller'
-    : isOpenSkydive(pathname) ? 'open-skydive'
+    : isValenSkydive(pathname) ? 'valen-skydive'
     : (isModernDoc(pathname) && !isBlog(pathname) && !isRelease(pathname) && !isCommunity(pathname)) ? 'docs'
     : undefined;
   return <>{projects.map(project => <Link key={project.key} to={project.to} aria-label={project.name} title={project.name} onClick={onNavigate}
     className={`modern-project-card${current === project.key ? ' selected' : ''}`} aria-current={current === project.key ? 'true' : undefined}>
-    {project.key === 'roller' ? <RollerMark/> : project.key === 'open-skydive' ? <OpenSkydiveMark/> : <ModernMark/>}
+    {project.key === 'roller' ? <RollerMark/> : project.key === 'valen-skydive' ? <ValenSkydiveMark/> : <ModernMark/>}
     <span><strong>{project.name}</strong><small>{project.about[zh ? 1 : 0]}</small></span>
   </Link>)}</>;
 }
@@ -99,7 +99,7 @@ export function ModernFooter() {
     {[
       [zh ? '产品文档' : 'Products', [
         ['Valen-Decision', '/docs/'],
-        ['Open Skydive', '/open-skydive/'],
+        ['Valen Skydive', '/valen-skydive/'],
         ['Roller', '/roller/'],
         ['JevalKit', '/docs/jevalkit/'],
         [zh ? 'Valen 教程' : 'Valen Cookbook', '/cookbook/'],
@@ -175,7 +175,7 @@ export function ModernSidebar({onNavigate}: {onNavigate?: () => void}) {
   const releases = useReleases();
   const groups = section === 'cookbook' ? toDynamicGroups(cookbookGroups)
     : section === 'roller' ? toDynamicGroups(rollerGroups)
-    : section === 'open-skydive' ? toDynamicGroups(openSkydiveGroups)
+    : section === 'valen-skydive' ? toDynamicGroups(valenSkydiveGroups)
     : section === 'blog' ? blogGroups(posts)
     : section === 'release' ? releaseGroups(releases)
     : toDynamicGroups(docGroups);

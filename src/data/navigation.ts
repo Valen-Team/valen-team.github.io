@@ -291,7 +291,7 @@ export const rollerGroups: NavGroup[] = [
   },
 ];
 
-export const openSkydiveGroups: NavGroup[] = [
+export const valenSkydiveGroups: NavGroup[] = [
   {
     icon: 'rocket',
     title: ['Getting started', '开始使用'],

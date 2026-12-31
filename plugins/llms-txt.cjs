@@ -30,7 +30,7 @@ function toMarkdown(raw, {title, url, siteDir, zh}) {
     [`> [!${alerts[type]}]`, ...(title ? [`> **${title}**`] : []), ...text.split('\n').map(line => line ? `> ${line}` : '>')].join('\n'));
   body = body.replace(/^[ \t]*<ThemedImage\b[^>]*?alt="([^"]*)"[^>]*?light:\s*'([^']+)'[^>]*\/>[ \t]*$/gm, '![$1]($2)');
   body = body.replace(/^[ \t]*<[A-Z]\w*\b[^>]*\/>[ \t]*$/gm, zh ? `\n[在网页中查看交互内容](${url})。` : `\n[View the interactive content on the website](${url}).`);
-  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller|open-skydive|(?:blog|release)\/[^)#\s/]+)(?:\/[^)#\s]*?)?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
+  body = body.replace(/\]\((\/(?:zh-Hans\/)?(?:docs|cookbook|roller|valen-skydive|(?:blog|release)\/[^)#\s/]+)(?:\/[^)#\s]*?)?)\/(#[^)\s]*)?\)/g, (_, path, hash = '') => `](${path}.md${hash})`);
   body = body.replace(/\]\(\.\.\/([\w-]+)\/(#[^)\s]*)?\)/g, (_, slug, hash = '') => `](./${slug}.md${hash})`);
   body = body.replace(/\]\(pathname:\/\//g, '](');
   body = body.replace(/\n{3,}/g, '\n\n').trim();
@@ -50,7 +50,7 @@ module.exports = function llmsTxt(context) {
       for (const [pluginId, content] of Object.entries(allContent['docusaurus-plugin-content-docs'] || {})) {
         for (const doc of content.loadedVersions.flatMap(version => version.docs)) {
           const route = doc.permalink.slice(baseUrl.length).replace(/\/$/, '');
-          pages.push({section: pluginId === 'cookbook' || pluginId === 'roller' || pluginId === 'open-skydive' ? pluginId : 'docs', title: doc.title, description: doc.description,
+          pages.push({section: pluginId === 'cookbook' || pluginId === 'roller' || pluginId === 'valen-skydive' ? pluginId : 'docs', title: doc.title, description: doc.description,
             source: doc.source.replace(/^@site/, siteDir), url: `${site}${doc.permalink.replace(/\/?$/, '/')}`, mdPath: `${route}.md`});
         }
       }
@@ -73,15 +73,15 @@ module.exports = function llmsTxt(context) {
       const entry = page => `- [${page.title}](${site}${baseUrl}${page.mdPath})${page.description ? `: ${page.description}` : ''}`;
       const index = zh ? [
         '# Valen Team', '',
-        '> Valen Team（万澜）开源技术栈：多模态决策模型 Valen-Decision、可随时接管的桌面 Agent Open Skydive，以及 Agent 轨迹采集与评测引擎 Roller。', '',
+        '> Valen Team（万澜）开源技术栈：多模态决策模型 Valen-Decision、可随时接管的桌面 Agent Valen Skydive，以及 Agent 轨迹采集与评测引擎 Roller。', '',
         '文档、教程、博客和发布说明都有 Markdown 版本。将页面地址末尾的 `/` 换成 `.md` 即可访问。', '',
         '## API', '',
         `- [OpenAPI 规格](${site}/openapi.json)：System One、Decisions 和 List Models 的请求与响应结构`,
         `- [Agent skill](https://github.com/Valen-Team/skills)：给编程 agent 用的 Valen 集成方法`, '',
         '## Valen-Decision 与 JevalKit 文档', '', ...pages.filter(page => page.section === 'docs').map(entry), '',
         '## Valen 教程', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
-        '## Open Skydive', '', '> Open Skydive 是支持本地语音识别、OCR 与视觉引导的可打断桌面 Agent，可用语音或文字指挥桌面操作。', '',
-        ...pages.filter(page => page.section === 'open-skydive').map(entry), '',
+        '## Valen Skydive', '', '> Valen Skydive 是支持本地语音识别、OCR 与视觉引导的可打断桌面 Agent，可用语音或文字指挥桌面操作。', '',
+        ...pages.filter(page => page.section === 'valen-skydive').map(entry), '',
         '## Roller', '', '> Roller 在一次性 Docker 容器中运行可调用工具的 Agent，采集轨迹、完成 Benchmark 评分并导出 SFT 数据。', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
         '## 博客', '', ...pages.filter(page => page.section === 'blog').map(entry), '',
@@ -89,15 +89,15 @@ module.exports = function llmsTxt(context) {
         '## 可选', '', `- [全部页面合集](${site}${baseUrl}llms-full.txt)`, '',
       ] : [
         '# Valen Team', '',
-        '> Valen Team open-source stack: Valen-Decision multimodal decision models, Open Skydive interruptible desktop agent, and Roller agent trajectory and evaluation engine.', '',
+        '> Valen Team open-source stack: Valen-Decision multimodal decision models, Valen Skydive interruptible desktop agent, and Roller agent trajectory and evaluation engine.', '',
         'For the Markdown version of a guide, cookbook, blog post or release, replace the trailing `/` in its URL with `.md`.', '',
         '## API', '',
         `- [OpenAPI spec](${site}/openapi.json): request and response schemas for System One, Decisions and List Models`,
         `- [Agent skill](https://github.com/Valen-Team/skills): integration craft for coding agents`, '',
         '## Valen-Decision & JevalKit Docs', '', ...pages.filter(page => page.section === 'docs').map(entry), '',
         '## Valen Cookbook', '', ...pages.filter(page => page.section === 'cookbook').map(entry), '',
-        '## Open Skydive', '', '> Open Skydive is an interruptible desktop agent with local speech recognition, OCR and visual guidance.', '',
-        ...pages.filter(page => page.section === 'open-skydive').map(entry), '',
+        '## Valen Skydive', '', '> Valen Skydive is an interruptible desktop agent with local speech recognition, OCR and visual guidance.', '',
+        ...pages.filter(page => page.section === 'valen-skydive').map(entry), '',
         '## Roller', '', '> Roller runs tool-using agents in disposable Docker containers, collects their trajectories, grades benchmark tasks and exports SFT data.', '',
         ...pages.filter(page => page.section === 'roller').map(entry), '',
         '## Blog', '', ...pages.filter(page => page.section === 'blog').map(entry), '',

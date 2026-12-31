@@ -2,6 +2,10 @@ roller:
   permalink: /roller
   label: Roller
   description: Agent trajectory collection, benchmark grading and SFT export
+valen-skydive:
+  permalink: /valen-skydive
+  label: Valen Skydive
+  description: Interruptible desktop agent with local speech recognition, OCR and visual guidance
 open-skydive:
   permalink: /open-skydive
   label: Open Skydive

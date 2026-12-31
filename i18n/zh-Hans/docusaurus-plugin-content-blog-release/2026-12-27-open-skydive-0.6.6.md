@@ -18,4 +18,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.6
 
 ## 下载安装
 
-Apple 芯片 Mac 的 DMG 和 PKG 均经 Developer ID 签名并通过 Apple 公证。**Windows x64 EXE 尚未签名**（SignPath 证书仍在审核），打开前请先对照 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt) 核对校验和，若 SmartScreen 提示请选择**「更多信息 → 仍要运行」**。Linux x64 可选 Debian / Ubuntu DEB 或适用于 X11 的便携包。详见[安装包与系统权限](/zh-Hans/open-skydive/start/packaging/)和[全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.6)。
+Apple 芯片 Mac 的 DMG 和 PKG 均经 Developer ID 签名并通过 Apple 公证。**Windows x64 EXE 尚未签名**（SignPath 证书仍在审核），打开前请先对照 [SHA256SUMS.txt](https://github.com/Valen-Team/open-skydive/releases/download/v0.6.6/SHA256SUMS.txt) 核对校验和，若 SmartScreen 提示请选择**「更多信息 → 仍要运行」**。Linux x64 可选 Debian / Ubuntu DEB 或适用于 X11 的便携包。详见[安装包与系统权限](/zh-Hans/valen-skydive/start/packaging/)和[全部下载](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.6)。

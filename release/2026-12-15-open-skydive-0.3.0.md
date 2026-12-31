@@ -11,8 +11,8 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.3.0
 
 ## Highlights
 
-- **Cross-platform desktop installers.** Prebuilt packages for Apple silicon macOS (`.dmg` and `.pkg`), Windows x64 (`.exe`) and Linux x64 (`.deb` and portable `.tar.gz`), plus the standalone offline browser practice canvas (`open-skydive.html`). See [Packages & permissions](/open-skydive/start/packaging/).
-- **Faster local X11 clicks.** Direct pointer movement for ordinary targets cut median approval-to-click time on isolated Linux X11 from 352.3 ms in v0.2.0 to 58.8 ms in v0.3.0 (12/12 hits), while keeping pointer verification and human takeover intact. See [Performance checks](/open-skydive/reference/performance/).
+- **Cross-platform desktop installers.** Prebuilt packages for Apple silicon macOS (`.dmg` and `.pkg`), Windows x64 (`.exe`) and Linux x64 (`.deb` and portable `.tar.gz`), plus the standalone offline browser practice canvas (`open-skydive.html`). See [Packages & permissions](/valen-skydive/start/packaging/).
+- **Faster local X11 clicks.** Direct pointer movement for ordinary targets cut median approval-to-click time on isolated Linux X11 from 352.3 ms in v0.2.0 to 58.8 ms in v0.3.0 (12/12 hits), while keeping pointer verification and human takeover intact. See [Performance checks](/valen-skydive/reference/performance/).
 - **Local shortcuts & follow-up scroll.** Exact desktop commands such as `scroll down`, `new tab`, `find on page` and `next tab` run locally without a model call, with a 15-second `a little more` scroll follow-up.
 - **Warm local speech pool.** Keeping the optional Sherpa ONNX speech model resident in memory for up to 45 seconds after muting reduced reopen readiness from 4,282 ms to under 1 ms in the Debian build.
 

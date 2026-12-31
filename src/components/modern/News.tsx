@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {ChevronRight, Rss} from 'lucide-react';
 import {useChinese} from '../Content';
-import {ModernMark, RollerMark, OpenSkydiveMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
+import {ModernMark, RollerMark, ValenSkydiveMark, useNewsPosts, useReleases, type NewsPost, type Release} from './shared';
 import JevalKitLight from '../../design-system/assets/brand/jevalkit-light.svg';
 import JevalKitDark from '../../design-system/assets/brand/jevalkit-dark.svg';
 
@@ -30,8 +30,8 @@ function Cover({post}: {post: NewsPost}) {
   return <span className="news-cover" style={{'--cover': `var(--paper-${paper})`} as CSSProperties}>
     {post.title.includes('JevalKit')
       ? <span className="news-cover-logo"><JevalKitLight aria-hidden/><JevalKitDark aria-hidden/></span>
-      : post.title.includes('Open Skydive')
-      ? <span className="modern-brand"><OpenSkydiveMark/><span>open skydive</span></span>
+      : post.title.includes('Valen Skydive')
+      ? <span className="modern-brand"><ValenSkydiveMark/><span>valen skydive</span></span>
       : post.title.includes('Roller')
       ? <span className="modern-brand"><RollerMark/><span>roller</span></span>
       : <span className="modern-brand"><ModernMark/><span>valen</span></span>}

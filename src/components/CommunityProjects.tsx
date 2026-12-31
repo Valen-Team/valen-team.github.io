@@ -4,7 +4,7 @@ import {ArrowLeft, ArrowRight, ArrowUpRight, Star} from 'lucide-react';
 import {useChinese} from './Content';
 import './community-projects.css';
 
-type ProductTag = 'all' | 'valen' | 'roller' | 'open-skydive';
+type ProductTag = 'all' | 'valen' | 'roller' | 'valen-skydive';
 
 type CommunityProject = {
   name: string;
@@ -22,7 +22,7 @@ const productLabels: Record<ProductTag, [string, string]> = {
   all: ['All', '全部'],
   valen: ['Valen-Decision', 'Valen-Decision'],
   roller: ['Roller', 'Roller'],
-  'open-skydive': ['Open Skydive', 'Open Skydive'],
+  'valen-skydive': ['Valen Skydive', 'Valen Skydive'],
 };
 
 const projects: CommunityProject[] = [
@@ -101,12 +101,12 @@ const projects: CommunityProject[] = [
     repo: 'Ruiqi-Yan/Awesome-Skydive',
     stars: 3,
     url: 'https://github.com/Ruiqi-Yan/Awesome-Skydive',
-    product: 'open-skydive',
+    product: 'valen-skydive',
     author: ['Ruiqi Yan · Shanghai Jiao Tong University', 'Ruiqi Yan · 上海交通大学'],
     kind: ['CURATED LIST', '资源索引'],
     description: [
-      'Curated catalog of Skydive open-source alternatives, MCP tools, research and showcases featuring Open Skydive.',
-      'Skydive 开源替代、MCP 工具、研究分析与实战案例精选索引，收录 Open Skydive。',
+      'Curated catalog of Skydive open-source alternatives, MCP tools, research and showcases featuring Valen Skydive.',
+      'Skydive 开源替代、MCP 工具、研究分析与实战案例精选索引，收录 Valen Skydive。',
     ],
     license: ['License not specified', '未注明许可证'],
   },
@@ -185,18 +185,18 @@ const projects: CommunityProject[] = [
     repo: 'MikeChongCan/native-dive-mac-app',
     stars: 0,
     url: 'https://github.com/MikeChongCan/native-dive-mac-app',
-    product: 'open-skydive',
+    product: 'valen-skydive',
     author: ['Mike Chong', 'Mike Chong'],
     kind: ['SWIFT REWRITE', 'Swift 重写'],
     description: [
-      'Native Swift macOS desktop agent adapting Open Skydive’s local command grammar, action formats and test cases.',
-      '原生 Swift 编写的 macOS 桌面 Agent，基于 Open Skydive 的本地指令语法、动作格式与测试用例改编。',
+      'Native Swift macOS desktop agent adapting Valen Skydive’s local command grammar, action formats and test cases.',
+      '原生 Swift 编写的 macOS 桌面 Agent，基于 Valen Skydive 的本地指令语法、动作格式与测试用例改编。',
     ],
     license: ['Apache-2.0', 'Apache-2.0'],
   },
 ];
 
-const filters: ProductTag[] = ['all', 'valen', 'roller', 'open-skydive'];
+const filters: ProductTag[] = ['all', 'valen', 'roller', 'valen-skydive'];
 
 export default function CommunityProjects() {
   const zh = useChinese();
@@ -236,7 +236,7 @@ export default function CommunityProjects() {
       <div className="community-projects-intro">
         <span className="community-projects-kicker">{zh ? '社区与生态' : 'COMMUNITY & ECOSYSTEM'}</span>
         <h2 id="community-projects-title">{zh ? '基于 Valen 生态的社区探索' : 'Built across the Valen ecosystem'}</h2>
-        <p>{zh ? '来自企业和高校实验室的推理适配、端侧移植、评测基准、训练语料与桌面实现，涵盖 Valen-Decision、Roller 与 Open Skydive。' : 'Serving engines, edge ports, benchmarks, training corpora and desktop rewrites across Valen-Decision, Roller and Open Skydive.'}</p>
+        <p>{zh ? '来自企业和高校实验室的推理适配、端侧移植、评测基准、训练语料与桌面实现，涵盖 Valen-Decision、Roller 与 Valen Skydive。' : 'Serving engines, edge ports, benchmarks, training corpora and desktop rewrites across Valen-Decision, Roller and Valen Skydive.'}</p>
       </div>
       <div className="community-projects-filters" role="group" aria-label={zh ? '按项目筛选' : 'Filter by project'}>
         {filters.map(tag => {

@@ -10,7 +10,7 @@ export default function MinimalHome() {
   const zh = useChinese();
   return <Layout
     title={zh ? '快速决策，持续进化。' : 'Fast Decisions. Continuous Evolution.'}
-    description={zh ? 'Valen Team 开源技术栈：Valen-Decision 多模态决策模型、Open Skydive 桌面 Agent 与 Roller 轨迹评测引擎。' : 'Valen Team open-source stack: Valen-Decision multimodal decision models, Open Skydive desktop agent, and Roller trajectory engine.'}
+    description={zh ? 'Valen Team 开源技术栈：Valen-Decision 多模态决策模型、Valen Skydive 桌面 Agent 与 Roller 轨迹评测引擎。' : 'Valen Team open-source stack: Valen-Decision multimodal decision models, Valen Skydive desktop agent, and Roller trajectory engine.'}
   >
     <Head>
       <link rel="preconnect" href="https://fonts.googleapis.com"/>

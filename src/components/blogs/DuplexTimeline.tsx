@@ -125,7 +125,7 @@ export default function DuplexTimeline() {
       </div>
     </div>
     <figcaption>{zh
-      ? '图 6　Open Skydive 桌面回放的事件时序。每种条件选取一次回放，采用脚本确认。负值表示事件发生在语音终点之前。'
-      : 'Figure 6. Event timing in Open Skydive. Each condition includes one replay with scripted approval. Negative values indicate events before the last voiced packet reached the main process.'}</figcaption>
+      ? '图 6　Valen Skydive 桌面回放的事件时序。每种条件选取一次回放，采用脚本确认。负值表示事件发生在语音终点之前。'
+      : 'Figure 6. Event timing in Valen Skydive. Each condition includes one replay with scripted approval. Negative values indicate events before the last voiced packet reached the main process.'}</figcaption>
   </figure>;
 }

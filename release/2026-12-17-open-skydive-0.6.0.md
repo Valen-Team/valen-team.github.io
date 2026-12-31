@@ -18,4 +18,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0
 
 ## Downloads & verification
 
-Installers for macOS (Apple silicon `.dmg` / `.pkg`), Windows x64 (`.exe`), Linux x64 (`.deb` / portable `.tar.gz`), standalone offline HTML and `SHA256SUMS.txt` are on the [v0.6.0 GitHub release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0). See [Packages & permissions](/open-skydive/start/packaging/) for SHA-256 verification and macOS first-launch steps.
+Installers for macOS (Apple silicon `.dmg` / `.pkg`), Windows x64 (`.exe`), Linux x64 (`.deb` / portable `.tar.gz`), standalone offline HTML and `SHA256SUMS.txt` are on the [v0.6.0 GitHub release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.0). See [Packages & permissions](/valen-skydive/start/packaging/) for SHA-256 verification and macOS first-launch steps.

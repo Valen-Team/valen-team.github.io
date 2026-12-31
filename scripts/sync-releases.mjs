@@ -9,7 +9,7 @@ const enDir = join(root, 'release');
 const zhDir = join(root, 'i18n/zh-Hans/docusaurus-plugin-content-blog-release');
 
 const SOURCES = [
-  {repo: 'Valen-Team/open-skydive', product: 'Open Skydive', tag: 'open-skydive', slugPrefix: 'open-skydive'},
+  {repo: 'Valen-Team/valen-skydive', product: 'Valen Skydive', tag: 'valen-skydive', slugPrefix: 'valen-skydive'},
   {repo: 'Valen-Team/Roller', product: 'Roller', tag: 'roller', slugPrefix: 'roller', registry: v => `https://pypi.org/project/roller-agent/${v}/`},
   {repo: 'Valen-Team/Valen', product: 'Valen', tag: 'valen', slugPrefix: 'valen'},
   {repo: 'Valen-Team/valen-sdk-python', product: 'Python SDK', tag: 'python-sdk', slugPrefix: 'python-sdk', registry: v => `https://pypi.org/project/valen-sdk/${v}/`},
@@ -62,7 +62,7 @@ async function syncPreview(release) {
     mkdirSync(dir, {recursive: true});
     writeFileSync(join(dir, `${release.tag_name.replace(/^v/, '')}.html`), html);
   } catch (err) {
-    console.warn(`[sync-releases] skip Open Skydive preview: ${err.message}`);
+    console.warn(`[sync-releases] skip Valen Skydive preview: ${err.message}`);
   }
 }
 
@@ -83,7 +83,7 @@ for (const source of SOURCES) {
     continue;
   }
 
-  if (source.tag === 'open-skydive') {
+  if (source.tag === 'valen-skydive') {
     await syncPreview(releases.filter(r => !r.draft && !r.prerelease && /^v?\d+\.\d+\.\d+$/.test(r.tag_name))
       .sort((a, b) => b.published_at.localeCompare(a.published_at))[0]);
   }

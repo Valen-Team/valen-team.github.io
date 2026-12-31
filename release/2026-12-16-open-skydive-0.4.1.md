@@ -19,4 +19,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1
 
 ## Downloads & docs
 
-Fetch installers from the [v0.4.1 GitHub release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1) and read the [Models, Single/Dual & privacy guide](/open-skydive/start/models-and-privacy/).
+Fetch installers from the [v0.4.1 GitHub release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1) and read the [Models, Single/Dual & privacy guide](/valen-skydive/start/models-and-privacy/).
