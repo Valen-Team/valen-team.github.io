@@ -10,10 +10,14 @@
       "enTarget": "open-skydive",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-open-skydive/current",
       "assets": [
-        {"from": "docs/media/hero-en.gif", "to": "static/img/open-skydive/upstream/hero-en.gif"},
-        {"from": "docs/media/hero-zh.gif", "to": "static/img/open-skydive/upstream/hero-zh.gif"},
-        {"from": "docs/media/capsule-skywing-en.gif", "to": "static/img/open-skydive/upstream/capsule-skywing-en.gif"},
-        {"from": "docs/media/capsule-skywing-zh.gif", "to": "static/img/open-skydive/upstream/capsule-skywing-zh.gif"}
+        {"from": "docs/media/hero-070-en-light.gif", "to": "static/img/open-skydive/upstream/hero-en.gif"},
+        {"from": "docs/media/hero-070-en-dark.gif", "to": "static/img/open-skydive/upstream/hero-en-dark.gif"},
+        {"from": "docs/media/hero-070-zh-light.gif", "to": "static/img/open-skydive/upstream/hero-zh.gif"},
+        {"from": "docs/media/hero-070-zh-dark.gif", "to": "static/img/open-skydive/upstream/hero-zh-dark.gif"},
+        {"from": "docs/media/connect-070-en-light.png", "to": "static/img/open-skydive/upstream/connect-en.png"},
+        {"from": "docs/media/connect-070-en-dark.png", "to": "static/img/open-skydive/upstream/connect-en-dark.png"},
+        {"from": "docs/media/connect-070-zh-light.png", "to": "static/img/open-skydive/upstream/connect-zh.png"},
+        {"from": "docs/media/connect-070-zh-dark.png", "to": "static/img/open-skydive/upstream/connect-zh-dark.png"}
       ],
       "enabled": true
     },

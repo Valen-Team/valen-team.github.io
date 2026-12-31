@@ -5,7 +5,7 @@ import {useChinese} from '../Content';
 import {ModernMark, OpenSkydiveMark, RollerMark, useLatestRelease} from './shared';
 import './product-stack.css';
 
-type ActionLink = {label: [string, string]; to: string; external?: boolean; staticPath?: boolean; primary?: boolean};
+type ActionLink = {label: [string, string]; to: string; external?: boolean; primary?: boolean};
 type Product = {
   id: string;
   stage: [string, string];
@@ -39,12 +39,12 @@ const products: Product[] = [
     fallbackVersion: 'latest',
     name: 'Open Skydive',
     summary: [
-      'Open-source AI desktop assistant for macOS, Windows and Linux with a floating capsule, Skywing companion, per-app privacy masking, local document tools, offline speech, Valen 4B dual-brain checks and private IPC MCP.',
-      '跨平台开源 AI 桌面助手，提供悬浮胶囊与 Skywing 桌面伙伴、应用级隐私遮挡、本机文档直编、内置离线语音、Valen 4B 双脑复核与零端口私有 MCP 桥。',
+      'Speak or type to control desktop apps on macOS, Windows and Linux. Ask for a visual hint, approve each step or take over with Esc.',
+      '用语音或文字操作 macOS、Windows 和 Linux 桌面。让助手标出位置，逐步确认操作，或按 Esc 随时接管。',
     ],
     links: [
-      {label: ['Online demo', '在线体验'], to: '/open-skydive/demo/', staticPath: true, primary: true},
-      {label: ['Documentation', '文档'], to: '/open-skydive/'},
+      {label: ['Quick start', '快速上手'], to: '/open-skydive/start/quickstart/', primary: true},
+      {label: ['Download', '下载'], to: '/open-skydive/start/packaging/'},
       {label: ['GitHub', 'GitHub'], to: 'https://github.com/Valen-Team/open-skydive', external: true},
     ],
   },
@@ -107,9 +107,6 @@ export default function ProductStack() {
               if (link.external) {
                 return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowUpRight size={14} aria-hidden="true"/></a>;
               }
-              if (link.staticPath) {
-                return <a key={link.to} className={cls} href={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></a>;
-              }
               return <Link key={link.to} className={cls} to={link.to}>{link.label[lang]}<ArrowRight size={14} aria-hidden="true"/></Link>;
             })}
           </div>
@@ -118,8 +115,8 @@ export default function ProductStack() {
     </div>
     <p className="product-stack-loop">
       {zh
-        ? 'Open Skydive 与各类 Coding Agent 调用 Valen-Decision 完成实时定位与风控；Roller 持续采集并评测运行轨迹，反哺下一代模型进化。'
-        : 'Open Skydive and coding agents call Valen-Decision for real-time grounding and risk checks; Roller collects and grades agent trajectories to train the next generation.'}
+        ? '编程助手可以通过 Open Skydive 的独立 MCP 服务调用 Valen-Decision 定位界面元素；Roller 持续采集并评测运行轨迹，反哺下一代模型进化。'
+        : 'Coding agents can use Open Skydive’s standalone MCP server to locate controls with Valen-Decision. Roller collects and grades agent trajectories to train the next generation.'}
     </p>
   </section>;
 }

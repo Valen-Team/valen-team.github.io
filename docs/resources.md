@@ -45,7 +45,7 @@ Valen-Decision-1.0 ONNX: [0.8B](https://huggingface.co/Valen-Team/Valen-0.8B-ONN
 ## Interactive resources
 
 - [Valen demo](https://huggingface.co/spaces/Valen-Team/Valen-API)
-- [Open Skydive online demo](https://valen-team.github.io/open-skydive/demo/)
+- [Open Skydive browser preview](https://valen-team.github.io/open-skydive/demo/?lang=en)
 - [JevalKit Leaderboard](https://huggingface.co/spaces/Valen-Team/JevalKit-Leaderboard)
 - [API cookbook](https://valen-team.github.io/cookbook/api-quickstart/)
 - [Local inference cookbook](https://valen-team.github.io/cookbook/local-inference/)

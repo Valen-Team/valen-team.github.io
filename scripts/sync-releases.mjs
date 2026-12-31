@@ -1,5 +1,6 @@
 // Sync new GitHub Releases from Valen-Team repositories into release/ (EN + ZH fallback) before build.
 // Existing hand-edited release files are preserved untouched; offline or rate-limited runs exit cleanly.
+import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readdirSync, writeFileSync} from 'node:fs';
 import {join, resolve} from 'node:path';
 
@@ -49,6 +50,22 @@ const haveEn = existingSlugs(enDir);
 const haveZh = existingSlugs(zhDir);
 let added = 0;
 
+async function syncPreview(release) {
+  const asset = release?.assets.find(file => file.name === 'open-skydive.html');
+  if (!asset) return;
+  const dir = join(root, '.cache/skydive-preview');
+  try {
+    const response = await fetch(asset.browser_download_url, {signal: AbortSignal.timeout(20000)});
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const html = Buffer.from(await response.arrayBuffer());
+    if (`sha256:${createHash('sha256').update(html).digest('hex')}` !== asset.digest) throw new Error('preview checksum mismatch');
+    mkdirSync(dir, {recursive: true});
+    writeFileSync(join(dir, `${release.tag_name.replace(/^v/, '')}.html`), html);
+  } catch (err) {
+    console.warn(`[sync-releases] skip Open Skydive preview: ${err.message}`);
+  }
+}
+
 for (const source of SOURCES) {
   let releases;
   try {
@@ -66,6 +83,10 @@ for (const source of SOURCES) {
     continue;
   }
 
+  if (source.tag === 'open-skydive') {
+    await syncPreview(releases.filter(r => !r.draft && !r.prerelease && /^v?\d+\.\d+\.\d+$/.test(r.tag_name))
+      .sort((a, b) => b.published_at.localeCompare(a.published_at))[0]);
+  }
   for (const rel of releases) {
     if (rel.draft || rel.prerelease || !rel.tag_name) continue;
     const version = rel.tag_name.replace(/^v/, '');
