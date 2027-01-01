@@ -245,3 +245,34 @@ img.roller-mark--dark,[data-theme='dark'] img.roller-mark--light {display:none;}
   .recipe-cover svg {display:none;}
   .modern-doc-content a.recipe-cover img {border-radius:8px;}
 }
+
+.tour-header .tour-star {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:36px;
+  padding:0 11px;
+  margin-left:6px;
+  border-radius:10px;
+  border:1px solid var(--border);
+  background:var(--pale);
+  color:var(--ink);
+  font-size:13px;
+  font-weight:580;
+  text-decoration:none;
+  transition:border-color .15s,color .15s;
+}
+.tour-header .tour-star:hover {border-color:var(--link);color:var(--link);}
+.tour-header .tour-star svg {width:14px;height:14px;flex:none;}
+.tour-header .tour-star-count {
+  font-variant-numeric:tabular-nums;
+  color:var(--sub);
+  padding-left:6px;
+  border-left:1px solid var(--border);
+}
+.tour-header .tour-star:hover .tour-star-count {color:var(--link);}
+@media(max-width:530px) {
+  .tour-header .tour-star {height:32px;padding:0 8px;margin-left:3px;font-size:12px;gap:4px;}
+  .tour-header .tour-star-label {display:none;}
+  .tour-header .tour-star-count {padding-left:0;border-left:0;}
+}
