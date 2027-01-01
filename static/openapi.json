@@ -3,7 +3,7 @@
   "info": {
     "title": "Valen API",
     "version": "1.0.0",
-    "description": "Typed decisions over text and images from Valen System One models. Documentation: https://valen-team.github.io/docs/valen/api/ Hosted limits per request: 1 image, 8 questions, 16 candidates per question, 300 characters per candidate description, 2,000 characters of instructions.",
+    "description": "Typed decisions over text and images from Valen System One models. Documentation: https://valen-team.github.io/valen/docs/api/ Hosted limits per request: 1 image, 8 questions, 16 candidates per question, 300 characters per candidate description, 2,000 characters of instructions.",
     "license": {
       "name": "Apache-2.0"
     }
@@ -29,7 +29,7 @@
       "post": {
         "operationId": "systemOne",
         "summary": "System One",
-        "description": "Questions keyed by ID over shared state. Docs: https://valen-team.github.io/docs/valen/api/systemone/",
+        "description": "Questions keyed by ID over shared state. See the request and response schemas for this endpoint.",
         "parameters": [
           {
             "name": "TypeSafe-Danger-Zone-Images",
@@ -113,7 +113,7 @@
       "post": {
         "operationId": "decisions",
         "summary": "Decisions",
-        "description": "Question list over shared input. Docs: https://valen-team.github.io/docs/valen/api/decisions/",
+        "description": "Question list over shared input. Docs: https://valen-team.github.io/valen/docs/api/",
         "requestBody": {
           "required": true,
           "content": {
@@ -176,7 +176,7 @@
       "get": {
         "operationId": "listModels",
         "summary": "List Models",
-        "description": "Docs: https://valen-team.github.io/docs/valen/api/list-models/",
+        "description": "Docs: https://valen-team.github.io/valen/docs/models/",
         "responses": {
           "200": {
             "description": "Model list; Valen IDs start with valen-.",
