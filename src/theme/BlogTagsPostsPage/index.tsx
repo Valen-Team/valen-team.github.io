@@ -1,21 +1,21 @@
 import React from 'react';
-import {translateTagsPageTitle} from '@docusaurus/theme-common';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useLocation} from '@docusaurus/router';
 import BlogLayout from '@theme/BlogLayout';
 import type {Props} from '@theme/BlogTagsPostsPage';
-import {useChinese} from '../../components/Content';
-import {isRelease, useNewsPosts, useReleases} from '../../components/modern/shared';
-import {NewsPage, PostGrid, ReleaseList} from '../../components/modern/News';
+import {isRelease, useNews} from '../../components/modern/shared';
+import {NewsPage, PostList, ReleaseList} from '../../components/modern/News';
 
 // A release tag is a product: its releases as rows.
 export default function BlogTagsPostsPage({tag}: Props) {
-  const zh = useChinese();
   const release = isRelease(useLocation().pathname);
-  const posts = useNewsPosts().filter(post => post.tags.some(t => t.permalink === tag.permalink));
-  const releases = useReleases().filter(r => r.tag === tag.permalink);
+  const {posts, releases, blogRoot, releaseRoot} = useNews();
+  const allTags = (release ? releaseRoot : blogRoot) + 'tags/';
+  const activeTag = useBaseUrl(allTags + tag.permalink.split('/').pop());
   return <BlogLayout title={tag.label} description={tag.description}>
-    <NewsPage release={release} crumbs={[[release ? (zh ? '产品' : 'Products') : translateTagsPageTitle(), tag.allTagsPath], tag.label]} title={tag.label} lede={tag.description} activeTag={tag.permalink}>
-      {release ? <ReleaseList releases={releases}/> : <PostGrid posts={posts}/>}
+    <NewsPage release={release} activeTag={activeTag}>
+      {release ? <ReleaseList releases={releases.filter(r => r.tag === activeTag)}/>
+        : <PostList posts={posts.filter(p => p.tags.some(t => t.permalink === activeTag))}/>}
     </NewsPage>
   </BlogLayout>;
 }

@@ -1,9 +1,8 @@
+import {productFeeds} from './plugins/news.cjs';
+import {products} from './docs-sources.json';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {themes} from 'prism-react-renderer';
-
-// Doc pages and news posts link to their source file; Chinese pages to the translation under i18n/zh-Hans.
-const docSource = {editUrl: 'https://github.com/Valen-Team/valen-team.github.io/edit/main/', editLocalizedFiles: true, showLastUpdateTime: true};
 
 const config: Config = {
   title: 'Valen Team',
@@ -23,7 +22,7 @@ const config: Config = {
     localeConfigs: {en: {label: 'English', htmlLang: 'en'}, 'zh-Hans': {label: '简体中文', htmlLang: 'zh-CN'}},
   },
   presets: [['classic', {
-    docs: {sidebarPath: './sidebars.ts', ...docSource},
+    docs: {sidebarPath: './sidebars.ts', showLastUpdateTime: true},
     blog: {
       routeBasePath: 'blog',
       blogTitle: 'Blog',
@@ -32,36 +31,29 @@ const config: Config = {
       postsPerPage: 'ALL',
       showReadingTime: true,
       onInlineTags: 'throw',
-      feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Blog'},
+      feedOptions: {type: ['rss', 'atom'], limit: false, createFeedItems: productFeeds, title: 'Valen Team — Blog'},
       onUntruncatedBlogPosts: 'throw',
-      ...docSource,
+      showLastUpdateTime: true,
     },
     theme: {customCss: './src/css/custom.css'},
   } satisfies Preset.Options]],
-  plugins: ['./plugins/cookbook-redirects.cjs', './plugins/llms-txt.cjs', './plugins/news.cjs', ['@docusaurus/plugin-content-docs', {
-    id: 'cookbook', path: 'cookbook', routeBasePath: 'cookbook',
-    sidebarPath: './cookbook-sidebars.ts', ...docSource,
-  }], ['@docusaurus/plugin-content-blog', {
+  plugins: ['./plugins/llms-txt.cjs', './plugins/cookbook-redirects.cjs', './plugins/news.cjs', ['@docusaurus/plugin-content-blog', {
     // Releases: one Markdown file per release and locale; the product is its tag.
     id: 'release', path: 'release', routeBasePath: 'release',
     blogTitle: 'Releases', blogDescription: 'Every release of Valen, Roller, Valen Skydive, the SDKs and integrations, newest first.',
     blogSidebarCount: 0, postsPerPage: 'ALL', archiveBasePath: null, onInlineTags: 'throw', onUntruncatedBlogPosts: 'ignore',
-    feedOptions: {type: ['rss', 'atom'], title: 'Valen Team — Releases'},
-    ...docSource,
+    feedOptions: {type: ['rss', 'atom'], limit: false, createFeedItems: productFeeds, title: 'Valen Team — Releases'},
+    showLastUpdateTime: true,
   }], ['@docusaurus/plugin-content-docs', {
-    id: 'roller', path: 'roller', routeBasePath: 'roller',
-    sidebarPath: './roller-sidebars.ts',
-    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/Roller/edit/main/docs/site/${locale === 'zh-Hans' && /^(index\.md|start\/(introduction|getting-started)\.md|cookbook\/)/.test(docPath) ? 'zh-Hans' : 'en'}/${docPath}`,
-    showLastUpdateTime: false,
-  }], ['@docusaurus/plugin-content-docs', {
-    id: 'valen-skydive', path: 'valen-skydive', routeBasePath: 'valen-skydive',
-    sidebarPath: './valen-skydive-sidebars.ts',
-    editUrl: ({locale, docPath}) => `https://github.com/Valen-Team/valen-skydive/edit/main/docs/site/${locale === 'zh-Hans' && !docPath.startsWith('reference/') ? 'zh-Hans' : 'en'}/${docPath}`,
-    showLastUpdateTime: false,
-  }]],
+    id: 'cookbook', path: '.product-docs/cookbook', routeBasePath: 'valen/cookbook', sidebarPath: './cookbook-sidebars.ts',
+  }], ...products.filter(p => p.enabled).map(({id, enTarget}) => [
+    '@docusaurus/plugin-content-docs', {
+      id, path: enTarget, routeBasePath: `${id}/docs`, sidebarPath: `./${id}-sidebars.ts`,
+    },
+  ] as [string, object])],
   themeConfig: {
     image: 'img/social-card.png',
-    colorMode: {defaultMode: 'light', disableSwitch: true, respectPrefersColorScheme: false},
+    colorMode: {defaultMode: 'light', disableSwitch: false, respectPrefersColorScheme: false},
     prism: {theme: themes.github, darkTheme: themes.dracula, additionalLanguages: ['bash', 'python', 'json']},
     metadata: [{name: 'theme-color', content: '#195F9D'}],
   } satisfies Preset.ThemeConfig,

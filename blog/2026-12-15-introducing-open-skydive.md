@@ -1,7 +1,9 @@
 ---
 slug: introducing-open-skydive
-title: "Introducing Open Skydive: an interruptible desktop agent with speech, OCR and visual guidance"
-description: "Steer your desktop by voice or text, run everyday shortcuts locally, review highlighted clicks before they land, and move the pointer to take over."
+title: "Introducing Open Skydive"
+shortTitle: "Open Skydive"
+description: "Guide your desktop by voice or text, preview each click and move the pointer to take over."
+product: Skydive
 authors: [valen]
 tags: [agents, release]
 image: /img/valen-skydive/chromium-search.gif
@@ -31,6 +33,6 @@ Desktop agents feel trustworthy when they stay fast, transparent and interruptib
 
 ## Get started
 
-- Read the [Open Skydive documentation](/valen-skydive/)
-- Download [v0.3.0 installers](/valen-skydive/start/packaging/) for macOS, Windows and Linux, or try the offline browser practice canvas
+- Read the [Open Skydive documentation](/skydive/)
+- Download [v0.3.0 installers](/skydive/docs/start/packaging/) for macOS, Windows and Linux, or try the offline browser practice canvas
 - Explore the [GitHub repository](https://github.com/Valen-Team/open-skydive)

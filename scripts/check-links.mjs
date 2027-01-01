@@ -7,9 +7,8 @@ const walk = dir => readdirSync(dir,{withFileTypes:true}).flatMap(e => e.isDirec
 const pages = walk(root);
 const content = new Map(pages.map(p => [p,readFileSync(p,'utf8')]));
 const errors = new Set(); let checked = 0;
-// Search results and the Markdown copy action create these links only after hydration.
+// Each search result has a web page and a Markdown export.
 for (const {path} of JSON.parse(readFileSync(join(root, 'search-index.json'), 'utf8'))) {
-  if (!/^\/(?:zh-Hans\/)?(?:blog|release)\//.test(path)) continue;
   for (const target of [`${path}index.html`, `${path.replace(/\/$/, '')}.md`]) {
     checked++;
     if (!existsSync(join(root, target))) errors.add(`search-index.json → missing ${target}`);

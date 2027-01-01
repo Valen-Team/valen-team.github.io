@@ -1,6 +1,6 @@
 # Valen Cookbook
 
-Runnable code for the [Valen Cookbook](https://valen-team.github.io/cookbook/). Each script matches one page.
+Runnable code for the [Valen examples](https://valen-team.github.io/valen/cookbook/).
 
 ```bash
 python -m pip install -r requirements.txt
@@ -10,7 +10,7 @@ python rerank.py --replay off     # call the free hosted API
 
 ## Recorded answers
 
-Every script that calls the hosted API keeps its answers in `caches/<script>.json`. The recorded requests are the ones each page runs, so the page's command prints the page's result offline.
+Every script that calls the hosted API keeps its answers in `caches/<script>.json`. The recorded requests are available for offline replay with the commands below.
 
 | `--replay` | Behavior |
 | --- | --- |

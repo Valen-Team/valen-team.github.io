@@ -21,7 +21,7 @@ Registration is not evidence of a successful weight-level evaluation: consult th
 | Valen-4B | Valen | native | jevalkit[hf] | [source](https://github.com/Valen-Team/Valen) |
 | Intern-Decision-4B | Intern-Decision | native | Python 3.12+; author requirements.txt | [source](https://github.com/InternLM/Intern-Decision) |
 | Valen-Decision-1.5-{0.8B,2B,4B,9B,27B} | Valen | native | jevalkit[hf] | [source](https://huggingface.co/Valen-Team) |
-| Valen-API-{0.8B,2B,4B} | Valen | http | none for the free API; `--option endpoint=<keyed /v1/systemone URL>` with VALEN_API_KEY | [source](/docs/valen/api/) |
+| Valen-API-{0.8B,2B,4B} | Valen | http | none for the free API; `--option endpoint=<keyed /v1/systemone URL>` with VALEN_API_KEY | [source](/valen/docs/api/) |
 | Laya | Laya | native | laya | [source](https://github.com/NandhaKishorM/laya) |
 | Liquid-d1-3B | Liquid-d1 | native | transformers>=5.14; author dependencies | [source](https://huggingface.co/LiquidAI/d1-3B) |
 | Decision1-Kai | vLLM-Decision1 | native | jevalkit[hf] | [source](https://huggingface.co/vllm-sr/Decision-1.0-Kai-0.6B) |

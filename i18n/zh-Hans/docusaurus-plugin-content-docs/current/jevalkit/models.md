@@ -21,7 +21,7 @@ description: "已注册的模型家族、各自的运行方式、所需依赖与
 | Valen-4B | Valen | 原生接口 | jevalkit[hf] | [源码](https://github.com/Valen-Team/Valen) |
 | Intern-Decision-4B | Intern-Decision | 原生接口 | Python 3.12+; 作者的 requirements.txt | [源码](https://github.com/InternLM/Intern-Decision) |
 | Valen-Decision-1.5-{0.8B,2B,4B,9B,27B} | Valen | 原生接口 | jevalkit[hf] | [源码](https://huggingface.co/Valen-Team) |
-| Valen-API-{0.8B,2B,4B} | Valen | HTTP | 免费 API 无需配置；密钥部署用 `--option endpoint=<keyed /v1/systemone URL>` 和 VALEN_API_KEY | [源码](/zh-Hans/docs/valen/api/) |
+| Valen-API-{0.8B,2B,4B} | Valen | HTTP | 免费 API 无需配置；密钥部署用 `--option endpoint=<keyed /v1/systemone URL>` 和 VALEN_API_KEY | [源码](/zh-Hans/valen/docs/api/) |
 | Laya | Laya | 原生接口 | laya | [源码](https://github.com/NandhaKishorM/laya) |
 | Liquid-d1-3B | Liquid-d1 | 原生接口 | transformers>=5.14; 作者依赖 | [源码](https://huggingface.co/LiquidAI/d1-3B) |
 | Decision1-Kai | vLLM-Decision1 | 原生接口 | jevalkit[hf] | [源码](https://huggingface.co/vllm-sr/Decision-1.0-Kai-0.6B) |

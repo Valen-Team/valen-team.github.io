@@ -1,23 +1,58 @@
 {
   "products": [
     {
-      "id": "valen-skydive",
-      "repo": "Valen-Team/valen-skydive",
-      "localDir": "../valen-skydive",
+      "id": "valen",
+      "repo": "Valen-Team/Valen",
+      "localDir": "../Valen",
       "branch": "main",
       "enSource": "docs/site/en",
       "zhSource": "docs/site/zh-Hans",
-      "enTarget": "valen-skydive",
-      "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-valen-skydive/current",
+      "enTarget": ".product-docs/valen",
+      "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-valen/current",
+      "enabled": true
+    },
+    {
+      "id": "skydive",
+      "repo": "Valen-Team/valen-skydive",
+      "localDir": "../open-skydive",
+      "branch": "main",
+      "enSource": "docs/site/en",
+      "zhSource": "docs/site/zh-Hans",
+      "enTarget": ".product-docs/skydive",
+      "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-skydive/current",
       "assets": [
-        {"from": "docs/media/hero-070-en-light.gif", "to": "static/img/valen-skydive/upstream/hero-en.gif"},
-        {"from": "docs/media/hero-070-en-dark.gif", "to": "static/img/valen-skydive/upstream/hero-en-dark.gif"},
-        {"from": "docs/media/hero-070-zh-light.gif", "to": "static/img/valen-skydive/upstream/hero-zh.gif"},
-        {"from": "docs/media/hero-070-zh-dark.gif", "to": "static/img/valen-skydive/upstream/hero-zh-dark.gif"},
-        {"from": "docs/media/connect-070-en-light.png", "to": "static/img/valen-skydive/upstream/connect-en.png"},
-        {"from": "docs/media/connect-070-en-dark.png", "to": "static/img/valen-skydive/upstream/connect-en-dark.png"},
-        {"from": "docs/media/connect-070-zh-light.png", "to": "static/img/valen-skydive/upstream/connect-zh.png"},
-        {"from": "docs/media/connect-070-zh-dark.png", "to": "static/img/valen-skydive/upstream/connect-zh-dark.png"}
+        {
+          "from": "docs/media/hero-070-en-light.gif",
+          "to": "static/img/valen-skydive/upstream/hero-en.gif"
+        },
+        {
+          "from": "docs/media/hero-070-en-dark.gif",
+          "to": "static/img/valen-skydive/upstream/hero-en-dark.gif"
+        },
+        {
+          "from": "docs/media/hero-070-zh-light.gif",
+          "to": "static/img/valen-skydive/upstream/hero-zh.gif"
+        },
+        {
+          "from": "docs/media/hero-070-zh-dark.gif",
+          "to": "static/img/valen-skydive/upstream/hero-zh-dark.gif"
+        },
+        {
+          "from": "docs/media/connect-070-en-light.png",
+          "to": "static/img/valen-skydive/upstream/connect-en.png"
+        },
+        {
+          "from": "docs/media/connect-070-en-dark.png",
+          "to": "static/img/valen-skydive/upstream/connect-en-dark.png"
+        },
+        {
+          "from": "docs/media/connect-070-zh-light.png",
+          "to": "static/img/valen-skydive/upstream/connect-zh.png"
+        },
+        {
+          "from": "docs/media/connect-070-zh-dark.png",
+          "to": "static/img/valen-skydive/upstream/connect-zh-dark.png"
+        }
       ],
       "enabled": true
     },
@@ -26,15 +61,19 @@
       "repo": "Valen-Team/Roller",
       "localDir": "../Roller",
       "branch": "main",
-      "enSource": "docs/site/en",
-      "zhSource": "docs/site/zh-Hans",
-      "enTarget": "roller",
+      "enSource": "docs/site/guides/en",
+      "zhSource": "docs/site/guides/zh-Hans",
+      "enTarget": ".product-docs/roller",
       "zhTarget": "i18n/zh-Hans/docusaurus-plugin-content-docs-roller/current",
       "assets": [
-        {"from": "assets/diagrams/hero-en.gif", "to": "static/img/roller/upstream/hero-en.gif"},
-        {"from": "assets/diagrams/hero-zh.gif", "to": "static/img/roller/upstream/hero-zh.gif"},
-        {"from": "assets/diagrams/architecture-apple-en.png", "to": "static/img/roller/upstream/architecture-apple-en.png"},
-        {"from": "assets/diagrams/architecture-apple-zh.png", "to": "static/img/roller/upstream/architecture-apple-zh.png"}
+        {
+          "from": "assets/demo/viewer-trajectory.gif",
+          "to": "static/img/roller/upstream/viewer-trajectory.gif"
+        },
+        {
+          "from": "assets/demo/viewer-models.gif",
+          "to": "static/img/roller/upstream/viewer-models.gif"
+        }
       ],
       "enabled": true
     },

@@ -1,7 +1,9 @@
 ---
 slug: valen-decision-1.5-technical-report
-title: "Valen-Decision-1.5 技术报告上线 arXiv 与 Hugging Face Daily Papers"
-description: "Valen-Decision-1.5 技术报告（arXiv:2612.19976）现已在 arXiv 与 Hugging Face Daily Papers 公开。"
+title: "Valen-Decision-1.5 技术报告"
+shortTitle: "1.5 技术报告"
+description: "模型如何在一次推理中做出判断、定位证据？报告介绍了双头架构，以及我们如何评估预测概率的可靠性。"
+product: Valen
 authors: [valen]
 tags: [papers, models]
 ---
@@ -22,7 +24,7 @@ tags: [papers, models]
 - **arXiv**：[https://arxiv.org/abs/2612.19976](https://arxiv.org/abs/2612.19976)（[PDF](https://arxiv.org/pdf/2612.19976)）
 - **Hugging Face Daily Paper**：[https://huggingface.co/papers/2612.19976](https://huggingface.co/papers/2612.19976)
 - **模型合集**：[Valen-Decision-1.5 collection](https://huggingface.co/collections/Valen-Team/valen-decision-15)
-- **代码与文档**：[Valen-Team/Valen](https://github.com/Valen-Team/Valen) · [官方文档](/zh-Hans/docs/valen/)
+- **代码与文档**：[Valen-Team/Valen](https://github.com/Valen-Team/Valen) · [官方文档](/zh-Hans/valen/docs/)
 
 ## 引用
 

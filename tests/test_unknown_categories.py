@@ -156,12 +156,14 @@ class UnknownCategories(unittest.TestCase):
                 self.assertEqual(decision, u.route(record['answer'], strategy, full['policies'][strategy]))
             u.replay(args, u.load_dataset(ROOT / 'static/cookbook/code/unknown_categories_data.json'))
             self.assertEqual(json.loads(args.output.read_text()), full)
-        for locale in (ROOT / 'cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current'):
-            page = (locale / 'unknown-categories.mdx').read_text()
-            self.assertIn('/static/cookbook/code/unknown_categories.py', page)
+        for locale in (ROOT / '.product-docs/cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current'):
+            page = (locale / 'routing.md').read_text()
+            self.assertIn('/cookbook/code/unknown_categories.py', page)
             self.assertIn('valen-cookbook.zip', page)
-            for section in ('example', 'metrics', 'cases'):
-                self.assertIn('section="' + section + '"', page)
+            self.assertIn('/cookbook/validation/unknown-categories/summary.json', page)
+            for section in ('example', 'results', 'cases'):
+                self.assertIn(section, summary)
+
 
 
 if __name__ == '__main__':

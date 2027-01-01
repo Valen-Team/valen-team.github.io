@@ -1,7 +1,9 @@
 ---
 slug: valen-multimodal
-title: "Valen 0.8B、2B、4B：让决策看见世界"
-description: "开放多模态决策模型，以及用于图像与视频评测的 VisualDecisionBench。"
+title: "Valen 开始看懂图像与视频"
+shortTitle: "视觉模型"
+description: "0.8B、2B 和 4B 三款模型支持视觉输入。我们也发布了评测集 VisualDecisionBench。"
+product: Valen
 authors: [valen]
 tags: [models, data, release]
 release: valen-0.2.0
@@ -31,11 +33,11 @@ Valen 根据任务要求评估共享状态，对给定候选项输出概率。�
 
 完整发布评测集包含 1,696 个共享状态和 9,143 个问题，其中图像问题 2,000 个，视频问题 7,143 个。
 
-[探索 Benchmark](/zh-Hans/benchmarks/) · [下载数据集](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench)
+[探索 Benchmark](/zh-Hans/docs/jevalkit/benchmarks/) · [下载数据集](https://huggingface.co/datasets/Valen-Team/VisualDecisionBench)
 
 ## 开始构建
 
-[在本地运行 Valen](/zh-Hans/docs/valen/quickstart/)，或浏览[源码仓库](https://github.com/Valen-Team/Valen)。
+[在本地运行 Valen](/zh-Hans/valen/docs/local/)，或浏览[源码仓库](https://github.com/Valen-Team/Valen)。
 
 来源：[Valen 发布记录](https://github.com/Valen-Team/Valen#news)。
 

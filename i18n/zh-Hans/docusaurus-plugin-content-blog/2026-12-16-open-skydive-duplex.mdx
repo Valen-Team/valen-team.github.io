@@ -1,7 +1,9 @@
 ---
 slug: open-skydive-duplex
-title: "Skydive 的全双工流式交互机制"
-description: "Skydive 可以在语音指令结束前执行第一步。我们用 REA 逆向分析了这一机制，并在自研的开源桌面智能体 Open Skydive 中实现了分步执行与指令修订。"
+title: "Skydive 的全双工交互"
+shortTitle: "全双工交互"
+description: "话还没说完，桌面智能体就能开始操作。我们拆解了这一机制，以及它如何在执行中响应指令的变化。"
+product: Skydive
 authors: [valen]
 tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-zh.svg
@@ -13,7 +15,7 @@ import DuplexTimeline from '@site/src/components/blogs/DuplexTimeline';
 
 我们使用 [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) 逆向分析 Skydive 客户端，破译了**全双工流式交互**的几项关键技术细节。语音和屏幕帧持续传向模型，动作更新则以增量形式返回客户端。动作队列同时记录视觉观测和指令上下文，使执行器可以分别判断目标是否移位、指令是否仍然有效。
 
-基于这些发现，我们设计并实现了 **[Open Skydive](/valen-skydive/)**，一款跨平台的[开源桌面智能体](https://github.com/Valen-Team/open-skydive)。Open Skydive 支持本地中英文语音识别。开启连续执行后，系统按分句解析任务，在首个动作明确后即可定位目标并请求确认。此时，用户仍可补充或修订后续步骤。
+基于这些发现，我们设计并实现了 **[Open Skydive](/skydive/)**，一款跨平台的[开源桌面智能体](https://github.com/Valen-Team/open-skydive)。Open Skydive 支持本地中英文语音识别。开启连续执行后，系统按分句解析任务，在首个动作明确后即可定位目标并请求确认。此时，用户仍可补充或修订后续步骤。
 
 {/* truncate */}
 
@@ -75,7 +77,7 @@ Skydive 的 `AVASTiming.Stage` 定义了 12 个计时项。按事件边界拆分
 
 例如，同一次提交采用相同的时钟和事件边界时，`submitToReady` 已经包含 `submitToAccepted` 和 `acceptedToReady`。三者相加会重复计时。动作就绪后，`readyToStart` 和 `execution` 还分别记录等待执行与执行本身的耗时。
 
-以目标窗口收到点击为终点，降低首步延迟有两条路径。一条是缩短检测语音结束所需的时间，另一条是允许首个动作在语音结束前执行。我们在 [Open Skydive](/valen-skydive/) 中分别测量了两者的效果。
+以目标窗口收到点击为终点，降低首步延迟有两条路径。一条是缩短检测语音结束所需的时间，另一条是允许首个动作在语音结束前执行。我们在 [Open Skydive](/skydive/) 中分别测量了两者的效果。
 
 ## Open Skydive 的两组实验
 

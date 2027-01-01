@@ -1,3 +1,4 @@
+import CommunityProjects from '../components/CommunityProjects';
 import React from 'react';
 import Layout from '@theme/Layout';
 import Link from '@docusaurus/Link';
@@ -46,21 +47,21 @@ const REPOS = [
     desc: ['Multimodal System One decision models (0.8B–27B).', '多模态 System One 决策模型（0.8B–27B）。'],
     repo: 'https://github.com/Valen-Team/Valen',
     issues: 'https://github.com/Valen-Team/Valen/issues',
-    docs: ['/docs/', '/zh-Hans/docs/'],
+    docs: ['/valen/docs/', '/zh-Hans/valen/docs/'],
   },
   {
     name: 'Roller',
     desc: ['Unified agent trajectory collection, grading & SFT export.', 'Agent 统一轨迹采集、基准评测与 SFT 导出引擎。'],
     repo: 'https://github.com/Valen-Team/Roller',
     issues: 'https://github.com/Valen-Team/Roller/discussions',
-    docs: ['/roller/', '/zh-Hans/roller/'],
+    docs: ['/roller/docs/', '/zh-Hans/roller/docs/'],
   },
   {
     name: 'Valen Skydive',
     desc: ['Interruptible cross-platform AI desktop assistant.', '随时可接管的开源跨平台桌面 AI 助手。'],
     repo: 'https://github.com/Valen-Team/valen-skydive',
     issues: 'https://github.com/Valen-Team/valen-skydive/issues',
-    docs: ['/valen-skydive/', '/zh-Hans/valen-skydive/'],
+    docs: ['/skydive/docs/', '/zh-Hans/skydive/docs/'],
   },
 ];
 
@@ -171,6 +172,7 @@ export default function CommunityPage() {
             </div>
           ))}
         </div>
+        <CommunityProjects/>
       </main>
     </Layout>
   );

@@ -1,7 +1,9 @@
 ---
 slug: introducing-valen
-title: "Introducing Valen: open multimodal decisions"
-description: "The first open Valen release, a preview checkpoint, and general training data."
+title: "Introducing Valen"
+shortTitle: "First release"
+description: "Explore the preview checkpoint and the training data behind our first open decision model."
+product: Valen
 authors: [valen]
 image: /img/valen-glass-scene.webp
 tags: [models, release]
@@ -24,7 +26,7 @@ The repository includes tools for model development, data processing, training, 
 - [Valen Preview 0923](https://huggingface.co/Valen-Team/Valen-Preview-0923)
 - [General 100k training data](https://huggingface.co/datasets/Valen-Team/Valen-Training-General-100k)
 
-For newer model releases, visit [the model overview](/docs/valen/).
+For newer model releases, visit [the model overview](/valen/docs/).
 
 Source: [Valen release notes](https://github.com/Valen-Team/Valen#news).
 

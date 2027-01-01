@@ -1,7 +1,9 @@
 ---
 slug: jevalkit-leaderboard
 title: "Introducing the JevalKit Leaderboard"
+shortTitle: "JevalKit"
 description: "Compare decision models across benchmarks, explore probability metrics, and download evaluation results."
+product: JevalKit
 authors: [valen]
 tags: [tooling, release]
 ---

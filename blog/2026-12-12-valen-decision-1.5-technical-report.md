@@ -1,7 +1,9 @@
 ---
 slug: valen-decision-1.5-technical-report
-title: "Valen-Decision-1.5 Technical Report on arXiv and Hugging Face Daily Papers"
-description: "The Valen-Decision-1.5 Technical Report (arXiv:2612.19976) is now available on arXiv and Hugging Face Daily Papers."
+title: "Valen-Decision-1.5 Technical Report"
+shortTitle: "Decision 1.5 report"
+description: "How Valen makes a decision and locates the evidence in one pass, and how we measure the reliability of its scores."
+product: Valen
 authors: [valen]
 tags: [papers, models]
 ---
@@ -22,7 +24,7 @@ The **Valen-Decision-1.5 Technical Report** is now public on [arXiv (2612.19976)
 - **arXiv**: [https://arxiv.org/abs/2612.19976](https://arxiv.org/abs/2612.19976) ([PDF](https://arxiv.org/pdf/2612.19976))
 - **Hugging Face Daily Paper**: [https://huggingface.co/papers/2612.19976](https://huggingface.co/papers/2612.19976)
 - **Models**: [Valen-Decision-1.5 collection](https://huggingface.co/collections/Valen-Team/valen-decision-15)
-- **Code & docs**: [Valen-Team/Valen](https://github.com/Valen-Team/Valen) · [Documentation](/docs/valen/)
+- **Code & docs**: [Valen-Team/Valen](https://github.com/Valen-Team/Valen) · [Documentation](/valen/docs/)
 
 ## Citation
 

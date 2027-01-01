@@ -7,7 +7,7 @@ import {spawn} from 'node:child_process';
 const root = resolve(import.meta.dirname, '../build');
 const port = Number(process.env.VALEN_PREVIEW_PORT || 3030);
 const endpoint = 'https://api.valen-team.workers.dev/v1/decisions';
-const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.ico': 'image/x-icon'};
+const types = {'.gif': 'image/gif', '.md': 'text/markdown; charset=utf-8', '.zip': 'application/zip', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.ico': 'image/x-icon'};
 function error(response, status, detail) {response.writeHead(status, {'Content-Type': 'application/json', 'Cache-Control': 'no-store'}); response.end(JSON.stringify({detail}));}
 const server = http.createServer(async (request, response) => {
   try {

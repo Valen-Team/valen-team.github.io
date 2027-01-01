@@ -4,23 +4,23 @@ import BlogLayout from '@theme/BlogLayout';
 import BlogListPageStructuredData from '@theme/BlogListPage/StructuredData';
 import type {Props} from '@theme/BlogListPage';
 import {useChinese} from '../../components/Content';
-import {isRelease, useNewsPosts, useReleases} from '../../components/modern/shared';
-import {CurrentVersions, NewsPage, PostGrid, ReleaseList} from '../../components/modern/News';
+import {products} from '../../data/navigation';
+import {isRelease, useNews} from '../../components/modern/shared';
+import {NewsPage, PostList, ReleaseList} from '../../components/modern/News';
 
 export default function BlogListPage(props: Props) {
   const zh = useChinese();
-  const {blogTitle, blogDescription} = props.metadata;
-  const posts = useNewsPosts(), releases = useReleases();
+  const {site, posts, releases} = useNews();
   const release = isRelease(useLocation().pathname);
+  const section = release ? (zh ? '发布记录' : 'Releases') : (zh ? '博客' : 'Blog');
+  const title = `${site ? products[site].name : 'Valen Team'} ${section}`;
+  const lede = props.metadata?.blogDescription;
   return <>
-    <BlogListPageStructuredData {...props}/>
-    <BlogLayout title={blogTitle} description={blogDescription}>
-      {release
-        ? <NewsPage release crumbs={[zh ? '全部发布' : 'All releases']} title={blogTitle} lede={blogDescription}>
-          <div className="theme-doc-markdown"><h2>{zh ? '当前版本' : 'Current versions'}</h2></div><CurrentVersions/>
-          <div className="theme-doc-markdown"><h2>{zh ? '全部发布' : 'All releases'}</h2></div><ReleaseList releases={releases}/>
-        </NewsPage>
-        : <NewsPage crumbs={[zh ? '全部文章' : 'All posts']} title={zh ? '博客' : 'Blog'} lede={blogDescription}><PostGrid posts={posts}/></NewsPage>}
+    {props.metadata && <BlogListPageStructuredData {...props}/>}
+    <BlogLayout title={title} description={lede}>
+      <NewsPage release={release}>
+        {release ? <ReleaseList releases={releases}/> : <PostList posts={posts}/>}
+      </NewsPage>
     </BlogLayout>
   </>;
 }

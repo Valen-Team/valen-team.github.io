@@ -1,7 +1,9 @@
 ---
 slug: open-skydive-duplex
 title: "Full-duplex interaction in Skydive"
-description: "Skydive can start a task before the user finishes speaking. We examine the mechanisms behind this behavior with REA and present our own open-source desktop agent, Open Skydive."
+shortTitle: "Full duplex"
+description: "How a desktop agent can start work while you’re speaking and adjust when you change your mind."
+product: Skydive
 authors: [valen]
 tags: [research, open-skydive, engineering]
 image: /img/blogs/duplex-en.svg
@@ -13,7 +15,7 @@ On December 14, 2026, OpenAI introduced [Skydive](https://openai.com/index/meet-
 
 We reverse engineered the Skydive client with [REA](https://github.com/morluto/rea/releases/tag/rea-agents-7.1.0) to uncover several mechanisms behind **full-duplex interaction**. The model can return incremental action updates while receiving live audio and desktop video. The action queue retains both visual observations and instruction context. This lets the executor check whether a target has moved and whether the instruction still applies.
 
-These findings informed the design of **[Open Skydive](/valen-skydive/)**, our [open-source](https://github.com/Valen-Team/open-skydive) desktop agent. It runs across platforms and supports local speech recognition in Mandarin and English. In continuous execution mode, Open Skydive processes one clause at a time. It can locate a target and submit an action for approval while the user continues to describe or revise later steps.
+These findings informed the design of **[Open Skydive](/skydive/)**, our [open-source](https://github.com/Valen-Team/open-skydive) desktop agent. It runs across platforms and supports local speech recognition in Mandarin and English. In continuous execution mode, Open Skydive processes one clause at a time. It can locate a target and submit an action for approval while the user continues to describe or revise later steps.
 
 {/* truncate */}
 
@@ -75,7 +77,7 @@ Skydive’s `AVASTiming.Stage` defines 12 timing fields. Grouping them by event 
 
 For a single submission on a common clock with matching event boundaries, `submitToReady` already includes `submitToAccepted` and `acceptedToReady`. Summing all three would count the interval twice. After the action becomes ready, `readyToStart` and `execution` distinguish the wait for execution from execution itself.
 
-For a click, the observable outcome is the event reaching the target window. We measured both endpoint detection and click delivery in [Open Skydive](/valen-skydive/) to study two ways of reducing first-action latency. One shortens the wait to detect the end of speech. The other lets individual actions proceed before speech ends.
+For a click, the observable outcome is the event reaching the target window. We measured both endpoint detection and click delivery in [Open Skydive](/skydive/) to study two ways of reducing first-action latency. One shortens the wait to detect the end of speech. The other lets individual actions proceed before speech ends.
 
 ## Two experiments in Open Skydive
 

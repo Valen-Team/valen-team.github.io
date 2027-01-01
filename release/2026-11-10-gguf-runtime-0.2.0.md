@@ -34,4 +34,4 @@ Measured on Valen-Decision-1.5-0.8B, Linux x86-64 CPU, against the native model:
 
 ## Install
 
-Download `valen-gguf-runtime-0.2.0-linux-x86_64.tar.gz` and `SHA256SUMS` from the [GitHub release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0), and verify the checksums before extraction. The setup guide is [GGUF local service](/docs/valen/gguf/).
+Download `valen-gguf-runtime-0.2.0-linux-x86_64.tar.gz` and `SHA256SUMS` from the [GitHub release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0), and verify the checksums before extraction. The setup guide is [GGUF local service](/valen/docs/local/).

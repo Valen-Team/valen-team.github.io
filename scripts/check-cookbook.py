@@ -20,7 +20,7 @@ from ticket_routing import run as route
 # Performance rows that failed in the published Valen-Decision-1.5 run; they stay visible.
 EXPECTED_FAILURES = [('gguf-q8', 'video')]
 
-# The command each page shows, for recipes that take more than the shared options.
+# Replay arguments for recipes that require additional inputs.
 REPLAY_COMMANDS = {
     'skill_support_router': ['--message', 'Order was super late AND they forgot my drink', '--order-status', 'delivered'],
     'unknown_categories': ['demo', '--text', 'Please change the delivery address before you ship my order.'],
@@ -57,21 +57,24 @@ class Policies(unittest.TestCase):
             if path.stem != 'common':
                 self.assertIn('def main(', path.read_text())
 
-    def test_every_recipe_imports_its_canonical_code(self):
-        for locale in [ROOT / 'cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
-            for recipe in ['api-quickstart', 'local-inference', 'ticket-routing', 'product-screening', 'video-tagging']:
-                text = (locale / (recipe + '.mdx')).read_text()
-                self.assertIn('/static/cookbook/code/' + recipe.replace('-', '_') + '.py', text)
-                self.assertIn('<CookbookEvidence', text)
+    def test_examples_link_canonical_code_and_results(self):
+        for locale in [ROOT / '.product-docs/cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
+            index = (locale / 'index.md').read_text()
+            for recipe, guide in [('api-quickstart', 'inference'), ('local-inference', 'inference'),
+                                  ('ticket-routing', 'routing'), ('product-screening', 'images'), ('video-tagging', 'video')]:
+                self.assertIn(f'/img/cookbook/{recipe}.webp', index)
+                text = (locale / f'{guide}.md').read_text()
+                self.assertIn('/cookbook/code/' + recipe.replace('-', '_') + '.py', text)
+                self.assertIn('/cookbook/results.json', text)
                 self.assertIn('valen-cookbook.zip', text)
 
     def test_calibrated_routing_has_one_canonical_script_and_inputs(self):
         import subprocess
         names = ['calibrated_ticket_routing.py', 'calibration_protocol.json', 'calibration_request.json']
-        for locale in [ROOT / 'cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
-            text = (locale / 'calibrated-routing.mdx').read_text()
+        for locale in [ROOT / '.product-docs/cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
+            text = (locale / 'adapt.md').read_text()
             for name in names:
-                self.assertIn('/static/cookbook/code/' + name, text)
+                self.assertIn('/cookbook/code/' + name, text)
                 self.assertTrue((CODE / name).is_file())
             self.assertIn('valen-cookbook.zip', text)
         request = json.loads((CODE / 'calibration_request.json').read_text())
@@ -118,8 +121,8 @@ class Policies(unittest.TestCase):
         self.assertFalse(report['export_validated'])
         for filename, digest in report['tested_sources'].items():
             self.assertEqual(hashlib.sha256((CODE / filename).read_bytes()).hexdigest(), digest)
-        for locale in [ROOT / 'cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
-            self.assertIn('/static/cookbook/code/domain_finetuning.py', (locale / 'domain-finetuning.mdx').read_text())
+        for locale in [ROOT / '.product-docs/cookbook', ROOT / 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current']:
+            self.assertIn('/cookbook/code/domain_finetuning.py', (locale / 'adapt.md').read_text())
 
     def test_failures_and_backend_scope_remain_visible(self):
         validation = ROOT / 'static/cookbook/validation'

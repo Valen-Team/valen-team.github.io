@@ -34,4 +34,4 @@ github: https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0
 
 ## 安装
 
-从 [GitHub release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0) 下载 `valen-gguf-runtime-0.2.0-linux-x86_64.tar.gz` 和 `SHA256SUMS`，解压前先核对校验和。部署说明见 [GGUF 本地服务](/zh-Hans/docs/valen/gguf/)。
+从 [GitHub release](https://github.com/Valen-Team/Valen/releases/tag/gguf-runtime-v0.2.0) 下载 `valen-gguf-runtime-0.2.0-linux-x86_64.tar.gz` 和 `SHA256SUMS`，解压前先核对校验和。部署说明见 [GGUF 本地服务](/zh-Hans/valen/docs/local/)。

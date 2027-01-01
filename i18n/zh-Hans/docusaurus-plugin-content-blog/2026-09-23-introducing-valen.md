@@ -1,7 +1,9 @@
 ---
 slug: introducing-valen
-title: "Valen 开源：探索多模态决策"
-description: "首次开放 Valen 仓库、预览模型与通用训练数据。"
+title: "Valen 首次开源"
+shortTitle: "首次开源"
+description: "我们公开了 Valen 的首个预览模型、训练代码和通用训练数据。"
+product: Valen
 authors: [valen]
 image: /img/valen-glass-scene.webp
 tags: [models, release]
@@ -24,7 +26,7 @@ Valen 为 System One 决策引入视觉感知：输入文本、图片与视频�
 - [Valen Preview 0923](https://huggingface.co/Valen-Team/Valen-Preview-0923)
 - [General 100k 训练数据](https://huggingface.co/datasets/Valen-Team/Valen-Training-General-100k)
 
-较新模型版本请查看[模型概览](/zh-Hans/docs/valen/)。
+较新模型版本请查看[模型概览](/zh-Hans/valen/docs/)。
 
 来源：[Valen 发布记录](https://github.com/Valen-Team/Valen#news)。
 

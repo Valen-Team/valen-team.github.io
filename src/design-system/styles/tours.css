@@ -1,0 +1,41 @@
+.product-tour{display:flex;flex-direction:column;min-height:100svh;background:var(--paper);position:relative;isolation:isolate}
+.tour-header,.tour-track,.tour-header nav{display:flex;align-items:center}
+.tour-header{padding:0 clamp(14px,2vw,34px);min-height:62px;font-size:14px;font-weight:550;gap:2vw;background:var(--sheet);border-bottom:1px solid var(--border);z-index:5}
+.tour-header .tour-brand{font-weight:720;font-size:19px;letter-spacing:-.05em;gap:8px}
+.tour-brand img{width:27px;height:27px}
+[data-theme=dark] [data-product=roller] .tour-brand img{filter:brightness(2.2)}
+.tour-brand span{letter-spacing:0;color:var(--link);background:var(--paleBlue);padding:2px 9px;border-radius:16px;font:600 12px/1.6 var(--ui)}
+.tour-track{flex:1;gap:18px}
+.tour-header nav{gap:3px;white-space:nowrap}
+.tour-header .ctas{margin:0}
+.tour-header .cta{height:36px;padding:0 15px;font-size:14px;gap:7px;border-radius:10px;margin-left:10px}
+.tour-header .cta svg{height:16px;width:16px}
+@media(max-width:1100px){
+ .tour-brand span{display:none}
+ .tour-track{gap:10px}
+}
+@media(max-width:900px){
+ .tour-header{flex-wrap:wrap;gap:7px;padding:9px 14px}
+ .tour-track{width:100%;order:1;flex:auto;justify-content:center}
+ .tour-header nav{margin-left:auto}
+}
+@media(max-width:530px){
+ .tour-header{padding:8px 10px}
+ .tour-header .tour-brand{font-size:16px;gap:4px}
+ .tour-header .cta{font-size:12px;padding:0 9px;margin-left:3px;height:32px}
+ .tour-header nav{gap:0}
+ .tour-header .square{width:31px}
+ .tour-header .cta svg{display:none}
+}
+@media(max-width:365px){
+ .tour-brand img{display:none}
+ .tour-header .square{width:28px}
+}
+.tour-steps,.tour-steps li{display:flex;align-items:center}
+.tour-steps{justify-content:center;flex:1;gap:clamp(12px,1.35vw,26px);padding:0;list-style:none;margin:0;color:var(--sub)}
+.tour-steps li{gap:7px;margin:0;font-size:13px;white-space:nowrap}
+.tour-steps b{width:23px;height:23px;background:var(--pale);border-radius:50%;display:grid;place-items:center;font-size:12px}
+.tour-steps [aria-current]{color:var(--link)}
+.tour-steps [aria-current] b{background:var(--link);color:var(--sheet)}
+@media(max-width:1150px){.tour-steps li:not([aria-current]) span{display:none}}
+@media(max-width:900px){.tour-steps{min-height:28px}}

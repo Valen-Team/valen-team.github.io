@@ -1,7 +1,9 @@
 ---
 slug: introducing-open-skydive
-title: "发布 Open Skydive：支持本地语音、OCR 与视觉引导的可打断桌面 Agent"
-description: "通过语音或文字在桌面上查找、标注与填表。常用指令本地执行，点击前高亮确认，移动鼠标即可随时接管。"
+title: "Open Skydive 发布"
+shortTitle: "首次发布"
+description: "用语音或文字操作桌面，点击前先预览目标，移动鼠标就能随时接管。"
+product: Skydive
 authors: [valen]
 tags: [agents, release]
 image: /img/valen-skydive/chromium-search-zh.gif
@@ -29,6 +31,6 @@ release: open-skydive-0.3.0
 
 ## 开始使用
 
-- 阅读 [Open Skydive 完整文档](/zh-Hans/valen-skydive/)
-- 下载 [v0.3.0 三平台安装包](/zh-Hans/valen-skydive/start/packaging/) 或体验单文件离线练习画布
+- 阅读 [Open Skydive 完整文档](/zh-Hans/skydive/)
+- 下载 [v0.3.0 三平台安装包](/zh-Hans/skydive/docs/start/packaging/) 或体验单文件离线练习画布
 - 访问 [GitHub 仓库](https://github.com/Valen-Team/open-skydive)

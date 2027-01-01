@@ -19,4 +19,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1
 
 ## 下载与文档
 
-安装包见 [v0.4.1 GitHub Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1)，详细配置见[模型、单双脑与隐私](/valen-skydive/start/models-and-privacy/)。
+安装包见 [v0.4.1 GitHub Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.4.1)，详细配置见[模型、单双脑与隐私](/skydive/docs/start/models-and-privacy/)。

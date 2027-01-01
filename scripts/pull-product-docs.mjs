@@ -1,6 +1,6 @@
 // Pull product documentation and declared media assets from upstream code repositories (A2 architecture).
 // Local builds read sibling checkouts first when present; CI shallow-clones public GitHub repos.
-import {cpSync, existsSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
+import {cpSync, renameSync, writeFileSync, readdirSync, existsSync, mkdirSync, readFileSync, rmSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 import {dirname, join, resolve} from 'node:path';
 
@@ -49,7 +49,13 @@ function assetsPresent(assets = []) {
 let pulled = 0;
 for (const product of manifest.products) {
   if (!product.enabled) continue;
-  if (ifMissing && existsSync(join(root, product.enTarget)) && assetsPresent(product.assets)) continue;
+  // A build must keep the sources selected by an explicit sync, including --remote.
+  const cookbook = product.id === 'valen' ? [
+    [product.enTarget, '.product-docs/cookbook'],
+    [product.zhTarget, 'i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/current'],
+  ] : [];
+  const targets = [product.enTarget, product.zhTarget, ...cookbook.map(([, dest]) => dest)].filter(Boolean);
+  if (ifMissing && targets.every(dir => existsSync(join(root, dir))) && assetsPresent(product.assets)) continue;
   const repoDir = resolveRepo(product);
   const enOk = mirror(join(repoDir, product.enSource), join(root, product.enTarget));
   if (!enOk) throw new Error(`[pull-product-docs] missing ${product.enSource} in ${product.repo}`);
@@ -58,6 +64,22 @@ for (const product of manifest.products) {
     mirror(join(repoDir, product.enSource), join(root, product.zhTarget));
     if (product.zhSource && existsSync(join(repoDir, product.zhSource))) {
       cpSync(join(repoDir, product.zhSource), join(root, product.zhTarget), {recursive: true});
+    }
+  }
+  // Valen's Cookbook uses its own sidebar and search scope.
+  for (const [dir, dest] of cookbook) {
+    const target = join(root, dest);
+    rmSync(target, {recursive: true, force: true});
+    mkdirSync(dirname(target), {recursive: true});
+    renameSync(join(root, dir, 'cookbook'), target);
+  }
+  // Keep upstream absolute links inside the local product and locale.
+  if (product.id === 'skydive') {
+    for (const dir of [product.enTarget, product.zhTarget]) {
+      for (const file of readdirSync(dir, {recursive: true}).filter(file => file.endsWith('.md'))) {
+        const path = join(dir, file);
+        writeFileSync(path, readFileSync(path, 'utf8').replace(/https:\/\/valen-team.github.io\/(?:zh-Hans\/)?valen-skydive\/(start|reference)\//g, '/skydive/docs/$1/'));
+      }
     }
   }
   syncAssets(repoDir, product.assets);

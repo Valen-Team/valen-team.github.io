@@ -1,7 +1,9 @@
 ---
 slug: roller-technical-report
-title: "Roller 技术报告上线 arXiv 与 Hugging Face Daily Papers"
-description: "《Roller: Agent Trajectory Collection Across Models and Harnesses》（arXiv:2611.40591）现已在 arXiv 与 Hugging Face Daily Papers 公开。"
+title: "Roller 技术报告"
+shortTitle: "Roller 报告"
+description: "上下文压缩后，模型实际看到了什么？我们介绍 Roller 如何在八种智能体框架中记录每次调用的真实输入。"
+product: Roller
 authors: [valen]
 tags: [papers, agents, tooling]
 ---

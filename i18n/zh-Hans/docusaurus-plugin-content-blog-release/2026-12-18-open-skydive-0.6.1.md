@@ -18,4 +18,4 @@ github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1
 
 ## 下载与校验
 
-macOS（Apple 芯片 `.dmg` / `.pkg` 与 Homebrew Cask）、Windows x64（`.exe`）、Linux x64（`.deb` / 便携版 `.tar.gz`）、单文件离线 HTML 与 `SHA256SUMS.txt` 见 [v0.6.1 GitHub Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1)。一行安装命令、SHA-256 校验与 macOS 首次打开步骤见[安装包与系统权限](/valen-skydive/start/packaging/)。
+macOS（Apple 芯片 `.dmg` / `.pkg` 与 Homebrew Cask）、Windows x64（`.exe`）、Linux x64（`.deb` / 便携版 `.tar.gz`）、单文件离线 HTML 与 `SHA256SUMS.txt` 见 [v0.6.1 GitHub Release](https://github.com/Valen-Team/open-skydive/releases/tag/v0.6.1)。一行安装命令、SHA-256 校验与 macOS 首次打开步骤见[安装包与系统权限](/skydive/docs/start/packaging/)。

@@ -1,7 +1,9 @@
 ---
 slug: jevalkit-leaderboard
 title: "JevalKit Leaderboard 正式发布"
+shortTitle: "评测榜单"
 description: "跨 Benchmark 比较决策模型，查看概率指标并下载评测结果。"
+product: JevalKit
 authors: [valen]
 tags: [tooling, release]
 ---

@@ -13,7 +13,7 @@ export function RecentReleases({product, limit = 3}: {product: string; limit?: n
   const zh = useChinese();
   const matching = useReleases().filter(r => r.product === product);
   const items = matching.slice(0, limit);
-  const tagUrl = matching[0]?.tag ?? '/release/';
+  const tagUrl = matching[0]?.site ? `/${matching[0].site}/release/` : '/release/';
   return <>
     <ul>
       {items.map(release => (
@@ -34,14 +34,30 @@ export function RecentReleases({product, limit = 3}: {product: string; limit?: n
   </>;
 }
 
+export const skydiveReleases = 'https://github.com/Valen-Team/valen-skydive/releases';
+
+export function useSkydiveFiles() {
+  const v = useLatestRelease('Valen Skydive')?.version;
+  if (!v) return;
+  const dl = `${skydiveReleases}/download/v${v}`;
+  return {
+    version: v,
+    mac: `${dl}/Open-Skydive-${v}-mac-arm64.dmg`,
+    pkg: `${dl}/Open-Skydive-${v}-mac-arm64.pkg`,
+    windows: `${dl}/Open-Skydive-${v}-windows-x64.exe`,
+    deb: `${dl}/open-skydive_${v}_amd64.deb`,
+    linux: `${dl}/open-skydive-linux-x64.tar.gz`,
+    html: `${dl}/open-skydive.html`,
+    checksums: `${dl}/SHA256SUMS.txt`,
+    all: `${skydiveReleases}/tag/v${v}`,
+  };
+}
+
 export function ValenSkydiveDownloads() {
   const zh = useChinese();
-  const latest = useLatestRelease('Valen Skydive');
-  const releases = 'https://github.com/Valen-Team/valen-skydive/releases';
-  if (!latest) return <p><a href={`${releases}/latest`}>{zh ? '下载最新版本' : 'Download the latest release'}</a></p>;
-
-  const v = latest.version;
-  const dl = `${releases}/download/v${v}`;
+  const files = useSkydiveFiles();
+  if (!files) return <p><a href={`${skydiveReleases}/latest`}>{zh ? '下载最新版本' : 'Download the latest release'}</a></p>;
+  const v = files.version;
   return <>
     <table>
       <thead>
@@ -54,21 +70,21 @@ export function ValenSkydiveDownloads() {
         <tr>
           <td>{zh ? 'macOS · Apple 芯片' : 'macOS · Apple silicon'}</td>
           <td>
-            <a href={`${dl}/Open-Skydive-${v}-mac-arm64.dmg`}>DMG</a>
+            <a href={files.mac}>DMG</a>
             {' · '}
-            <a href={`${dl}/Open-Skydive-${v}-mac-arm64.pkg`}>PKG</a>
+            <a href={files.pkg}>PKG</a>
           </td>
         </tr>
         <tr>
           <td>Windows · x64</td>
-          <td><a href={`${dl}/Open-Skydive-${v}-windows-x64.exe`}>EXE</a></td>
+          <td><a href={files.windows}>EXE</a></td>
         </tr>
         <tr>
           <td>Linux · x64</td>
           <td>
-            <a href={`${dl}/open-skydive_${v}_amd64.deb`}>DEB</a>
+            <a href={files.deb}>DEB</a>
             {' · '}
-            <a href={`${dl}/open-skydive-linux-x64.tar.gz`}>tar.gz</a>
+            <a href={files.linux}>tar.gz</a>
           </td>
         </tr>
         <tr>
@@ -76,15 +92,15 @@ export function ValenSkydiveDownloads() {
           <td>
             <a href={`/valen-skydive/demo/?lang=${zh ? 'zh' : 'en'}`}>{zh ? '在线打开' : 'Open preview'}</a>
             {' · '}
-            <a href={`${dl}/open-skydive.html`}>{zh ? '离线 HTML' : 'Offline HTML'}</a>
+            <a href={files.html}>{zh ? '离线 HTML' : 'Offline HTML'}</a>
           </td>
         </tr>
       </tbody>
     </table>
     <p>
-      <a href={`${releases}/tag/v${v}`}>{zh ? '全部文件' : 'All files'}</a>
+      <a href={files.all}>{zh ? '全部文件' : 'All files'}</a>
       {' · '}
-      <a href={`${dl}/SHA256SUMS.txt`}>{zh ? 'SHA-256 校验和' : 'SHA-256 checksums'}</a>
+      <a href={files.checksums}>{zh ? 'SHA-256 校验和' : 'SHA-256 checksums'}</a>
     </p>
   </>;
 }

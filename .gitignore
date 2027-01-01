@@ -24,3 +24,7 @@ __pycache__/
 /i18n/zh-Hans/docusaurus-plugin-content-docs-roller/
 /static/img/open-skydive/upstream/
 /static/img/roller/upstream/
+/.product-docs/
+/i18n/zh-Hans/docusaurus-plugin-content-docs-valen/
+/i18n/zh-Hans/docusaurus-plugin-content-docs-cookbook/
+/i18n/zh-Hans/docusaurus-plugin-content-docs-skydive/

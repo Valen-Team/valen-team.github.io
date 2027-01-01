@@ -1,7 +1,9 @@
 ---
 slug: roller-technical-report
-title: "Roller Technical Report on arXiv and Hugging Face Daily Papers"
-description: "Roller: Agent Trajectory Collection Across Models and Harnesses (arXiv:2611.40591) is now available on arXiv and Hugging Face Daily Papers."
+title: "Roller Technical Report"
+shortTitle: "Roller report"
+description: "How Roller records the exact input to each model call across eight agent harnesses, even after context compaction."
+product: Roller
 authors: [valen]
 tags: [papers, agents, tooling]
 ---

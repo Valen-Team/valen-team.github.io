@@ -14,6 +14,15 @@
 .reliability-outcomes small{display:block;font-size:10px;color:var(--text-muted);margin-top:6px;line-height:1.6}.reliability-selected path{stroke:var(--primary);stroke-width:1;stroke-dasharray:3;opacity:.5}.reliability-selected circle{fill:var(--primary);stroke:var(--bg-doc);stroke-width:2}
 @media(max-width:420px){.reliability-outcomes strong{font-size:22px}.reliability-outcomes span{font-size:10px}}
 
-/* Evidence uses the docs navigation while retaining room for both charts. */
-.reliability-doc-grid .modern-doc-content{max-width:1040px}
-.reliability-doc-grid .reliability-section{width:100%;margin:0;padding:0;border:0;border-radius:0;background:transparent}
+.guides .reliability-section{container-type:inline-size;padding:0;background:none;margin:32px 0 0;border:none}
+.guides .reliability-toolbar,.guides .reliability-actions{flex-wrap:wrap}
+.guides .reliability-policy{grid-template-columns:minmax(160px,2fr) minmax(298px,3fr);gap:20px;padding:20px}
+.guides .reliability-outcomes strong{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:clamp(18px,4cqi,28px)}
+@container (max-width:550px){
+  .guides .reliability-policy{grid-template-columns:1fr;padding:16px;gap:10px}
+  .guides .reliability-policy p{max-width:none}
+  .guides .reliability-outcomes{gap:6px}
+  .guides .reliability-outcomes strong{font-size:clamp(17px,6cqi,25px)}
+  .guides .reliability-plots{grid-template-columns:1fr}
+}
+.guides .reliability-models{flex-wrap:wrap}

@@ -9,6 +9,6 @@ version: "0.7.0"
 github: https://github.com/Valen-Team/open-skydive/releases/tag/v0.7.0
 ---
 
-Upgrading from 0.6? The practice canvas and desktop MCP bridge have been retired. Check the saved model connection and active mode before [trying a task in Guide Only](/valen-skydive/start/quickstart/#first-task).
+Upgrading from 0.6? The practice canvas and desktop MCP bridge have been retired. Check the saved model connection and active mode before [trying a task in Guide Only](/skydive/docs/start/quickstart/#first-task).
 
-[Downloads and permissions](/valen-skydive/start/packaging/) · [Standalone MCP setup](/valen-skydive/start/mcp/) · [Full release notes](https://github.com/Valen-Team/open-skydive/releases/tag/v0.7.0)
+[Downloads and permissions](/skydive/docs/start/packaging/) · [Standalone MCP setup](/skydive/docs/start/mcp/) · [Full release notes](https://github.com/Valen-Team/open-skydive/releases/tag/v0.7.0)

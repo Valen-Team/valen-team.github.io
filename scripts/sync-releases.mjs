@@ -20,7 +20,8 @@ const existingSlugs = dir =>
   new Set(
     (existsSync(dir) ? readdirSync(dir) : [])
       .filter(f => f.endsWith('.md'))
-      .map(f => f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '')),
+      // Releases before the rename already have edited pages under the old slug.
+      .map(f => f.replace(/^\d{4}-\d{2}-\d{2}-/, '').replace(/\.md$/, '').replace(/^open-skydive-/, 'valen-skydive-')),
   );
 
 function sanitizeMdx(body) {

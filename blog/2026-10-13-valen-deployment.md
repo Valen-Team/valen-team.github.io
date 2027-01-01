@@ -1,7 +1,9 @@
 ---
 slug: valen-deployment
-title: "More ways to run Valen: API, ONNX, and GGUF"
-description: "New deployment formats and an API cookbook bring Valen decisions into more applications."
+title: "Running Valen with the API, ONNX or GGUF"
+shortTitle: "Deployment"
+description: "Call a hosted model from the API cookbook or run an exported model on your own machine."
+product: Valen
 authors: [valen]
 tags: [release, models]
 release: valen-0.2.1
@@ -15,7 +17,7 @@ ONNX and GGUF releases are available through the Valen Team Hugging Face organiz
 
 ## Use a hosted model
 
-The [API cookbook](https://valen-team.github.io/cookbook/api-quickstart/) contains executable examples with input previews and saved outputs. Start with the [API quickstart](/docs/valen/api/) for the request schema.
+The [API cookbook](https://valen-team.github.io/valen/cookbook/) contains executable examples with input previews and saved outputs. Start with the [API quickstart](/valen/docs/api/) for the request schema.
 
 ## Run an exported model
 

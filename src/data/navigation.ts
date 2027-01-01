@@ -1,352 +1,56 @@
-// Single source of truth for both Docusaurus sidebar configs (prev/next links) and ModernSidebar UI.
-// Pure data only (no React / icon component imports) so Docusaurus Node config loaders can import it directly.
-import type {SidebarsConfig} from '@docusaurus/plugin-content-docs';
-type SidebarItemConfig = Extract<SidebarsConfig[string], unknown[]>[number];
-
-export type NavIconKey =
-  | 'book-open'
-  | 'bot'
-  | 'brain'
-  | 'clapperboard'
-  | 'database'
-  | 'file-text'
-  | 'list-checks'
-  | 'rocket'
-  | 'route'
-  | 'scan-search'
-  | 'server'
-  | 'sliders'
-  | 'trophy'
-  | 'upload'
-  | 'wrench';
-
-export type NavItem = {
-  /** Path relative to section root ('' for section index), or absolute '/...' external/cross-section link */
-  path: string;
-  /** Docusaurus doc id when different from `path` (e.g. 'valen/overview' for path 'valen') */
-  docId?: string;
-  label: [string, string];
-  badge?: string;
-  trailingBadge?: string;
-  collapsed?: boolean;
-  children?: NavItem[];
-};
-
-export type NavGroup = {
-  icon: NavIconKey;
-  title: [string, string];
-  collapsed?: boolean;
-  /** Render category items at top level in Docusaurus sidebar (for flat trailing links like Resources) */
-  flattenInSidebar?: boolean;
-  items: NavItem[];
-};
-
-export const docGroups: NavGroup[] = [
-  {
-    icon: 'rocket',
-    title: ['Getting started', '开始使用'],
-    collapsed: false,
-    items: [
-      {path: 'valen', docId: 'valen/overview', label: ['What is Valen?', 'Valen 是什么']},
-      {path: 'valen/getting-started', label: ['First call', '第一次调用']},
-      {path: 'valen/choosing', label: ['Choose a version', '版本选择']},
-      {path: 'valen/agent-skill', label: ['Build with an agent', '用 agent 构建']},
-    ],
-  },
-  {
-    icon: 'server',
-    title: ['Run and deploy', '运行与部署'],
-    items: [
-      {path: 'valen/quickstart', label: ['Transformers inference', 'Transformers 推理']},
-      {path: 'valen/onnx', label: ['ONNX & SDKs', 'ONNX 与 SDK']},
-      {path: 'valen/gguf', label: ['GGUF local service', 'GGUF 本地服务']},
-      {
-        path: 'valen/sglang',
-        label: ['SGLang deployment', 'SGLang 部署'],
-        children: [
-          {path: 'valen/sglang-plugin', label: ['Plugin', '插件部署']},
-          {path: 'valen/sglang-image', label: ['Image', '镜像部署']},
-        ],
-      },
-      {
-        path: 'valen/vllm',
-        label: ['vLLM deployment', 'vLLM 部署'],
-        children: [
-          {path: 'valen/vllm-plugin', label: ['Plugin', '插件部署']},
-          {path: 'valen/vllm-image', label: ['Image', '镜像部署']},
-        ],
-      },
-    ],
-  },
-  {
-    icon: 'sliders',
-    title: ['Fine-tune and evaluate', '微调与评测'],
-    items: [
-      {
-        path: 'valen/training',
-        label: ['Fine-tuning', '模型微调'],
-        children: [
-          {path: 'valen/checkpoints', label: ['Save, resume and export', '保存、恢复与导出']},
-          {path: 'valen/checkpoint-inference', label: ['Checkpoint inference', '检查点推理']},
-        ],
-      },
-      {path: 'valen/calibration', label: ['Calibrate and automate', '校准与自动处理']},
-      {path: 'valen/evaluation', label: ['Evaluate a checkpoint', '评测检查点']},
-      {
-        path: 'jevalkit',
-        docId: 'jevalkit/overview',
-        label: ['JevalKit toolkit', 'JevalKit 工具'],
-        children: [
-          {path: 'jevalkit/quickstart', label: ['Quickstart', '快速开始']},
-          {path: 'jevalkit/models', label: ['Model interfaces', '模型接入']},
-          {path: 'jevalkit/benchmarks', label: ['Benchmarks and scoring', '基准与评分']},
-        ],
-      },
-    ],
-  },
-  {
-    icon: 'brain',
-    title: ['Concepts', '概念'],
-    items: [
-      {path: 'valen/architecture', label: ['Released architecture', '发布模型架构']},
-      {path: 'valen/qwen-shared-state', label: ['Multi-question inference', '多问题共享计算']},
-      {path: 'valen/question-design', label: ['Writing questions', '问题写法']},
-      {path: 'valen/bbox', label: ['Bbox questions', 'Bbox 问题']},
-      {path: 'valen/probabilities', label: ['Using probabilities', '如何使用概率']},
-      {path: 'valen/reliability', label: ['Released-model evidence', '发布模型实测']},
-      {path: 'valen/decision-index', label: ['Jev Decision Index', 'Jev Decision Index']},
-      {path: 'valen/known-limitations', label: ['Known limitations', '已知局限']},
-    ],
-  },
-  {
-    icon: 'file-text',
-    title: ['Reference', '参考'],
-    items: [
-      {
-        path: 'valen/api',
-        label: ['API calls', 'API 调用'],
-        trailingBadge: 'Free',
-        collapsed: false,
-        children: [
-          {path: 'valen/api/systemone', label: ['System One', 'System One'], badge: 'POST'},
-          {path: 'valen/api/decisions', label: ['Decisions', 'Decisions'], badge: 'POST'},
-          {path: 'valen/api/list-models', label: ['List Models', 'List Models'], badge: 'GET'},
-          {path: 'valen/api/data-handling', label: ['Data handling and retention', '数据处理与保留']},
-        ],
-      },
-      {path: 'valen/data-format', label: ['Training data format', '训练数据格式']},
-      {path: 'valen/configuration', label: ['Training configuration', '训练配置']},
-    ],
-  },
-  {
-    icon: 'book-open',
-    title: ['Resources', '资源'],
-    flattenInSidebar: true,
-    items: [
-      {path: 'resources', label: ['Links and resources', '链接与资源']},
-      {path: '/#community-projects', label: ['Community projects', '社区项目']},
-      {path: 'contributing', label: ['Contributing', '参与贡献']},
-    ],
-  },
-];
-
-export const cookbookGroups: NavGroup[] = [
-  {
-    icon: 'rocket',
-    title: ['Get started', '开始使用'],
-    collapsed: false,
-    items: [
-      {path: '', docId: 'index', label: ['Cookbook overview', '教程概览']},
-      {path: 'api-quickstart', label: ['API basics', 'API 入门']},
-      {path: 'local-inference', label: ['Local inference', '本地推理']},
-    ],
-  },
-  {
-    icon: 'route',
-    title: ['Route & triage', '路由与分流'],
-    items: [
-      {path: 'function-calling', label: ['Commands to function calls', '把一句话变成函数调用']},
-      {path: 'ticket-routing', label: ['Route support tickets', '工单分流']},
-      {path: 'calibrated-routing', label: ['Calibrate ticket routing', '校准工单分流']},
-      {path: 'unknown-categories', label: ['Unknown categories', '未知类别处理']},
-      {path: 'skill-support-router', label: ['Build with the agent skill', '用 agent skill 构建']},
-    ],
-  },
-  {
-    icon: 'scan-search',
-    title: ['Extract, search & verify', '抽取、检索与核查'],
-    items: [
-      {path: 'value-extraction', label: ['Pick the right date', '挑出正确的日期']},
-      {path: 'rerank', label: ['Rerank retrieved passages', '重排检索结果']},
-      {path: 'citation-check', label: ['Check claims against citations', '核查论断与引用']},
-      {path: 'llm-guardrails', label: ['Guardrails for LLM replies', '给 LLM 回复加护栏']},
-    ],
-  },
-  {
-    icon: 'clapperboard',
-    title: ['Images & video', '看图看视频'],
-    items: [
-      {path: 'product-screening', label: ['Screen product images', '商品图片筛选']},
-      {path: 'document-check', label: ['Check scanned forms', '核对扫描表单']},
-      {path: 'composite-scoring', label: ['Score photos per storefront', '按店铺需求给图片打分']},
-      {path: 'video-tagging', label: ['Tag short videos', '短视频标注']},
-      {path: 'event-monitoring', label: ['Find events in a clip', '找出视频里的事件']},
-    ],
-  },
-  {
-    icon: 'wrench',
-    title: ['Adapt & ship', '适配与上线'],
-    items: [{path: 'domain-finetuning', label: ['Domain LoRA fine-tuning', '领域 LoRA 微调']}],
-  },
-  {
-    icon: 'book-open',
-    title: ['Reference', '参考'],
-    items: [
-      {path: '/docs/valen/reliability/', label: ['Probability reliability', '概率可靠性']},
-      {path: 'validation', label: ['Validation & performance', '验证、性能与版本']},
-      {path: 'migration', label: ['Migration map', '旧内容迁移表']},
-    ],
-  },
-];
-
-export const rollerGroups: NavGroup[] = [
-  {
-    icon: 'rocket',
-    title: ['Getting started', '开始使用'],
-    collapsed: false,
-    items: [
-      {path: '', docId: 'index', label: ['Overview', '概览']},
-      {path: 'start/introduction', label: ['Introduction', '简介']},
-      {path: 'start/getting-started', label: ['Install and first run', '安装与首次运行']},
-      {path: 'start/cli-reference', label: ['CLI reference', 'CLI 参数参考']},
-    ],
-  },
-  {
-    icon: 'upload',
-    title: ['Cookbook', '实战教程'],
-    items: [
-      {path: 'cookbook', docId: 'cookbook/index', label: ['Cookbook overview', '教程概览']},
-      {path: 'cookbook/wildclawbench-open-models', label: ['WildClawBench with two self-hosted models', '用两个自部署模型采集 WildClawBench']},
-    ],
-  },
-  {
-    icon: 'bot',
-    title: ['Harness setup', 'Harness 配置'],
-    items: [
-      {path: 'harnesses/openclaw-configuration', label: ['OpenClaw', 'OpenClaw']},
-      {path: 'harnesses/codex-configuration', label: ['Codex', 'Codex']},
-      {path: 'harnesses/claude-code-configuration', label: ['Claude Code', 'Claude Code']},
-      {path: 'harnesses/hermes-configuration', label: ['Hermes', 'Hermes']},
-      {path: 'harnesses/opencode-configuration', label: ['OpenCode', 'OpenCode']},
-      {path: 'harnesses/deepseek-configuration', label: ['DeepSeek Harness', 'DeepSeek Harness']},
-      {path: 'harnesses/pi-configuration', label: ['Pi Agent', 'Pi Agent']},
-      {path: 'harnesses/stirrup-configuration', label: ['Stirrup', 'Stirrup']},
-      {path: 'harnesses/tool-availability', label: ['Tool availability', '工具开放情况']},
-      {path: 'start/docker-builds', label: ['Docker builds and mirrors', 'Docker 构建与镜像源']},
-    ],
-  },
-  {
-    icon: 'list-checks',
-    title: ['Tasks and runs', 'Task 与运行'],
-    items: [
-      {path: 'tasks/task-format', label: ['Task format', 'Task 格式']},
-      {path: 'tasks/task-bundle-and-storage', label: ['Files and result storage', '文件与结果存储']},
-      {path: 'tasks/user-simulator', label: ['User Simulator', 'User Simulator']},
-    ],
-  },
-  {
-    icon: 'database',
-    title: ['Traces and training data', '轨迹与训练数据'],
-    items: [
-      {path: 'traces/trajectory-outputs', label: ['Trajectory outputs', '轨迹产出文件']},
-      {path: 'traces/sft-format', label: ['SFT format', 'SFT 数据格式']},
-      {path: 'traces/viewer', label: ['Viewer', 'Viewer']},
-      {path: 'traces/import', label: ['Session import', '会话导入']},
-      {path: 'traces/token-ids', label: ['Token ids and logprobs', 'Token id 与 logprob']},
-      {path: 'traces/subagent-capture-protocol', label: ['Subagent capture protocol', 'Subagent 采集协议']},
-      {path: 'traces/thinking-verification-matrix', label: ['Thinking check matrix', 'Thinking 检查矩阵']},
-    ],
-  },
-  {
-    icon: 'trophy',
-    title: ['Benchmarks', 'Benchmark'],
-    items: [
-      {path: 'benches/bench-format', label: ['Integration and scoring', '接入与评分']},
-      {path: 'benches/benchmark-standard', label: ['Run configuration', '运行配置']},
-      {path: 'benches/wildclawbench', label: ['WildClawBench', 'WildClawBench']},
-      {path: 'benches/skillsbench', label: ['SkillsBench', 'SkillsBench']},
-      {path: 'benches/pinchbench', label: ['PinchBench', 'PinchBench']},
-      {
-        path: 'benches/qwenclawbench',
-        label: ['QwenClawBench', 'QwenClawBench'],
-        children: [{path: 'benches/qwenclawbench-evaluation-2026-09-17', label: ['Audited evaluation, 2026-09', '审计评测（2026-09）']}],
-      },
-      {path: 'benches/clawbench', label: ['ClawBench', 'ClawBench']},
-      {path: 'benches/clawprobench', label: ['ClawProBench', 'ClawProBench']},
-      {path: 'benches/claw-eval', label: ['Claw-Eval', 'Claw-Eval']},
-      {path: 'benches/swebench-pro', label: ['SWE-Bench Pro', 'SWE-Bench Pro']},
-      {path: 'benches/vials', label: ['VIALS', 'VIALS']},
-      {path: 'benches/zerobench', label: ['ZeroBench', 'ZeroBench']},
-    ],
-  },
-];
-
-export const valenSkydiveGroups: NavGroup[] = [
-  {
-    icon: 'rocket',
-    title: ['Getting started', '开始使用'],
-    collapsed: false,
-    items: [
-      {path: '', docId: 'index', label: ['Overview', '概览']},
-      {path: 'start/packaging', label: ['Install and grant permissions', '安装与系统权限']},
-      {path: 'start/quickstart', label: ['Quick start', '快速上手']},
-      {path: 'start/models-and-privacy', label: ['Models and privacy', '模型与隐私']},
-      {path: 'start/mcp', label: ['MCP for coding agents', '接入编程助手（MCP）']},
-    ],
-  },
-  {
-    icon: 'trophy',
-    title: ['Developer reference', '开发者参考'],
-    items: [
-      {path: 'reference/performance', label: ['Performance archive', '历史性能数据']},
-      {path: 'reference/benchmark', label: ['Action latency', '动作耗时对比']},
-      {path: 'reference/testing', label: ['Run and test', '运行与测试']},
-      {path: 'reference/observations', label: ['Evidence & design', '分析证据与实现边界']},
-    ],
-  },
-];
-
-function itemToSidebar(item: NavItem): SidebarItemConfig {
-  if (item.path.startsWith('/')) {
-    return {type: 'link', label: item.label[0], href: item.path};
-  }
-  const id = item.docId ?? item.path;
-  if (item.children?.length) {
-    return {
-      type: 'category',
-      label: item.label[0],
-      ...(item.collapsed !== undefined ? {collapsed: item.collapsed} : {}),
-      link: {type: 'doc', id},
-      items: item.children.map(itemToSidebar),
-    };
-  }
-  return id;
+export const products = {
+  valen: {name: 'Valen', repo: 'Valen', logo: '/img/valen-mark.png'},
+  skydive: {name: 'Skydive', repo: 'valen-skydive', logo: '/img/valen-skydive/icon.svg'},
+  roller: {name: 'Roller', repo: 'Roller', logo: '/img/roller/roller-logo.png'},
+} as const;
+export type Product = keyof typeof products;
+export function productFor(path: string): Product {
+  const route = path.replace(/^\/(?:zh-Hans\/)?(?:release\/(?:tags\/)?)?/, '');
+  if (/^(?:valen-|open-)?skydive(?:\/|-|$)/.test(route)) return 'skydive';
+  return /^roller(?:\/|-|$)/.test(route) ? 'roller' : 'valen';
 }
 
-export function toSidebarItems(groups: NavGroup[]): SidebarItemConfig[] {
-  const result: SidebarItemConfig[] = [];
-  for (const group of groups) {
-    const items = group.items.map(itemToSidebar);
-    if (group.flattenInSidebar) {
-      result.push(...items);
-    } else {
-      result.push({
-        type: 'category',
-        label: group.title[0],
-        ...(group.collapsed !== undefined ? {collapsed: group.collapsed} : {}),
-        items,
-      });
-    }
-  }
-  return result;
-}
+type Label = [string, string];
+export type NavItem = {path: string; label: Label};
+type Group = {title: Label; items: NavItem[]};
+const group = (title: Label, ...rows: [string,string,string][]): Group => ({
+  title, items: rows.map(([path, en, zh]) => ({path, label: [en, zh]})),
+});
+const start: Label = ['Get started','开始使用'];
+const guides: Label = ['Guides','使用指南'];
+const reference: Label = ['Reference','参考'];
+
+export const sections = {
+  valen: [
+    group(start, ['index','Quickstart','快速上手'], ['models','Choose a model','选择模型']),
+    group(guides, ['locate','Locate an object','定位目标'], ['local','Run locally','本地运行'],
+      ['probabilities','Use probabilities','使用概率'], ['deploy','Deploy a server','部署服务'],
+      ['training','Fine-tune','微调模型'], ['/valen/cookbook/','Cookbook','Cookbook']),
+    group(reference, ['api','Decisions API','决策 API'], ['evaluation','Evaluations','模型评测']),
+  ],
+  cookbook: [
+    group(start, ['index','Overview','概览'], ['inference','API and local inference','API 与本地推理']),
+    group(['Text','文本'], ['routing','Route tickets','工单分流'], ['actions','Functions and dates','函数与日期'],
+      ['evidence','Search and verify','检索与核查']),
+    group(['Images and video','图片与视频'], ['images','Review images','图片审核'], ['video','Find events','事件定位']),
+    group(['Adaptation','业务适配'], ['adapt','Calibrate and fine-tune','校准与微调']),
+  ],
+  skydive: [
+    group(start, ['index','Overview','概览'], ['start/quickstart','Quickstart','快速上手'], ['start/packaging','Install & update','安装与更新']),
+    group(guides, ['start/models-and-privacy','Models & privacy','模型与隐私'], ['start/mcp','MCP for agents','智能体 MCP 接入']),
+    group(reference, ['reference/testing','Run and test','从源码运行与测试'], ['reference/benchmark','Action latency','单次操作延迟'],
+      ['reference/performance','Performance archive','性能记录'], ['reference/observations','Evidence and design','设计依据']),
+  ],
+  roller: [
+    group(start, ['index','Quickstart','快速上手'], ['collect','Collect a run','采集轨迹']),
+    group(guides, ['viewer','Trajectory viewer','轨迹查看器'], ['benchmarks','Benchmarks','基准评测'], ['export','Training data','训练数据']),
+    group(reference, ['cli','CLI commands','命令行工具'], ['tasks','Task format','任务格式'], ['harnesses','Harnesses','智能体配置'], ['scoring','Scoring','评分方法']),
+  ],
+  jevalkit: [group(['JevalKit','JevalKit'], ['jevalkit/overview','Overview','概览'], ['jevalkit/quickstart','Run evaluations','运行评测'],
+    ['jevalkit/models','Model integrations','模型接入'], ['jevalkit/benchmarks','Benchmark protocols','基准协议'])],
+};
+
+export const sidebar = (id: keyof typeof sections) => ({
+  main: sections[id].map(({title, items}) => ({type: 'category' as const, label: title[0], items: items.map(({path, label}) =>
+    path.startsWith('/') ? {type: 'link' as const, href: path, label: label[0]} : path)})),
+});

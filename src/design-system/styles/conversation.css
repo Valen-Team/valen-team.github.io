@@ -137,3 +137,62 @@
 .ask-bbox{position:relative;width:fit-content;max-width:min(100%,420px);margin:0 0 6px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
 .ask-bbox>img{display:block;width:100%;height:auto}
 .ask-bbox>span{position:absolute;border:2px solid var(--primary);border-radius:5px;background:#3964fe1f;box-shadow:0 0 0 1px #ffffffb0}
+
+/* Product home */
+.formslot{position:relative;max-width:790px;margin:clamp(22px,3.8svh,43px) auto 0;text-align:left}
+.composer{padding:21px 18px 16px;box-shadow:0 0 0 1px #28374f0d,0 1px 4px #28374f0c,0 8px 22px -9px #172a4512,0 24px 66px -18px #48371f19;border:1px solid #ffffffb0;border-radius:26px;background:var(--sheet);transition:box-shadow .2s}
+[data-theme=dark] .composer{box-shadow:var(--float);border-color:#ffffff29}
+.composer:focus-within{box-shadow:0 0 0 2px color-mix(in srgb,var(--link) 35%,transparent),var(--float)}
+.promptline{display:flex;align-items:flex-start;gap:15px;margin:1px 6px 20px}
+#prompt{flex:1;min-width:0;font-size:18px;font-weight:430;line-height:1.5;letter-spacing:-.018em}
+#prompt::placeholder{color:var(--muted);opacity:.9}
+.thumb{position:relative;height:52px;width:85px}
+.thumb img,.thumb video{border-radius:9px;width:100%;height:100%;object-fit:cover}
+.thumb .square{position:absolute;right:-7px;top:-6px;background:var(--ink);color:var(--paper);border-radius:100%;width:18px;height:18px}
+.thumb svg{width:12px}
+.tools{justify-content:space-between;gap:12px;font-size:14px;color:var(--sub);font-weight:500}
+.modes,.sendtools{gap:4px}
+.modes>.square{margin-right:3px}
+.modes>.square svg,.sendtools>.square svg{width:19px;height:19px}
+.mode{height:35px;padding:0 10px;border-radius:10px;gap:6px}
+.mode[aria-pressed=true],.square.active{color:var(--link);background:var(--paleBlue)}
+.mode[aria-pressed=true] svg{stroke-width:2}
+.outputlabel{font-size:13px;color:var(--muted);margin-right:5px;font-weight:450}
+.output{position:relative;gap:10px;justify-content:space-between;height:34px;color:var(--ink)}
+.output svg{width:14px}
+.output select{position:absolute;inset:0;width:100%;opacity:0}
+.output:focus-within{outline:2px solid var(--link);outline-offset:3px}
+.sendtools .sep{height:23px;margin:0 4px 0 10px}
+.solid{color:var(--in);background:var(--action);font-size:15px;font-weight:620;border-radius:13px;height:44px;padding:0 18px}
+.ask{margin-left:6px;background:var(--blue);color:#fff;box-shadow:0 2px 4px #175fda19,0 1px 1px inset #ffffff40}
+.ask:hover{color:white}
+.ask svg{height:20px;width:20px;stroke-width:2}
+.hint{justify-content:center;margin-top:15px;gap:9px;color:var(--sub);font-size:14px}
+.hint:empty{display:none}
+.hint button,.hint a{color:var(--link);font-weight:550;gap:4px}
+.hint svg{width:14px}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:7px;margin:0 6px 18px;font-size:14px}
+.choices label,.choices input{min-width:0}
+.choices label{border-radius:9px;border:1px solid var(--border);padding:8px 10px;display:flex;gap:8px;color:var(--muted)}
+.choices input{outline:none;color:var(--ink);width:100%}
+.choices label:focus-within{border-color:var(--link)}
+.choices:not(.rating){grid-template-columns:1fr 1fr 35px}
+.choices:not(.rating) button{grid-column:3;grid-row:1}
+.settings{flex-direction:column;align-items:stretch;gap:18px;padding:5px 24px 24px}
+.settings label{flex-direction:column;align-items:stretch;gap:7px;font-size:14px;font-weight:550}
+.settings textarea,.settings select{width:100%;padding:10px 12px;border-radius:10px;background:var(--pale);border:1px solid var(--border);font-weight:430}
+.settings textarea:focus{border-color:var(--link)}
+.settings .solid{align-self:end}
+
+.composer fieldset{margin:0;padding:0;border:0;min-width:0}
+.composer :disabled,.marks button:disabled{opacity:.55;cursor:default}
+.thumb>button:first-child{height:100%;width:100%}
+.thumb>button svg.lucide-play{position:absolute;color:white;fill:currentColor}
+.formslot .ask-preview{padding:16px}
+.formslot .hint{font-size:13px;text-align:center}
+.choices label button{align-self:center}
+.paper .settings,.paper .settings label{align-items:stretch}
+.paper .settings label{min-width:0}
+.paper .settings select{min-width:0}
+.paper .composer #prompt:focus-visible{outline:none}
+.paper .settings textarea:focus-visible{outline:2px solid var(--link)}

@@ -2,7 +2,6 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 
 // Static renderings of the two flowcharts in the imported Valen reference docs.
-// Original graph definitions remain available through each page's source link.
 const dir = resolve(import.meta.dirname, '../static/img');
 const {tokens: {color}} = JSON.parse(readFileSync(resolve(import.meta.dirname, '../src/design-system/tokens/tokens.json')));
 const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
